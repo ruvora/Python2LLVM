@@ -295,7 +295,22 @@ fn lower_callable<'a>(
         constructors,
         http,
     )?;
+    let variants = response
+        .map(|response| {
+            super::objects::lower_alternatives(
+                &mut def.body,
+                response,
+                text,
+                ids,
+                &service.models,
+                records,
+                constructors,
+            )
+        })
+        .transpose()?
+        .unwrap_or(false);
     let object = response
+        .filter(|_| !variants)
         .map(|response| {
             super::objects::lower(
                 &mut def.body,
@@ -308,18 +323,21 @@ fn lower_callable<'a>(
         })
         .transpose()?
         .flatten();
-    let result = if let Some(class) = object {
+    let result = if variants {
+        def.returns = Some(Box::new(name(def.range, "bytes")));
+        Ty::Bytes
+    } else if let Some(class) = object {
         def.returns = Some(Box::new(name(def.range, &records[class].name)));
         Ty::Record(class)
     } else {
-        let result = signature
-            .return_type
-            .as_ref()
-            .ok_or_else(|| format!("{location}: unresolved dependency return contract"))?;
-        let result = if result.kind == "none" {
-            Ty::None
-        } else {
-            materialize::lower_type(result, ids, location)?
+        let result = match (signature.return_type.as_ref(), response) {
+            (Some(result), _) => super::scalar(&result.kind)
+                .map(Ok)
+                .unwrap_or_else(|| materialize::lower_type(result, ids, location))?,
+            (None, Some(response)) => super::objects::inferred_type(response, ids)?,
+            (None, None) => {
+                return Err(format!("{location}: unresolved dependency return contract"));
+            }
         };
         def.returns = Some(Box::new(
             py::Expr::parse(&handoff::annotation(&result, records), "<service type>")

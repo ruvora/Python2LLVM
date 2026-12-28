@@ -123,7 +123,7 @@ pub(crate) enum Fallible {
     BytesFromArray(ValueId),
     JsonScalarRecordArgs(ValueId, usize, Option<ValueId>),
     JsonArrayNext(ValueId, ValueId, ValueId),
-    JsonScalarRecordEncode(ValueId, usize),
+    JsonEncode(ValueId, hir::JsonOutput),
     NativeIo(IoKind, Vec<ValueId>),
     JsonMaterializeString(ValueId, ValueId, bool),
     StringSlice(ValueId, ValueId, ValueId, u8),
@@ -784,9 +784,9 @@ impl Builder {
                 let input = self.expression(input)?;
                 self.decode_json_record(*class, shape, input, None, at)
             }
-            Expr::JsonEncode(input, class) => {
+            Expr::JsonEncode(input, output) => {
                 let input = self.expression(input)?;
-                self.checked(Ty::Bytes, Fallible::JsonScalarRecordEncode(input, *class), at)
+                self.checked(Ty::Bytes, Fallible::JsonEncode(input, *output), at)
             }
             Expr::NativeIo(operation, args) => {
                 let args = args.iter().map(|value| self.expression(value)).collect::<Result<Vec<_>, _>>()?;

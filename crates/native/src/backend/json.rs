@@ -204,6 +204,38 @@ impl FunctionEmitter<'_> {
         (llvm.load(&Ty::Bytes, self.bytes_out), status)
     }
 
+    pub(super) unsafe fn checked_json_list_encode(&self, input: LLVMValueRef, class: usize)
+        -> (LLVMValueRef, LLVMValueRef)
+    {
+        let llvm = self.llvm;
+        let records = self.plan.records();
+        let schema = llvm.json_layout_schema(class, records);
+        let direct = if crate::hir::json_output_shape(records, class).expect("verified list item").contains_string() {
+            llvm.define(c"pyr_native_string_direct_view", LLVMVoidTypeInContext(llvm.context),
+                &mut [llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64), llvm.int(64)], false, false).function
+        } else {
+            LLVMConstNull(llvm.ptr())
+        };
+        let writer = llvm.define(c"pyr_native_json_write_record_list", llvm.int(32),
+            &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.ptr()], false, false);
+        let status = llvm.call(writer, &mut [self.bytes_out, input, schema,
+            llvm.c_int(64, records[class].fields.len() as i64), direct]);
+        (llvm.load(&Ty::Bytes, self.bytes_out), status)
+    }
+
+    pub(super) unsafe fn checked_json_string_encode(&self, value: LLVMValueRef)
+        -> (LLVMValueRef, LLVMValueRef)
+    {
+        let llvm = self.llvm;
+        let [data, length, kind, auxiliary] = llvm.string_fields(value);
+        let direct = llvm.define(c"pyr_native_string_direct_view", LLVMVoidTypeInContext(llvm.context),
+            &mut [llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64), llvm.int(64)], false, false);
+        let writer = llvm.define(c"pyr_native_json_write_string", llvm.int(32),
+            &mut [llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64), llvm.int(64), llvm.ptr()], false, false);
+        let status = llvm.call(writer, &mut [self.bytes_out, data, length, kind, auxiliary, direct.function]);
+        (llvm.load(&Ty::Bytes, self.bytes_out), status)
+    }
+
     unsafe fn write_json_leaves(&self, class: usize, input: LLVMValueRef, count: &mut i64) {
         let llvm = self.llvm;
         let scalar = llvm.json_scalar();

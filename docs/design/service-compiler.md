@@ -675,8 +675,10 @@ stock lookup and reservation and the A8-A summary, creation, duplicate, and
 missing-card cases compare generated response bytes against the unmodified
 apps. The reservation response writes its integer list through the Native
 layout encoder. The reservation probe runs a sequence of calls against one
-application frame. Response alternatives and coercive response validation
-remain open. The common HTTP host does not yet consume the generated response.
+application frame. Pinned A8-B's greeting, record list, distinct model and
+error-object responses, and creation compare as response bytes, including
+finite float and string escaping cases. Coercive response validation remains
+open. The common HTTP host does not yet consume the generated response.
 
 Exact scalar model constructors in original endpoints and dependencies
 resolve by declaration identity, including an imported or assigned alias.

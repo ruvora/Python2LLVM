@@ -14,7 +14,47 @@ pub(super) fn lower(
     schemas: &[&Model],
     records: &mut Vec<Record>,
 ) -> Result<Ty, String> {
+    let fail = |reason| format!("{}: {reason}", response.endpoint.source);
     let Ty::Record(source) = value.ty else {
+        if value.ty == Ty::Bytes
+            && response.schema.is_none()
+            && matches!(response.status, 200 | 201)
+        {
+            body.push(Statement::Return(value));
+            return Ok(Ty::Bytes);
+        }
+        let output = match value.ty {
+            Ty::Str
+                if response
+                    .schema
+                    .as_ref()
+                    .is_none_or(|schema| schema.kind == "str" && schema.constraints.is_empty()) =>
+            {
+                Some(hir::JsonOutput::String)
+            }
+            Ty::List(ListElement::Record(class))
+                if response.schema.is_none()
+                    && schemas[class]
+                        .fields
+                        .iter()
+                        .all(|field| !field.exclude && field.serialization_alias.is_none())
+                    && hir::json_output_shape(records, class).is_some() =>
+            {
+                Some(hir::JsonOutput::RecordList(class))
+            }
+            _ => None,
+        };
+        if let Some(output) = output {
+            if !matches!(response.status, 200 | 201) {
+                return Err(fail("Native JSON result requires a body-bearing response"));
+            }
+            body.push(Statement::Return(Expression {
+                ty: Ty::Bytes,
+                span: value.span,
+                kind: Expr::JsonEncode(Box::new(value), output),
+            }));
+            return Ok(Ty::Bytes);
+        }
         let ty = value.ty.clone();
         if !matches!(ty, Ty::Int | Ty::Bool | Ty::Float | Ty::None) {
             return Err(format!(
@@ -25,7 +65,6 @@ pub(super) fn lower(
         body.push(Statement::Return(value));
         return Ok(ty);
     };
-    let fail = |reason| format!("{}: {reason}", response.endpoint.source);
     let target = match &response.schema {
         None => source,
         Some(schema) if schema.kind == "model" => *schema
@@ -74,7 +113,7 @@ pub(super) fn lower(
     body.push(Statement::Return(Expression {
         ty: Ty::Bytes,
         span,
-        kind: Expr::JsonEncode(Box::new(projected), class),
+        kind: Expr::JsonEncode(Box::new(projected), hir::JsonOutput::Record(class)),
     }));
     Ok(Ty::Bytes)
 }
@@ -131,6 +170,7 @@ fn record(
                         Ty::Int
                             | Ty::Str
                             | Ty::Bool
+                            | Ty::Float
                             | Ty::List(ListElement::Int | ListElement::Bool)
                     ) =>
             {

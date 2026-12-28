@@ -677,7 +677,7 @@ fn provenance(
                     Fallible::StringConcat(..) | Fallible::StringFieldRead(..)
                     | Fallible::JsonMaterializeString(..)
                     | Fallible::BytesConcat(..) | Fallible::BytesFromArray(..)
-                    | Fallible::JsonScalarRecordEncode(..)
+                    | Fallible::JsonEncode(..)
                     | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _)
                     | Fallible::OptionalValue(..) | Fallible::OptionalClone(..)
                     | Fallible::OptionalGet(..) | Fallible::OptionalFieldRead(..)
@@ -815,7 +815,7 @@ pub(super) fn reference_liveness(
                         | Fallible::BytesFromArray(a)
                         | Fallible::JsonScalarRecordArgs(a, _, None)
                         | Fallible::JsonArrayNext(a, _, _)
-                        | Fallible::JsonScalarRecordEncode(a, _)
+                        | Fallible::JsonEncode(a, _)
                         | Fallible::StringFieldRead(a, _)
                         | Fallible::OptionalFieldRead(a, _)
                         | Fallible::OptionalValue(a) | Fallible::OptionalClone(a)
@@ -1467,7 +1467,7 @@ fn plan_strings(
         let acquired = match operation {
             Fallible::StringConcat(..) | Fallible::StringFieldRead(..) | Fallible::DictStringKey(..)
             | Fallible::BytesConcat(..) | Fallible::BytesFromArray(..)
-            | Fallible::JsonScalarRecordEncode(..)
+            | Fallible::JsonEncode(..)
             | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _) => true,
             Fallible::JsonMaterializeString(_, _, nullable) => !nullable,
             Fallible::OptionalGet(..) => function.values[function.blocks[success.0].params[0].0] == Ty::Str,
@@ -1887,7 +1887,7 @@ fn cleanup_plan(
                         | Fallible::StringConcat(..)
                         | Fallible::BytesConcat(..)
                         | Fallible::BytesFromArray(..)
-                        | Fallible::JsonScalarRecordEncode(..)
+                        | Fallible::JsonEncode(..)
                         | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _)
                         | Fallible::JsonMaterializeString(..)
                         | Fallible::StringFieldRead(..)

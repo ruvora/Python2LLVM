@@ -161,7 +161,7 @@ pub enum Expr {
         input: Box<Expression>,
         shape: JsonShape,
     },
-    JsonEncode(Box<Expression>, usize),
+    JsonEncode(Box<Expression>, JsonOutput),
     NativeIo(IoKind, Vec<Expression>),
     Field(Box<Expression>, usize),
     Aggregate(Vec<Expression>),
@@ -180,6 +180,13 @@ pub enum Expr {
 pub struct CallArguments {
     pub source_order: Vec<Expression>,
     pub parameter_order: Option<Vec<usize>>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum JsonOutput {
+    Record(usize),
+    RecordList(usize),
+    String,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -1345,6 +1352,17 @@ impl Body {
                     return Err(unsupported(call, "discard requires one Native expression"));
                 }
                 (Ty::Int, Expr::EvaluateThen(Box::new(args.remove(0)), Box::new(constant(at, Constant::Int(0)))))
+            } else if target == "<service-json>" {
+                let [value] = args.as_slice() else {
+                    return Err(unsupported(call, "expected one Native JSON value"));
+                };
+                let output = match value.ty {
+                    Ty::Record(class) if json_output_shape(&module.records, class).is_some() => JsonOutput::Record(class),
+                    Ty::List(ListElement::Record(class)) if json_output_shape(&module.records, class).is_some() => JsonOutput::RecordList(class),
+                    Ty::Str => JsonOutput::String,
+                    _ => return Err(unsupported(call, "unverified Native JSON value")),
+                };
+                (Ty::Bytes, Expr::JsonEncode(Box::new(args.remove(0)), output))
             } else if self.builtin(target) && target == "print" {
                 if args.len() != 1 || !matches!(args[0].ty, Ty::Int | Ty::Bool | Ty::None | Ty::Str)
                 {
@@ -1378,7 +1396,7 @@ impl Body {
                 if json_output_shape(&module.records, class).is_none() {
                     return Err(unsupported(call, "JSON encode requires an exact bounded record schema"));
                 }
-                (Ty::Bytes, Expr::JsonEncode(Box::new(args.remove(0)), class))
+                (Ty::Bytes, Expr::JsonEncode(Box::new(args.remove(0)), JsonOutput::Record(class)))
             } else if self.builtin(target) && target == "bytearray" {
                 let kind = match args.as_slice() {
                     [] => Expr::List(Vec::new()),

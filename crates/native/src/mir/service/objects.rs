@@ -3,7 +3,7 @@
 use super::materialize;
 use crate::hir::{
     self,
-    service::{Model, Response, Symbol, TypeRef},
+    service::{Location, Model, Response, Symbol, TypeRef},
 };
 use crate::{ListElement, SemanticType as Ty};
 use rustpython_parser::ast::{
@@ -30,10 +30,7 @@ pub(super) fn lower(
         return Ok(None);
     };
     if !shapes.all(|shape| shape == Some(fields)) {
-        return Err(format!(
-            "{}: unresolved fixed Native response alternatives",
-            response.endpoint.source
-        ));
+        return Ok(None);
     }
     let fail = |reason| format!("{}: {reason}", response.endpoint.source);
     let Value::Array(fields) = fields else {
@@ -121,6 +118,196 @@ fn shape_type(
     }
     let ty = serde_json::from_value::<TypeRef>(shape.clone()).map_err(|_| fail())?;
     materialize::lower_type(&ty, ids, &response.endpoint.source)
+}
+
+pub(super) fn inferred_type(
+    response: &Response,
+    ids: &BTreeMap<&Symbol, usize>,
+) -> Result<Ty, String> {
+    let mut types = response
+        .alternatives
+        .iter()
+        .map(|alternative| shape_type(&alternative["shape"], ids, response));
+    let inferred = types.next().transpose()?.ok_or_else(|| {
+        format!(
+            "{}: empty Native response alternatives",
+            response.endpoint.source
+        )
+    })?;
+    for ty in types {
+        if ty? != inferred {
+            return Err(format!(
+                "{}: unresolved Native response alternatives",
+                response.endpoint.source
+            ));
+        }
+    }
+    Ok(inferred)
+}
+
+pub(super) fn lower_alternatives(
+    body: &mut Vec<py::Stmt>,
+    response: &Response,
+    source: &str,
+    ids: &BTreeMap<&Symbol, usize>,
+    models: &[Model],
+    records: &mut Vec<hir::Record>,
+    constructors: &mut BTreeSet<usize>,
+) -> Result<bool, String> {
+    if response.schema.is_some() || response.alternatives.len() < 2 {
+        return Ok(false);
+    }
+    let first = &response.alternatives[0]["shape"];
+    if response
+        .alternatives
+        .iter()
+        .all(|alternative| alternative["shape"] == *first)
+    {
+        return Ok(false);
+    }
+    let fail = |reason| format!("{}: {reason}", response.endpoint.source);
+    let mut sites = BTreeMap::new();
+    for alternative in &response.alternatives {
+        if alternative["implicit"] != false {
+            return Err(fail(
+                "Native response alternative requires an explicit return",
+            ));
+        }
+        let site = serde_json::from_value::<Location>(alternative["source"].clone())
+            .map_err(|_| fail("invalid Native response source"))?;
+        let shape = &alternative["shape"];
+        let class = if let Some(fields) = shape.get("fields").and_then(Value::as_array) {
+            let class = records.len();
+            let mut layout = Vec::new();
+            for field in fields {
+                let name = field[0]
+                    .as_str()
+                    .ok_or_else(|| fail("invalid Native response field name"))?;
+                let ty = shape_type(&field[1], ids, response)?;
+                unprojected_type(&ty, models, ids, records).map_err(fail)?;
+                layout.push((name.into(), ty));
+            }
+            let params = layout.iter().map(|(_, ty)| ty.clone()).collect();
+            let initializers = (0..layout.len())
+                .map(|index| (index, hir::FieldInit::Param(index)))
+                .collect();
+            records.push(hir::Record {
+                name: format!("<service-object:{class}>"),
+                fields: layout,
+                params,
+                initializers,
+            });
+            constructors.insert(class);
+            Some(class)
+        } else {
+            let ty = shape_type(shape, ids, response)?;
+            unprojected_type(&ty, models, ids, records).map_err(fail)?;
+            None
+        };
+        if site.file != response.endpoint.source.file
+            || sites.insert((site.line, site.column), class).is_some()
+        {
+            return Err(fail("ambiguous Native response source"));
+        }
+    }
+    let mut rewriter = ReturnAlternatives {
+        source,
+        file: &response.endpoint.source.file,
+        sites,
+        records,
+    };
+    *body = std::mem::take(body)
+        .into_iter()
+        .map(|stmt| rewriter.fold_stmt(stmt))
+        .collect::<Result<_, _>>()
+        .map_err(fail)?;
+    if !rewriter.sites.is_empty() {
+        return Err(fail("Native response alternatives disagree with source"));
+    }
+    Ok(true)
+}
+
+fn unprojected_type(
+    ty: &Ty,
+    models: &[Model],
+    ids: &BTreeMap<&Symbol, usize>,
+    records: &[hir::Record],
+) -> Result<(), &'static str> {
+    match ty {
+        Ty::Record(class) | Ty::List(ListElement::Record(class)) => {
+            let model = models
+                .iter()
+                .find(|model| ids.get(&model.symbol) == Some(class))
+                .ok_or("unresolved model response alternative")?;
+            if model
+                .fields
+                .iter()
+                .any(|field| field.exclude || field.serialization_alias.is_some())
+            {
+                return Err("model response alternative requires field projection");
+            }
+            for (_, ty) in &records[*class].fields {
+                unprojected_type(ty, models, ids, records)?;
+            }
+            Ok(())
+        }
+        Ty::Str | Ty::Int | Ty::Float | Ty::Bool => Ok(()),
+        _ => Err("Native response alternative has an unsupported layout"),
+    }
+}
+
+struct ReturnAlternatives<'a> {
+    source: &'a str,
+    file: &'a str,
+    sites: BTreeMap<(usize, usize), Option<usize>>,
+    records: &'a [hir::Record],
+}
+
+impl Fold<TextRange> for ReturnAlternatives<'_> {
+    type TargetU = TextRange;
+    type Error = &'static str;
+    type UserContext = ();
+
+    fn will_map_user(&mut self, _: &TextRange) {}
+    fn map_user(&mut self, range: TextRange, _: ()) -> Result<TextRange, Self::Error> {
+        Ok(range)
+    }
+
+    fn fold_stmt(&mut self, stmt: py::Stmt) -> Result<py::Stmt, Self::Error> {
+        let py::Stmt::Return(mut stmt) = stmt else {
+            return fold::fold_stmt(self, stmt);
+        };
+        let site = super::location_at(self.file, self.source, usize::from(stmt.start()));
+        let class = self
+            .sites
+            .remove(&(site.line, site.column))
+            .ok_or("unresolved source return alternative")?;
+        if let Some(class) = class {
+            let record = &self.records[class];
+            let lowered = ReturnObject {
+                name: &record.name,
+                fields: &record.fields,
+                discarded: &BTreeSet::new(),
+            }
+            .fold_stmt(py::Stmt::Return(stmt))?;
+            let py::Stmt::Return(lowered) = lowered else {
+                unreachable!("return object")
+            };
+            stmt = lowered;
+        }
+        let value = stmt.value.take().ok_or("missing source return value")?;
+        stmt.value = Some(Box::new(py::Expr::Call(py::ExprCall {
+            range: stmt.range,
+            func: Box::new(py::Expr::Name(py::ExprName {
+                range: stmt.range,
+                id: "<service-json>".into(),
+                ctx: py::ExprContext::Load,
+            })),
+            args: vec![*value],
+            keywords: Vec::new(),
+        })));
+        Ok(py::Stmt::Return(stmt))
+    }
 }
 
 struct ReturnObject<'a> {

@@ -621,7 +621,23 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         &mut constructors,
         &mut http,
     )?;
-    let result = if let Some(class) = super::objects::lower(
+    let variants = super::objects::lower_alternatives(
+        &mut handler.body,
+        &boundary.response,
+        text,
+        &ids,
+        &service.models,
+        &mut records,
+        &mut constructors,
+    )?;
+    let result = if variants {
+        handler.returns = Some(Box::new(py::Expr::Name(py::ExprName {
+            range: handler.range,
+            id: "bytes".into(),
+            ctx: py::ExprContext::Load,
+        })));
+        Ty::Bytes
+    } else if let Some(class) = super::objects::lower(
         &mut handler.body,
         &boundary.response,
         &ids,
@@ -636,13 +652,12 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         })));
         Ty::Record(class)
     } else {
-        let result_type = signature
-            .return_type
-            .as_ref()
-            .ok_or_else(|| fail("handoff requires an annotated return"))?;
-        let result = super::scalar(&result_type.kind)
-            .map(Ok)
-            .unwrap_or_else(|| materialize::lower_type(result_type, &ids, location))?;
+        let result = match signature.return_type.as_ref() {
+            Some(result_type) => super::scalar(&result_type.kind)
+                .map(Ok)
+                .unwrap_or_else(|| materialize::lower_type(result_type, &ids, location))?,
+            None => super::objects::inferred_type(&boundary.response, &ids)?,
+        };
         handler.returns = Some(Box::new(
             py::Expr::parse(&annotation(&result, &records), "<response type>")
                 .map_err(|error| error.to_string())?,

@@ -45,6 +45,19 @@ static int write_escaped(Output *out, const unsigned char *name, size_t length) 
                 return 0;
             }
         } else if (byte < 0x20) {
+            unsigned char short_form = 0;
+            switch (byte) {
+                case '\b': short_form = 'b'; break;
+                case '\f': short_form = 'f'; break;
+                case '\n': short_form = 'n'; break;
+                case '\r': short_form = 'r'; break;
+                case '\t': short_form = 't'; break;
+            }
+            if (short_form) {
+                unsigned char escaped[] = {'\\', short_form};
+                if (!push(out, escaped, sizeof(escaped))) return 0;
+                continue;
+            }
             char escaped[] = {'\\', 'u', '0', '0', hex[byte >> 4], hex[byte & 15]};
             if (!push(out, escaped, sizeof(escaped))) {
                 return 0;
@@ -116,14 +129,50 @@ static enum PyrJsonStatus write_float(Output *out, int64_t bits) {
         return PYR_JSON_MEMORY;
     }
     char buffer[32];
-    int length = snprintf(buffer, sizeof(buffer), "%.*g", DBL_DECIMAL_DIG, value);
+    int length = -1;
+    for (int precision = 0; precision < DBL_DECIMAL_DIG; ++precision) {
+        length = snprintf(buffer, sizeof(buffer), "%.*e", precision, value);
+        if (length < 0 || (size_t)length >= sizeof(buffer) || strtod(buffer, NULL) == value) {
+            break;
+        }
+    }
     uselocale(previous);
     freelocale(locale);
-    if (length < 0 || (size_t)length >= sizeof(buffer) || !push(out, buffer, (size_t)length)) {
+    if (length < 0 || (size_t)length >= sizeof(buffer)) {
         return PYR_JSON_OUTPUT_LIMIT;
     }
-    if (strpbrk(buffer, ".eE") == NULL && !push(out, ".0", 2)) {
+    const char *exponent = strchr(buffer, 'e');
+    if (exponent == NULL) {
         return PYR_JSON_OUTPUT_LIMIT;
+    }
+    const int power = (int)strtol(exponent + 1, NULL, 10);
+    if (power < -4 || power >= 16) {
+        return push(out, buffer, (size_t)length) ? PYR_JSON_OK : PYR_JSON_OUTPUT_LIMIT;
+    }
+    const char *significand = buffer;
+    if (*significand == '-') {
+        if (!push(out, "-", 1)) return PYR_JSON_OUTPUT_LIMIT;
+        ++significand;
+    }
+    const int point = power + 1;
+    if (point <= 0) {
+        if (!push(out, "0.", 2)) return PYR_JSON_OUTPUT_LIMIT;
+        for (int zero = point; zero < 0; ++zero) {
+            if (!push(out, "0", 1)) return PYR_JSON_OUTPUT_LIMIT;
+        }
+    }
+    int digits = 0;
+    for (const char *digit = significand; digit < exponent; ++digit) {
+        if (*digit == '.') continue;
+        if (point > 0 && digits == point && !push(out, ".", 1)) return PYR_JSON_OUTPUT_LIMIT;
+        if (!push(out, digit, 1)) return PYR_JSON_OUTPUT_LIMIT;
+        ++digits;
+    }
+    if (point >= digits) {
+        for (; digits < point; ++digits) {
+            if (!push(out, "0", 1)) return PYR_JSON_OUTPUT_LIMIT;
+        }
+        if (!push(out, ".0", 2)) return PYR_JSON_OUTPUT_LIMIT;
     }
     return PYR_JSON_OK;
 }
@@ -363,19 +412,31 @@ static enum PyrJsonStatus write_layout(Output *out, const void *record, const Py
     return push(out, "}", 1) ? PYR_JSON_OK : PYR_JSON_OUTPUT_LIMIT;
 }
 
-int pyr_native_json_write_layout(PyrBytes *out, const void *record, const PyrJsonLayoutField *fields,
-                                size_t count, PyrJsonDirectString direct) {
+static enum PyrJsonStatus write_root(Output *out, const void *input, const PyrJsonLayoutField *fields,
+                                    size_t count, PyrJsonDirectString direct, enum PyrJsonScalarKind kind) {
+    if (kind == PYR_JSON_STRING) {
+        return write_string_view(out, input) ? PYR_JSON_OK : PYR_JSON_OUTPUT_LIMIT;
+    }
+    if (kind == PYR_JSON_RECORD_LIST) {
+        const PyrJsonLayoutField list = { .children = fields, .child_count = count };
+        return write_layout_list(out, input, &list, 0, direct);
+    }
+    return write_layout(out, input, fields, count, 0, direct);
+}
+
+static int encode_root(PyrBytes *out, const void *input, const PyrJsonLayoutField *fields, size_t count,
+                       PyrJsonDirectString direct, enum PyrJsonScalarKind kind) {
     enum { OVERFLOW_ERROR = 9 };
     *out = (PyrBytes){0};
     Output size = {0};
-    enum PyrJsonStatus status = write_layout(&size, record, fields, count, 0, direct);
+    enum PyrJsonStatus status = write_root(&size, input, fields, count, direct, kind);
     if (status == PYR_JSON_OK) {
         unsigned char *data = malloc(size.length);
         if (data == NULL) {
             return MEMORY_ERROR;
         }
         Output encoded = {data, 0, size.length};
-        status = write_layout(&encoded, record, fields, count, 0, direct);
+        status = write_root(&encoded, input, fields, count, direct, kind);
         if (status == PYR_JSON_OK) {
             *out = (PyrBytes){data, encoded.length, data};
             return 0;
@@ -383,4 +444,21 @@ int pyr_native_json_write_layout(PyrBytes *out, const void *record, const PyrJso
         free(data);
     }
     return status == PYR_JSON_MEMORY ? MEMORY_ERROR : status == PYR_JSON_OUTPUT_LIMIT ? OVERFLOW_ERROR : VALUE_ERROR;
+}
+
+int pyr_native_json_write_layout(PyrBytes *out, const void *record, const PyrJsonLayoutField *fields,
+                                size_t count, PyrJsonDirectString direct) {
+    return encode_root(out, record, fields, count, direct, PYR_JSON_RECORD);
+}
+
+int pyr_native_json_write_record_list(PyrBytes *out, const void *list, const PyrJsonLayoutField *fields,
+                                     size_t count, PyrJsonDirectString direct) {
+    return encode_root(out, list, fields, count, direct, PYR_JSON_RECORD_LIST);
+}
+
+int pyr_native_json_write_string(PyrBytes *out, const unsigned char *data, uint64_t length,
+                                 uint64_t kind, uint64_t auxiliary, PyrJsonDirectString direct) {
+    PyrKeyView field;
+    direct(&field, data, length, kind, auxiliary);
+    return encode_root(out, &field, NULL, 0, direct, PYR_JSON_STRING);
 }

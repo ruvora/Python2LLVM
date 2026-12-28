@@ -333,6 +333,7 @@ def exercise(compiler, root):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--compiler", type=Path, required=True)
+    parser.add_argument("--external", type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temporary:
         exercise(args.compiler.resolve(), Path(temporary))
@@ -342,6 +343,8 @@ def main():
         exercise_state(args.compiler.resolve(), Path(temporary))
     compare_catalog_routes(args.compiler.resolve())
     compare_inventory_lookup(args.compiler.resolve())
+    if args.external is not None:
+        compare_external(args.compiler.resolve(), args.external.resolve())
 
 
 def compare_catalog_routes(compiler):
@@ -452,6 +455,50 @@ def compare_inventory_lookup(compiler):
             if name == package.__name__ or name.startswith(package.__name__ + "."):
                 del sys.modules[name]
     print("Unmodified A7-B lookup and reservation: 6/6 response bytes matched")
+
+
+def compare_external(compiler, root):
+    analyzer, graph = service_analyzer(root, "main", "app")
+    plan = compiler_input(graph, analyzer, concurrency="sequential")
+    saved = sys.modules.pop("models", None)
+    sys.path.insert(0, str(root))
+    try:
+        app = load_reference(root / "main.py", "_native_external_reference").app
+        cases = (
+            ("GET", (("/", b""),)),
+            ("GET", (("/products/", b""),)),
+            ("GET", (("/products/1", b""), ("/products/999", b""))),
+            ("POST", (
+                ("/products/", b'{"id":9,"name":"Notebook","description":"Lined","price":3.25,"quantity":12}'),
+                ("/products/", br'{"id":10,"name":"Quote","description":"Line\u000afeed","price":1e-7,"quantity":0}'),
+            )),
+        )
+        for method, paths in cases:
+            matches = [graph.match(method, target) for target, _ in paths]
+            requests = [
+                {
+                    "path": match.parameters, "query": [],
+                    "headers": [(list(key), list(value)) for key, value in JSON_HEADERS],
+                    "body": list(body),
+                }
+                for match, (_, body) in zip(matches, paths, strict=True)
+            ]
+            result = subprocess.run(
+                [str(compiler), "service-probe", str(graph.routes.index(matches[0].route))],
+                input=json.dumps(plan) + "\n" + json.dumps(requests),
+                capture_output=True, encoding="utf-8", check=False,
+            )
+            assert result.returncode == 0, (method, paths, result.stderr)
+            for (target, body), proof in zip(paths, json.loads(result.stdout), strict=True):
+                status, _, wire = asyncio.run(asgi_response(app, method, target, body, JSON_HEADERS))
+                actual = proof["response"]["status"], bytes(proof["response"]["body"])
+                assert proof["calls"] == 1 and actual == (status, wire), (method, target, actual, status, wire)
+    finally:
+        sys.path.pop(0)
+        sys.modules.pop("models", None)
+        if saved is not None:
+            sys.modules["models"] = saved
+    print("Pinned unmodified A8-B: greeting, product list, return alternatives and creation bytes matched 6/6")
 
 
 if __name__ == "__main__":

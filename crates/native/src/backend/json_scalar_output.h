@@ -24,5 +24,9 @@ typedef void (*PyrJsonDirectString)(PyrKeyView *, const unsigned char *, uint64_
 
 int pyr_native_json_write_layout(PyrBytes *out, const void *record, const PyrJsonLayoutField *fields,
                                 size_t count, PyrJsonDirectString direct);
+int pyr_native_json_write_record_list(PyrBytes *out, const void *list, const PyrJsonLayoutField *fields,
+                                     size_t count, PyrJsonDirectString direct);
+int pyr_native_json_write_string(PyrBytes *out, const unsigned char *data, uint64_t length,
+                                 uint64_t kind, uint64_t auxiliary, PyrJsonDirectString direct);
 
 #endif

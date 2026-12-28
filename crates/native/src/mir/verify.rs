@@ -428,9 +428,16 @@ fn try_type(
             arguments(function, &[*bytes, *range, *cursor], &[Ty::Bytes, Ty::Int, Ty::Int])?;
             (Ty::Tuple(vec![Ty::Int, Ty::Int]), vec![*bytes, *range, *cursor])
         }
-        Fallible::JsonScalarRecordEncode(value, class) => {
-            arguments(function, &[*value], &[Ty::Record(*class)])?;
-            require(hir::json_output_shape(records, *class).is_some(), "invalid native JSON output schema")?;
+        Fallible::JsonEncode(value, output) => {
+            let expected = match *output {
+                hir::JsonOutput::Record(class) | hir::JsonOutput::RecordList(class) => {
+                    require(hir::json_output_shape(records, class).is_some(), "invalid native JSON output schema")?;
+                    if matches!(output, hir::JsonOutput::Record(_)) { Ty::Record(class) }
+                    else { Ty::List(ListElement::Record(class)) }
+                }
+                hir::JsonOutput::String => Ty::Str,
+            };
+            arguments(function, &[*value], &[expected])?;
             (Ty::Bytes, vec![*value])
         }
         Fallible::JsonMaterializeString(bytes, range, nullable) => {

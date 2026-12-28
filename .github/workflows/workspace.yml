@@ -15,6 +15,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check out the pinned A8-B fixture
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          repository: Vishnu02071999/fastapi-pydantic-demo
+          ref: 1dfcb3f7d00ec82366a73eb02bb7bc5e00a9049e
+          path: .ci-fixtures/a8b
+          persist-credentials: false
       - name: Build pinned Linux LLVM and CPython environment
         run: |
           docker build -t python2llvm-service-toolchain:ci \
@@ -28,8 +36,10 @@ jobs:
               python -m pip --disable-pip-version-check --no-cache-dir install --require-hashes -q \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
               cargo build --locked --features service-proof --manifest-path crates/native/Cargo.toml
+              set --
+              if test -d .ci-fixtures/a8b; then set -- --external .ci-fixtures/a8b; fi
               python -B benchmarks/fixtures/fastapi/check_service_handoff.py \
-                --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native"
+                --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" "$@"
             '
 
   cargo-metadata:

@@ -1,6 +1,6 @@
 //! The only application emitter. The parser and MIR have no LLVM dependency.
 #![allow(unsafe_op_in_unsafe_fn)]
-use crate::hir::{Binary, BridgeMode, Constant, Fault, FieldInit, IoKind, Unary};
+use crate::hir::{Binary, BridgeMode, Constant, Fault, FieldInit, IoKind, JsonOutput, Unary};
 use crate::mir::memory::{OwnerSlot, ReturnAbi};
 use crate::mir::list_layout::{FunctionLayouts, RefListLayout};
 use crate::mir::{
@@ -1243,7 +1243,7 @@ impl FunctionEmitter<'_> {
         llvm.at(self.blocks[0]);
         if order.iter().any(|site| matches!(self.function.blocks[site.0].end,
             Some(Term::Try { operation: Fallible::BytesConcat(..) | Fallible::BytesFromArray(..)
-                | Fallible::JsonScalarRecordEncode(..)
+                | Fallible::JsonEncode(..)
                 | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive, _), .. })))
         {
             self.bytes_out = LLVMBuildAlloca(llvm.builder, llvm.value_type(&Ty::Bytes), c"bytes.out".as_ptr());
@@ -1264,7 +1264,7 @@ impl FunctionEmitter<'_> {
                     .expect("verified JSON scratch shape");
                 Some(shape.leaf_types().len())
             }
-            Some(Term::Try { operation: Fallible::JsonScalarRecordEncode(_, class), .. }) => {
+            Some(Term::Try { operation: Fallible::JsonEncode(_, JsonOutput::Record(class)), .. }) => {
                 let shape = crate::hir::json_output_shape(self.plan.records(), class)
                     .expect("verified JSON output scratch shape");
                 (!shape.requires_layout()).then(|| shape.leaf_types().len())
@@ -1273,7 +1273,7 @@ impl FunctionEmitter<'_> {
         }).max()
         {
             if order.iter().any(|site| match self.function.blocks[site.0].end {
-                Some(Term::Try { operation: Fallible::JsonScalarRecordEncode(_, class), .. }) =>
+                Some(Term::Try { operation: Fallible::JsonEncode(_, JsonOutput::Record(class)), .. }) =>
                     crate::hir::json_output_shape(self.plan.records(), class)
                         .is_some_and(|shape| !shape.requires_layout() && shape.contains_string()),
                 _ => false,
@@ -1604,7 +1604,7 @@ impl FunctionEmitter<'_> {
                         | Fallible::StringConcat(..)
                         | Fallible::BytesConcat(..)
                         | Fallible::BytesFromArray(..)
-                        | Fallible::JsonScalarRecordEncode(..)
+                        | Fallible::JsonEncode(..)
                         | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive, _)
                         | Fallible::JsonMaterializeString(..)
                         | Fallible::StringFieldRead(..)
@@ -2050,8 +2050,11 @@ impl FunctionEmitter<'_> {
                 self.checked_json_record_args(value(*input), *class, window.map(value)),
             Fallible::JsonArrayNext(input, range, cursor) =>
                 self.checked_json_array_next(value(*input), value(*range), value(*cursor)),
-            Fallible::JsonScalarRecordEncode(input, class) =>
-                self.checked_json_record_encode(value(*input), *class),
+            Fallible::JsonEncode(input, output) => match *output {
+                JsonOutput::Record(class) => self.checked_json_record_encode(value(*input), class),
+                JsonOutput::RecordList(class) => self.checked_json_list_encode(value(*input), class),
+                JsonOutput::String => self.checked_json_string_encode(value(*input)),
+            },
             Fallible::JsonMaterializeString(input, range, nullable) =>
                 self.checked_json_string(value(*input), value(*range), *nullable),
             Fallible::OptionalValue(..) | Fallible::OptionalClone(..) | Fallible::OptionalGet(..)
@@ -2623,6 +2626,7 @@ fn emit_unit(
         }
         let string_support = llvm.reference_lists || [
             c"pyr_native_string_concat",
+            c"pyr_native_string_direct_view",
             c"pyr_native_string_copy",
             c"pyr_native_string_copy_window",
             c"pyr_native_string_compare",
@@ -2705,7 +2709,8 @@ fn emit_unit(
                     Some(Term::Try { operation: Fallible::Raise(Fault::CallBinding), .. }))
             })
         });
-        let json_scalar_output_support = [c"pyr_native_json_write_record", c"pyr_native_json_write_layout"]
+        let json_scalar_output_support = [c"pyr_native_json_write_record", c"pyr_native_json_write_layout",
+            c"pyr_native_json_write_record_list", c"pyr_native_json_write_string"]
             .iter().any(|name| !LLVMGetNamedFunction(llvm.module, name.as_ptr()).is_null());
         let mut explicit_faults: Vec<_> = functions.iter().enumerate().filter(|(id, _)| plan.is_live(*id))
             .flat_map(|(_, function)| reachable(function).into_iter().filter_map(|block| {
