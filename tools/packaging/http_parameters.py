@@ -207,19 +207,27 @@ def integer(raw, loc, strict, issues):
         return fail(issues, loc, "int_type", raw)
     else:
         token = raw.strip(NUMERIC_SPACE)
+        negative = token.startswith("-")
         digits = token[1:] if token.startswith(("+", "-")) else token
         integer_part, dot, fraction = digits.partition(".")
         if not integer_part or integer_part.endswith("_") or (dot and (not fraction or fraction.strip("0"))):
             return fail(issues, loc, "int_parsing", raw)
         if integer_part.startswith("0"):
             integer_part = integer_part.lstrip("0_") or "0"
+            # The pinned parser can still accept a minus following the
+            # stripped positive zero prefix, but rejects another zero prefix.
+            if not negative and integer_part.startswith("-"):
+                negative = True
+                integer_part = integer_part[1:].removeprefix("_")
+                if integer_part.startswith("0") and integer_part != "0":
+                    return fail(issues, loc, "int_parsing", raw)
         if INT_DIGITS.fullmatch(integer_part) is None:
             return fail(issues, loc, "int_parsing", raw)
         significant = integer_part.replace("_", "")
         if len(significant) > 19:
             raise UnsupportedParameterValue(loc, "i64")
         magnitude = int(significant or "0")
-        result = -magnitude if token.startswith("-") else magnitude
+        result = -magnitude if negative else magnitude
     if not I64_MIN <= result <= I64_MAX:
         raise UnsupportedParameterValue(loc, "i64")
     return result
@@ -235,7 +243,9 @@ def floating(raw, loc, strict, allow_inf_nan, issues):
         return fail(issues, loc, "float_type", raw)
     else:
         token = raw.strip(NUMERIC_SPACE)
-        if not token.isascii() or token.startswith("_") or token.endswith("_") or "__" in token:
+        # The pinned underscore fallback parses the original, untrimmed spelling.
+        if (not token.isascii() or token.startswith("_") or token.endswith("_") or "__" in token
+                or ("_" in token and token != raw)):
             return fail(issues, loc, "float_parsing", raw)
         try:
             result = float(token.replace("_", ""))

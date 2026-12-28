@@ -313,8 +313,54 @@ surrogates are distinct from response schema rejection.
 Pull request CI compares exact ASGI status, headers and bytes for the three
 original apps and source variations, including default 500 responses and
 empty 204 bodies. The Python evaluator is a development reference.
-Allocation failure, transfer and cleanup are addressed in a2-6 and Native
-code generation and transport publication in a4 and a5.
+Ownership obligations for these plans are defined below. Native code
+generation and transport publication are verified in a4 and a5.
+
+## a2-6 ownership and failure edges
+
+`inspect --emit=ownership` exposes the checked development interface for a3
+and a4. A boundary contains the existing HTTP, body and response plans, the
+endpoint symbol, typed argument slots, dependency occurrences and return
+edges. This is compiler data for inspection and lowering.
+
+| Boundary | Obligation in the plan |
+| --- | --- |
+| Request input | The request and app state have externally owned scopes. Guest views can borrow the request spans and assembled body. The body assembler owns only successful read chunks. A failed read creates no new owner. |
+| Nested construction | The shared construction flow covers argument slots, model fields and list elements. An initialized-field set or list prefix belongs to its parent. A child moves to the parent on commit success. On commit failure drop the uncommitted child, then the initialized part of its parent. A failed recursive child unwinds its own initialized portion before reporting failure to the parent. Optional null and inline scalars add no child owner. |
+| Return edges | Lowering selects inline value, independent owner, borrow or an owned composite that contains borrowed fields. Borrows can depend on the bound arguments, the request view or the app-state lease. End each borrow and drop each dependent composite before releasing its roots. |
+| Projection | Finish validation before preparing success. A projection may hold its own temporary values and borrow the endpoint result. Free it before releasing that result. The prepared output bytes have independent ownership. A 204 has an empty publication path without a body owner. |
+| Errors | Request syntax and binding errors use their structured diagnostics. The body decoder distinguishes a parse failure from a JSON syntax issue. Response validation or output construction failure releases the success path's resources before starting a separate error encoder. If that encoder fails, unwind its resources and abort. |
+| HTTP host ABI v1 | On `publish_head(OK)` the head is published, with header spans borrowed only for the call. `write_body(OK)` transfers the owned byte slot and clears the guest's obligation. `WAIT` retries with the same owner. A write error or cancellation releases the guest owner. After the transfer, finish failure or cancellation has no guest body to release. After head publication the plan has no route back to an error encoder. `finish_body(OK)` accepts end of body. |
+
+Dependency markers carry declaration symbols and cache options for a3. The
+binding operation summarizes argument preparation and successful acquisition.
+a3 must expand it in the original dependency order, including the dependent
+failure paths, cache ownership and state lifetimes. A diagnostic can own
+scratch storage or borrow from still-live inputs. It cannot borrow an
+argument that was unwound during partial initialization.
+
+The ownership verifier checks every reachable edge. A use needs a live slot.
+An owner with a live dependent borrow cannot be released or moved. Joins and
+retries must agree on live obligations and publication phase. Terminal
+edges discharge their local owners and end their views. Invalid plan tests
+exercise double release, missing cleanup, use after transfer, dead borrow
+roots, wrong host outcomes and attempts to encode a replacement after
+publication.
+
+Return ownership modes describe the allowed contracts for an edge. a4 must
+resolve the actual mode and roots from the verified endpoint, including the
+effects of state mutation and suspension. Unknown source slots under an
+explicit response schema are recorded as structural paths. A null path
+component identifies an element of a list. A schema-less unknown shape or an
+unsupported declaration is diagnosed at its source. An unresolved slot
+cannot enter Native lowering until a4 proves its type and ownership.
+Out-of-domain runtime values stay distinct from ordinary validation errors.
+
+Neither the boundary data nor its verifier allocates Native resources.
+Lowering must map these effects to the existing VerifiedMir ownership
+checks, V175 owned bytes and the HTTP host ABI. Actual failure injection,
+sanitizers, and Native resource cleanup remain a4 evidence. Socket delivery
+and transport completion remain distinct from application body acceptance.
 
 ## Supported contract for implementation
 

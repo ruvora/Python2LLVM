@@ -237,6 +237,9 @@ def compare_reference(root):
         ("/strict", b"1.0", JSON),
         ("/strict", b"9223372036854775807", JSON),
         ("/finite", b'"NaN"', JSON),
+        ("/finite", b'" 1_0 "', JSON),
+        ("/finite", b'"1_0"', JSON),
+        ("/ship/1", b'{"piece":{"code":"ok","units":"0-_1"},"label":null}', JSON),
     ]
     for target, body, headers in cases:
         bound = bind(graph, target, body, headers)

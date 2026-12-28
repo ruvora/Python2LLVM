@@ -127,10 +127,13 @@ class HttpParameterTests(unittest.TestCase):
         ):
             self.assertEqual(binding_result(graph, target).values, {"value": expected})
         self.assertEqual(binding_result(graph, "/integer/%2531").issues[0].input, "%31")
+        self.assertEqual(binding_result(graph, "/integer/0-_1").values, {"value": -1})
+        self.assertEqual(binding_result(graph, "/integer/0-01").issues[0].code, "int_parsing")
         self.assertEqual(binding_result(graph, "/text/3").issues[0].code, "string_type")
         self.assertEqual(binding_result(graph, "/alias/str").issues[0].loc, ("path", "other"))
         negative_zero = binding_result(graph, "/float?value=-0.0").values["value"]
         self.assertEqual(json.dumps(negative_zero), "-0.0")
+        self.assertEqual(binding_result(graph, "/float?value=+1_0+").issues[0].code, "float_parsing")
         for target in ("/integer/9223372036854775808", "/integer/-9223372036854775809", "/float?value=1e999"):
             with self.subTest(target=target), self.assertRaises(UnsupportedParameterValue):
                 binding_result(graph, target)
@@ -195,10 +198,13 @@ def compare_reference(root):
         ("/integer/%D9%A1", ()),
         ("/integer/1.0_0", ()),
         ("/integer/-0__1.0", ()),
+        ("/integer/0-_1", ()),
+        ("/integer/0-01", ()),
         ("/integer/%C2%A011%C2%A0", ()),
         ("/float?value=-0.0", ()),
         ("/float?value=1__0", ()),
         ("/float?value=1._0", ()),
+        ("/float?value=+1_0+", ()),
         ("/float?value=", ()),
         ("/text/3", ()),
         ("/alias/str", ()),
