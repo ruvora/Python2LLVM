@@ -121,27 +121,27 @@ enum Scalar {
     String,
 }
 
-enum Shape<'a> {
+enum Shape {
     Scalar(Scalar),
-    Optional(Box<Type<'a>>),
-    List(Box<Type<'a>>),
+    Optional(Box<Type>),
+    List(Box<Type>),
     Record(usize),
 }
 
-struct Type<'a> {
-    shape: Shape<'a>,
-    constraints: &'a [Constraint],
+struct Type {
+    shape: Shape,
+    constraints: Vec<Constraint>,
 }
 
-struct Field<'a> {
-    key: &'a str,
-    ty: Type<'a>,
+struct Field {
+    key: String,
+    ty: Type,
     default: Option<ArgumentValue>,
 }
 
-struct Record<'a> {
-    symbol: &'a Symbol,
-    fields: Vec<Field<'a>>,
+struct Record {
+    symbol: Symbol,
+    fields: Vec<Field>,
     forbid_extra: bool,
 }
 
@@ -160,31 +160,31 @@ impl Default for Options {
     }
 }
 
-struct Parameter<'a> {
+struct Parameter {
     slot: usize,
-    field: Field<'a>,
+    field: Field,
     options: Options,
 }
 
-struct HttpBinding<'a> {
+struct HttpBinding {
     source: HttpSource,
     repeated: bool,
-    parameter: Parameter<'a>,
+    parameter: Parameter,
 }
 
-pub struct BindingProgram<'a> {
-    slots: Vec<&'a str>,
-    http: Vec<HttpBinding<'a>>,
-    body: Vec<Parameter<'a>>,
+pub struct BindingProgram {
+    slots: Vec<String>,
+    http: Vec<HttpBinding>,
+    body: Vec<Parameter>,
     embedded: bool,
-    records: Vec<Record<'a>>,
+    records: Vec<Record>,
 }
 
-fn lower_type<'a>(
-    ty: &'a TypeRef,
+fn lower_type(
+    ty: &TypeRef,
     models: &BTreeMap<&Symbol, usize>,
     site: &Location,
-) -> Result<Type<'a>, String> {
+) -> Result<Type, String> {
     let shape = match (ty.kind.as_str(), ty.arguments.as_slice()) {
         ("bool", []) => Shape::Scalar(Scalar::Bool),
         ("i64", []) => Shape::Scalar(Scalar::Int),
@@ -232,11 +232,11 @@ fn lower_type<'a>(
     }
     Ok(Type {
         shape,
-        constraints: &ty.constraints,
+        constraints: ty.constraints.clone(),
     })
 }
 
-fn literal(ty: &Type<'_>, raw: &Value) -> Option<ArgumentValue> {
+fn literal(ty: &Type, raw: &Value) -> Option<ArgumentValue> {
     match &ty.shape {
         Shape::Optional(_) if raw.is_null() => Some(ArgumentValue::Null),
         Shape::Optional(inner) => literal(inner, raw),
@@ -257,13 +257,13 @@ fn literal(ty: &Type<'_>, raw: &Value) -> Option<ArgumentValue> {
     }
 }
 
-fn lower_field<'a>(
-    key: &'a str,
-    ty: &'a TypeRef,
+fn lower_field(
+    key: &str,
+    ty: &TypeRef,
     default: Option<&DefaultValue>,
     models: &BTreeMap<&Symbol, usize>,
     site: &Location,
-) -> Result<Field<'a>, String> {
+) -> Result<Field, String> {
     let ty = lower_type(ty, models, site)?;
     let default = default
         .map(|default| {
@@ -275,13 +275,14 @@ fn lower_field<'a>(
             })
         })
         .transpose()?;
-    Ok(Field { key, ty, default })
+    Ok(Field {
+        key: key.into(),
+        ty,
+        default,
+    })
 }
 
-fn lower_model<'a>(
-    model: &'a Model,
-    models: &BTreeMap<&Symbol, usize>,
-) -> Result<Record<'a>, String> {
+fn lower_model(model: &Model, models: &BTreeMap<&Symbol, usize>) -> Result<Record, String> {
     let forbid_extra = match model.extra.as_str() {
         "ignore" => false,
         "forbid" => true,
@@ -309,14 +310,14 @@ fn lower_model<'a>(
         )?);
     }
     Ok(Record {
-        symbol: &model.symbol,
+        symbol: model.symbol.clone(),
         fields,
         forbid_extra,
     })
 }
 
-impl<'a> BindingProgram<'a> {
-    pub fn lower(boundary: &'a Boundary) -> Result<Self, String> {
+impl BindingProgram {
+    pub fn lower(boundary: &Boundary) -> Result<Self, String> {
         let models: BTreeMap<_, _> = boundary
             .body
             .models
@@ -352,7 +353,7 @@ impl<'a> BindingProgram<'a> {
                         argument.declared_at
                     ));
                 }
-                slots.push(argument.name.as_str());
+                slots.push(argument.name.clone());
             }
         }
         let fail = |site: &Location| format!("{site}: inconsistent request binding slot");
@@ -495,7 +496,7 @@ impl<'a> BindingProgram<'a> {
             let raw = http_values.select(
                 &request,
                 binding.source,
-                parameter.field.key,
+                &parameter.field.key,
                 binding.repeated,
             );
             arguments[parameter.slot] = state.field(
@@ -504,16 +505,16 @@ impl<'a> BindingProgram<'a> {
                 parameter.options,
                 false,
                 Value::Null,
-                vec![name(source), name(parameter.field.key)],
+                vec![name(source), name(&parameter.field.key)],
             )?;
         }
         for parameter in &self.body {
             let mut loc = vec![name("body")];
             if self.embedded {
-                loc.push(name(parameter.field.key));
+                loc.push(name(&parameter.field.key));
             }
             let raw = match (&body, self.embedded) {
-                (Body::Json(value), true) if value.is_object() => value.get(parameter.field.key),
+                (Body::Json(value), true) if value.is_object() => value.get(&parameter.field.key),
                 (Body::Json(_), true) => {
                     state.issue(&loc, "missing", &Value::Null, None);
                     continue;
@@ -537,9 +538,8 @@ impl<'a> BindingProgram<'a> {
         let slots = self
             .slots
             .iter()
-            .copied()
             .zip(arguments)
-            .map(|(name, value)| value.map(|value| (name.into(), value)))
+            .map(|(name, value)| value.map(|value| (name.clone(), value)))
             .collect::<Option<_>>()
             .ok_or_else(|| Rejection::unsupported("incomplete Native arguments"))?;
         Ok(BoundArguments { slots })

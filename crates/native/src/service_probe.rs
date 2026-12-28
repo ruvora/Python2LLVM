@@ -4,7 +4,7 @@ use pyrustc_native::SemanticType as Ty;
 use pyrustc_native::backend::{self, service_entry};
 use pyrustc_native::hir::service::Service;
 use pyrustc_native::mir::service::{
-    binding::Request,
+    binding::{Request, RequestView, ResponseBytes},
     handoff::{self, NativeEntryPoint, OutputSlot},
 };
 use serde::Deserialize;
@@ -150,7 +150,7 @@ impl Drop for Library {
     }
 }
 
-fn native_module(entry: &handoff::NativeEntry<'_>, work: &Path) -> Result<Library, String> {
+fn native_module(entry: &handoff::NativeEntry, work: &Path) -> Result<Library, String> {
     let object = work.join("service.o");
     let stats = service_entry::emit_object(entry, &object, &work.join("service.s"), true)?;
     link_module(work, &[object], &[stats])
@@ -271,6 +271,143 @@ struct RoutedRequest {
     request: Request,
 }
 
+struct LinkedRoutes {
+    app: State,
+    module: State,
+    library: Library,
+    _work: Scratch,
+    entries: BTreeMap<usize, handoff::NativeEntry>,
+    symbols: BTreeMap<usize, service_entry::RouteSymbols>,
+    gate: handoff::SequentialGate,
+}
+
+// The TCP probe places the whole instance behind one mutex. Native calls,
+// allocation counters and destruction are exclusive to that instance,
+// including when the transport moves its handler between threads.
+#[cfg(feature = "service-tcp-proof")]
+unsafe impl Send for LinkedRoutes {}
+
+#[cfg(feature = "service-tcp-proof")]
+#[path = "service_tcp_probe.rs"]
+mod tcp;
+#[cfg(feature = "service-tcp-proof")]
+pub(super) fn run_tcp(args: impl Iterator<Item = OsString>) -> Result<(), String> {
+    tcp::run_tcp_impl(args)
+}
+
+impl LinkedRoutes {
+    fn new(service: &Service, routes: impl IntoIterator<Item = usize>) -> Result<Self, String> {
+        let mut entries = BTreeMap::new();
+        for route in routes {
+            if let std::collections::btree_map::Entry::Vacant(slot) = entries.entry(route) {
+                slot.insert(handoff::lower(service, route)?);
+            }
+        }
+        let mut sharing = entries
+            .iter()
+            .filter(|(_, entry)| entry.state_scopes() != (false, false));
+        let stateful = sharing.clone().next();
+        if let Some((_, state)) = stateful
+            && sharing.any(|(_, entry)| !state.shares_state_layout(entry))
+        {
+            return Err("generated routes disagree on their shared state ABI".into());
+        }
+        let work = Scratch::new()?;
+        let mut objects = Vec::new();
+        let mut units = Vec::new();
+        let mut symbols = BTreeMap::new();
+        for (&index, entry) in &entries {
+            let names = service_entry::RouteSymbols::new(Some(index));
+            let object = work.0.join(format!("route-{index}.o"));
+            units.push(service_entry::emit_route(
+                entry,
+                &names,
+                &object,
+                &work.0.join(format!("route-{index}.s")),
+                true,
+                true,
+            )?);
+            objects.push(object);
+            symbols.insert(index, names);
+        }
+        let library = link_module(&work.0, &objects, &units)?;
+        let state_names = stateful.map(|(index, entry)| (&symbols[index], entry.state_scopes()));
+        let module_names = state_names
+            .filter(|(_, (module, _))| *module)
+            .map(|(names, _)| (names.module_new.as_c_str(), names.module_drop.as_c_str()));
+        let app_names = state_names.filter(|(_, (_, app))| *app).map(|(names, _)| {
+            (
+                names.application_new.as_c_str(),
+                names.application_drop.as_c_str(),
+            )
+        });
+        let (module, _) = State::new(&library, module_names, std::ptr::null_mut(), None)?;
+        let (app, _) = State::new(&library, app_names, module.0, None)?;
+        Ok(Self {
+            app,
+            module,
+            library,
+            _work: work,
+            entries,
+            symbols,
+            gate: handoff::SequentialGate::default(),
+        })
+    }
+
+    fn invoke(
+        &mut self,
+        route: usize,
+        request: RequestView<'_>,
+    ) -> Result<(u64, Option<ResponseBytes>), String> {
+        let names = &self.symbols[&route];
+        let entry = &self.entries[&route];
+        let call: NativeEntryPoint =
+            unsafe { std::mem::transmute(self.library.symbol(&names.entry)?) };
+        let (has_module, has_app) = entry.state_scopes();
+        let module = if has_module {
+            self.module.0
+        } else {
+            std::ptr::null_mut()
+        };
+        let app = if has_app {
+            self.app.0
+        } else {
+            std::ptr::null_mut()
+        };
+        let outcome =
+            unsafe { entry.invoke_with_state(call, request, module, app, Some(&self.gate)) };
+        match outcome {
+            Ok((status, mut output)) => {
+                let response = entry.project_response(status, &output, unsafe { output.body() });
+                if *entry.result() == Ty::Bytes {
+                    let release: unsafe extern "C" fn(*mut OutputSlot) =
+                        unsafe { std::mem::transmute(self.library.symbol(&names.drop_body)?) };
+                    unsafe { release(&mut output) };
+                }
+                Ok((output.entered, Some(response?)))
+            }
+            Err(error) => Ok((0, error.response()?)),
+        }
+    }
+
+    fn shutdown(self) -> Result<(), String> {
+        let Self {
+            app,
+            module,
+            library,
+            ..
+        } = self;
+        let live: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_live")?) };
+        let faults: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_faults")?) };
+        drop(app);
+        drop(module);
+        if unsafe { live() != 0 || faults() != 0 } {
+            return Err("multi-route service shutdown left an invalid Native owner".into());
+        }
+        Ok(())
+    }
+}
+
 pub(super) fn run_routes(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
     if args.next().is_some() {
         return Err("usage: pyrustc-native service-multi-probe".into());
@@ -281,88 +418,15 @@ pub(super) fn run_routes(mut args: impl Iterator<Item = OsString>) -> Result<(),
     let requests =
         Vec::<RoutedRequest>::deserialize(&mut input).map_err(|error| error.to_string())?;
     input.end().map_err(|error| error.to_string())?;
-    let mut entries = BTreeMap::new();
-    for request in &requests {
-        if let std::collections::btree_map::Entry::Vacant(slot) = entries.entry(request.route) {
-            slot.insert(handoff::lower(&service, request.route)?);
-        }
-    }
-    let mut sharing = entries
+    let mut linked = LinkedRoutes::new(&service, requests.iter().map(|request| request.route))?;
+    let reports = requests
         .iter()
-        .filter(|(_, entry)| entry.state_scopes() != (false, false));
-    let stateful = sharing.clone().next();
-    if let Some((_, state)) = stateful
-        && sharing.any(|(_, entry)| !state.shares_state_layout(entry))
-    {
-        return Err("generated routes disagree on their shared state ABI".into());
-    }
-    let work = Scratch::new()?;
-    let mut objects = Vec::new();
-    let mut units = Vec::new();
-    let mut symbols = BTreeMap::new();
-    for (&index, entry) in &entries {
-        let names = service_entry::RouteSymbols::new(Some(index));
-        let object = work.0.join(format!("route-{index}.o"));
-        units.push(service_entry::emit_route(
-            entry,
-            &names,
-            &object,
-            &work.0.join(format!("route-{index}.s")),
-            true,
-            true,
-        )?);
-        objects.push(object);
-        symbols.insert(index, names);
-    }
-    let library = link_module(&work.0, &objects, &units)?;
-    let state_names = stateful.map(|(index, entry)| (&symbols[index], entry.state_scopes()));
-    let module_names = state_names
-        .filter(|(_, (module, _))| *module)
-        .map(|(names, _)| (names.module_new.as_c_str(), names.module_drop.as_c_str()));
-    let app_names = state_names.filter(|(_, (_, app))| *app).map(|(names, _)| {
-        (
-            names.application_new.as_c_str(),
-            names.application_drop.as_c_str(),
-        )
-    });
-    let (module, _) = State::new(&library, module_names, std::ptr::null_mut(), None)?;
-    let (app, _) = State::new(&library, app_names, module.0, None)?;
-    let live: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_live")?) };
-    let faults: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_faults")?) };
-    let gate = handoff::SequentialGate::default();
-    let mut reports = Vec::with_capacity(requests.len());
-    for routed in requests {
-        let names = &symbols[&routed.route];
-        let entry = &entries[&routed.route];
-        let call: NativeEntryPoint = unsafe { std::mem::transmute(library.symbol(&names.entry)?) };
-        let (has_module, has_app) = entry.state_scopes();
-        let module = if has_module {
-            module.0
-        } else {
-            std::ptr::null_mut()
-        };
-        let app = if has_app { app.0 } else { std::ptr::null_mut() };
-        let outcome = unsafe {
-            entry.invoke_with_state(call, routed.request.view(), module, app, Some(&gate))
-        };
-        match outcome {
-            Ok((status, mut output)) => {
-                let response = entry.project_response(status, &output, unsafe { output.body() });
-                if *entry.result() == Ty::Bytes {
-                    let release: unsafe extern "C" fn(*mut OutputSlot) =
-                        unsafe { std::mem::transmute(library.symbol(&names.drop_body)?) };
-                    unsafe { release(&mut output) };
-                }
-                reports.push(json!({"calls": output.entered, "response": response?}));
-            }
-            Err(error) => reports.push(json!({"calls": 0, "response": error.response()?})),
-        }
-    }
-    drop(app);
-    drop(module);
-    if unsafe { live() != 0 || faults() != 0 } {
-        return Err("multi-route service shutdown left an invalid Native owner".into());
-    }
+        .map(|request| {
+            let (calls, response) = linked.invoke(request.route, request.request.view())?;
+            Ok(json!({"calls": calls, "response": response}))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    linked.shutdown()?;
     serde_json::to_writer(std::io::stdout().lock(), &reports).map_err(|error| error.to_string())
 }
 

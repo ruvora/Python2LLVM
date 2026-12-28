@@ -62,6 +62,13 @@ pub(super) fn lower(
                 response.endpoint.source
             ));
         }
+        if let Some(schema) = &response.schema
+            && (super::scalar(&schema.kind).as_ref() != Some(&ty) || !schema.constraints.is_empty())
+        {
+            return Err(fail(
+                "Native scalar return requires an equivalent response schema",
+            ));
+        }
         body.push(Statement::Return(value));
         return Ok(ty);
     };

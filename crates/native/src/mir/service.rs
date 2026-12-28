@@ -50,7 +50,7 @@ pub struct RouteMir<'a> {
     request: ControlFlow<'a>,
     construction: ControlFlow<'a>,
     #[serde(skip)]
-    binding: binding::BindingProgram<'a>,
+    binding: binding::BindingProgram,
 }
 
 #[derive(Serialize)]

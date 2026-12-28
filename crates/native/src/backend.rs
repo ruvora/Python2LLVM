@@ -2404,7 +2404,7 @@ fn emit_unit(
     optimized: bool,
     object: &Path,
     assembly: &Path,
-    service: Option<service_entry::Export<'_, '_>>,
+    service: Option<service_entry::Export<'_>>,
 ) -> Result<Emitted, String> {
     // LLVM handles never leave this function and all application operands have
     // been checked by the MIR verifier before this unsafe interface is entered.

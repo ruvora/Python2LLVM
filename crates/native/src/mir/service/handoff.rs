@@ -5,7 +5,7 @@ use super::binding::{
     ResponseBytes,
 };
 use super::materialize;
-use crate::hir::service::{Concurrency, Response, Service, Symbol};
+use crate::hir::service::{Concurrency, Service, Symbol};
 use crate::mir::VerifiedMir;
 use crate::{CompileOptions, Language, ListElement, SemanticType as Ty, Span, hir, parse_source};
 use rustpython_parser::{
@@ -83,20 +83,20 @@ pub(super) enum Input {
     Record { symbol: Symbol, fields: Vec<Input> },
 }
 
-pub struct NativeEntry<'a> {
+pub struct NativeEntry {
     pub(super) verified: VerifiedMir,
     pub(crate) endpoint: String,
     pub(crate) result: Ty,
-    pub(super) binding: BindingProgram<'a>,
+    pub(super) binding: BindingProgram,
     pub(super) inputs: Vec<Input>,
     pub(super) path_captures: Vec<String>,
     pub(crate) state: super::state::Classes,
     pub(super) concurrency: Concurrency,
-    pub(super) response: &'a Response,
+    pub(super) response_status: u16,
     pub(super) http: Vec<(u16, String)>,
 }
 
-impl NativeEntry<'_> {
+impl NativeEntry {
     pub fn verified(&self) -> &VerifiedMir {
         &self.verified
     }
@@ -114,6 +114,7 @@ impl NativeEntry<'_> {
 
     /// Compare the complete record layout of the shared storage prefix.
     /// Route-local records added later are independent of the shared ABI.
+    #[cfg(feature = "llvm")]
     pub fn shares_state_layout(&self, other: &Self) -> bool {
         if self.state.module != other.state.module
             || self.state.application != other.state.application
@@ -167,18 +168,13 @@ impl NativeEntry<'_> {
         }
         if self.result == Ty::Bytes {
             return Ok(ResponseBytes {
-                status: self.response.status,
+                status: self.response_status,
                 content_type: Some("application/json"),
                 content_length: Some(body.len()),
                 body: body.to_vec(),
             });
         }
-        if let Some(schema) = &self.response.schema
-            && super::scalar(&schema.kind).as_ref() != Some(&self.result)
-        {
-            return Err("Native scalar return requires an equivalent response schema".into());
-        }
-        let http_status = self.response.status;
+        let http_status = self.response_status;
         if http_status == 204 && self.result == Ty::None {
             return Ok(ResponseBytes {
                 status: 204,
@@ -516,7 +512,7 @@ pub(super) fn annotation(ty: &Ty, records: &[hir::Record]) -> String {
     }
 }
 
-pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, String> {
+pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, String> {
     let route = service
         .routes
         .get(route_index)
@@ -752,7 +748,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         path_captures: Vec::new(),
         state: Default::default(),
         concurrency: service.concurrency,
-        response: &boundary.response,
+        response_status: boundary.response.status,
         http,
     })
 }

@@ -34,7 +34,7 @@ pub struct TypeRef {
     pub constraints: Vec<Constraint>,
 }
 
-#[derive(Debug, Deserialize, Serialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct Constraint {
     pub kind: String,
     pub value: serde_json::Number,

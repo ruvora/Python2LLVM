@@ -678,14 +678,19 @@ layout encoder. The reservation probe runs a sequence of calls against one
 application frame. Pinned A8-B's greeting, record list, distinct model and
 error-object responses, and creation compare as response bytes, including
 finite float and string escaping cases. Coercive response validation remains
-open. The common HTTP host does not yet consume the generated response.
+open.
 
 The multi-route Linux probe links independently emitted route objects with
 unique exports into one ELF. It checks that each stateful route agrees on
 the shared storage layout, then uses one module and application frame for
 the request sequence. The probes check creation, reads, updates, deletions,
 reservation and inventory, and external product append across route
-boundaries. They run through the generated call ABI before the HTTP host.
+boundaries. The TCP probe also feeds generated responses through the common
+buffered HTTP transport. It covers A8-A and A8-B lifecycle sequences and
+redirects, and runs the three A7-B reservations over concurrent connections.
+The TCP proof program compiles and loads route objects at startup for
+verification. A compiler-free deployable executable still needs the
+installation linker and the prebuilt service host entry point.
 
 Exact scalar model constructors in original endpoints and dependencies
 resolve by declaration identity, including an imported or assigned alias.

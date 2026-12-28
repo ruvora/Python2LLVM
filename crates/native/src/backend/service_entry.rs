@@ -32,14 +32,14 @@ impl RouteSymbols {
     }
 }
 
-pub(super) struct Export<'a, 'plan> {
-    entry: &'a NativeEntry<'plan>,
+pub(super) struct Export<'a> {
+    entry: &'a NativeEntry,
     symbols: &'a RouteSymbols,
     count_calls: bool,
 }
 
 pub fn emit_object(
-    entry: &NativeEntry<'_>,
+    entry: &NativeEntry,
     object: &Path,
     assembly: &Path,
     count_calls: bool,
@@ -55,7 +55,7 @@ pub fn emit_object(
 }
 
 pub fn emit_route(
-    entry: &NativeEntry<'_>,
+    entry: &NativeEntry,
     symbols: &RouteSymbols,
     object: &Path,
     assembly: &Path,
@@ -80,7 +80,7 @@ pub fn emit_route(
 
 pub(super) unsafe fn emit(
     llvm: &Module,
-    export: &Export<'_, '_>,
+    export: &Export<'_>,
     targets: &[Option<Callee>],
     heap: Option<Heap>,
     releases: &BTreeMap<usize, Callee>,
@@ -415,7 +415,7 @@ pub(super) unsafe fn emit(
 #[allow(clippy::too_many_arguments)]
 unsafe fn factory(
     llvm: &Module,
-    entry: &NativeEntry<'_>,
+    entry: &NativeEntry,
     targets: &[Option<Callee>],
     heap: Option<Heap>,
     releases: &BTreeMap<usize, Callee>,

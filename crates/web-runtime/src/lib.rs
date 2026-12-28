@@ -164,6 +164,9 @@ pub fn request_header_values_ref<'a>(
     request.0.headers.iter().filter(move |(key, _)| key.eq_ignore_ascii_case(name))
         .map(|(_, value)| value.as_slice())
 }
+pub fn request_header_items(request: &Request) -> impl Iterator<Item = (&[u8], &[u8])> {
+    request.0.headers.iter().map(|(name, value)| (name.as_bytes(), value.as_slice()))
+}
 pub fn request_client(request: &Request) -> SocketAddr {
     request.0.client
 }
@@ -200,6 +203,19 @@ pub fn response_new(status: i64, body: Bytes) -> PyResult<Response> {
         body,
         headers: Vec::new(),
     })))
+}
+
+pub fn buffered_transport_response(
+    status: u16,
+    body: Vec<u8>,
+    headers: &[(&str, &[u8])],
+) -> TransportResult<Reply> {
+    let protocol = |error: PyError| TransportError::Protocol(error.to_string());
+    let mut response = response_new(i64::from(status), Bytes::from_vec(body)).map_err(protocol)?;
+    for &(name, value) in headers {
+        response = response_with_header(response, name.into(), Bytes::from_slice(value)).map_err(protocol)?;
+    }
+    Ok(Reply::Buffered(response))
 }
 pub fn response_status(response: Response) -> PyResult<i64> {
     Ok(i64::from(response.0.status))

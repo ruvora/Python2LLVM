@@ -470,10 +470,7 @@ impl Schedule {
     }
 }
 
-pub(super) fn lower<'a>(
-    service: &'a Service,
-    route: &'a Route,
-) -> Result<handoff::NativeEntry<'a>, String> {
+pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeEntry, String> {
     let boundary = &route.boundary;
     let site = &boundary.endpoint.source;
     let effects = &route.effects;
@@ -765,7 +762,7 @@ pub(super) fn lower<'a>(
         path_captures: captures.into_keys().collect(),
         state: classes,
         concurrency: service.concurrency,
-        response: &boundary.response,
+        response_status: boundary.response.status,
         http,
     })
 }

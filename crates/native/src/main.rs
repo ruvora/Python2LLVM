@@ -134,6 +134,10 @@ fn execute() -> Result<(), String> {
         if operation == "service-multi-probe" {
             return service_probe::run_routes(command);
         }
+        #[cfg(all(feature = "service-tcp-proof", target_os = "linux"))]
+        if operation == "service-tcp-probe" {
+            return service_probe::run_tcp(command);
+        }
     }
     let Some(args) = parse()? else {
         return Ok(());

@@ -6,13 +6,13 @@ use serde_json::{Value, json};
 
 type Bound = Result<Option<Arg>, Rejection>;
 
-pub(super) struct Binder<'a, 'schema> {
-    records: &'a [Record<'schema>],
+pub(super) struct Binder<'a> {
+    records: &'a [Record],
     pub(super) issues: Vec<Issue>,
 }
 
-impl<'a, 'schema> Binder<'a, 'schema> {
-    pub(super) fn new(records: &'a [Record<'schema>]) -> Self {
+impl<'a> Binder<'a> {
+    pub(super) fn new(records: &'a [Record]) -> Self {
         Self {
             records,
             issues: Vec::new(),
@@ -47,7 +47,7 @@ impl<'a, 'schema> Binder<'a, 'schema> {
 
     pub(super) fn field(
         &mut self,
-        field: &Field<'_>,
+        field: &Field,
         raw: Option<&Value>,
         options: Options,
         raw_is_bytes: bool,
@@ -65,7 +65,7 @@ impl<'a, 'schema> Binder<'a, 'schema> {
 
     fn convert(
         &mut self,
-        ty: &Type<'_>,
+        ty: &Type,
         raw: &Value,
         options: Options,
         raw_is_bytes: bool,
@@ -82,8 +82,8 @@ impl<'a, 'schema> Binder<'a, 'schema> {
 
     fn list(
         &mut self,
-        ty: &Type<'_>,
-        item: &Type<'_>,
+        ty: &Type,
+        item: &Type,
         raw: &Value,
         options: Options,
         loc: &mut Vec<LocationItem>,
@@ -123,8 +123,8 @@ impl<'a, 'schema> Binder<'a, 'schema> {
         let start = self.issues.len();
         let mut fields = Vec::with_capacity(record.fields.len());
         for field in &record.fields {
-            loc.push(name(field.key));
-            let value = if let Some(value) = object.get(field.key) {
+            loc.push(name(&field.key));
+            let value = if let Some(value) = object.get(&field.key) {
                 self.convert(&field.ty, value, Options::default(), false, loc)
             } else if let Some(default) = &field.default {
                 Ok(Some(default.clone()))
@@ -138,7 +138,7 @@ impl<'a, 'schema> Binder<'a, 'schema> {
         }
         if record.forbid_extra {
             for (key, value) in object {
-                if !record.fields.iter().any(|field| field.key == key) {
+                if !record.fields.iter().any(|field| field.key == *key) {
                     loc.push(name(key));
                     self.issue(loc, "extra_forbidden", value, None);
                     loc.pop();
@@ -157,7 +157,7 @@ impl<'a, 'schema> Binder<'a, 'schema> {
     fn scalar(
         &mut self,
         scalar: Scalar,
-        ty: &Type<'_>,
+        ty: &Type,
         raw: &Value,
         options: Options,
         raw_is_bytes: bool,
@@ -241,7 +241,7 @@ impl<'a, 'schema> Binder<'a, 'schema> {
     }
 }
 
-fn length_bound(ty: &Type<'_>, kind: &str, fails: impl FnOnce(u64) -> bool) -> Option<u64> {
+fn length_bound(ty: &Type, kind: &str, fails: impl FnOnce(u64) -> bool) -> Option<u64> {
     ty.constraints
         .iter()
         .find(|bound| bound.kind == kind)
