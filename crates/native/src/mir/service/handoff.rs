@@ -42,6 +42,28 @@ impl Default for InputSlot {
 pub struct OutputSlot {
     pub bits: u64,
     pub entered: u64,
+    body: NativeBody,
+}
+
+#[derive(Default)]
+#[repr(C)]
+struct NativeBody {
+    data: *const u8,
+    length: usize,
+    owner: *mut std::ffi::c_void,
+}
+
+impl OutputSlot {
+    /// # Safety
+    /// The slot is populated by a matching generated entry and its owner
+    /// remains live for the returned borrow.
+    pub unsafe fn body(&self) -> &[u8] {
+        if self.body.length == 0 {
+            &[]
+        } else {
+            unsafe { std::slice::from_raw_parts(self.body.data, self.body.length) }
+        }
+    }
 }
 
 pub type NativeEntryPoint = unsafe extern "C" fn(
@@ -92,6 +114,7 @@ impl NativeEntry<'_> {
         &self,
         status: i32,
         output: &OutputSlot,
+        body: &[u8],
     ) -> Result<ResponseBytes, String> {
         if status != 0 {
             let body = b"Internal Server Error".to_vec();
@@ -100,6 +123,14 @@ impl NativeEntry<'_> {
                 content_type: Some("text/plain; charset=utf-8"),
                 content_length: Some(body.len()),
                 body,
+            });
+        }
+        if self.result == Ty::Bytes {
+            return Ok(ResponseBytes {
+                status: self.response.status,
+                content_type: Some("application/json"),
+                content_length: Some(body.len()),
+                body: body.to_vec(),
             });
         }
         if let Some(schema) = &self.response.schema
@@ -186,6 +217,7 @@ impl NativeEntry<'_> {
         let mut packet = Packet {
             slots: Vec::new(),
             arrays: Vec::new(),
+            references: Vec::new(),
         };
         for (input, (_, argument)) in self.inputs.iter().zip(bound.slots()) {
             packet.pack(input, argument)?;
@@ -231,6 +263,20 @@ impl NativeEntry<'_> {
 struct Packet {
     slots: Vec<InputSlot>,
     arrays: Vec<Vec<u8>>,
+    references: Vec<Vec<ReferenceInput>>,
+}
+
+// PyrRefInput from ref_list_support.h. Each view points into the bound
+// arguments until the native list acquires an independent owner.
+#[repr(C)]
+struct ReferenceInput {
+    data: *const u8,
+    characters: u64,
+    kind: u64,
+    bytes: u64,
+    owner: *mut std::ffi::c_void,
+    transfer: *mut *mut std::ffi::c_void,
+    program_static: u64,
 }
 
 fn string_slot(value: &str) -> InputSlot {
@@ -287,6 +333,32 @@ impl Packet {
             (Ty::Bool, ArgumentValue::Bool(value)) => slot.number = u64::from(*value),
             (Ty::Float, ArgumentValue::F64(value)) => slot.number = value.to_bits(),
             (Ty::Str, ArgumentValue::Str(value)) => return Ok(string_slot(value)),
+            (Ty::List(ListElement::Str), ArgumentValue::List(values)) => {
+                let mut views = Vec::new();
+                views.try_reserve_exact(values.len()).map_err(|_| {
+                    Rejection::unsupported("handoff reference list allocation failed")
+                })?;
+                for value in values {
+                    let ArgumentValue::Str(value) = value else {
+                        return Err(bad_slot());
+                    };
+                    views.push(ReferenceInput {
+                        data: value.as_ptr(),
+                        characters: value.chars().count() as u64,
+                        kind: crate::mir::string::Representation::Utf8.kind().unwrap() as u64,
+                        bytes: value.len() as u64,
+                        owner: ptr::null_mut(),
+                        transfer: ptr::null_mut(),
+                        program_static: 0,
+                    });
+                }
+                self.references
+                    .try_reserve(1)
+                    .map_err(|_| Rejection::unsupported("handoff owner allocation failed"))?;
+                slot.number = views.len() as u64;
+                slot.data = views.as_ptr().cast();
+                self.references.push(views);
+            }
             (Ty::List(element), ArgumentValue::List(values)) => {
                 let stride = element.bytes() as usize;
                 let bytes = values.len().checked_mul(stride).ok_or_else(bad_slot)?;
@@ -360,7 +432,12 @@ pub(super) fn construct(
                     | Ty::Bool
                     | Ty::Float
                     | Ty::Str
-                    | Ty::List(ListElement::Int | ListElement::Bool | ListElement::Float)
+                    | Ty::List(
+                        ListElement::Int
+                            | ListElement::Bool
+                            | ListElement::Float
+                            | ListElement::Str
+                    )
             ) || matches!(ty, Ty::Optional(inner) if matches!(inner.as_ref(), Ty::List(_)))
             {
                 return Err("no verified synchronous handoff for this argument layout".into());
@@ -435,7 +512,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         return Err(fail("handoff requires a closed synchronous endpoint"));
     }
     let binding = BindingProgram::lower(boundary)?;
-    let models = materialize::constructors_in_order(&boundary.body.models)?;
+    let models = materialize::constructors_in_order(&service.models)?;
     let symbols = models.iter().map(|model| &model.symbol).collect::<Vec<_>>();
     let ids = symbols
         .iter()
@@ -467,11 +544,13 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
             materialize::lower_type(ty, &ids, &arg.declared_at)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let result = signature
+    let result_type = signature
         .return_type
         .as_ref()
-        .and_then(|ty| super::scalar(&ty.kind))
-        .ok_or_else(|| fail("handoff requires an annotated scalar return"))?;
+        .ok_or_else(|| fail("handoff requires an annotated return"))?;
+    let result = super::scalar(&result_type.kind)
+        .map(Ok)
+        .unwrap_or_else(|| materialize::lower_type(result_type, &ids, location))?;
     let name = endpoint
         .name
         .split_once(':')
@@ -528,6 +607,10 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         ));
     }
     handler.decorator_list.clear();
+    handler.returns = Some(Box::new(
+        py::Expr::parse(&annotation(&result, &records), "<response type>")
+            .map_err(|error| error.to_string())?,
+    ));
     let mut program = hir::lower_with_records(
         &[py::Stmt::FunctionDef(handler)],
         CompileOptions {
@@ -543,13 +626,13 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
     if original.params != params || original.result != result {
         return Err(fail("endpoint type disagrees with the binding plan"));
     }
-    program.functions.push(hir::Function {
-        name: ADAPTER.into(),
-        params: leaves.clone(),
-        locals: leaves,
-        result: result.clone(),
-        body: vec![hir::Statement::Return(hir::Expression {
-            ty: result.clone(),
+    let mut locals = leaves.clone();
+    let mut body = Vec::new();
+    let result = super::projection::lower(
+        &mut body,
+        &mut locals,
+        hir::Expression {
+            ty: result,
             span,
             kind: hir::Expr::Call {
                 function: 0,
@@ -558,7 +641,18 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
                     source_order: arguments,
                 },
             },
-        })],
+        },
+        &boundary.response,
+        &ids,
+        &models,
+        &mut program.records,
+    )?;
+    program.functions.push(hir::Function {
+        name: ADAPTER.into(),
+        params: leaves,
+        locals,
+        result: result.clone(),
+        body,
         recurrent_records: Vec::new(),
     });
     let verified = super::super::lower_with_export(program, Some(ADAPTER))

@@ -111,7 +111,8 @@ pub(super) unsafe fn emit(
     llvm.at(start);
     let out = LLVMGetParam(wrapper.function, 0);
     let slots = LLVMGetParam(wrapper.function, 1);
-    let out_type = llvm.aggregate(&mut [llvm.int(64), llvm.int(64)]);
+    let body_type = llvm.value_type(&Ty::Bytes);
+    let out_type = llvm.aggregate(&mut [llvm.int(64), llvm.int(64), body_type]);
     LLVMBuildStore(llvm.builder, LLVMConstNull(out_type), out);
     let before = counter.map(|counter| {
         LLVMBuildLoad2(
@@ -181,17 +182,25 @@ pub(super) unsafe fn emit(
             ),
             Ty::List(element) if ty == base => {
                 let home = list_homes[index].unwrap();
+                let (name, layout) = if *element == ListElement::Str {
+                    let selected = entry.verified().reference_list_layouts(id).locals[index];
+                    if selected != RefListLayout::Wide || !llvm.reference_lists {
+                        return Err(
+                            "verified external string list does not have the Wide ABI".into()
+                        );
+                    }
+                    (c"pyr_native_ref_list_new", 1)
+                } else {
+                    (c"pyr_native_service_list_copy", element.bytes())
+                };
                 let copy = llvm.define(
-                    c"pyr_native_service_list_copy",
+                    name,
                     llvm.int(32),
                     &mut [llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64)],
                     false,
                     false,
                 );
-                let copied = llvm.call(
-                    copy,
-                    &mut [home, data, number, llvm.c_int(64, element.bytes())],
-                );
+                let copied = llvm.call(copy, &mut [home, data, number, llvm.c_int(64, layout)]);
                 let mut block = LLVMGetInsertBlock(llvm.builder);
                 let mut failure = copied;
                 LLVMAddIncoming(status, &mut failure, &mut block, 1);
@@ -267,35 +276,49 @@ pub(super) unsafe fn emit(
             llvm.list_ownership(c"free", owner);
         }
     }
-    let bits = match adapter.result {
-        Ty::Int => value,
-        Ty::Float => LLVMBuildBitCast(llvm.builder, value, llvm.int(64), c"return.bits".as_ptr()),
-        Ty::Bool => LLVMBuildZExt(llvm.builder, value, llvm.int(64), c"return.bool".as_ptr()),
-        Ty::None => llvm.c_int(64, 0),
-        _ => return Err("unsupported scalar return at Native handoff".into()),
-    };
     let success = llvm.icmp(Int::LLVMIntEQ, exit, llvm.c_int(32, 0));
-    let value = llvm.choose(success, bits, llvm.c_int(64, 0));
-    let output = LLVMBuildStructGEP2(llvm.builder, out_type, out, 0, c"return.slot".as_ptr());
-    LLVMBuildStore(llvm.builder, value, output);
+    if adapter.result == Ty::Bytes {
+        if !adapter.memory.string_result.owns() {
+            return Err("Native response bytes must have an independent owner".into());
+        }
+        let output = LLVMBuildStructGEP2(llvm.builder, out_type, out, 2, c"body.slot".as_ptr());
+        let body = llvm.choose(success, value, LLVMConstNull(body_type));
+        LLVMBuildStore(llvm.builder, body, output);
+    } else {
+        let bits = match adapter.result {
+            Ty::Int => value,
+            Ty::Float => {
+                LLVMBuildBitCast(llvm.builder, value, llvm.int(64), c"return.bits".as_ptr())
+            }
+            Ty::Bool => LLVMBuildZExt(llvm.builder, value, llvm.int(64), c"return.bool".as_ptr()),
+            Ty::None => llvm.c_int(64, 0),
+            _ => return Err("unsupported response layout at Native handoff".into()),
+        };
+        let value = llvm.choose(success, bits, llvm.c_int(64, 0));
+        let output = LLVMBuildStructGEP2(llvm.builder, out_type, out, 0, c"return.slot".as_ptr());
+        LLVMBuildStore(llvm.builder, value, output);
+    }
     let mut block = LLVMGetInsertBlock(llvm.builder);
     let mut exit = exit;
     LLVMAddIncoming(status, &mut exit, &mut block, 1);
     llvm.go(cleanup);
 
     llvm.at(cleanup);
-    if list_homes.iter().any(Option::is_some) {
+    for (home, ty) in list_homes.into_iter().zip(params_without_state).rev() {
+        let Some(home) = home else { continue };
         let release = llvm.define(
-            c"pyr_native_list_release",
+            if *ty == Ty::List(ListElement::Str) {
+                c"pyr_native_ref_list_release"
+            } else {
+                c"pyr_native_list_release"
+            },
             LLVMVoidTypeInContext(llvm.context),
             &mut [llvm.ptr()],
             false,
             false,
         );
-        for home in list_homes.into_iter().flatten().rev() {
-            let owner = LLVMBuildLoad2(llvm.builder, llvm.ptr(), home, c"list.cleanup".as_ptr());
-            llvm.call(release, &mut [owner]);
-        }
+        let owner = LLVMBuildLoad2(llvm.builder, llvm.ptr(), home, c"list.cleanup".as_ptr());
+        llvm.call(release, &mut [owner]);
     }
     if let Some((counter, before)) = counter.zip(before) {
         let calls = LLVMBuildLoad2(llvm.builder, llvm.int(64), counter, c"calls".as_ptr());
@@ -304,6 +327,25 @@ pub(super) unsafe fn emit(
         LLVMBuildStore(llvm.builder, entered, output);
     }
     LLVMBuildRet(llvm.builder, status);
+    if adapter.result == Ty::Bytes {
+        let drop_body = llvm.define(
+            c"pyr_service_body_drop",
+            LLVMVoidTypeInContext(llvm.context),
+            &mut [llvm.ptr()],
+            false,
+            false,
+        );
+        llvm.at(llvm.block(drop_body, c"entry"));
+        let out = LLVMGetParam(drop_body.function, 0);
+        let slot = LLVMBuildStructGEP2(llvm.builder, out_type, out, 2, c"body.slot".as_ptr());
+        let owner = llvm.extract(
+            LLVMBuildLoad2(llvm.builder, body_type, slot, c"body".as_ptr()),
+            bytes::BYTES_OWNER,
+        );
+        LLVMBuildStore(llvm.builder, LLVMConstNull(body_type), slot);
+        llvm.list_ownership(c"free", owner);
+        LLVMBuildRetVoid(llvm.builder);
+    }
     Ok(())
 }
 

@@ -29,6 +29,7 @@ class Parcel(BaseModel):
     quantities: list[int] = Field(min_length=1)
     weights: list[float] = Field(default=[])
     flags: list[bool] = Field(default=[])
+    labels: list[str] = Field(default=[])
 
 @app.get("/scalar/{units}")
 def scalar(units: int, flag: bool, rate: float) -> float:
@@ -44,6 +45,8 @@ def parcel(payload: Parcel) -> int:
     total = len(piece.label) + quantities[0] + len(quantities) + len(payload.weights)
     if len(payload.flags) > 0 and payload.flags[0]:
         total = total + 1
+    if len(payload.labels) > 1:
+        total = total + len(payload.labels[1])
     if note is None:
         return total
     return total + len(note)
@@ -51,6 +54,19 @@ def parcel(payload: Parcel) -> int:
 @app.delete("/empty", status_code=204, response_model=None)
 def empty() -> None:
     return None
+
+class Internal(BaseModel):
+    count: int
+    token: str
+    piece: Piece
+
+class Public(BaseModel):
+    piece: Piece
+    count: int = Field(serialization_alias="quantity")
+
+@app.post("/project", response_model=Public, status_code=201)
+def project(payload: Internal) -> Internal:
+    return payload
 """
 
 CASES = (
@@ -61,13 +77,14 @@ CASES = (
     ),
     (
         ("POST", "/parcel", '{"piece":{"label":"café","note":"한글"},"quantities":[2,4],'
-         '"weights":[0.5,1.25],"flags":[true]}'.encode()),
+         '"weights":[0.5,1.25],"flags":[true],"labels":["","한🌊글"]}'.encode()),
         ("POST", "/parcel", b'{"piece":{"label":"parcel","note":null},"quantities":[-4]}'),
         ("POST", "/parcel", b'{"piece":{"label":"x"},"quantities":[8]}'),
         ("POST", "/parcel", b'{"piece":{"label":""},"quantities":[9,"bad"]}'),
         ("POST", "/parcel", b'{"piece":{"label":"ok"},"quantities":[]}'),
     ),
     (("DELETE", "/empty", b""),),
+    (("POST", "/project", '{"count":3,"token":"hidden","piece":{"label":"한🌊글"}}'.encode()),),
 )
 
 JSON_HEADERS = ((b"content-type", b"application/json"),)
@@ -275,11 +292,11 @@ def exercise(compiler, root):
                 ]
                 assert proof["rejection"]["issues"] == expected, (proof, expected)
             else:
-                assert status in (200, 204) and proof["status"] == 0, (status, proof)
+                assert status in (200, 201, 204) and proof["status"] == 0, (status, proof)
                 assert proof["calls"] == 1 and proof["value"] == response, (proof, response)
                 failed = proof["injected"]
                 assert len(failed) == proof["allocations"], proof
-                if index == 1:
+                if route.path in {"/parcel", "/project"}:
                     assert len(failed) >= 4 and sum(row["calls"] == 0 for row in failed) >= 4, proof
                 else:
                     assert not failed, proof

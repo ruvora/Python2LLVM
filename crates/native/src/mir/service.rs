@@ -11,6 +11,7 @@ pub mod binding;
 mod dependencies;
 pub mod handoff;
 mod materialize;
+mod projection;
 pub mod state;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]

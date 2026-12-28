@@ -1,0 +1,157 @@
+//! Lower bounded model responses to a verified record and Native JSON encode.
+
+use crate::SemanticType as Ty;
+use crate::hir::service::{Model, Response, Symbol};
+use crate::hir::{self, CallArguments, Expr, Expression, FieldInit, LocalId, Record, Statement};
+use std::collections::{BTreeMap, BTreeSet};
+
+pub(super) fn lower(
+    body: &mut Vec<Statement>,
+    locals: &mut Vec<Ty>,
+    value: Expression,
+    response: &Response,
+    models: &BTreeMap<&Symbol, usize>,
+    schemas: &[&Model],
+    records: &mut Vec<Record>,
+) -> Result<Ty, String> {
+    let Ty::Record(source) = value.ty else {
+        let ty = value.ty.clone();
+        if !matches!(ty, Ty::Int | Ty::Bool | Ty::Float | Ty::None) {
+            return Err(format!(
+                "{}: unsupported Native response layout",
+                response.endpoint.source
+            ));
+        }
+        body.push(Statement::Return(value));
+        return Ok(ty);
+    };
+    let fail = |reason| format!("{}: {reason}", response.endpoint.source);
+    let target = match &response.schema {
+        None => source,
+        Some(schema) if schema.kind == "model" => *schema
+            .declaration
+            .as_ref()
+            .and_then(|symbol| models.get(symbol))
+            .ok_or_else(|| fail("unresolved Native response model"))?,
+        _ => return Err(fail("record return requires a model response schema")),
+    };
+    if !matches!(response.status, 200 | 201) {
+        return Err(fail("record return requires a body-bearing response"));
+    }
+    let span = value.span;
+    let result = LocalId(locals.len());
+    locals.push(Ty::Record(source));
+    body.push(Statement::Assign(result, value));
+    let source_value = Expression {
+        ty: Ty::Record(source),
+        span,
+        kind: Expr::Read(result),
+    };
+    let projected =
+        record(source_value, target, response.by_alias, schemas, records).map_err(fail)?;
+    let Ty::Record(class) = projected.ty else {
+        unreachable!("projected response record")
+    };
+    if hir::json_shape(records, class).is_none() {
+        return Err(fail(
+            "response record exceeds the bounded Native JSON schema",
+        ));
+    }
+    body.push(Statement::Return(Expression {
+        ty: Ty::Bytes,
+        span,
+        kind: Expr::JsonEncode(Box::new(projected), class),
+    }));
+    Ok(Ty::Bytes)
+}
+
+fn record(
+    input: Expression,
+    target: usize,
+    by_alias: bool,
+    schemas: &[&Model],
+    records: &mut Vec<Record>,
+) -> Result<Expression, &'static str> {
+    let Ty::Record(source) = input.ty else {
+        unreachable!("typed response record")
+    };
+    let source_schema = schemas.get(source).ok_or("missing source response model")?;
+    let model = schemas.get(target).ok_or("missing target response model")?;
+    let mut fields = Vec::new();
+    let mut values = Vec::new();
+    let mut names = BTreeSet::new();
+    for (target_index, field) in model.fields.iter().enumerate() {
+        let source_name = if source == target {
+            &field.name
+        } else {
+            field.validation_alias.as_ref().unwrap_or(&field.name)
+        };
+        let source_index = source_schema
+            .fields
+            .iter()
+            .position(|item| item.name == *source_name)
+            .ok_or("response model requires a field absent from the returned record")?;
+        let source_type = records[source].fields[source_index].1.clone();
+        let target_type = records[target].fields[target_index].1.clone();
+        // Cross-model projection needs a proof for validation even for excluded
+        // fields. Reject cases that would require coercion or a runtime check.
+        if source != target && !field.type_ref.constraints.is_empty() {
+            return Err("response field constraint requires Native response validation");
+        }
+        let selected = Expression {
+            ty: source_type.clone(),
+            span: input.span,
+            kind: Expr::Field(Box::new(input.clone()), source_index),
+        };
+        let projected = match (source_type, target_type) {
+            (Ty::Record(_), Ty::Record(child)) => {
+                record(selected, child, by_alias, schemas, records)?
+            }
+            (from, to)
+                if from == to
+                    && matches!(
+                        to.optional_payload().unwrap_or(&to),
+                        Ty::Int | Ty::Str | Ty::Bool
+                    ) =>
+            {
+                selected
+            }
+            _ => return Err("response field requires a different Native JSON layout"),
+        };
+        if field.exclude {
+            continue;
+        }
+        let name = if by_alias {
+            field.serialization_alias.as_ref().unwrap_or(&field.name)
+        } else {
+            &field.name
+        };
+        if !names.insert(name) {
+            return Err("duplicate serialized field name in Native response model");
+        }
+        fields.push((name.clone(), projected.ty.clone()));
+        values.push(projected);
+    }
+    let class = records.len();
+    let params = fields.iter().map(|(_, ty)| ty.clone()).collect();
+    let initializers = (0..fields.len())
+        .map(|index| (index, FieldInit::Param(index)))
+        .collect();
+    records.push(Record {
+        name: format!("<response:{class}>"),
+        fields,
+        params,
+        initializers,
+    });
+    Ok(Expression {
+        ty: Ty::Record(class),
+        span: input.span,
+        kind: Expr::Record {
+            class,
+            args: CallArguments {
+                parameter_order: Some((0..values.len()).collect()),
+                source_order: values,
+            },
+        },
+    })
+}

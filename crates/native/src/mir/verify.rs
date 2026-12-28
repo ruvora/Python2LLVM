@@ -1837,7 +1837,7 @@ pub(super) fn freeze_with_exports(
     static_field_keys(&mut functions, &mut entry, &records, &reachable, &live_functions, &static_list_inputs);
     verify_caught_string_keys(&functions, &entry, &reachable)?;
     let (reference_list_layouts, packed_dict_values, static_dict_values) =
-        list_layout::select(&functions, &entry, &reachable, &live_functions, &static_list_inputs);
+        list_layout::select(&functions, &entry, &reachable, &live_functions, &static_list_inputs, exports);
     require(
         list_layout::boundaries_agree(&functions, &entry, &reachable, &live_functions, &reference_list_layouts),
         "inconsistent reference list layout across a value transfer",

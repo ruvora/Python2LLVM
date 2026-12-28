@@ -489,7 +489,7 @@ pub(super) fn lower<'a>(
         classes,
         slots,
     } = if effects.reads.is_empty() && effects.writes.is_empty() {
-        let models = materialize::constructors_in_order(&boundary.body.models)?;
+        let models = materialize::constructors_in_order(&service.models)?;
         let symbols = models.iter().map(|model| &model.symbol).collect::<Vec<_>>();
         let ids = symbols
             .iter()
@@ -663,11 +663,7 @@ pub(super) fn lower<'a>(
         return Err(format!("{site}: dependency path has no receiving call"));
     }
     let arguments = schedule.call_arguments(handler, &[], &direct)?;
-    schedule.body.push(hir::Statement::Return(call(
-        endpoint,
-        handler.result.clone(),
-        arguments,
-    )));
+    let value = call(endpoint, handler.result.clone(), arguments);
     let mut program = hir::lower_with_records(
         &suite,
         CompileOptions {
@@ -687,11 +683,29 @@ pub(super) fn lower<'a>(
             ));
         }
     }
+    let model_lookup: BTreeMap<_, _> = service
+        .models
+        .iter()
+        .map(|model| (&model.symbol, model))
+        .collect();
+    let schemas = symbols
+        .iter()
+        .map(|symbol| model_lookup[symbol])
+        .collect::<Vec<_>>();
+    let result = super::projection::lower(
+        &mut schedule.body,
+        &mut schedule.locals,
+        value,
+        &boundary.response,
+        &ids,
+        &schemas,
+        &mut program.records,
+    )?;
     program.functions.push(hir::Function {
         name: handoff::ADAPTER.into(),
         params: entry_params,
         locals: schedule.locals,
-        result: handler.result.clone(),
+        result: result.clone(),
         body: schedule.body,
         recurrent_records: Vec::new(),
     });
@@ -704,7 +718,7 @@ pub(super) fn lower<'a>(
     Ok(handoff::NativeEntry {
         verified,
         endpoint: handler.name.clone(),
-        result: handler.result.clone(),
+        result,
         binding: BindingProgram::lower(boundary)?,
         inputs,
         path_captures: captures.into_keys().collect(),

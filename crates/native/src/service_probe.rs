@@ -5,7 +5,7 @@ use pyrustc_native::backend::{self, service_entry};
 use pyrustc_native::hir::service::Service;
 use pyrustc_native::mir::service::{
     binding::Request,
-    handoff::{self, NativeEntryPoint},
+    handoff::{self, NativeEntryPoint, OutputSlot},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -198,6 +198,11 @@ fn native_module(entry: &handoff::NativeEntry<'_>, work: &Path) -> Result<Librar
             "bytes",
             backend::bytes_support_object(),
         ),
+        (
+            stats.json_scalar_output_support,
+            "json-output",
+            backend::json_scalar_output_support_object(),
+        ),
     ] {
         if needed {
             let path = work.join(format!("{label}.o"));
@@ -261,6 +266,13 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
     // This module was emitted and linked above for this exact checked entry.
     let call: NativeEntryPoint =
         unsafe { std::mem::transmute(library.symbol(c"pyr_service_entry")?) };
+    let drop_body: Option<unsafe extern "C" fn(*mut OutputSlot)> = (*entry.result() == Ty::Bytes)
+        .then(|| {
+            library
+                .symbol(c"pyr_service_body_drop")
+                .map(|symbol| unsafe { std::mem::transmute(symbol) })
+        })
+        .transpose()?;
     let reset: Reset = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_reset")?) };
     let attempts: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_attempts")?) };
     let live: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_live")?) };
@@ -308,6 +320,13 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
         };
         let entered = unsafe { calls() }.wrapping_sub(before);
         let allocation_sites = unsafe { attempts() };
+        let outcome = outcome.map(|(status, mut output)| {
+            let response = entry.project_response(status, &output, unsafe { output.body() });
+            if let Some(release) = drop_body {
+                unsafe { release(&mut output) };
+            }
+            (status, output, response)
+        });
         if unsafe { (!has_module && !has_app && live() != 0) || faults() != 0 } {
             return Err(
                 "generated service left live allocations or released an unknown owner".into(),
@@ -322,7 +341,8 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
                     "response": rejection.response()?, "rejection": rejection, "calls": entered,
                 }));
             }
-            Ok((status, output)) => {
+            Ok((status, output, response)) => {
+                let response = response?;
                 if output.entered != entered {
                     return Err("generated endpoint call accounting disagrees".into());
                 }
@@ -340,7 +360,9 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
                             )
                         }
                         .map_err(|_| "allocation sweep changed the validated request")?;
-                        if status != 8 || unsafe { live() != 0 || faults() != 0 } {
+                        if status != 8
+                            || unsafe { !failed.body().is_empty() || live() != 0 || faults() != 0 }
+                        {
                             return Err(format!(
                                 "generated allocation failure {point} violated cleanup or status"
                             ));
@@ -352,8 +374,11 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
                 }
                 reports.push(json!({
                     "status": status, "calls": output.entered, "allocations": allocation_sites,
-                    "value": (status == 0).then(|| result_value(entry.result(), output.bits)),
-                    "response": entry.project_response(status, &output)?,
+                    "value": if status != 0 { Value::Null }
+                        else if *entry.result() == Ty::Bytes {
+                            serde_json::from_slice::<Value>(&response.body).map_err(|error| error.to_string())?
+                        } else { result_value(entry.result(), output.bits) },
+                    "response": response,
                     "injected": injected,
                 }));
             }

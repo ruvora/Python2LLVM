@@ -659,9 +659,23 @@ and object order. Inputs outside the declared profile remain distinguishable
 from normal request errors. The generated synchronous call probe also
 projects scalar results directly into response bytes. It compares status,
 content headers, and raw bodies with pinned FastAPI, including a 204 with no
-body or content length. Aggregate response projection, typed user
-exceptions, and transfer of the final owned bytes to the HTTP host require
-the later lowering and integration work.
+body or content length.
+
+The generated adapter projects bounded record results in response declaration
+order, including nested scalar records, aliases, and omitted fields. The
+encoder produces a 24-byte owned bytes value. A paired generated destructor
+releases the owner with the allocator used by the generated module. The
+probe checks the bytes of a 201 model response against pinned FastAPI and
+injects allocation failures before and after the endpoint call. Fixed-field
+object returns, response alternatives, coercive validation, and typed user
+exceptions still require lowering. The common HTTP host does not yet consume
+the generated response.
+
+Request lists of strings use the existing Wide40 Native reference-list
+layout at the exported call boundary. The verifier seeds the unknown
+external element representation so internal optimization cannot select an
+incompatible compact layout. The generated adapter owns the acquired
+elements and drops partially prepared lists on failure.
 
 ## Supported contract for implementation
 
