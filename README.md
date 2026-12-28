@@ -41,6 +41,10 @@ Native FastAPI compilation incorporates supported routes and user functions into
 
 The `v1.0.0` release package is based on the approved V180-r1 build, with Native compiler engine 0.176.0. The validated platform is Debian 12 on Linux x86-64. The approved installer uses `pyrustc` as the command and `pyrustc.toml` as the project configuration filename.
 
+### v1.1.0 development
+
+The v1.1.0 candidate extends Native FastAPI compilation to supported application structures across modules and packages. It compiles route declarations, typed request and response models, dependencies, and shared state into an application object that links against a common HTTP host. It preserves the approved v1.0.0 order service path. The current published download and approved performance baseline remain v1.0.0. [Candidate support](docs/guides/compatibility.md#v110-release-candidate) · [Release qualification](docs/benchmarks/v1.1.0-r1.md)
+
 ## Architecture
 
 ### Native compilation pipeline

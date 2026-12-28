@@ -25,6 +25,8 @@ Python2LLVM은 정적으로 분석할 수 있는 Python 부분집합을 위한 A
 
 Native 서비스는 생성된 콜백을 사전 빌드된 HTTP 전송 호스트와 링크합니다. 생성 코드는 지원되는 앱 실행과 자원 정리를 맡고, 호스트는 연결과 부분 I/O를 처리하며 중단·취소·응답 게시를 조율합니다. [아키텍처](design/architecture.md) · [FastAPI 요청 실행 설계](design/fastapi.md)
 
+v1.1.0 후보는 다중 모듈 FastAPI의 라우트·모델·의존성·공유 상태를 분석해 공통 HTTP 호스트에 연결합니다. 기본 \`preserve\` 정책과 명시적 \`sequential\` 정책의 적용 범위는 호환성 가이드에 있습니다. [후보 지원 범위](guides/compatibility.md#v110-release-candidate) · [출시 검증](benchmarks/v1.1.0-r1.md)
+
 ## 저장소 구조
 
 | 경로 | 역할 |

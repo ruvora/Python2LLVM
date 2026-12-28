@@ -13,6 +13,10 @@ The V180-r1 baseline on Debian 12 x86-64 passed **36/36** service performance ga
 
 A separate 30-minute mixed-load run completed 921,600 requests at 512 requests per second, with zero response mismatches or timeouts. The measurements describe the validated service workloads and their recorded test conditions. [Release decision](../../archive/releases/v1.0.0/official-release.md) · [Release audit](../../archive/releases/v1.0.0/evidence/final-audit.json) · [Workload and measurement design](../../archive/pre-1.0.0/design/architecture-design-v179/00-service-performance.md)
 
+## v1.1.0 release candidate
+
+The [v1.1.0-r1 qualification record](v1.1.0-r1.md) documents the candidate, comparison inputs, and status of each measurement. The approved v1.0.0 results above remain the release reference during qualification.
+
 ## Development experiments
 
 The [V181 evaluation](../../archive/pre-1.0.0/experiments/v181-service-benchmarks.md) contains the four-runtime comparisons, streaming representation results, and unresolved latency results. It records candidate measurements separately from the v1.0.0 release evidence.
