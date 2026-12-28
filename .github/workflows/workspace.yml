@@ -63,7 +63,14 @@ jobs:
           if test -d .ci-fixtures/a8b; then external=(--external .ci-fixtures/a8b); fi
           python3 -B benchmarks/fixtures/fastapi/check_service_ir.py \
             --compiler crates/native/target/debug/pyrustc-native "${external[@]}"
-          python3 -B benchmarks/fixtures/fastapi/check_native_binding.py \
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14.8'
+      - name: Compare Native binding with the CPython 3.14 reference
+        run: |
+          external=()
+          if test -d .ci-fixtures/a8b; then external=(--external .ci-fixtures/a8b); fi
+          python -B benchmarks/fixtures/fastapi/check_native_binding.py \
             --compiler crates/native/target/debug/pyrustc-native "${external[@]}"
       - name: Compare with pinned FastAPI and Pydantic
         if: github.event_name == 'pull_request'
