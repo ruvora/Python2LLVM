@@ -1,0 +1,257 @@
+"""Compare independently hosted CPython and compiled Native services over TCP."""
+
+import argparse
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+import json
+from pathlib import Path
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+from check_model_schema import INVENTORY
+from check_route_graph import FIXTURES
+from check_service_product import build, refused, serve, tcp_request
+from check_service_safety import disconnect
+from oracle import reference_cases
+
+
+WIRE_HEADERS = ("content-type", "content-length", "allow", "location")
+HOLDOUT = FIXTURES / "a5_holdout"
+
+
+@contextmanager
+def cpython_server(root, entry, *, factory=False, sequential=False):
+    command = [
+        sys.executable, "-B", __file__, "--reference", entry,
+        str(int(factory)), str(int(sequential)),
+    ]
+    with tempfile.TemporaryFile() as log, subprocess.Popen(
+        command, cwd=root, stdout=log, stderr=log,
+    ) as process:
+        try:
+            for _ in range(400):
+                log.seek(0)
+                ready = re.search(rb"Uvicorn running on http://127\.0\.0\.1:(\d+)", log.read())
+                if ready:
+                    yield int(ready.group(1))
+                    return
+                if process.poll() is not None:
+                    break
+                time.sleep(0.025)
+            log.seek(0)
+            raise AssertionError(log.read().decode(errors="replace"))
+        finally:
+            if process.poll() is None:
+                process.terminate()
+            status = process.wait(timeout=10)
+            log.seek(0)
+            assert status in (0, -signal.SIGTERM), log.read().decode(errors="replace")
+
+
+def run_reference(entry, factory, sequential):
+    import asyncio
+    from importlib import import_module
+
+    import uvicorn
+
+    sys.path.insert(0, str(Path.cwd()))
+    module, attr = entry.split(":")
+    app = getattr(import_module(module), attr)
+    if int(factory):
+        app = app()
+    if int(sequential):
+        lock = asyncio.Lock()
+
+        async def guarded(scope, receive, send):
+            if scope["type"] == "http":
+                async with lock:
+                    await app(scope, receive, send)
+            else:
+                await app(scope, receive, send)
+
+        handler = guarded
+    else:
+        handler = app
+    uvicorn.run(handler, host="127.0.0.1", port=0)
+
+
+def raw_response(port, method, path, body=b""):
+    status, headers, wire = tcp_request(port, method, path, body)
+    return status, tuple(headers.get(name) for name in WIRE_HEADERS), wire
+
+
+def compare(native, cpython, cases):
+    for case in cases:
+        method, path, payload, status = case
+        expected = raw_response(cpython, method, path, payload or b"")
+        observed = raw_response(native, method, path, payload or b"")
+        assert expected[0] == status, (case, expected)
+        assert observed == expected, (case, expected, observed)
+
+
+def check_inventory(output, root):
+    with serve(output) as native, cpython_server(root.parent, root.name + ".app:create_app", factory=True) as cpython:
+        compare(native, cpython, [
+            ("GET", "/stock/notebook", None, 200),
+            ("GET", "/stock/no%20such%20sku", None, 404),
+            ("GET", "/stock/notebook/?a=3", None, 307),
+            ("POST", "/reservations", b'{"units":null,"unexpected":2}', 422),
+            ("POST", "/reservations", b'{"sku":"notebook",', 422),
+            ("POST", "/reservations", b'{"sku":"notebook","units":6}', 409),
+        ])
+        assert raw_response(native, "GET", "/stock/notebook")[2] == b'{"sku":"notebook","available":5}'
+
+        prefix = (b"POST /reservations HTTP/1.1\r\nHost: testserver\r\n"
+                  b"Content-Type: application/json\r\nContent-Length: 100\r\n\r\n{")
+        for port in (native, cpython):
+            disconnect(port, prefix)
+        compare(native, cpython, [("GET", "/stock/notebook", None, 200)])
+
+        def reserve(port):
+            payload = b'{"sku":"notebook","units":2}'
+            with ThreadPoolExecutor(max_workers=3) as clients:
+                replies = list(clients.map(
+                    lambda _: raw_response(port, "POST", "/reservations", payload), range(3),
+                ))
+            assert sorted(status for status, _, _ in replies) == [201, 201, 409]
+            successful = [json.loads(wire) for status, _, wire in replies if status == 201]
+            assert all(item["visits"] == [1, 1, 2] for item in successful)
+            assert sorted(item["remaining"] for item in successful) == [1, 3]
+            return Counter(replies)
+
+        assert reserve(native) == reserve(cpython)
+        compare(native, cpython, [("GET", "/stock/notebook", None, 200)])
+        assert raw_response(native, "GET", "/stock/notebook")[2] == b'{"sku":"notebook","available":1}'
+    print("A7-B TCP: 8 ordered cases and 3 concurrent reservations per server")
+
+
+def check_cards(output, root, cases):
+    prefix = "/api/v1/cards"
+    with serve(output) as native, cpython_server(root, "main:create_catalog", factory=True, sequential=True) as cpython:
+        compare(native, cpython, [(method, path, body, status)
+                                  for _, method, path, body, status, _ in cases])
+        compare(native, cpython, [
+            ("GET", prefix + "/summary/?probe=%2F", None, 307),
+            ("POST", prefix + "/utf8", '{"details":{"label":"한글"},"tags":["é"]}'.encode(), 201),
+            ("GET", prefix + "/%75tf8", None, 200),
+            ("DELETE", prefix + "/utf8", None, 204),
+        ])
+        for port in (native, cpython):
+            key = prefix + "/overlap"
+            assert raw_response(port, "POST", key, b'{"details":{"label":"Before"}}')[0] == 201
+            with ThreadPoolExecutor(max_workers=2) as clients:
+                replace = clients.submit(raw_response, port, "PUT", key, b'{"details":{"label":"After"}}')
+                delete = clients.submit(raw_response, port, "DELETE", key)
+                assert replace.result()[0] in (200, 404)
+                assert delete.result()[0] == 204
+            assert raw_response(port, "GET", key)[0] == 404
+        compare(native, cpython, [("GET", prefix + "/summary", None, 200)])
+        assert raw_response(native, "GET", prefix + "/summary")[2] == b'{"size":0}'
+    print(f"A8-A TCP: {len(cases) + 5} ordered cases and overlapping PUT/DELETE under the sequential policy")
+
+
+def check_products(output, root, cases):
+    with serve(output) as native, cpython_server(root, "main:app", sequential=True) as cpython:
+        compare(native, cpython, [(method, path, body, status)
+                                  for _, method, path, body, status, _ in cases])
+        item = {"id": 83, "name": "Held", "description": "x" * (1 << 18), "price": 0.99, "quantity": 2}
+        payload = json.dumps(item).encode()
+        post = (b"POST /products/ HTTP/1.1\r\nHost: testserver\r\nConnection: close\r\n"
+                b"Content-Type: application/json\r\n"
+                + f"Content-Length: {len(payload)}\r\n\r\n".encode() + payload)
+        for port in (native, cpython):
+            disconnect(port, post, wait_for_head=True)
+        compare(native, cpython, [
+            ("GET", "/products/83", None, 200),
+            ("GET", "/products/", None, 200),
+        ])
+        assert json.loads(raw_response(native, "GET", "/products/83")[2]) == item
+    print(f"A8-B TCP: {len(cases) + 2} ordered cases and a response reset after committed append")
+
+
+def check_holdout(cli, work):
+    root = work / "parcel-ledger"
+    shutil.copytree(HOLDOUT, root)
+    output = work / "parcel-ledger.elf"
+    project = root / "pyrustc.toml"
+    base = "/depot/parcels"
+    build(cli, project, output)
+    with serve(output) as native, cpython_server(root, "ledger.bootstrap:open_ledger",
+                                               factory=True, sequential=True) as cpython:
+        payload = '{"mark":{"text":"Ångström","comment":"한글"},"pieces":7}'.encode()
+        compare(native, cpython, [
+            ("GET", base + "/totals", None, 200),
+            ("POST", base + "/bay%20one", payload, 201),
+            ("GET", base + "/bay%20one", None, 200),
+            ("POST", base + "/bay%20one", payload, 409),
+            ("POST", base + "/bad", b'{"mark":{"text":"X"},"pieces":0}', 422),
+            ("GET", base + "/limit/10", None, 200),
+            ("GET", base + "/limit/no", None, 404),
+            ("GET", base + "/limit/1", None, 422),
+            ("DELETE", base + "/bay%20one", None, 204),
+            ("GET", base + "/bay%20one", None, 404),
+            ("GET", base + "/totals", None, 200),
+        ])
+        assert raw_response(native, "GET", base + "/totals")[2] == b'{"bays":0}'
+
+    routes = root / "ledger/endpoints.py"
+    original = routes.read_text(encoding="utf-8")
+    schema = root / "ledger/schema.py"
+    schema.write_text(schema.read_text(encoding="utf-8").replace('alias="pieces"', 'alias="cartons"'),
+                      encoding="utf-8")
+    changed = original.replace('/limit/{pieces:int}', '/weight/{pieces:int}')
+    routes.write_text(changed, encoding="utf-8")
+    build(cli, project, output)
+    with serve(output) as native, cpython_server(root, "ledger.bootstrap:open_ledger",
+                                               factory=True, sequential=True) as cpython:
+        compare(native, cpython, [
+            ("GET", base + "/limit/4", None, 404),
+            ("GET", base + "/weight/4", None, 200),
+            ("POST", base + "/updated", b'{"mark":{"text":"Box"},"pieces":4}', 422),
+            ("POST", base + "/updated", b'{"mark":{"text":"Box"},"cartons":4}', 201),
+        ])
+
+    routes.write_text(changed.replace('{pieces:int}', '{pieces:float}'), encoding="utf-8")
+    refused(cli, project, output, "unsupported parameter declaration", source_name="ledger/endpoints.py")
+    routes.write_text(changed, encoding="utf-8")
+    project.write_text(project.read_text().replace('"sequential"', '"preserve"'), encoding="utf-8")
+    refused(cli, project, output, "sync_equivalence", source_name="ledger/endpoints.py")
+    print("Independent parcel ledger: 11 TCP cases, 4 after source changes, 2 rejected configurations")
+
+
+def main():
+    if sys.argv[1:2] == ["--reference"]:
+        run_reference(*sys.argv[2:])
+        return
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--product", type=Path, required=True)
+    parser.add_argument("--external", type=Path, required=True)
+    args = parser.parse_args()
+    product = args.product.resolve()
+    root = product / "tcp-reference"
+    root.mkdir()
+    projects = {
+        "inventory": INVENTORY, "cards": FIXTURES / "a8a", "products": args.external.resolve(),
+    }
+    for name, source in projects.items():
+        shutil.copytree(source, root / name, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    cards, products = reference_cases()
+    check_inventory(product / "a7b.elf", root / "inventory")
+    check_cards(product / "a8a.elf", root / "cards", cards)
+    check_products(product / "a8b.elf", root / "products", products)
+    cli = product / "installed/bin/pyrustc"
+    check_holdout(cli, product)
+    hello = FIXTURES.parents[2] / "examples/hello/pyrustc.toml"
+    build(cli, hello, product / "hello.elf", audit_generalized=False)
+    assert subprocess.check_output([product / "hello.elf"]) == b"42\n"
+    print("Installed Native CLI example: 42")
+
+
+if __name__ == "__main__":
+    main()

@@ -65,7 +65,7 @@ def console_entry(root, name, source_root):
     return resolve(directory, str(filename), "project.entry"), ConsoleEntry(directory, name)
 
 
-def load_project(manifest, *, inspect_routes=False):
+def load_project(manifest):
     manifest = manifest.resolve()
     root = manifest.parent
     data = read_toml(manifest)
@@ -102,13 +102,13 @@ def load_project(manifest, *, inspect_routes=False):
     console = None
     if kind == "service":
         parts = name.split(":")
-        module_parts = parts[0].split(".") if inspect_routes else [parts[0]]
+        module_parts = parts[0].split(".")
         if len(parts) != 2 or any(not MODULE.fullmatch(part) for part in (*module_parts, parts[1])):
             raise ProjectError("project.entry: expected module:object for a service")
         service_module, entry_object = parts
         module_path = Path(*module_parts)
         package = module_path / "__init__.py"
-        name = str(package if inspect_routes and (root / package).is_file() else module_path.with_suffix(".py"))
+        name = str(package if (root / package).is_file() else module_path.with_suffix(".py"))
     if kind == "cli" and ":" in name:
         if profile != "hybrid":
             raise ProjectError("a console module:function entry requires the Hybrid profile")
@@ -117,8 +117,7 @@ def load_project(manifest, *, inspect_routes=False):
         if "source_root" in project:
             raise ProjectError("project.source_root requires a console module:function entry")
         entry = resolve(root, name, "project.entry")
-    if entry.suffix != ".py" or (not inspect_routes and (profile == "native" or kind == "service")
-                                and entry.parent != root):
+    if entry.suffix != ".py" or (kind == "cli" and profile == "native" and entry.parent != root):
         raise ProjectError("project.entry: expected a Python file in the supported project directory")
     locked = load_lock(root, data["dependencies"]) if "dependencies" in data else LockedSources()
     if locked.inventory and profile != "hybrid":
@@ -236,7 +235,8 @@ def compile_app(installation, project, command, output, cache_dir):
             plan = plan_general_service(project.manifest.parent, project.service_module,
                                         project.entry_object, project.concurrency)
         except ServiceUnsupported as error:
-            if project.concurrency != "preserve" or not legacy_services:
+            if (project.concurrency != "preserve" or not legacy_services
+                    or project.entry.parent != project.manifest.parent):
                 raise
             try:
                 legacy = plan_service(installation, project.entry, project.entry_object)
@@ -246,6 +246,8 @@ def compile_app(installation, project, command, output, cache_dir):
                 raise
             plan = legacy
     elif service:
+        if project.entry.parent != project.manifest.parent or project.entry.name == "__init__.py":
+            raise Unsupported(f"{project.entry}: packaged services require the generalized Native host")
         plan = plan_service(installation, project.entry, project.entry_object)
     if command == "check":
         if service:
@@ -366,7 +368,7 @@ def main():
             print(result.stdout.strip())
         else:
             try:
-                project = load_project(args.project, inspect_routes=args.command == "inspect")
+                project = load_project(args.project)
             except ProjectError as error:
                 path = f"{args.project.resolve()}: "
                 raise ProjectError(path + str(error).removeprefix(path)) from error

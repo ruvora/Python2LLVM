@@ -102,15 +102,11 @@ def fields(*errors):
     return lambda value, _: [(entry["loc"], entry["type"]) for entry in value["detail"]] == list(errors)
 
 
-def main():
-    a8a, a8b = map(Path, sys.argv[1:])
-    versions = {name: importlib.metadata.version(name)
-                for name in ("fastapi", "pydantic", "pydantic-core", "starlette", "uvicorn")}
-    print(json.dumps({"python": sys.version.split()[0], **versions}), flush=True)
+def reference_cases():
     prefix = "/api/v1/cards"
     card = {"key": "blue", "label": "Blue", "count": 1}
     initial = b'{"details":{"label":"Blue","note":null},"tags":["ocean"]}'
-    check(a8a, "main:create_catalog", True, [
+    cards = [
         ("A8A-01", "GET", prefix + "/summary", None, 200, {"size": 0}),
         ("A8A-02", "POST", prefix + "/blue", initial, 201, card),
         ("A8A-03", "GET", prefix + "/blue", None, 200, card),
@@ -128,9 +124,9 @@ def main():
         ("A8A-11", "DELETE", prefix + "/blue", None, 204, None),
         ("A8A-12", "GET", prefix + "/blue", None, 404, {"detail": "card not found"}),
         ("A8A-13", "GET", prefix + "/summary", None, 200, {"size": 0}),
-    ], prefix + "/summary")
+    ]
     product = {"id": 9, "name": "Notebook", "description": "Lined", "price": 3.25, "quantity": 12}
-    check(a8b, "main:app", False, [
+    products = [
         ("A8B-01", "GET", "/", None, 200, "Hello world"),
         ("A8B-02", "GET", "/products/", None, 200, lambda value, _: [row["id"] for row in value] == [1, 2, 3, 4]),
         ("A8B-03", "GET", "/products/9", None, 200, {"error": "Product not found"}),
@@ -146,7 +142,18 @@ def main():
         ("A8B-10", "DELETE", "/products/9", None, 405,
          lambda value, headers: value == {"detail": "Method Not Allowed"} and headers["Allow"] == "GET"),
         ("A8B-11", "GET", "/no-such-route", None, 404, {"detail": "Not Found"}),
-    ], "/")
+    ]
+    return cards, products
+
+
+def main():
+    a8a, a8b = map(Path, sys.argv[1:])
+    versions = {name: importlib.metadata.version(name)
+                for name in ("fastapi", "pydantic", "pydantic-core", "starlette", "uvicorn")}
+    print(json.dumps({"python": sys.version.split()[0], **versions}), flush=True)
+    cards, products = reference_cases()
+    check(a8a, "main:create_catalog", True, cards, "/api/v1/cards/summary")
+    check(a8b, "main:app", False, products, "/")
 
 
 if __name__ == "__main__":
