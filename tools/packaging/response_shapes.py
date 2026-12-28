@@ -1,10 +1,10 @@
 """Static return-edge shapes for response planning, without executing an endpoint."""
 
 import ast
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from model_schema import NATIVE_SCALARS, Location, ModelSchema, TypeRef
-from route_graph import MISSING, Function, LocalModule
+from route_graph import MISSING, OPAQUE, Function, LocalModule
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,33 @@ def merge_bindings(left, right):
 def local_writes(statements):
     return {node.id for statement in statements for node in ast.walk(statement)
             if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del))}
+
+
+def has_item_write(statements):
+    return any(isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del))
+               for statement in statements for node in ast.walk(statement))
+
+
+def may_alias_collection(shape):
+    if isinstance(shape, TypeRef) and shape.kind in {"optional", "union"}:
+        return any(may_alias_collection(member) for member in shape.arguments)
+    return isinstance(shape, (ListShape, ObjectShape)) or (
+        isinstance(shape, TypeRef) and shape.kind in {"model", "list", "generic"}
+    )
+
+
+def forget_collection_shapes(scope, bindings):
+    # Without an alias proof, an item write can affect any visible aggregate.
+    # Hide mutable module initializers too, so a later read cannot recover a stale shape.
+    for name, shape in bindings.items():
+        if may_alias_collection(shape):
+            bindings[name] = None
+    enclosing = scope
+    while enclosing is not None:
+        for name in enclosing.initializers:
+            if scope.lookup(name) is OPAQUE:
+                bindings.setdefault(name, None)
+        enclosing = enclosing.outer
 
 
 class ReturnAnalysis:
@@ -121,6 +148,12 @@ class ReturnAnalysis:
                 return next((field.type_ref for field in model.fields if field.name == node.attr), None)
         if isinstance(node, ast.Subscript):
             target = self.infer(node.value, scope, bindings, active)
+            if isinstance(node.slice, ast.Slice):
+                if isinstance(target, ListShape):
+                    return target
+                if isinstance(target, TypeRef) and target.kind == "list":
+                    return replace(target, constraints=())
+                return None
             return collection_element(target) or mapping_value(target)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
             item = self.infer(node.operand, scope, bindings, active)
@@ -146,7 +179,9 @@ class ReturnAnalysis:
                 # A loop may execute zero times or update locals before a later
                 # iteration returns. Forget assigned local shapes on loop entry.
                 loop = {**bindings, **dict.fromkeys(local_writes(node.body))}
-                loop[node.target.id] = collection_element(self.infer(node.iter, scope, bindings))
+                if has_item_write(node.body):
+                    forget_collection_shapes(scope, loop)
+                loop[node.target.id] = collection_element(self.infer(node.iter, scope, loop))
                 after = self.walk(node.body, scope, loop)
                 bindings = bindings if after is None else merge_bindings(bindings, after)
             elif isinstance(node, (ast.Assign, ast.AnnAssign)):
@@ -155,12 +190,25 @@ class ReturnAnalysis:
                 for target in targets:
                     if isinstance(target, ast.Name):
                         bindings[target.id] = shape
-                    elif not isinstance(target, ast.Subscript):
+                    elif isinstance(target, ast.Subscript):
+                        forget_collection_shapes(scope, bindings)
+                        if may_alias_collection(shape):
+                            shape = None
+                    else:
                         scope.fail(target, "unsupported assignment in response shape analysis")
-            elif isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
-                bindings[node.target.id] = None
+            elif isinstance(node, ast.AugAssign):
+                if isinstance(node.target, ast.Name):
+                    if may_alias_collection(bindings.get(node.target.id)):
+                        forget_collection_shapes(scope, bindings)
+                    bindings[node.target.id] = None
+                elif isinstance(node.target, ast.Subscript):
+                    forget_collection_shapes(scope, bindings)
+                else:
+                    scope.fail(node.target, "unsupported assignment in response shape analysis")
             elif isinstance(node, ast.Delete):
                 bindings.update(dict.fromkeys(local_writes((node,))))
+                if has_item_write((node,)):
+                    forget_collection_shapes(scope, bindings)
             elif not isinstance(node, (ast.Expr, ast.Pass)):
                 scope.fail(node, "unsupported control flow in response shape analysis")
         return bindings

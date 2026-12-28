@@ -28,6 +28,7 @@ class Step:
 
 @dataclass(frozen=True)
 class Flow:
+    kind: str
     entry: str
     steps: tuple[Step, ...]
 
@@ -58,6 +59,7 @@ PREPARATION = frozenset({
     "read_body", "request_view", "decode_request", "bind_arguments", "invoke_endpoint",
     "validate_response", "allocate_response", "encode_response", "allocate_error", "encode_error",
 })
+FAILURE_EXITS = frozenset({"failed", "cancelled", "unsupported"})
 OUTCOMES = {
     "read_body": {"OK", "END", "WAIT", "failed", "cancelled"},
     "publish_head": {"OK", "failed", "cancelled"},
@@ -79,6 +81,8 @@ OUTCOMES = {
 
 def verify_flow(flow):
     """Check every reachable edge, including exact states at joins and retries."""
+    if flow.kind not in {"request", "aggregate"}:
+        raise OwnershipError(f"unknown ownership flow kind {flow.kind}")
     steps = {step.name: step for step in flow.steps}
     if len(steps) != len(flow.steps) or flow.entry not in steps:
         raise OwnershipError("duplicate step or missing entry")
@@ -114,8 +118,13 @@ def verify_flow(flow):
             if target is None:
                 if state[0]:
                     raise OwnershipError(f"{name}/{edge.outcome}: live obligations on exit {sorted(state[0])}")
-                if edge.outcome == "OK" and step.operation == "finish_body" and state[1] != "accepted":
-                    raise OwnershipError(f"{name}: finish did not accept end of body")
+                if edge.outcome == "OK":
+                    if flow.kind == "request" and state[1] != "accepted":
+                        raise OwnershipError(f"{name}: successful request exits before accepting end of body")
+                    if flow.kind == "aggregate" and step.operation != "return_aggregate":
+                        raise OwnershipError(f"{name}: successful construction exits without returning its owner")
+                elif edge.outcome not in FAILURE_EXITS:
+                    raise OwnershipError(f"{name}/{edge.outcome}: invalid terminal outcome")
             elif target not in steps:
                 raise OwnershipError(f"{name}/{edge.outcome}: unknown target {target}")
             elif target in seen:

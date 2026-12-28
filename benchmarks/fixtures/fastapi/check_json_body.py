@@ -27,6 +27,15 @@ from pydantic import BaseModel, ConfigDict, Field
 
 app = FastAPI(openapi_url=None)
 
+LIMIT = Field(ge=10)
+
+class Item(BaseModel):
+    count: Annotated[int, LIMIT]
+
+@app.post("/named-field")
+def create(item: Item):
+    return {"item": item.model_dump()}
+
 class Part(BaseModel):
     code: str = Field(min_length=2)
     units: int = Field(ge=1)
@@ -97,6 +106,22 @@ class JsonBodyTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.graph = graph_at(self.root)
         self.schemas = {model.symbol: model for model in self.graph.models}
+
+    def test_named_field_metadata_retains_constraint_and_origin(self):
+        item = next(model for model in self.graph.models if model.symbol.name == "main:Item")
+        constraint, = item.fields[0].type_ref.constraints
+        self.assertEqual((constraint.kind, constraint.value), ("ge", 10))
+        self.assertEqual(BODY_APP.splitlines()[constraint.source.line - 1], "LIMIT = Field(ge=10)")
+        result = bind(self.graph, "/named-field", b'{"count":1}')
+        self.assertEqual(result.status, 422)
+        self.assertEqual(result.issues[0].code, "greater_than_equal")
+        write(self.root, {"limits.py": "from pydantic import Field\nMINIMUM = Field(ge=10)\n"})
+        imported = graph_at(self.root, BODY_APP.replace(
+            "LIMIT = Field(ge=10)", "from limits import MINIMUM as LIMIT",
+        ))
+        item = next(model for model in imported.models if model.symbol.name == "main:Item")
+        self.assertEqual(item.fields[0].type_ref.constraints[0].source.file, "limits.py")
+        self.assertEqual(bind(imported, "/named-field", b'{"count":1}').status, 422)
 
     def test_schema_symbols_slots_and_decoded_duplicate_keys(self):
         payload = br'{"piece":{"code":"xy","units":"3.0"},"pi\u0065ce":{"code":"AB","units":2},"label":null}'
@@ -196,7 +221,8 @@ class JsonBodyTests(unittest.TestCase):
         self.assertEqual(result.values["payload"].fields[-1][0][0].fields, (2.0, "more"))
         inspector = run_inspector(self.root, "main:app", emit="bindings")
         self.assertEqual(inspector.returncode, 0, inspector.stderr)
-        view = json.loads(inspector.stdout)["bindings"][0]["json_body"]
+        inspected = json.loads(inspector.stdout)["bindings"]
+        view = next(route["json_body"] for route in inspected if route["path"] == "/ship/{batch}")
         self.assertEqual([entry["symbol"]["name"] for entry in view["models"]], ["main:Envelope", "main:Entry"])
 
 
@@ -206,6 +232,8 @@ def compare_reference(root):
     schemas = {model.symbol: model for model in graph.models}
     normal = b'{"piece":{"code":"yes","units":1},"label":null}'
     cases = [
+        ("/named-field", b'{"count":1}', JSON),
+        ("/named-field", b'{"count":10}', JSON),
         ("/ship/1", normal, JSON),
         ("/ship/2", br'{"piece":{"code":"ok","units":1,"un\u0069ts":"3.0"},"label":null}', JSON),
         ("/ship/2", br'{"piece":{"code":"\ud83d\ude00x","units":true},"label":null,"flags":[1.0,"off",true]}', JSON),

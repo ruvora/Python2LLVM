@@ -101,7 +101,49 @@ def list_response() -> list[Detail]:
 def coercion():
     return {"node": {"text": "data", "price": "4.5"}, "requested": [],
             "count": "3.0", "memo": None, "internal": "discard"}
+
+@app.get("/slice")
+def slice_list():
+    return [1, 2][1:]
+
+@app.get("/typed-write", response_model=list[str])
+def typed_write():
+    items = [1]
+    items[0] = "changed"
+    return items
 """
+
+UNTYPED_MUTATION = """\
+shared = [1]
+
+@app.get("/item-write")
+def item_write():
+    items = [1]
+    items[0] = "changed"
+    return items
+
+@app.get("/aliased-write")
+def aliased_write():
+    items = [1]
+    alias = items
+    alias[0] = "changed"
+    return items
+
+@app.get("/global-write")
+def global_write():
+    alias = shared
+    alias[0] = "changed"
+    return shared
+
+@app.get("/loop-write")
+def loop_write():
+    items = [1]
+    for index in [0, 1]:
+        if index:
+            return items
+        items[0] = "changed"
+"""
+MUTATION_PATHS = ("/item-write", "/aliased-write", "/global-write", "/loop-write")
 
 
 def frontend(root, source=APP):
@@ -141,6 +183,21 @@ class ResponseProjectionTests(unittest.TestCase):
 
     def render(self, target, value, edge=0):
         return render_response(self.plan(target), edge, native_slots(value, ()))
+
+    def test_list_slice_retains_collection_shape(self):
+        shape = self.plan("/slice").alternatives[0].shape
+        self.assertIsInstance(shape, ListShape)
+        self.assertEqual(shape.element.kind, "i64")
+        self.assertEqual(self.render("/slice", [2]).body, b"[2]")
+
+    def test_item_writes_invalidate_return_proofs_including_aliases(self):
+        self.assertIsNone(self.plan("/typed-write").alternatives[0].shape)
+        graph = frontend(self.root, APP + UNTYPED_MUTATION)
+        for target in MUTATION_PATHS:
+            with self.subTest(target=target), self.assertRaisesRegex(
+                DeclarationError, r"main\.py:\d+:\d+: cannot resolve a static JSON return shape",
+            ):
+                plan_for(graph, "GET", target)
 
     def test_projection_and_json_profiles(self):
         raw = {"requested": [{"text": '한😀\n\t"\\', "price": 1e-5}],
@@ -285,12 +342,21 @@ def compare_synthetic(root):
         get("/variants/4", edge=1), get("/invalid/0", failure=True), get("/invalid/1", edge=1, failure=True),
         get("/invalid/2", edge=2, failure=True), get("/extra", failure=True), get("/string"), get("/list"),
         get("/coercion"), request("DELETE", "/implicit"), request("DELETE", "/discard"),
+        get("/slice"), get("/typed-write"),
     )
     total = run_cases(graph, app, cases)
     renamed = frontend(root, renamed_source())
     app = runpy.run_path(str(root / "main.py"))["app"]
     total += run_cases(renamed, app, (get("/view"), get("/annotation")))
     print(f"Response projection synthetic wire comparisons (including 500 and 204): {total}/{total} match.")
+    mutated = frontend(root, APP + UNTYPED_MUTATION)
+    app = runpy.run_path(str(root / "main.py"))["app"]
+    for target in MUTATION_PATHS:
+        status, _, body = asyncio.run(asgi_response(app, "GET", target))
+        assert (status, body) == (200, b'["changed"]'), (target, status, body)
+        with unittest.TestCase().assertRaisesRegex(DeclarationError, "cannot resolve a static JSON return shape"):
+            plan_for(mutated, "GET", target)
+    print(f"Untyped collection mutations rejected at the return site: {len(MUTATION_PATHS)}/{len(MUTATION_PATHS)}.")
 
 
 @contextmanager

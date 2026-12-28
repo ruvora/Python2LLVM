@@ -61,7 +61,7 @@ def step(name, operation, uses, *edges):
 
 def aggregate_flow():
     """Apply to ordered record/argument slots and to a list's initialized prefix."""
-    return Flow("begin", (
+    return Flow("aggregate", "begin", (
         step("begin", "allocate_aggregate", (),
              go("OK", "member", effect("own", "partial")), finish("failed"), finish("cancelled")),
         step("member", "construct_member", ("partial",),
@@ -194,7 +194,7 @@ def request_flow(read_body, status, modes):
         steps.append(step("publish_empty", "publish_head", (),
                           go("OK", "finish", effect("publish")), finish("failed", *CLOSE),
                           finish("cancelled", *CLOSE)))
-    return Flow("begin", tuple(steps))
+    return Flow("request", "begin", tuple(steps))
 
 
 def unresolved_shapes(shape, path=()):

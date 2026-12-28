@@ -217,6 +217,17 @@ class OwnershipTests(unittest.TestCase):
         with self.assertRaisesRegex(OwnershipError, "missing or unexpected outcomes"):
             verify_flow(missing)
 
+    def test_successful_exit_requires_finish_body_on_every_path(self):
+        # The 204 keeps finish reachable even if the buffered error path skips it.
+        flow = self.service.request
+        close = find(flow, "finish", "OK").actions[1:]
+        for source in ("write", "publish_empty"):
+            shortened = edit_edge(flow, source, "OK", lambda edge: replace(
+                edge, target=None, actions=(*edge.actions, *close),
+            ))
+            with self.subTest(source=source), self.assertRaisesRegex(OwnershipError, "before accepting end of body"):
+                verify_flow(shortened)
+
     def test_verifier_rejects_invalid_aggregate_move_and_read(self):
         bad_child = edit_edge(self.upload.construction, "commit", "failed", lambda edge: replace(
             edge, actions=(Action("adopt", "child", ("partial",)), Action("drop", "partial")),

@@ -133,7 +133,10 @@ The initial model contract covers directly declared BaseModel classes, Native
 `i64`, finite `f64` literals, bool, str, nested models, lists and nullable
 types. It supports string aliases, `Field` exclusions, numeric bounds and
 `multiple_of`, and string or list length constraints. `Annotated` can
-contribute supported Field metadata. Model-level extra policies are
+contribute supported Field metadata, including a statically resolved name
+bound to a Field declaration. The constraint retains its original declaration
+location, including across imports. Unmodeled Annotated metadata receives a
+source diagnostic. Model-level extra policies are
 `ignore` and `forbid`. Dynamic factories and validators, regular-expression
 constraints, unresolved forward types, and defaults that cannot be represented
 without coercion receive a source diagnostic. Pydantic normally does not
@@ -292,7 +295,11 @@ and string-keyed homogeneous mappings. An explicitly modeled response can
 carry unresolved source slots where the endpoint's state types still need
 to be resolved during lowering. The plan does not certify function effects
 or mutations of a collection across calls. Native lowering must establish
-that return values fit their slots.
+that return values fit their slots. A supported list slice keeps its collection
+shape. An item write invalidates aggregate shapes that may alias the mutated
+container. Without an explicit schema, an unresolved return shape receives a
+source diagnostic. With a schema, the unresolved shape remains a lowering
+obligation.
 
 The development evaluator validates the selected schema before producing any
 success response. It writes JSON from the resulting slots without producing
@@ -342,7 +349,10 @@ argument that was unwound during partial initialization.
 The ownership verifier checks every reachable edge. A use needs a live slot.
 An owner with a live dependent borrow cannot be released or moved. Joins and
 retries must agree on live obligations and publication phase. Terminal
-edges discharge their local owners and end their views. Invalid plan tests
+edges discharge their local owners and end their views. Successful request
+exits require the accepted phase from `finish_body(OK)`, including a 204 and
+any error response whose transmission succeeds. Failed and cancelled exits
+still unwind the live obligations. Invalid plan tests
 exercise double release, missing cleanup, use after transfer, dead borrow
 roots, wrong host outcomes and attempts to encode a replacement after
 publication.

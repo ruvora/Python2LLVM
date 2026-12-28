@@ -548,7 +548,9 @@ class Analyzer:
                     if current is not None:
                         binding = replace(current, from_annotation=True)
                     else:
-                        self.value(metadata, scope)
+                        value = self.value(metadata, scope)
+                        if value is not None and type(value) not in {str, int, float, bool}:
+                            scope.fail(metadata, "unsupported Annotated metadata")
                 text = f"{name}[{hint.text}, {', '.join(map(ast.unparse, arguments[1:]))}]"
                 return TypeHint(text, hint.type_ref, binding, tuple(fields))
             params = [self.hint(arg, scope) for arg in arguments]
@@ -585,6 +587,10 @@ class Analyzer:
     def field_declaration(self, node, scope):
         if isinstance(node, ast.Call) and self.reference(node.func, scope) == External("pydantic.Field"):
             return read_field_declaration(node, scope.location)
+        if isinstance(node, (ast.Name, ast.Attribute)):
+            value = self.reference(node, scope)
+            if isinstance(value, FieldDeclaration):
+                return value
         return None
 
     def value(self, node, scope, *, allow_factory=False):
@@ -614,8 +620,9 @@ class Analyzer:
                 return self.router(function.name, node, scope)
             if allow_factory and isinstance(function, Function) and not node.args and not node.keywords:
                 return self.factory(function)
-            if isinstance(function, ModelSchema) or (isinstance(function, External) and function.name
-                                                     in {"pydantic.Field", "pydantic.ConfigDict"}):
+            if function == External("pydantic.Field"):
+                return read_field_declaration(node, scope.location)
+            if isinstance(function, ModelSchema) or function == External("pydantic.ConfigDict"):
                 for argument in node.args:
                     self.value(argument, scope)
                 for keyword in node.keywords:
