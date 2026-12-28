@@ -148,7 +148,9 @@ python -B benchmarks/fixtures/fastapi/check_model_schema.py --reference --extern
 
 The reference test compares schemas, field defaults, aliases and effective
 constraints with pinned Pydantic, including a separate model with renamed and
-reordered fields. This milestone supplies inputs for a2-2 through a2-6.
+reordered fields. Pull request CI runs this comparison against the pinned
+A8-B revision, the Route Graph TCP comparison, and the a0 reference replay.
+This milestone supplies inputs for a2-2 through a2-6.
 Request coercion, ordered 422 responses, native projections and request-time
 allocation and cleanup are verified in those later steps.
 

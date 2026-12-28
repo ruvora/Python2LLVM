@@ -22,7 +22,31 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Test static FastAPI declarations
         run: python3 -B benchmarks/fixtures/fastapi/check_route_graph.py
       - name: Test structured model schemas
         run: python3 -B benchmarks/fixtures/fastapi/check_model_schema.py
+      - name: Check out the pinned A8-B fixture
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          repository: Vishnu02071999/fastapi-pydantic-demo
+          ref: 1dfcb3f7d00ec82366a73eb02bb7bc5e00a9049e
+          path: .ci-fixtures/a8b
+          persist-credentials: false
+      - name: Compare with pinned FastAPI and Pydantic
+        if: github.event_name == 'pull_request'
+        run: |
+          docker run --rm --volume "$PWD:/source:ro" --workdir /source \
+            python@sha256:44e000a07b48bef1517a2b14adc93c17af728ca98858b5e24c6e1b18de1b2ef2 \
+            sh -ec '
+              fixtures=benchmarks/fixtures/fastapi
+              external=.ci-fixtures/a8b
+              python -m pip --disable-pip-version-check --no-cache-dir install -q --require-hashes -r "$fixtures/requirements-linux-amd64.txt"
+              python -B "$fixtures/check_model_schema.py" --reference --external "$external"
+              python -B "$fixtures/check_route_graph.py" --external "$external" --tcp
+              python -B "$fixtures/oracle.py" "$fixtures/a8a" "$external" > /tmp/oracle.jsonl
+              cmp "$fixtures/oracle-linux.jsonl" /tmp/oracle.jsonl
+            '
