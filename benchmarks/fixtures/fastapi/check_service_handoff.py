@@ -47,6 +47,10 @@ def parcel(payload: Parcel) -> int:
     if note is None:
         return total
     return total + len(note)
+
+@app.delete("/empty", status_code=204, response_model=None)
+def empty() -> None:
+    return None
 """
 
 CASES = (
@@ -63,6 +67,7 @@ CASES = (
         ("POST", "/parcel", b'{"piece":{"label":""},"quantities":[9,"bad"]}'),
         ("POST", "/parcel", b'{"piece":{"label":"ok"},"quantities":[]}'),
     ),
+    (("DELETE", "/empty", b""),),
 )
 
 JSON_HEADERS = ((b"content-type", b"application/json"),)
@@ -253,8 +258,15 @@ def exercise(compiler, root):
         )
         assert result.returncode == 0, result.stderr
         for (method, target, body), proof in zip(cases, json.loads(result.stdout), strict=True):
-            status, _, wire = asyncio.run(asgi_response(app, method, target, body, JSON_HEADERS))
-            response = json.loads(wire)
+            status, headers, wire = asyncio.run(asgi_response(app, method, target, body, JSON_HEADERS))
+            headers = dict(headers)
+            assert proof["response"] == {
+                "status": status,
+                "content_type": headers[b"content-type"].decode() if b"content-type" in headers else None,
+                "content_length": int(headers[b"content-length"]) if b"content-length" in headers else None,
+                "body": list(wire),
+            }, (target, proof["response"], headers, wire)
+            response = json.loads(wire) if wire else None
             if status == 422:
                 assert proof["calls"] == 0 and proof["rejection"]["status"] == 422, proof
                 expected = [
@@ -263,7 +275,7 @@ def exercise(compiler, root):
                 ]
                 assert proof["rejection"]["issues"] == expected, (proof, expected)
             else:
-                assert status == 200 and proof["status"] == 0, (status, proof)
+                assert status in (200, 204) and proof["status"] == 0, (status, proof)
                 assert proof["calls"] == 1 and proof["value"] == response, (proof, response)
                 failed = proof["injected"]
                 assert len(failed) == proof["allocations"], proof

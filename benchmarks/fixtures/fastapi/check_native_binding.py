@@ -70,6 +70,7 @@ def compare(compiler, root, module, entry, cases, *, verify_records=False):
         for (target, expected, _), got in zip(batch, json.loads(result.stdout), strict=True):
             if expected is None:
                 assert "arguments" not in got and got["rejection"]["status"] is None, (target, got)
+                assert got["response"] is None, (target, got)
             elif expected.status is not None:
                 assert "arguments" not in got, (target, got)
                 assert got["rejection"] == {
@@ -79,6 +80,18 @@ def compare(compiler, root, module, entry, cases, *, verify_records=False):
                          "ctx": issue.ctx} for issue in expected.issues
                     ],
                 }, (target, got, expected)
+                reference = expected.validation_response()
+                if reference is not None:
+                    body = reference.body
+                else:
+                    body = json.dumps({"detail": expected.detail}, ensure_ascii=False,
+                                      separators=(",", ":")).encode()
+                assert got["response"] == {
+                    "status": expected.status,
+                    "content_type": "application/json",
+                    "content_length": len(body),
+                    "body": list(body),
+                }, (target, bytes(got["response"]["body"]), body)
             else:
                 actual = {name: native_value(value, schemas) for name, value in got["arguments"]}
                 wanted = named_values(expected.values, models)
@@ -160,6 +173,7 @@ def main():
             post("/ship/2", br'{"piece":{"code":"ok","units":1},"label":null,"unknown":4,"u\u006eknown":5}'),
             post("/ship/2", b'{"piece":{"code":"ok","units":1},"label":null,"z":1,"a":2}'),
             post("/ship/no?trial=nope", b'{"piece":{"code":"x","units":3.25},"children":[null,{}]}'),
+            post("/ship/no", b'[0,-0,1e20,1e-7,-0.0,1.23000]'),
             post("/ship/no", b'{"piece":'), post("/ship/no", '{"label":"é",'.encode()),
             post("/ship/no", b'{"name":"\xff"}'), post("/ship/no", b'{} trailing'),
             post("/ship/1", br'{"label":"\q"}'), post("/ship/1", b'[1,]'),

@@ -318,7 +318,9 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
                 if allocation_sites != 0 || entered != 0 {
                     return Err("request rejection entered the generated Native call path".into());
                 }
-                reports.push(json!({"rejection": rejection, "calls": entered}));
+                reports.push(json!({
+                    "response": rejection.response()?, "rejection": rejection, "calls": entered,
+                }));
             }
             Ok((status, output)) => {
                 if output.entered != entered {
@@ -351,6 +353,7 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
                 reports.push(json!({
                     "status": status, "calls": output.entered, "allocations": allocation_sites,
                     "value": (status == 0).then(|| result_value(entry.result(), output.bits)),
+                    "response": entry.project_response(status, &output)?,
                     "injected": injected,
                 }));
             }

@@ -710,5 +710,6 @@ pub(super) fn lower<'a>(
         path_captures: captures.into_keys().collect(),
         state: classes,
         concurrency: service.concurrency,
+        response: &boundary.response,
     })
 }

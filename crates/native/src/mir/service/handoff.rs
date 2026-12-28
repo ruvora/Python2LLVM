@@ -2,9 +2,10 @@
 
 use super::binding::{
     ArgumentValue, BindingProgram, Issue, LocationItem, PathValue, Rejection, RequestView,
+    ResponseBytes,
 };
 use super::materialize;
-use crate::hir::service::{Concurrency, Service, Symbol};
+use crate::hir::service::{Concurrency, Response, Service, Symbol};
 use crate::mir::VerifiedMir;
 use crate::{CompileOptions, Language, ListElement, SemanticType as Ty, Span, hir, parse_source};
 use rustpython_parser::{
@@ -68,6 +69,7 @@ pub struct NativeEntry<'a> {
     pub(super) path_captures: Vec<String>,
     pub(crate) state: super::state::Classes,
     pub(super) concurrency: Concurrency,
+    pub(super) response: &'a Response,
 }
 
 impl NativeEntry<'_> {
@@ -84,6 +86,53 @@ impl NativeEntry<'_> {
             self.state.module.is_some(),
             self.state.application.is_some(),
         )
+    }
+
+    pub fn project_response(
+        &self,
+        status: i32,
+        output: &OutputSlot,
+    ) -> Result<ResponseBytes, String> {
+        if status != 0 {
+            let body = b"Internal Server Error".to_vec();
+            return Ok(ResponseBytes {
+                status: 500,
+                content_type: Some("text/plain; charset=utf-8"),
+                content_length: Some(body.len()),
+                body,
+            });
+        }
+        if let Some(schema) = &self.response.schema
+            && super::scalar(&schema.kind).as_ref() != Some(&self.result)
+        {
+            return Err("Native scalar return requires an equivalent response schema".into());
+        }
+        let http_status = self.response.status;
+        if http_status == 204 && self.result == Ty::None {
+            return Ok(ResponseBytes {
+                status: 204,
+                content_type: Some("application/json"),
+                content_length: None,
+                body: Vec::new(),
+            });
+        }
+        if http_status < 200 || matches!(http_status, 204 | 205 | 304) {
+            return Err("HTTP status requires a verified empty response".into());
+        }
+        match self.result {
+            Ty::Int => ResponseBytes::json(http_status, &(output.bits as i64)),
+            Ty::Bool => ResponseBytes::json(http_status, &(output.bits != 0)),
+            Ty::Float => {
+                let value = f64::from_bits(output.bits);
+                if !value.is_finite() {
+                    return Err("cannot publish a non-finite Native JSON result".into());
+                }
+                let number = serde_json::Number::from_f64(value).ok_or("invalid Native f64")?;
+                ResponseBytes::json(http_status, &number)
+            }
+            Ty::None => ResponseBytes::json(http_status, &()),
+            _ => Err("Native handoff has no verified scalar response layout".into()),
+        }
     }
 
     /// # Safety
@@ -523,5 +572,6 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         path_captures: Vec::new(),
         state: Default::default(),
         concurrency: service.concurrency,
+        response: &boundary.response,
     })
 }

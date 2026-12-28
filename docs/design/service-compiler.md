@@ -651,6 +651,18 @@ using the same sequential state. Public `check` and `build` currently reject
 this setting until the common HTTP host can enforce it. The policy is
 available in the effect and service-plan inspectors.
 
+### Native response bytes (a4-4 checkpoint)
+
+The Native request binder emits structured issues. A common renderer encodes
+the pinned FastAPI 400 and 422 responses from those issues, preserving error
+and object order. Inputs outside the declared profile remain distinguishable
+from normal request errors. The generated synchronous call probe also
+projects scalar results directly into response bytes. It compares status,
+content headers, and raw bodies with pinned FastAPI, including a 204 with no
+body or content length. Aggregate response projection, typed user
+exceptions, and transfer of the final owned bytes to the HTTP host require
+the later lowering and integration work.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |

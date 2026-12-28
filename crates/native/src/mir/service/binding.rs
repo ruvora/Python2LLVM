@@ -2,7 +2,10 @@
 
 mod input;
 mod json;
+mod response;
 mod values;
+
+pub use response::ResponseBytes;
 
 use crate::SemanticType;
 use crate::hir::service::{
