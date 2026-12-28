@@ -238,15 +238,12 @@ fn make_storage(
     }
     let fields = steps
         .iter()
-        .enumerate()
-        .map(|(index, step)| {
+        .map(|step| {
             let ty = step.type_ref.as_ref().ok_or_else(|| {
                 format!("{}: shared state type is unresolved", step.symbol.source)
             })?;
-            // A later app-state assignment can reuse the source name.
-            // Keep storage identities distinct for earlier aliases.
             materialize::lower_type(ty, ids, &step.symbol.source)
-                .map(|ty| (format!("_StateSlot{index}"), ty))
+                .map(|ty| (step.symbol.name.clone(), ty))
         })
         .collect::<Result<Vec<_>, String>>()?;
     let params = fields.iter().map(|(_, ty)| ty.clone()).collect();

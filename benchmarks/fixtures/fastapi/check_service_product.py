@@ -339,7 +339,7 @@ def check_unused_startup(cli, work):
 def create():
     selected = FastAPI(openapi_url=None)
     selected.state.counter = Counter(count=0)
-    selected.state.counter = Counter(count=1)
+    selected.state.other = Counter(count=1)
     return selected
 app = create()
 """.strip()),

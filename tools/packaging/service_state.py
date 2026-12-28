@@ -108,8 +108,7 @@ class StateAnalysis:
             if member.annotation is not None:
                 self.annotations.setdefault(member.storage, []).append((member.annotation, member.symbol.source))
         for symbol, source in analyzer.state_sources.items():
-            if (source.application == self.app.instance
-                    or source.scope.outer is None and source.application is None):
+            if source.scope.outer is None and source.application in {None, self.app.instance}:
                 self.require(symbol)
         for member in self.app.state.values():
             self.require(member.storage)
@@ -471,9 +470,7 @@ class StateAnalysis:
         for symbol, source in self.analyzer.state_sources.items():
             if symbol not in self.recipes:
                 continue
-            is_application = (source.scope.outer is not None or source.application is not None
-                              or symbol in owned_members)
-            lifetime = "application" if is_application else "module"
+            lifetime = "application" if source.scope.outer is not None or symbol in owned_members else "module"
             type_ref = self.types[symbol]
             initialization.append(StateInitialization(
                 symbol, lifetime, type_ref if is_resolved(type_ref) else None, self.recipes[symbol],
