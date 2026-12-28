@@ -162,6 +162,10 @@ def inspect_service(project, emit):
                     },
                 })
             output = {"entry": graph.entry, "dependencies": dependencies}
+        elif emit == "state":
+            from service_state import compile_state_plan
+
+            output = {"entry": graph.entry, "state": asdict(compile_state_plan(graph, analyzer))}
         else:
             output = asdict(graph)
             del output["models"]
@@ -306,7 +310,8 @@ def main():
     if development_inspector:
         inspect = commands.add_parser("inspect", allow_abbrev=False)
         inspect.add_argument("--project", type=Path, required=True)
-        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings", "responses", "ownership", "dependencies"),
+        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings", "responses", "ownership",
+                                                "dependencies", "state"),
                              required=True)
     args = parser.parse_args()
     if args.version == (args.command is not None):

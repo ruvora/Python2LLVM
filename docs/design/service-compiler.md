@@ -435,6 +435,54 @@ failures and exceptions with pinned FastAPI. Its request-isolation test
 interleaves reference evaluator requests. Native storage, the final
 ownership proof and execution under the HTTP host follow in later stages.
 
+## a3-3 application and module state
+
+`inspect --emit=state` exposes the selected app identity, state field
+declarations, canonical storage symbols, initialization recipes and resolved
+access sites. Import aliases and simple assignments of an existing storage
+reference retain the same symbol. Separate calls to a factory create separate
+app identities and factory storage. A module has one set of module-owned
+slots in the same loaded module context. Request dependency caches have
+request lifetime and cannot tear down either category of shared storage.
+
+The front end records static initializers as it follows module imports and
+factory calls. The state plan preserves that order for the selected roots.
+It admits static Native literals, homogeneous lists and string-keyed
+mappings, and statically resolved model constructors with named inputs.
+Existing model schemas validate the initial records. Factory storage and
+module-level app fields have app lifetime. The plan lists cleanup in reverse
+initialization order and separates app shutdown from module-context shutdown.
+Construction failure unwinds the initialized portion,
+using a2's aggregate ownership rule for partially built values, and leaves
+already initialized module storage under its existing owner.
+
+State types come from static initialization, declarations, a resolved
+dependency returning an alias, and supported typed item writes and list
+appends. An empty container can carry an unresolved type obligation until the
+source provides evidence. Such a slot blocks state materialization. A8-A's
+empty card mapping is resolved from the provider's return annotation and
+checked against the writes. Runtime requests supply values for the resolved
+types. They do not determine the storage types.
+
+The supported access forms include statically named app-state fields,
+resolved module globals, dictionary reads, updates and deletes, and list
+reads, iteration and append. The analysis diagnoses dynamic app-state keys,
+incompatible item types, whole-slot rebinding, nested mutations it cannot
+resolve, and ambiguous aliases that reach an access. Dictionary keys supplied
+by a request are supported when their type is established. At lowering a
+shared-state write must establish the new value's storage lifetime before
+publishing it and release the retired value according to the verified ownership
+contract.
+
+The development evaluator materializes compiled initial state. Tests mount
+that state in independent CPython instances of the original applications
+and compare exact responses and sequential state transitions with reference
+instances initialized from their original source. A separate
+fixture exercises import aliases and two factory instances sharing only
+module state. The tests also inject an initialization failure in the
+development evaluator. Execution effects and concurrency are a3-4 work.
+Native stores and their lifetime proofs follow in a4 and a5.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |
