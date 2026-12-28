@@ -1,6 +1,7 @@
 """Run the generated ELF and instrumented support objects through TCP."""
 
 import argparse
+from http.client import HTTPResponse
 import json
 import os
 from pathlib import Path
@@ -114,10 +115,25 @@ def main():
         build(args.compiler, args.host, args.external.resolve(), "main", "app", "sequential", target / "a8b")
         with serve(target / "a8b") as port:
             item = {"id": 91, "name": "Large", "description": "x" * (1 << 19), "price": 0.99, "quantity": 2}
-            request(port, "POST", "/products/", 200, json.dumps(item).encode())
-            disconnect(port, b"GET /products/ HTTP/1.1\r\nHost: testserver\r\nConnection: close\r\n\r\n",
-                       wait_for_head=True)
+            content = json.dumps(item).encode()
+            post = (b"POST /products/ HTTP/1.1\r\nHost: testserver\r\nConnection: close\r\n"
+                    b"Content-Type: application/json\r\n"
+                    + f"Content-Length: {len(content)}\r\n\r\n".encode() + content)
+            disconnect(port, post, wait_for_head=True)
+            # A peer reset after the response head must not undo the committed append.
             assert request(port, "GET", "/products/91", 200) == item
+            with socket.socket() as slow:
+                slow.settimeout(5)
+                slow.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 8192)
+                slow.connect(("127.0.0.1", port))
+                slow.sendall(b"GET /products/ HTTP/1.1\r\nHost: testserver\r\nConnection: close\r\n\r\n")
+                with HTTPResponse(slow) as response:
+                    response.begin()
+                    assert response.status == 200
+                    prefix = response.read(1024)
+                    assert len(prefix) == 1024
+                    assert request(port, "GET", "/", 200) == "Hello world"
+                    assert json.loads(prefix + response.read())[-1] == item
         checkpoint_fixture(target / "checkpoints")
         build(args.compiler, args.host, target / "checkpoints", "main", "app", "preserve",
               target / "wait", fault_output=target / "wait-allocation-failure")

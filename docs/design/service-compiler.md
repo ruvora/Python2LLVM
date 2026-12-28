@@ -731,7 +731,9 @@ The standalone Linux ELF needs glibc and its ordinary system libraries.
 The safety check instruments generated service objects with AddressSanitizer,
 compiles the Native C support with AddressSanitizer and UndefinedBehaviorSanitizer,
 and runs the executable with LeakSanitizer enabled. Its TCP cases include
-incomplete incoming requests, a reset during a larger response, and disconnects on the checkpoint route.
+incomplete incoming requests, a reset after an append has committed, and
+disconnects on the checkpoint route. A separate connection completes a request
+before a slow reader drains the rest of a larger response.
 The standalone C entry ignores SIGPIPE so a peer reset remains a connection-level event.
 A separate test link fails the first generated allocation and checks for HTTP
 500 followed by a successful retry on the same server.
