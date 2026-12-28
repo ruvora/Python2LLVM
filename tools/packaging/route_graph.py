@@ -19,12 +19,13 @@ from product import syntax_diagnostic
 
 
 METHODS = frozenset({"get", "post", "put", "patch", "delete"})
-EXTERNAL_MODULES = frozenset({"fastapi", "fastapi.status", "pydantic", "typing"})
+EXTERNAL_MODULES = frozenset({"asyncio", "fastapi", "fastapi.status", "pydantic", "typing"})
 HTTP_STATUS = {f"{status.value}_{status.name}": status.value for status in HTTPStatus}
 BINDERS = {
     f"fastapi.{name}": name.lower() for name in ("Path", "Query", "Header", "Cookie", "Body", "Depends")
 }
 EXTERNAL_MEMBERS = {
+    "asyncio": frozenset({"sleep"}),
     "fastapi": frozenset({"APIRouter", "FastAPI", "HTTPException", "Request", "Response", "status"}
                          | {name.removeprefix("fastapi.") for name in BINDERS}),
     "pydantic": frozenset({"BaseModel", "ConfigDict", "Field"}),

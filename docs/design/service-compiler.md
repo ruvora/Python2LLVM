@@ -480,8 +480,50 @@ and compare exact responses and sequential state transitions with reference
 instances initialized from their original source. A separate
 fixture exercises import aliases and two factory instances sharing only
 module state. The tests also inject an initialization failure in the
-development evaluator. Execution effects and concurrency are a3-4 work.
-Native stores and their lifetime proofs follow in a4 and a5.
+development evaluator. Native stores and their lifetime proofs follow in
+a4 and a5.
+
+## a3-4 execution effects and concurrency
+
+`inspect --emit=effects` combines the state plan and dependency cache with
+per-function effect summaries. It retains the order of shared accesses and
+resolved calls in branches and loops. A return or exception terminates
+that path. Calling a synchronous helper inherits its effects at the call
+site. Awaiting a directly resolved async helper inherits the suspensions in
+its body, including those reached through other helpers. The development
+fixture uses literal `asyncio.sleep(0)` as a reference checkpoint. Its
+Native implementation is a lowering obligation.
+
+On each possible path the analysis tracks observed storage. A subsequent
+suspension prevents proving a shared update uninterrupted if it can use a
+prior observation of that storage. The analysis conservatively includes
+potentially aliased storage referenced by initialization recipes and does
+not distinguish keys within one shared mapping. A branch that returns
+before writing cannot carry an interruption into a sibling branch. Unknown
+calls, unsupported awaitables and blocking calls leave located obligations.
+
+The route plan considers dependency occurrences in solver order, including
+child effects before a possible cache hit. The reference invocation checks
+dependency and endpoint input issues before invoking the endpoint. A raised
+dependency aborts the call chain. Await checkpoints record writes that may
+already have committed. Cancellation unwinds the suspended call and request
+resources, preserving already applied shared writes. The a2 ownership
+contract supplies the request cleanup edges for lowering.
+
+FastAPI-scheduled synchronous calls have worker-thread boundaries in the
+reference effect model. A synchronous call is eligible for serialization
+only within the proven subset, including that its observed storage cannot
+be changed by another request. Potential worker-thread writers leave a
+concurrency obligation on overlapping stores. A7-B's reservation can prove
+an uninterrupted update under the single request executor. The analysis
+records A8-A and A8-B's CRUD and list effects and retains the relevant sync
+equivalence obligations for later verification.
+
+Pull request CI drives three overlapping reservation requests, compares
+dependency failure and exception paths, and observes cancellation before
+and after a shared write using the pinned FastAPI exit stacks. These are
+plan and reference checks. a4 must verify actual emitted calls, state
+borrows across suspension, and cancellation edges in VerifiedMir.
 
 ## Supported contract for implementation
 

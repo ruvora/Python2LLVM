@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from dependency_graph import compile_dependency_graph
 from model_schema import DeclarationError, Location, ModelSchema, NATIVE_SCALARS, Symbol, TypeRef
 from response_shapes import local_writes, mapping_value
-from route_graph import MISSING, Function, LocalModule, Router
+from route_graph import EXTERNAL_MEMBERS, MISSING, External, Function, LocalModule, Router
 from state_initialization import (
     InitialValue, STRING, UNKNOWN, compile_initial, is_resolved, map_type, merge_types, storage_type,
 )
@@ -18,6 +18,17 @@ class StateAccess:
     storage: Symbol
     operation: str
     source: Location
+    syntax_end: tuple[int, int]
+
+
+@dataclass(frozen=True)
+class StateCall:
+    function: Symbol
+    source: Location
+    syntax_end: tuple[int, int]
+    kind: str
+    target: Symbol | None = None
+    name: str = ""
 
 
 @dataclass(frozen=True)
@@ -49,6 +60,7 @@ class StatePlan:
     module_aliases: tuple[StateAlias, ...]
     initialization: tuple[StateInitialization, ...]
     accesses: tuple[StateAccess, ...]
+    calls: tuple[StateCall, ...]
     unresolved: tuple[Symbol, ...]
     # Startup rollback applies only to values acquired by this initialization.
     cleanup: tuple[Symbol, ...]
@@ -76,7 +88,7 @@ class StateAnalysis:
     def __init__(self, analyzer):
         self.analyzer = analyzer
         self.app = analyzer.selected_app
-        self.types, self.recipes, self.accesses = {}, {}, {}
+        self.types, self.recipes, self.accesses, self.calls = {}, {}, {}, {}
         self.initializing, self.walking = set(), set()
         self.annotations = {}
         for symbol, type_ref, source in analyzer.state_annotations:
@@ -110,11 +122,19 @@ class StateAnalysis:
                 self.initializing.remove(symbol)
         return self.types[symbol]
 
+    def record_access(self, symbol, fn, node, operation):
+        access = StateAccess(fn.symbol, symbol, operation, fn.scope.location(node),
+                             (node.end_lineno, node.end_col_offset))
+        self.accesses[access] = None
+
     def use(self, symbol, fn, node, operation="read"):
         type_ref = self.require(symbol)
-        access = StateAccess(fn.symbol, symbol, operation, fn.scope.location(node))
-        self.accesses[access] = None
+        self.record_access(symbol, fn, node, operation)
         return Value(type_ref, symbol)
+
+    def record_call(self, fn, node, kind, target=None, name=""):
+        call = StateCall(fn.symbol, fn.scope.location(node), (node.end_lineno, node.end_col_offset), kind, target, name)
+        self.calls[call] = None
 
     def resolved_name(self, node, fn, env):
         if isinstance(node, ast.Name):
@@ -123,6 +143,8 @@ class StateAnalysis:
             module = self.resolved_name(node.value, fn, env)
             if isinstance(module, LocalModule):
                 return module.scope.lookup(node.attr)
+            if isinstance(module, External) and node.attr in EXTERNAL_MEMBERS.get(module.name, ()):
+                return External(f"{module.name}.{node.attr}")
         return None
 
     def refreshed(self, value):
@@ -138,8 +160,7 @@ class StateAnalysis:
             if value.context == "ambiguous":
                 fn.scope.fail(node, "ambiguous shared state alias")
             if value.owner is not None:
-                access = StateAccess(fn.symbol, value.owner, "read", fn.scope.location(node))
-                self.accesses[access] = None
+                self.record_access(value.owner, fn, node, "read")
             return self.refreshed(value)
         if (isinstance(node, ast.Name) or isinstance(node, ast.Attribute) and
                 isinstance(self.resolved_name(node.value, fn, env), LocalModule)):
@@ -233,17 +254,22 @@ class StateAnalysis:
             if base.owner is not None:
                 if node.func.attr == "get" and mapping_value(base.type_ref) is not None and len(arguments) == 1 and not keywords:
                     member = self.item(base, arguments[0], fn, node)
+                    self.record_access(base.owner, fn, node, "read")
+                    self.record_call(fn, node, "checked", name="dict.get")
                     return Value(TypeRef("optional", (member.type_ref,)), base.owner, member=True)
                 if node.func.attr == "append" and base.type_ref.kind == "list" and len(arguments) == 1 and not keywords:
                     if arguments[0].type_ref == UNKNOWN:
                         fn.scope.fail(node, "shared state append value type is not proven")
                     self.mutate(base, TypeRef("list", (arguments[0].type_ref,)), fn, node, "append")
+                    self.record_call(fn, node, "checked", name="list.append")
                     return Value(TypeRef("none"))
                 fn.scope.fail(node, "unsupported method on shared state")
         target = self.resolved_name(node.func, fn, env)
         if isinstance(target, ModelSchema):
+            self.record_call(fn, node, "checked", name="model constructor")
             return Value(TypeRef("model", declaration=target.symbol))
         if isinstance(target, Function):
+            self.record_call(fn, node, "project", target.symbol)
             params = tuple(param.name for param in target.parameters)
             if None in keywords or len(arguments) > len(params):
                 fn.scope.fail(node, "unsupported arguments in shared state helper analysis")
@@ -252,12 +278,27 @@ class StateAnalysis:
             return self.return_value(target, provided)
         if (isinstance(node.func, ast.Name) and node.func.id == "len" and target is MISSING
                 and len(arguments) == 1 and not keywords):
+            self.record_call(fn, node, "checked", name="len")
             return Value(TypeRef("i64"))
         if any(value.context in {"request", "app", "app_state", "composite"}
                for value in (*arguments, *keywords.values())):
             fn.scope.fail(node, "dynamic application state key or state object escape")
         if any(value.owner is not None and not value.member for value in (*arguments, *keywords.values())):
             fn.scope.fail(node, "unresolved call with shared state argument")
+        if isinstance(target, External) and target.name == "fastapi.HTTPException":
+            self.record_call(fn, node, "checked", name=target.name)
+        elif (isinstance(target, External) and target.name == "asyncio.sleep" and len(node.args) == 1
+              and isinstance(node.args[0], ast.Constant) and type(node.args[0].value) is int
+              and node.args[0].value == 0 and not node.keywords):
+            self.record_call(fn, node, "checkpoint", name=target.name)
+        elif (isinstance(node.func, ast.Name) and node.func.id == "getattr" and target is MISSING
+              and len(arguments) == 3 and arguments[0].context == "request_state"
+              and isinstance(node.args[1], ast.Constant) and type(node.args[1].value) is str and not keywords):
+            self.record_call(fn, node, "checked", name="request state getattr")
+        else:
+            name = node.func.id if isinstance(node.func, ast.Name) else ast.unparse(node.func)
+            blocking = target is MISSING and name in {"open", "input", "print"}
+            self.record_call(fn, node, "blocking" if blocking else "unknown", name=name)
         return Value()
 
     def write(self, target, value, fn, env, *, delete=False):
@@ -412,7 +453,7 @@ class StateAnalysis:
         return StatePlan(
             self.app.instance, tuple(ApplicationStateField(key, member.symbol, member.storage)
                                      for key, member in self.app.state.items()),
-            module_aliases, tuple(initialization), tuple(self.accesses),
+            module_aliases, tuple(initialization), tuple(self.accesses), tuple(self.calls),
             tuple(step.symbol for step in initialization if step.type_ref is None),
             tuple(step.symbol for step in reversed(initialization)),
             tuple(step.symbol for step in reversed(initialization) if step.lifetime == "application"),
