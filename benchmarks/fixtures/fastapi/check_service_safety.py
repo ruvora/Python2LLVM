@@ -11,12 +11,12 @@ import tempfile
 
 from check_model_schema import INVENTORY
 from check_route_graph import FIXTURES
-from check_service_product import request, serve
+from check_service_product import checkpoint_fixture, request, serve, tcp_request
 from route_graph import service_analyzer
 from service_ir import compiler_input
 
 
-def build(compiler, host, source, module, entry, concurrency, output):
+def build(compiler, host, source, module, entry, concurrency, output, *, fault_output=None):
     analyzer, graph = service_analyzer(source, module, entry)
     plan = compiler_input(graph, analyzer, concurrency=concurrency)
     with tempfile.TemporaryDirectory() as place:
@@ -26,8 +26,47 @@ def build(compiler, host, source, module, entry, concurrency, output):
         subprocess.run(["cc", "-no-pie", "-fsanitize=address,undefined", "-Wl,--gc-sections",
                         *sorted(stage.glob("*.o")), host, "-ldl", "-lpthread", "-lm", "-o", output],
                        check=True)
+        if fault_output is not None:
+            link_allocation_failure(stage, host, fault_output)
     symbols = subprocess.check_output(["nm", "-u", output], text=True)
     assert "__asan_report_" in symbols and "__ubsan_handle_" in symbols, symbols
+
+
+def link_allocation_failure(stage, host, output):
+    # Rewrite only the generated guest's calls. The Rust host, binder,
+    # interpreter and sanitizer retain their ordinary allocators.
+    objects = sorted(stage.glob("*.o"))
+    for guest in objects:
+        subprocess.run([
+            "objcopy", "--redefine-sym", "malloc=service_test_malloc",
+            "--redefine-sym", "calloc=service_test_calloc",
+            "--redefine-sym", "realloc=service_test_realloc", guest,
+        ], check=True)
+    hook = stage / "allocation-failure.c"
+    hook.write_text("""
+#include <stdlib.h>
+
+static int remaining = 1;
+
+static int fail(void) {
+    if (remaining == 0) return 0;
+    --remaining;
+    return 1;
+}
+
+void *service_test_malloc(size_t size) {
+    return fail() ? NULL : malloc(size);
+}
+void *service_test_calloc(size_t count, size_t size) {
+    return fail() ? NULL : calloc(count, size);
+}
+void *service_test_realloc(void *value, size_t size) {
+    return fail() ? NULL : realloc(value, size);
+}
+""")
+    subprocess.run(["cc", "-no-pie", "-fsanitize=address,undefined", "-Wl,--gc-sections",
+                    hook, *objects, host, "-ldl", "-lpthread", "-lm", "-o", output],
+                   check=True)
 
 
 def disconnect(port, request_bytes, *, wait_for_head=False):
@@ -79,7 +118,26 @@ def main():
             disconnect(port, b"GET /products/ HTTP/1.1\r\nHost: testserver\r\nConnection: close\r\n\r\n",
                        wait_for_head=True)
             assert request(port, "GET", "/products/91", 200) == item
-    print("ASan/UBSan/LeakSanitizer: 3 standalone services, request and response disconnects, and clean shutdown")
+        checkpoint_fixture(target / "checkpoints")
+        build(args.compiler, args.host, target / "checkpoints", "main", "app", "preserve",
+              target / "wait", fault_output=target / "wait-allocation-failure")
+        with serve(target / "wait-allocation-failure") as port:
+            valid = b'{"label":"waiting","count":7}'
+            status, headers, wire = tcp_request(port, "POST", "/wait", valid)
+            assert (status, headers.get("content-type"), wire) == (
+                500, "text/plain; charset=utf-8", b"Internal Server Error",
+            )
+            assert request(port, "POST", "/wait", 200, valid) == 14
+
+        with serve(target / "wait") as port:
+            body = json.dumps({"label": "waiting", "count": 7}).encode()
+            head = (b"POST /wait HTTP/1.1\r\nHost: testserver\r\nContent-Type: application/json\r\n"
+                    + f"Content-Length: {len(body)}\r\n\r\n".encode())
+            for _ in range(16):
+                disconnect(port, head + body)
+            assert request(port, "GET", "/quick", 200) == 7
+            assert request(port, "POST", "/wait", 200, body) == 14
+    print("ASan/UBSan/LeakSanitizer: three standalone apps and a checkpoint fixture passed disconnect, allocation failure and shutdown checks")
 
 
 if __name__ == "__main__":

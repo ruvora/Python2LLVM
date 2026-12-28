@@ -3,14 +3,15 @@
 use crate::SemanticType as Ty;
 use crate::mir::service::{
     binding::{PathValue, RequestView},
-    handoff::{NativeEntryPoint, OutputSlot, RuntimeEntry, SequentialGate},
+    handoff::{NativeEntryPoint, OutputSlot, RuntimeEntry, SERVICE_TABLE_ABI, SequentialGate},
 };
 use pyrustc_web_runtime as web;
 use serde::Deserialize;
 use std::{
+    collections::BTreeMap,
     ffi::{CStr, c_char, c_void},
     ptr, slice,
-    sync::Mutex,
+    sync::{Arc, Mutex},
 };
 use web::fastapi_routes::{RouteSpec, Routes, Selection};
 use web::{Reply, Request, TransportError, TransportHandler, TransportResult};
@@ -113,12 +114,15 @@ fn protocol(detail: impl ToString) -> TransportError {
     TransportError::Protocol(detail.to_string())
 }
 
+enum Dispatch {
+    Route(usize, BTreeMap<String, PathValue>),
+    MethodNotAllowed(usize),
+    Redirect,
+    NotFound,
+}
+
 impl ServiceTable {
-    fn select<T>(
-        &self,
-        request: &Request,
-        action: impl FnOnce(Selection<'_>) -> TransportResult<T>,
-    ) -> TransportResult<T> {
+    fn select(&self, request: &Request) -> TransportResult<Dispatch> {
         let methods: Vec<_> = self
             .routes
             .iter()
@@ -141,55 +145,70 @@ impl ServiceTable {
             .strip_prefix(self.root_path.as_bytes())
             .filter(|rest| rest.starts_with(b"/"))
             .unwrap_or(raw);
-        action(routes.select_parts(web::request_method_ref(request), path))
+        Ok(match routes.select_parts(web::request_method_ref(request), path) {
+            Selection::Route { index, params } => Dispatch::Route(
+                index,
+                params
+                    .into_iter()
+                    .map(|(name, value)| (name.into(), PathValue::Text(value)))
+                    .collect(),
+            ),
+            Selection::MethodNotAllowed { index } => Dispatch::MethodNotAllowed(index),
+            Selection::Redirect => Dispatch::Redirect,
+            Selection::NotFound => Dispatch::NotFound,
+        })
     }
 
-    fn dispatch(
+    async fn dispatch(
         &self,
         callbacks: &[RouteSymbols],
         state: &Mutex<Application>,
         request: Request,
     ) -> TransportResult<Reply> {
-        self.select(&request, |selected| match selected {
-            Selection::Route { index, params } => {
-                let path = params
-                    .into_iter()
-                    .map(|(name, value)| (name.into(), PathValue::Text(value)))
-                    .collect();
+        match self.select(&request)? {
+            Dispatch::Route(index, path) => {
                 let headers = web::request_header_items(&request)
                     .map(|(name, value)| (name.to_vec(), value.to_vec()))
                     .collect::<Vec<_>>();
                 let route = &self.routes[index].entry;
                 let symbols = &callbacks[index];
-                let state = state
-                    .lock()
-                    .map_err(|_| protocol("Native service executor is poisoned"))?;
-                let (module, app) = route.state_scopes();
-                let module = if module {
-                    state.module.handle
-                } else {
-                    ptr::null_mut()
+                let call = symbols
+                    .call
+                    .ok_or_else(|| protocol("missing compiled route"))?;
+                let view = RequestView {
+                    path: &path,
+                    query: web::request_query_string(&request),
+                    headers: &headers,
+                    body: web::request_body_ref(&request),
                 };
-                let app = if app {
-                    state.app.handle
+                let result = if route.initial_yields() == 0 {
+                    let state = state
+                        .lock()
+                        .map_err(|_| protocol("Native service executor is poisoned"))?;
+                    let (module, app) = route.state_scopes();
+                    let module = if module { state.module.handle } else { ptr::null_mut() };
+                    let app = if app { state.app.handle } else { ptr::null_mut() };
+                    unsafe { route.invoke_with_state(call, view, module, app, Some(&state.gate)) }
                 } else {
-                    ptr::null_mut()
-                };
-                let result = unsafe {
-                    route.invoke_with_state(
-                        symbols
-                            .call
-                            .ok_or_else(|| protocol("missing compiled route"))?,
-                        RequestView {
-                            path: &path,
-                            query: web::request_query_string(&request),
-                            headers: &headers,
-                            body: web::request_body_ref(&request),
-                        },
-                        module,
-                        app,
-                        Some(&state.gate),
-                    )
+                    let life = web::request_life(&request);
+                    // The prepared values own their storage. No native pointers,
+                    // request borrows, or application locks cross the checkpoint.
+                    let prepared = route.prepare_checkpoint(view);
+                    drop(request);
+                    drop(headers);
+                    drop(path);
+                    match prepared {
+                        Err(rejection) => Err(rejection),
+                        Ok(prepared) => {
+                            for _ in 0..route.initial_yields() {
+                                web::request_checkpoint(&life).await?;
+                            }
+                            let state = state
+                                .lock()
+                                .map_err(|_| protocol("Native service executor is poisoned"))?;
+                            unsafe { route.resume_checkpoint(call, prepared, &state.gate) }
+                        }
+                    }
                 };
                 let response = match result {
                     Ok((0, output)) if *route.result() == Ty::Bytes => {
@@ -224,7 +243,7 @@ impl ServiceTable {
                     .map(|value| ("content-type", value.as_bytes()));
                 web::buffered_transport_response(response.status, response.body, header.as_slice())
             }
-            Selection::MethodNotAllowed { index } => web::buffered_transport_response(
+            Dispatch::MethodNotAllowed(index) => web::buffered_transport_response(
                 405,
                 br#"{"detail":"Method Not Allowed"}"#.to_vec(),
                 &[
@@ -232,13 +251,13 @@ impl ServiceTable {
                     ("allow", self.routes[index].method.as_bytes()),
                 ],
             ),
-            Selection::NotFound => web::buffered_transport_response(
+            Dispatch::NotFound => web::buffered_transport_response(
                 404,
                 br#"{"detail":"Not Found"}"#.to_vec(),
                 &[("content-type", b"application/json")],
             ),
-            Selection::Redirect => redirect(&request),
-        })
+            Dispatch::Redirect => redirect(&request),
+        }
     }
 }
 
@@ -269,7 +288,7 @@ fn redirect(request: &Request) -> TransportResult<Reply> {
 }
 
 fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result<(), String> {
-    if table.abi != 1 || table.routes.len() != callbacks.len() || callbacks.is_empty() {
+    if table.abi != SERVICE_TABLE_ABI || table.routes.len() != callbacks.len() || callbacks.is_empty() {
         return Err("compiled service table is incompatible with its Native host".into());
     }
     let mut module_factory = None;
@@ -305,8 +324,13 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
         module,
         gate: SequentialGate::default(),
     });
+    let service = Arc::new((table, callbacks, state));
     let handler = TransportHandler::new(move |request| {
-        std::future::ready(table.dispatch(&callbacks, &state, request))
+        let service = Arc::clone(&service);
+        async move {
+            let (table, callbacks, state) = service.as_ref();
+            table.dispatch(callbacks, state, request).await
+        }
     });
     let listener = web::bind_transport("127.0.0.1", port).map_err(|error| error.to_string())?;
     eprintln!(

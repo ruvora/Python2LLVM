@@ -1,6 +1,7 @@
 """Build and run the three Native apps through the installed public CLI."""
 
 import argparse
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import http.client
@@ -14,6 +15,47 @@ import time
 
 from check_model_schema import INVENTORY
 from check_route_graph import FIXTURES
+from oracle import asgi_response
+
+
+CHECKPOINT_APP = """
+from asyncio import sleep as checkpoint
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(openapi_url=None)
+
+class Payload(BaseModel):
+    label: str
+    count: int
+
+@app.post("/wait")
+async def wait(payload: Payload) -> int:
+    await checkpoint(0)
+    await checkpoint(0)
+    return payload.count + len(payload.label)
+
+@app.get("/quick")
+async def quick() -> int:
+    return 7
+
+@app.get("/invalid-response", response_model=Payload)
+async def invalid_response():
+    return {"label": "missing count"}
+""".lstrip()
+
+JSON_HEADERS = ((b"content-type", b"application/json"),)
+
+
+def checkpoint_fixture(app):
+    app.mkdir()
+    source = app / "main.py"
+    source.write_text(CHECKPOINT_APP)
+    template = (FIXTURES / "a8b.pyrustc.toml").read_text()
+    project = app / "pyrustc.toml"
+    project.write_text(template.replace("product-catalog", "checkpoint-fixture")
+                       .replace('"sequential"', '"preserve"'))
+    return source, project
 
 
 def tcp_request(port, method, target, body):
@@ -76,6 +118,55 @@ def build(cli, project, output):
     assert not any(library in dynamic.lower() for library in ("libpython", "libllvm", "libstd-")), dynamic
 
 
+def check_checkpoints(cli, work):
+    source, project = checkpoint_fixture(work / "checkpoints")
+    output = work / "checkpoints.elf"
+    build(cli, project, output)
+
+    from importlib.util import module_from_spec, spec_from_file_location
+    spec = spec_from_file_location("checkpoint_oracle", source)
+    reference = module_from_spec(spec)
+    sys.modules[spec.name] = reference
+    spec.loader.exec_module(reference)
+    cases = [
+        ("POST", "/wait", '{"label":"한글","count":11}'.encode()),
+        ("POST", "/wait", b'{"label":"missing count"}'),
+        ("GET", "/quick", b""),
+        ("GET", "/invalid-response", b""),
+    ]
+
+    from fastapi.exceptions import ResponseValidationError
+
+    async def reference_response(scope, receive, send):
+        try:
+            await reference.app(scope, receive, send)
+        except ResponseValidationError as error:
+            assert [issue["type"] for issue in error.errors()] == ["missing"]
+
+    expected = [
+        asyncio.run(asgi_response(reference_response, method, path, body, JSON_HEADERS))
+        for method, path, body in cases
+    ]
+    with serve(output) as port, ThreadPoolExecutor(max_workers=3) as workers:
+        pending = [workers.submit(tcp_request, port, *case) for case in cases]
+        for job, (status, headers, body) in zip(pending, expected):
+            actual_status, actual_headers, wire = job.result()
+            wanted = dict(headers).get(b"content-type", b"").decode()
+            assert (actual_status, actual_headers.get("content-type"), wire) == (status, wanted, body)
+
+    # An await after Native value creation must be refused with a source location.
+    previous = output.read_bytes()
+    source.write_text(CHECKPOINT_APP.replace(
+        "    await checkpoint(0)\n    return payload.count + len(payload.label)",
+        "    saved = payload.count\n    await checkpoint(0)\n    return saved + len(payload.label)",
+    ))
+    refusal = subprocess.run([cli, "build", "--project", project, "-o", output],
+                             capture_output=True, text=True, check=False)
+    assert refusal.returncode == 1 and "main.py:" in refusal.stderr, refusal
+    assert "leading asyncio.sleep(0)" in refusal.stderr, refusal
+    assert output.read_bytes() == previous
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--compiler", type=Path, required=True)
@@ -120,6 +211,13 @@ def main():
         assert request(port, "GET", path, 200) == {"key": "example", "label": "After", "count": 7}
         assert request(port, "DELETE", path, 204) is None
         request(port, "GET", path, 404)
+        request(port, "POST", path, 201, b'{"details":{"label":"Concurrent"}}')
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            put = workers.submit(tcp_request, port, "PUT", path, b'{"details":{"label":"Replacement"}}')
+            delete = workers.submit(tcp_request, port, "DELETE", path, b"")
+            assert put.result()[0] in (200, 404)
+            assert delete.result()[0] == 204
+        request(port, "GET", path, 404)
         status, headers, wire = tcp_request(port, "PATCH", path, b"")
         assert (status, headers.get("allow"), json.loads(wire)) == (405, "POST", {"detail": "Method Not Allowed"})
         status, headers, wire = tcp_request(port, "GET", "/api/v1/cards/summary/?q=x", b"")
@@ -146,7 +244,8 @@ def main():
     with serve(work / "a8b-modified.elf") as port:
         assert request(port, "GET", "/", 200) == "Compiled catalog"
 
-    print("Installed CLI and standalone ELF: all three services passed, with source update and fail-closed checks")
+    check_checkpoints(cli, work)
+    print("Installed CLI and standalone ELF: three services and a two-checkpoint fixture passed")
 
 
 if __name__ == "__main__":

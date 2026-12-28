@@ -1,8 +1,8 @@
-//! Request-to-Native handoff for closed synchronous endpoints.
+//! Request-to-Native handoff and owned checkpoint arguments.
 
 use super::binding::{
-    ArgumentValue, BindingProgram, Issue, LocationItem, PathValue, Rejection, RequestView,
-    ResponseBytes,
+    ArgumentValue, BindingProgram, BoundArguments, Issue, LocationItem, PathValue, Rejection,
+    RequestView, ResponseBytes,
 };
 use super::materialize;
 use crate::hir::service::{Concurrency, Service, Symbol};
@@ -55,6 +55,14 @@ struct NativeBody {
     owner: *mut std::ffi::c_void,
 }
 
+#[cfg(target_arch = "x86_64")]
+const _: () = {
+    assert!(std::mem::size_of::<NativeBody>() == 24);
+    assert!(std::mem::size_of::<OutputSlot>() == 48);
+    assert!(std::mem::offset_of!(OutputSlot, body) == 24);
+    assert!(std::mem::size_of::<InputSlot>() == 32);
+};
+
 impl OutputSlot {
     /// # Safety
     /// The slot is populated by a matching generated entry and its owner
@@ -92,6 +100,9 @@ pub struct NativeEntry {
     pub(super) runtime: RuntimeEntry,
 }
 
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+pub(crate) const SERVICE_TABLE_ABI: u32 = 2;
+
 #[derive(Serialize, Deserialize)]
 pub struct RuntimeEntry {
     pub(super) result: Ty,
@@ -102,6 +113,7 @@ pub struct RuntimeEntry {
     pub(super) concurrency: Concurrency,
     pub(super) response_status: u16,
     pub(super) http: Vec<(u16, String)>,
+    pub(super) initial_yields: u16,
 }
 
 impl NativeEntry {
@@ -155,6 +167,39 @@ impl NativeEntry {
 }
 
 impl RuntimeEntry {
+    #[cfg(feature = "service-runtime")]
+    pub(crate) fn initial_yields(&self) -> u16 {
+        self.initial_yields
+    }
+
+    #[cfg(feature = "service-runtime")]
+    pub(crate) fn prepare_checkpoint(
+        &self,
+        request: RequestView<'_>,
+    ) -> Result<BoundArguments, Rejection> {
+        if self.initial_yields == 0 || self.state != (false, false) || !self.path_captures.is_empty() {
+            return Err(Rejection::unsupported(
+                "invalid Native request checkpoint layout",
+            ));
+        }
+        self.binding.bind(request)
+    }
+
+    /// # Safety
+    /// The prepared inputs and the entry must belong to this exact route.
+    /// The host must complete the declared leading checkpoints first.
+    #[cfg(feature = "service-runtime")]
+    pub(crate) unsafe fn resume_checkpoint(
+        &self,
+        entry: NativeEntryPoint,
+        prepared: BoundArguments,
+        sequential_gate: &SequentialGate,
+    ) -> Result<(i32, OutputSlot), Rejection> {
+        unsafe {
+            self.invoke_bound(entry, &prepared, None, [ptr::null_mut(); 2], Some(sequential_gate))
+        }
+    }
+
     pub fn result(&self) -> &Ty {
         &self.result
     }
@@ -251,6 +296,24 @@ impl RuntimeEntry {
         application: *mut std::ffi::c_void,
         sequential_gate: Option<&SequentialGate>,
     ) -> Result<(i32, OutputSlot), Rejection> {
+        if self.initial_yields != 0 {
+            return Err(Rejection::unsupported(
+                "Native request requires its checkpoint executor",
+            ));
+        }
+        let path = request.path;
+        let bound = self.binding.bind(request)?;
+        unsafe { self.invoke_bound(entry, &bound, Some(path), [module, application], sequential_gate) }
+    }
+
+    unsafe fn invoke_bound(
+        &self,
+        entry: NativeEntryPoint,
+        bound: &BoundArguments,
+        path: Option<&BTreeMap<String, PathValue>>,
+        [module, application]: [*mut std::ffi::c_void; 2],
+        sequential_gate: Option<&SequentialGate>,
+    ) -> Result<(i32, OutputSlot), Rejection> {
         if self.state.0 == module.is_null() || self.state.1 == application.is_null() {
             return Err(Rejection::unsupported(
                 "missing or unexpected shared state frame",
@@ -266,8 +329,6 @@ impl RuntimeEntry {
         } else {
             None
         };
-        let path = request.path;
-        let bound = self.binding.bind(request)?;
         if self.inputs.len() != bound.slots().len() {
             return Err(bad_slot());
         }
@@ -284,7 +345,7 @@ impl RuntimeEntry {
             .try_reserve_exact(self.path_captures.len())
             .map_err(|_| Rejection::unsupported("handoff path allocation failed"))?;
         for name in &self.path_captures {
-            match path.get(name) {
+            match path.and_then(|path| path.get(name)) {
                 Some(PathValue::Text(text)) => packet.slots.push(string_slot(text)),
                 other => {
                     let (code, input) = match other {
@@ -312,7 +373,6 @@ impl RuntimeEntry {
         let mut output = OutputSlot::default();
         // The packet and the typed argument frame both outlive the generated call.
         let status = unsafe { entry(&mut output, packet.slots.as_ptr(), module, application) };
-        drop(bound);
         Ok((status, output))
     }
 }
@@ -773,6 +833,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
             concurrency: service.concurrency,
             response_status: boundary.response.status,
             http,
+            initial_yields: 0,
         },
     })
 }

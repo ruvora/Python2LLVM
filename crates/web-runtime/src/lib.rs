@@ -176,6 +176,15 @@ pub fn request_server(request: &Request) -> SocketAddr {
 pub fn request_life(request: &Request) -> RequestLife {
     request.0.life.clone()
 }
+/// Yield a suspended request to the executor and stop if its connection closed.
+pub async fn request_checkpoint(life: &RequestLife) -> TransportResult<()> {
+    tokio::select! {
+        biased;
+        _ = life.disconnected() => Err(TransportError::Closed),
+        _ = tokio::task::yield_now() => Ok(()),
+    }
+}
+
 pub fn request_header_values(request: Request, name: String) -> PyResult<List<Bytes>> {
     let name = HeaderName::try_from(name).map_err(value_error)?;
     Ok(List::from_vec(
@@ -553,7 +562,7 @@ async fn process_request(
         query: Bytes::from_slice(parts.uri.query().unwrap_or("").as_bytes()),
         client,
         server,
-        life,
+        life: life.clone(),
     }));
     let head = parts.method == hyper::Method::HEAD;
     let result = handler.call(request, deferred).await.and_then(|reply| match reply {
@@ -569,7 +578,7 @@ async fn process_request(
     match result {
         Ok(response) => response,
         Err(error) => {
-            if failure.borrow().is_none() {
+            if !life.is_disconnected() && failure.borrow().is_none() {
                 *failure.borrow_mut() = Some(error);
             }
             wire_error(500, "Internal Server Error")
@@ -626,6 +635,23 @@ pub async fn shutdown_signal() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn checkpoint_yields_and_observes_disconnect_before_resume() {
+        use std::task::{Context, Poll, Waker};
+
+        let connection = ConnectionLife::new();
+        let guard = connection.guard();
+        let life = RequestLife::new(connection);
+        let mut checkpoint = std::pin::pin!(request_checkpoint(&life));
+        let mut context = Context::from_waker(Waker::noop());
+        assert!(checkpoint.as_mut().poll(&mut context).is_pending());
+        drop(guard);
+        assert!(matches!(
+            checkpoint.as_mut().poll(&mut context),
+            Poll::Ready(Err(TransportError::Closed))
+        ));
+    }
 
     #[test]
     fn large_buffered_response_keeps_the_original_body_allocation() {

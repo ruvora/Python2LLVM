@@ -137,6 +137,56 @@ struct Callable<'a> {
     name: String,
     params: Vec<Ty>,
     result: Ty,
+    initial_yields: u16,
+}
+
+fn split_checkpoints(
+    body: &mut Vec<py::Stmt>,
+    service: &Service,
+    function: &Symbol,
+    source: &str,
+    count: u16,
+) -> Result<(), String> {
+    let file = &function.source.file;
+    let matches_checkpoint = |stmt: &py::Stmt| {
+        let py::Stmt::Expr(statement) = stmt else {
+            return false;
+        };
+        let py::Expr::Await(awaited) = &*statement.value else {
+            return false;
+        };
+        let py::Expr::Call(call) = &*awaited.value else {
+            return false;
+        };
+        let [py::Expr::Constant(value)] = call.args.as_slice() else {
+            return false;
+        };
+        if !call.keywords.is_empty()
+            || !matches!(&value.value, py::Constant::Int(value) if value.to_string() == "0")
+        {
+            return false;
+        }
+        let start = super::location_at(file, source, usize::from(call.start()));
+        let end = &source[..usize::from(call.end())];
+        let end_line = end.bytes().filter(|&byte| byte == b'\n').count() + 1;
+        let end_column = end.rsplit('\n').next().unwrap_or("").len();
+        service.state.calls.iter().any(|site| {
+            site.function == *function
+                && site.source == start
+                && site.syntax_end == (end_line, end_column)
+                && site.kind == "checkpoint"
+                && site.name == "asyncio.sleep"
+        })
+    };
+    let count = usize::from(count);
+    if body.len() <= count || !body[..count].iter().all(matches_checkpoint) {
+        return Err(format!(
+            "{}: Native suspension requires leading asyncio.sleep(0) checkpoints",
+            function.source
+        ));
+    }
+    body.drain(..count);
+    Ok(())
 }
 
 fn lower_callable<'a>(
@@ -151,6 +201,7 @@ fn lower_callable<'a>(
     state_slots: &BTreeMap<&Symbol, (StateLifetime, usize)>,
     constructors: &mut BTreeSet<usize>,
     http: &mut Vec<(u16, String)>,
+    initial_yields: u16,
 ) -> Result<(Callable<'a>, py::Stmt), String> {
     let location = &signature.symbol.source;
     let text = service
@@ -189,6 +240,9 @@ fn lower_callable<'a>(
         .ok_or_else(|| format!("{location}: expected original top-level dependency or endpoint"))?;
 
     let mut def = def;
+    if initial_yields != 0 {
+        split_checkpoints(&mut def.body, service, &signature.symbol, text, initial_yields)?;
+    }
     if !def.args.posonlyargs.is_empty()
         || !def.args.kwonlyargs.is_empty()
         || def.args.vararg.is_some()
@@ -369,6 +423,7 @@ fn lower_callable<'a>(
             name,
             params,
             result,
+            initial_yields,
         },
         py::Stmt::FunctionDef(def),
     ))
@@ -571,7 +626,19 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             .iter()
             .find(|function| function.flow.symbol == signature.symbol)
             .ok_or("missing verified effects for native dependency")?;
-        if function.may_suspend
+        let initial_yields = if function.may_suspend
+            && signature.asynchronous
+            && signature.symbol == boundary.endpoint
+            && cache.uses.is_empty()
+            && effects.reads.is_empty()
+            && effects.writes.is_empty()
+            && signature.inputs.iter().all(|input| input.source != "context")
+        {
+            u16::try_from(effects.suspensions.len()).map_err(|_| "too many Native checkpoints")?
+        } else {
+            0
+        };
+        if (function.may_suspend && initial_yields == 0)
             || !function.obligations.is_empty()
             || (!signature.asynchronous && !effects.serial_sync.contains(&signature.symbol))
         {
@@ -592,6 +659,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             &slots,
             &mut constructors,
             &mut http,
+            initial_yields,
         )?;
         callables.push(callable);
         suite.push(ast);
@@ -766,6 +834,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             concurrency: service.concurrency,
             response_status: boundary.response.status,
             http,
+            initial_yields: handler.initial_yields,
         },
     })
 }

@@ -102,6 +102,26 @@ pub(super) fn lower(
     let result = LocalId(locals.len());
     locals.push(Ty::Record(source));
     body.push(Statement::Assign(result, value));
+    // A fixed object missing an unaliased required field always fails
+    // the response contract. Evaluate the original endpoint exactly once,
+    // then take the generated failure and cleanup edge before publication.
+    if schemas.get(source).is_none()
+        && schemas.get(target).is_some_and(|model| {
+            model.fields.iter().any(|field| {
+                field.required
+                    && field.alias.is_none()
+                    && field.validation_alias.is_none()
+                    && records[source].fields.iter().all(|(name, _)| *name != field.name)
+            })
+        })
+    {
+        body.push(Statement::Raise {
+            fault: hir::Fault::Value,
+            span,
+            message: None,
+        });
+        return Ok(Ty::None);
+    }
     let source_value = Expression {
         ty: Ty::Record(source),
         span,

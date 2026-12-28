@@ -37,6 +37,8 @@ jobs:
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
               rustup toolchain install nightly-2026-12-03 --profile minimal
               cargo +nightly-2026-12-03 build --locked --features service-proof --manifest-path crates/native/Cargo.toml
+              cargo +nightly-2026-12-03 test --locked --lib --manifest-path crates/native/Cargo.toml
+              cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib checkpoint_yields_and_observes_disconnect_before_resume
               set --
               if test -d .ci-fixtures/a8b; then set -- --external .ci-fixtures/a8b; fi
               python -B benchmarks/fixtures/fastapi/check_service_handoff.py \

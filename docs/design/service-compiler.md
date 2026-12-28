@@ -498,9 +498,8 @@ per-function effect summaries. It retains the order of shared accesses and
 resolved calls in branches and loops. A return or exception terminates
 that path. Calling a synchronous helper inherits its effects at the call
 site. Awaiting a directly resolved async helper inherits the suspensions in
-its body, including those reached through other helpers. The development
-fixture uses literal `asyncio.sleep(0)` as a reference checkpoint. Its
-Native implementation is a lowering obligation.
+its body, including those reached through other helpers. The reference fixtures use literal `asyncio.sleep(0)` as a checkpoint.
+Native lowering currently admits the leading-checkpoint subset documented below.
 
 On each possible path the analysis tracks observed storage. A subsequent
 suspension prevents proving a shared update uninterrupted if it can use a
@@ -678,8 +677,10 @@ apps. The reservation response writes its integer list through the Native
 layout encoder. The reservation probe runs a sequence of calls against one
 application frame. Pinned A8-B's greeting, record list, distinct model and
 error-object responses, and creation compare as response bytes, including
-finite float and string escaping cases. Coercive response validation remains
-open.
+finite float and string escaping cases. A fixed-object layout that provably
+omits an unaliased required response field executes the handler once and
+returns HTTP 500 without publishing the invalid model. Coercive response
+validation remains outside this lowering.
 
 The multi-route Linux probe links independently emitted route objects with
 unique exports into one ELF. It checks that each stateful route agrees on
@@ -687,6 +688,29 @@ the shared storage layout, then uses one module and application frame for
 the request sequence. The probes check creation, reads, updates, deletions,
 reservation and inventory, and external product append across route
 boundaries.
+
+### Native checkpoint ownership (a4-5)
+
+The generalized Native host admits leading `await asyncio.sleep(0)` statements
+in an async endpoint without dependencies, a Request context or shared state
+effects. The compiler matches the call site to the resolved imported symbol and
+the checked suspension summary. The remaining body, its direct call, and its
+Native materialization and cleanup edges go through VerifiedMir.
+
+Rust owns the typed argument frame across these checkpoints. The host validates
+the input before yielding, drops the request and temporary header views, and
+acquires the Native call packet after the final resume. A disconnect releases
+the suspended argument frame without calling the Native body. The host holds no
+shared-state lock or borrowed Native pointer while the task is suspended.
+Awaiting after Native local creation, introducing the checkpoint through a
+dependency or helper, and awaiting a nonzero delay require separate lowering.
+The legacy A7-A path keeps its existing coroutine behavior.
+
+The transport unit test polls a checkpoint through an actual yield and then
+closes the connection before resume. The standalone fixture compares two
+checkpoints with pinned CPython and verifies that invalid input still produces
+the original 422 response. The invalid placement test checks the source error
+and preservation of the previous ELF.
 
 ### Native linking, deployment, and transport safety
 
@@ -707,8 +731,10 @@ The standalone Linux ELF needs glibc and its ordinary system libraries.
 The safety check instruments generated service objects with AddressSanitizer,
 compiles the Native C support with AddressSanitizer and UndefinedBehaviorSanitizer,
 and runs the executable with LeakSanitizer enabled. Its TCP cases include
-incomplete incoming requests and a reset during a larger response.
+incomplete incoming requests, a reset during a larger response, and disconnects on the checkpoint route.
 The standalone C entry ignores SIGPIPE so a peer reset remains a connection-level event.
+A separate test link fails the first generated allocation and checks for HTTP
+500 followed by a successful retry on the same server.
 
 Exact scalar model constructors in original endpoints and dependencies
 resolve by declaration identity, including an imported or assigned alias.
@@ -731,7 +757,7 @@ elements and drops partially prepared lists on failure.
 | Bindings and models | Static Path, Query, Header, Cookie and JSON body bindings. Ordered BaseModel fields, nested models, supported lists, Optional, defaults, aliases, the supported `extra` policies and declarative Field constraints. Pin the dependency versions used for coercion and ordered error payloads, including `loc`, `type`, `msg`, `input` and `ctx` where present. | Multipart, arbitrary schemas or decorators, model mutation at runtime, dynamic default factories, custom validators whose behavior cannot be represented. Native integers have the existing i64 domain. Define the public boundary and verify it in a2 before enabling the corresponding binder. |
 | Values and JSON responses | Statically known Native scalar and aggregate types, including finite f64 for the A8-B cases, owned models and lists, and statically inferable JSON return shapes. Support the fixture's distinct record and error-object returns, plus a model nested inside a JSON object. Apply response-model projection before publication and preserve explicit HTTPException status and detail. | Arbitrary runtime objects or unbounded return shapes, generic casts, arbitrary Response subclasses, and generalized Decimal, middleware and streaming features beyond the declared new-path scope. |
 | Dependencies and state | Resolve nested `Depends` occurrences in their effective call order. Compute cache keys from the supported FastAPI semantics. A call with `use_cache=False` can fill an empty slot and must preserve an already cached value. Keep typed app and request state at their respective lifetimes. | Dynamic overrides, unproven effects, arbitrary yield-based scopes on the new path, runtime state keys and unsupported concurrent mutation. Legacy A7-A scope and lifespan behavior remains covered by its own regression. |
-| Calls and suspension | Direct typed synchronous calls whose effects permit execution on the request executor. Lower the approved static await patterns with explicit normal, failure and cancellation edges. Verify shared mutation does not suspend between checks and updates where the reference requires atomic behavior. | Blocking synchronous I/O, general asyncio, an implicit thread pool, arbitrary tasks and unsupported suspension patterns. |
+| Calls and suspension | Direct typed synchronous calls whose effects permit execution on the request executor. Lower leading `await asyncio.sleep(0)` with explicit resume and cancellation. Verify shared mutation does not suspend between checks and updates where the reference requires atomic behavior. | Blocking synchronous I/O, general asyncio, an implicit thread pool, arbitrary tasks and unsupported suspension patterns. |
 | Hosting | Debian 12 Linux x86-64 and the released loopback deployment contract. The common host consumes ordered route data, HTTP frames and events. Runtime libraries come from the declared installation. | V181 external IPv4 binding, unrelated optimization work, or an implicit Native-to-Hybrid transition. |
 
 Unsupported static constructs must identify the originating file, line and

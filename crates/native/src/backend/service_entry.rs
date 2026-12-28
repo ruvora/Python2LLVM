@@ -139,7 +139,7 @@ pub fn emit_service(
         )?);
     }
     let metadata = serde_json::to_vec(&serde_json::json!({
-        "abi": 1, "root_path": service.root_path, "redirect_slashes": service.redirect_slashes,
+        "abi": crate::mir::service::handoff::SERVICE_TABLE_ABI, "root_path": service.root_path, "redirect_slashes": service.redirect_slashes,
         "routes": service.routes.iter().zip(&entries).map(|(route, entry)| serde_json::json!({
             "path": route.path, "method": route.method, "entry": entry.runtime(),
         })).collect::<Vec<_>>(),
