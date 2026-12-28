@@ -288,6 +288,7 @@ pub(super) fn select(
     reachable: &[BTreeSet<BlockId>],
     live: &BTreeSet<usize>,
     static_inputs: &[BTreeSet<ValueId>],
+    external_functions: &[usize],
 ) -> (Vec<FunctionLayouts>, bool, bool) {
     let functions: Vec<_> = functions.iter().chain(std::iter::once(entry)).collect();
     let mut output: Vec<_> = functions.iter().map(|_| FunctionLayouts::default()).collect();
@@ -359,6 +360,14 @@ pub(super) fn select(
         }
     }
     let mut contents = vec![None::<StringFact>; next];
+    for &index in external_functions {
+        for (parameter, ty) in functions[index].params.iter().enumerate() {
+            if *ty == LIST {
+                let group = groups.root(nodes[index].local(LocalId(parameter)));
+                contents[group] = Some(StringFact::UNKNOWN);
+            }
+        }
+    }
     let value_groups: Vec<Vec<_>> = nodes.iter().map(|node| {
         (0..node.values).map(|index| groups.root(node.value(ValueId(index)))).collect()
     }).collect();
@@ -405,7 +414,7 @@ pub(super) fn select(
             flow.locals.fill(Some(StringFact::UNKNOWN));
         }
     }
-    let field_layout = if field_lists && stack.is_empty()
+    let field_layout = if field_lists && stack.is_empty() && external_functions.is_empty()
         && contents.iter().flatten().all(|fact| fact.extent <= PACKED_MAX)
     {
         RefListLayout::Packed

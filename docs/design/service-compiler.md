@@ -498,9 +498,8 @@ per-function effect summaries. It retains the order of shared accesses and
 resolved calls in branches and loops. A return or exception terminates
 that path. Calling a synchronous helper inherits its effects at the call
 site. Awaiting a directly resolved async helper inherits the suspensions in
-its body, including those reached through other helpers. The development
-fixture uses literal `asyncio.sleep(0)` as a reference checkpoint. Its
-Native implementation is a lowering obligation.
+its body, including those reached through other helpers. The reference fixtures use literal `asyncio.sleep(0)` as a checkpoint.
+Native lowering currently admits the leading-checkpoint subset documented below.
 
 On each possible path the analysis tracks observed storage. A subsequent
 suspension prevents proving a shared update uninterrupted if it can use a
@@ -533,16 +532,262 @@ and after a shared write using the pinned FastAPI exit stacks. These are
 plan and reference checks. a4 must verify actual emitted calls, state
 borrows across suspension, and cancellation edges in VerifiedMir.
 
+### Service IR lowering (a4-1)
+
+The development inspector emits a versioned compiler input from the Route
+Graph, Model Schema, request and response boundary, and dependency, state and
+effect analyses. It includes the decoded source snapshots used by declaration
+analysis. The Native compiler reads this input through a developer-only command:
+
+```bash
+python3 -B tools/packaging/cli.py inspect --project project/pyrustc.toml \
+  --emit=service-plan | pyrustc-native inspect-service
+```
+
+The Rust front end checks declaration references and imports structured service
+HIR. It keeps route order, model field order, state initialization order and the
+ordered uses of each request cache slot. Service control-flow lowering assigns
+numeric block and callable IDs to the request and aggregate construction
+plans. An endpoint block requires successful binding and cannot execute twice
+along a path. The compiler retains ownership actions and runtime descriptors
+for later lowering.
+
+Adding `--leaf INDEX` to the Native command verifies a closed synchronous
+scalar endpoint and a direct-call adapter over pre-bound arguments. The compiler
+locates the original top-level AST declaration by symbol and source position,
+lowers the body through existing HIR and MIR, and runs the existing verifier.
+This proof covers the selected handler and adapter. Native HTTP binding,
+dependency and state execution, response encoding, coroutine cleanup and
+service object emission remain separate a4 steps.
+
+### Native request binding (a4-2)
+
+Service lowering compiles the HTTP and body descriptors into ordered argument
+slots, with Native scalar, optional, list and record shapes. The binding
+entry point takes decoded path captures and borrows the raw query, header and
+body input. It checks JSON syntax before binding parameters, decodes the body
+once, and consumes the resulting values without encoding an intermediate JSON
+document. A validation failure returns ordered issues and discards the
+partially initialized argument slots.
+
+The Native compiler's development harness, `bind-service INDEX`, runs this
+binder. It reads a service plan followed by a JSON array of request views, with
+raw bytes represented as byte arrays in the harness protocol. The production
+transport interface can pass those bytes as slices. The validation result
+contains issue code, location, input and context. HTTP error presentation is
+handled during response lowering.
+
+`inspect-service --records INDEX` verifies model constructors in dependency
+order. For a closed synchronous endpoint, the handoff lowers the original
+function with its resolved parameter types and emits a verified adapter that
+constructs nested records and calls the function once. The binding frame
+supplies machine words and borrowed UTF-8 or scalar-list buffers to the exported
+entry. Generated code builds shared Native lists and releases each initialized
+list on either exit. VerifiedMir handles ownership inside the constructors and
+the endpoint. A rejected bind returns before entering the exported function.
+
+The handoff currently covers scalar arguments, strings, optional scalars or
+strings, lists of int/bool/float, and nested required records. The leaf returns a
+scalar. Mixed reference-list layouts, optional records, dependency state,
+coroutines and HTTP publication have separate lowering boundaries.
+
+On Linux the `service-proof` development feature builds and executes one
+generated ELF module per fixture route and compares results with pinned
+CPython, FastAPI and Pydantic. Test-only symbols count actual endpoint entry and
+wrap allocations in the generated module, including its linked Native helpers.
+The sweep tests each observed Native allocation point and checks that the
+module retains no live allocations. The Rust binder's allocator is outside
+that sweep. The probe's JSON envelope is only used to drive the tests.
+
+### Native dependency and state lowering (a4-3)
+
+The compiler lowers resolved dependency occurrences to direct calls and
+typed locals. A fresh invocation owns its dependency results and its request
+state. Children are scheduled before parents, including on a parent cache
+hit. A bypass can initialize an empty slot. A later bypass keeps the first
+cached value. Resolved declaration IDs distinguish same-name dependencies.
+
+State recipes lower to dependency-ordered Native model layouts and separate
+module and application factories. Generated code receives a borrowed handle
+for each live scope. The Linux probe exercises two application instances
+sharing one module and validates startup rollback and final release. The
+original A7-B, A8-A and A8-B initialization plans are checked by VerifiedMir.
+
+The executable checkpoint connects closed scalar-return handlers with
+request-local dependencies and proven non-suspending shared state access.
+Providers taking an unadorned string path parameter use the same decoded
+capture supplied by route dispatch. Provider input validation beyond that
+contract and structured response paths remain in progress.
+
+Unresolved execution effects block the handoff. For example, the original
+A8-A PUT checks for the card before replacing it. If DELETE runs between
+that check and the replacement, the pinned FastAPI app can return PUT 200
+and DELETE 204 with the replacement still present. Either whole-request
+serial order yields a different observable result. This interleaving was
+reproduced against the unmodified fixture with a line trace controlling the
+worker's progress.
+
+Native service projects default to `preserve`. An application can explicitly
+choose the following project-wide contract:
+
+```toml
+[service]
+concurrency = "sequential"
+```
+
+With this setting, handlers and dependencies accessing the same service
+state execute on a common sequential request executor. The setting removes
+the FastAPI sync worker boundary from the execution plan. Actual suspension,
+unresolved effects and unproven storage remain subject to compiler checks.
+The default requires proof of equivalence for sync access to shared mutable
+state. A7-B continues to use the default and retains its concurrent
+reservation contract.
+
+A8-A and the pinned external A8-B source use separate project settings for
+the sequential comparison. The A8-A overlap remains a regression against
+the default policy. The Native handoff enforces a common gate for routes
+using the same sequential state. Public `check` and `build` accept the policy
+when the installation provides the prebuilt generalized host. An installation
+with the legacy host reports a diagnostic for this setting. The policy is
+also available in the effect and service-plan inspectors.
+
+### Validation order and startup
+
+The HTTP adapter classifies body preflight and endpoint argument validation
+separately. A body syntax error exits before dependency resolution. An
+endpoint validation error runs the generated dependency-only entry, including
+provider path capture, the same occurrence order, cache behavior and shared
+state handles as the successful entry. It skips endpoint argument
+materialization and the handler. A dependency exception takes precedence
+over the endpoint's 422 response. Provider input types outside the supported
+dependency binding profile are rejected during lowering.
+
+Declared module and application state factories run once before the listener
+opens, including fields that are never read by a route. Model recipes are
+checked against the Native type and field constraints during the build.
+Constrained initializer values that cannot be proven from literals are
+rejected with source locations. Exact declared defaults retain the supported
+model's default semantics. Every initialized state owner participates in
+startup rollback and shutdown.
+
+### Native response bytes (a4-4 checkpoint)
+
+The Native request binder emits structured issues. A common renderer encodes
+the pinned FastAPI 400 and 422 responses from those issues, preserving error
+and object order. Inputs outside the declared profile remain distinguishable
+from normal request errors. The generated synchronous call probe also
+projects scalar results directly into response bytes. It compares status,
+content headers, and raw bodies with pinned FastAPI, including a 204 with no
+body or content length.
+
+The generated adapter projects bounded record results in response declaration
+order, including nested scalar records, aliases, and omitted fields. The
+encoder produces a 24-byte owned bytes value. A paired generated destructor
+releases the owner with the allocator used by the generated module. The
+probe checks the bytes of a 201 model response against pinned FastAPI and
+injects allocation failures before and after the endpoint call. Fixed-field
+dictionary returns with one proven shape lower to typed records, preserving
+source expression order and projecting only the declared response fields.
+Resolved HTTPException raises with a literal error status and string detail
+preserve the status and detail across direct dependency calls. The A7-B
+stock lookup and reservation and the A8-A summary, creation, duplicate, and
+missing-card cases compare generated response bytes against the unmodified
+apps. The reservation response writes its integer list through the Native
+layout encoder. The reservation probe runs a sequence of calls against one
+application frame. Pinned A8-B's greeting, record list, distinct model and
+error-object responses, and creation compare as response bytes, including
+finite float and string escaping cases. A fixed-object layout that provably
+omits an unaliased required response field executes the handler once and
+returns HTTP 500 without publishing the invalid model. Coercive response
+validation remains outside this lowering.
+
+The multi-route Linux probe links independently emitted route objects with
+unique exports into one ELF. It checks that each stateful route agrees on
+the shared storage layout, then uses one module and application frame for
+the request sequence. The probes check creation, reads, updates, deletions,
+reservation and inventory, and external product append across route
+boundaries.
+
+### Native checkpoint ownership (a4-5)
+
+The generalized Native host admits leading `await asyncio.sleep(0)` statements
+in an async endpoint without dependencies, a Request context or shared state
+effects. The compiler matches the call site to the resolved imported symbol and
+the checked suspension summary. The remaining body, its direct call, and its
+Native materialization and cleanup edges go through VerifiedMir.
+
+Rust owns the typed argument frame across these checkpoints. The host validates
+the input before yielding, drops the request and temporary header views, and
+acquires the Native call packet after the final resume. A disconnect releases
+the suspended argument frame without calling the Native body. The host holds no
+shared-state lock or borrowed Native pointer while the task is suspended.
+Awaiting after Native local creation, introducing the checkpoint through a
+dependency or helper, and awaiting a nonzero delay require separate lowering.
+The legacy A7-A path keeps its existing coroutine behavior.
+
+The transport unit test polls a checkpoint through an actual yield and then
+closes the connection before resume. The standalone fixture compares two
+checkpoints with pinned CPython and verifies that invalid input still produces
+the original 422 response. The invalid placement test checks the source error
+and preservation of the previous ELF.
+
+### Native linking, deployment, and transport safety
+
+Public `check` and `build` analyze the source and emit LLVM objects for the
+verified routes and their callback table. The installed linker adds the one
+prebuilt generalized HTTP host archive. The executable contains compiled
+binding tables and route addresses. At startup it loads those tables, initializes
+the shared state, and binds the common HTTP transport. The host takes
+ownership of the generated response allocation and releases it after the
+transport drops the final body reference.
+
+The installed CLI tests exercise A8-A CRUD and redirects, A8-B lookup and
+creation, and three concurrent A7-B reservations. The build trace checks calls
+to application-build tools and file creation. The reference applications
+build without generated Rust, Cargo, or rustc during application compilation.
+The standalone Linux ELF needs glibc and its ordinary system libraries.
+
+Native builds accept full-segment path parameters, including explicit
+`str` and `int` converters. Integer captures match ASCII digits and
+enter binding as checked i64 values. Out-of-domain integers get HTTP 400.
+Mixed literal and parameter segments and unsupported converters are source
+errors. Framework reservations share the ordered route table. A selected
+documentation route returns 404 within the Native profile, so a user dynamic
+route cannot receive a reserved GET or HEAD. Method mismatch and slash
+redirect selection still include the reservations.
+
+The safety check instruments generated service objects with AddressSanitizer,
+compiles the Native C support with AddressSanitizer and UndefinedBehaviorSanitizer,
+and runs the executable with LeakSanitizer enabled. Its TCP cases include
+incomplete incoming requests, a reset after an append has committed, and
+disconnects on the checkpoint route. A separate connection completes a request
+before a slow reader drains the rest of a larger response.
+The standalone C entry ignores SIGPIPE so a peer reset remains a connection-level event.
+A separate test link fails the first generated allocation and checks for HTTP
+500 followed by a successful retry on the same server.
+
+Exact scalar model constructors in original endpoints and dependencies
+resolve by declaration identity, including an imported or assigned alias.
+The checked subset requires all fields to be supplied by keyword and
+rejects constructors that need coercion, field constraints, or default
+evaluation.
+
+Request lists of strings use the existing Wide40 Native reference-list
+layout at the exported call boundary. The verifier seeds the unknown
+external element representation so internal optimization cannot select an
+incompatible compact layout. The generated adapter owns the acquired
+elements and drops partially prepared lists on failure.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |
 | --- | --- | --- |
 | App and modules | Module-level FastAPI instance or supported zero-argument factory. Static aliases and regular local packages, including proven relative imports. Static declarations and supported initialization run once in program order. | Dynamic imports and registration, cyclic or ambiguous imports, reflection, conditional registration with unresolved values. |
-| Routes | GET, POST, PUT, PATCH and DELETE, static segments, supported path parameters, multiple routers and literal prefixes. Preserve registration order, first full match, partial-match handling, slash redirects and one URL decode. Compare 404, 405 and the actual `Allow` value. | Unresolved patterns or converters, runtime route changes, custom route classes, sub-app mounts. Framework-provided documentation endpoints are outside the declared application route surface. Document that surface for each release fixture, including when FastAPI enables its documentation routes by default. |
+| Routes | GET, POST, PUT, PATCH and DELETE, static segments, full-segment path parameters with supported converters, multiple routers and literal prefixes. Preserve registration order, first full match, partial-match handling, slash redirects and one URL decode. Compare 404, 405 and the actual `Allow` value. | Unresolved patterns or converters, runtime route changes, custom route classes, sub-app mounts. Framework-provided documentation endpoints are outside the declared application route surface. Document that surface for each release fixture, including when FastAPI enables its documentation routes by default. |
 | Bindings and models | Static Path, Query, Header, Cookie and JSON body bindings. Ordered BaseModel fields, nested models, supported lists, Optional, defaults, aliases, the supported `extra` policies and declarative Field constraints. Pin the dependency versions used for coercion and ordered error payloads, including `loc`, `type`, `msg`, `input` and `ctx` where present. | Multipart, arbitrary schemas or decorators, model mutation at runtime, dynamic default factories, custom validators whose behavior cannot be represented. Native integers have the existing i64 domain. Define the public boundary and verify it in a2 before enabling the corresponding binder. |
 | Values and JSON responses | Statically known Native scalar and aggregate types, including finite f64 for the A8-B cases, owned models and lists, and statically inferable JSON return shapes. Support the fixture's distinct record and error-object returns, plus a model nested inside a JSON object. Apply response-model projection before publication and preserve explicit HTTPException status and detail. | Arbitrary runtime objects or unbounded return shapes, generic casts, arbitrary Response subclasses, and generalized Decimal, middleware and streaming features beyond the declared new-path scope. |
 | Dependencies and state | Resolve nested `Depends` occurrences in their effective call order. Compute cache keys from the supported FastAPI semantics. A call with `use_cache=False` can fill an empty slot and must preserve an already cached value. Keep typed app and request state at their respective lifetimes. | Dynamic overrides, unproven effects, arbitrary yield-based scopes on the new path, runtime state keys and unsupported concurrent mutation. Legacy A7-A scope and lifespan behavior remains covered by its own regression. |
-| Calls and suspension | Direct typed synchronous calls whose effects permit execution on the request executor. Lower the approved static await patterns with explicit normal, failure and cancellation edges. Verify shared mutation does not suspend between checks and updates where the reference requires atomic behavior. | Blocking synchronous I/O, general asyncio, an implicit thread pool, arbitrary tasks and unsupported suspension patterns. |
+| Calls and suspension | Direct typed synchronous calls whose effects permit execution on the request executor. Lower leading `await asyncio.sleep(0)` with explicit resume and cancellation. Verify shared mutation does not suspend between checks and updates where the reference requires atomic behavior. | Blocking synchronous I/O, general asyncio, an implicit thread pool, arbitrary tasks and unsupported suspension patterns. |
 | Hosting | Debian 12 Linux x86-64 and the released loopback deployment contract. The common host consumes ordered route data, HTTP frames and events. Runtime libraries come from the declared installation. | V181 external IPv4 binding, unrelated optimization work, or an implicit Native-to-Hybrid transition. |
 
 Unsupported static constructs must identify the originating file, line and

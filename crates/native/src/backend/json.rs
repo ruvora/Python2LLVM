@@ -68,6 +68,8 @@ impl Module {
                     Ty::Bool => 1,
                     Ty::Float => 3,
                     Ty::Str => 4,
+                    Ty::List(ListElement::Int) => 6,
+                    Ty::List(ListElement::Bool) => 7,
                     _ => unreachable!("verified JSON layout field"),
                 };
                 (kind, LLVMConstNull(self.ptr()), 0)
@@ -175,10 +177,11 @@ impl FunctionEmitter<'_> {
     {
         let llvm = self.llvm;
         let record = &self.plan.records()[class];
-        let shape = crate::hir::json_shape(self.plan.records(), class).expect("verified JSON encoder shape");
-        if shape.leaf_types().iter().any(|ty| matches!(ty, Ty::List(ListElement::Record(_)))) {
+        let shape = crate::hir::json_output_shape(self.plan.records(), class).expect("verified JSON encoder shape");
+        if shape.requires_layout() {
             let schema = llvm.json_layout_schema(class, self.plan.records());
-            let writer = llvm.define(c"pyr_native_json_write_layout", llvm.int(32),
+            let name = if llvm.service_json { c"pyr_native_service_json_write_layout" } else { c"pyr_native_json_write_layout" };
+            let writer = llvm.define(name, llvm.int(32),
                 &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.ptr()], false, false);
             let direct = if shape.contains_string() {
                 llvm.define(c"pyr_native_string_direct_view", LLVMVoidTypeInContext(llvm.context),
@@ -194,11 +197,44 @@ impl FunctionEmitter<'_> {
         let schema = llvm.json_schema(&fields, self.plan.records(), false);
         let mut count = 0;
         self.write_json_leaves(class, input, &mut count);
-        let writer = llvm.define(c"pyr_native_json_write_record", llvm.int(32),
+        let name = if llvm.service_json { c"pyr_native_service_json_write_record" } else { c"pyr_native_json_write_record" };
+        let writer = llvm.define(name, llvm.int(32),
             &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64), llvm.ptr()], false, false);
         let strings = if self.json_string_out.is_null() { LLVMConstNull(llvm.ptr()) } else { self.json_string_out };
         let status = llvm.call(writer, &mut [self.bytes_out, schema, self.json_scalar_out,
             llvm.c_int(64, fields.len() as i64), llvm.c_int(64, count), strings]);
+        (llvm.load(&Ty::Bytes, self.bytes_out), status)
+    }
+
+    pub(super) unsafe fn checked_json_list_encode(&self, input: LLVMValueRef, class: usize)
+        -> (LLVMValueRef, LLVMValueRef)
+    {
+        let llvm = self.llvm;
+        let records = self.plan.records();
+        let schema = llvm.json_layout_schema(class, records);
+        let direct = if crate::hir::json_output_shape(records, class).expect("verified list item").contains_string() {
+            llvm.define(c"pyr_native_string_direct_view", LLVMVoidTypeInContext(llvm.context),
+                &mut [llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64), llvm.int(64)], false, false).function
+        } else {
+            LLVMConstNull(llvm.ptr())
+        };
+        let writer = llvm.define(c"pyr_native_json_write_record_list", llvm.int(32),
+            &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.ptr()], false, false);
+        let status = llvm.call(writer, &mut [self.bytes_out, input, schema,
+            llvm.c_int(64, records[class].fields.len() as i64), direct]);
+        (llvm.load(&Ty::Bytes, self.bytes_out), status)
+    }
+
+    pub(super) unsafe fn checked_json_string_encode(&self, value: LLVMValueRef)
+        -> (LLVMValueRef, LLVMValueRef)
+    {
+        let llvm = self.llvm;
+        let [data, length, kind, auxiliary] = llvm.string_fields(value);
+        let direct = llvm.define(c"pyr_native_string_direct_view", LLVMVoidTypeInContext(llvm.context),
+            &mut [llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64), llvm.int(64)], false, false);
+        let writer = llvm.define(c"pyr_native_json_write_string", llvm.int(32),
+            &mut [llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64), llvm.int(64), llvm.ptr()], false, false);
+        let status = llvm.call(writer, &mut [self.bytes_out, data, length, kind, auxiliary, direct.function]);
         (llvm.load(&Ty::Bytes, self.bytes_out), status)
     }
 

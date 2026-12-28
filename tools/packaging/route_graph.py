@@ -370,6 +370,7 @@ class Analyzer:
         self.root = root.resolve()
         self.modules = {}
         self.files = set()
+        self.source_text = {}
         self.factories = set()
         self.factory_instances = {}
         self.flat_import_styles = {}
@@ -418,7 +419,9 @@ class Analyzer:
             # The Python compiler also checks symbol rules such as duplicate parameters.
             compile(tree, child.file, "exec", dont_inherit=True)
             encoding, _ = tokenize.detect_encoding(BytesIO(data).readline)
-            child.lines = tuple(data.decode(encoding).splitlines())
+            source = data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
+            self.source_text[child.file] = source
+            child.lines = tuple(source.split("\n"))
         except SyntaxError as error:
             raise syntax_diagnostic(error) from error
         self.statements(tree.body, child)

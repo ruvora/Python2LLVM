@@ -9,6 +9,9 @@ PyrJsonDiagnostic pyr_json_write_scalars(PyrBytes *out, const PyrJsonScalarField
 int pyr_native_json_write_record(PyrBytes *out, const PyrJsonScalarField *fields,
                                 const PyrJsonScalar *values, size_t count, size_t leaf_count,
                                 const PyrKeyView *strings);
+int pyr_native_service_json_write_record(PyrBytes *out, const PyrJsonScalarField *fields,
+                                        const PyrJsonScalar *values, size_t count, size_t leaf_count,
+                                        const PyrKeyView *strings);
 
 typedef struct PyrJsonLayoutField {
     const unsigned char *name;
@@ -24,5 +27,11 @@ typedef void (*PyrJsonDirectString)(PyrKeyView *, const unsigned char *, uint64_
 
 int pyr_native_json_write_layout(PyrBytes *out, const void *record, const PyrJsonLayoutField *fields,
                                 size_t count, PyrJsonDirectString direct);
+int pyr_native_service_json_write_layout(PyrBytes *out, const void *record, const PyrJsonLayoutField *fields,
+                                        size_t count, PyrJsonDirectString direct);
+int pyr_native_json_write_record_list(PyrBytes *out, const void *list, const PyrJsonLayoutField *fields,
+                                     size_t count, PyrJsonDirectString direct);
+int pyr_native_json_write_string(PyrBytes *out, const unsigned char *data, uint64_t length,
+                                 uint64_t kind, uint64_t auxiliary, PyrJsonDirectString direct);
 
 #endif

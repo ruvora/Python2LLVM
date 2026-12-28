@@ -8,6 +8,8 @@ mod parsing_depth;
 pub mod backend;
 pub mod hir;
 pub mod mir;
+#[cfg(feature = "service-runtime")]
+pub mod service_runtime;
 
 use std::fmt;
 
@@ -26,7 +28,7 @@ impl Language {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum SemanticType {
     Int,
     Float,
@@ -44,7 +46,7 @@ pub enum SemanticType {
     Projection(Vec<(String, Self)>),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum DictValue {
     Int,
     Float,
@@ -120,7 +122,7 @@ impl DictValue {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ListElement {
     Int,
     Float,
@@ -163,7 +165,6 @@ impl ListElement {
         matches!(self, Self::IntList | Self::StrRecordDict(_))
     }
 
-    #[cfg(feature = "llvm")]
     pub(crate) fn bytes(self) -> i64 {
         match self {
             Self::Bool | Self::ByteArray => 1,

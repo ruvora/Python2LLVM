@@ -428,9 +428,16 @@ fn try_type(
             arguments(function, &[*bytes, *range, *cursor], &[Ty::Bytes, Ty::Int, Ty::Int])?;
             (Ty::Tuple(vec![Ty::Int, Ty::Int]), vec![*bytes, *range, *cursor])
         }
-        Fallible::JsonScalarRecordEncode(value, class) => {
-            arguments(function, &[*value], &[Ty::Record(*class)])?;
-            require(hir::json_shape(records, *class).is_some(), "invalid native JSON output schema")?;
+        Fallible::JsonEncode(value, output) => {
+            let expected = match *output {
+                hir::JsonOutput::Record(class) | hir::JsonOutput::RecordList(class) => {
+                    require(hir::json_output_shape(records, class).is_some(), "invalid native JSON output schema")?;
+                    if matches!(output, hir::JsonOutput::Record(_)) { Ty::Record(class) }
+                    else { Ty::List(ListElement::Record(class)) }
+                }
+                hir::JsonOutput::String => Ty::Str,
+            };
+            arguments(function, &[*value], &[expected])?;
             (Ty::Bytes, vec![*value])
         }
         Fallible::JsonMaterializeString(bytes, range, nullable) => {
@@ -963,7 +970,7 @@ fn verify_function(
             Term::Throw { fault, message, .. } => {
                 require(matches!(fault, Fault::Value | Fault::CallBinding | Fault::Index | Fault::ZeroDivision
                     | Fault::Memory | Fault::Overflow | Fault::StopIteration | Fault::ValueMessage
-                    | Fault::NoActiveException),
+                    | Fault::NoActiveException | Fault::ServiceHttp),
                     "explicit raise requires a supported exception")?;
                 require((*fault == Fault::ValueMessage) == message.is_some(),
                     "explicit error message disagrees with the exception kind")?;
@@ -1627,9 +1634,19 @@ fn verify_infallible_field_initializations(
 
 pub(super) fn freeze(
     language: Language,
+    functions: Vec<Function>,
+    records: Vec<hir::Record>,
+    entry: Function,
+) -> Result<VerifiedMir, Diagnostic> {
+    freeze_with_exports(language, functions, records, entry, &[])
+}
+
+pub(super) fn freeze_with_exports(
+    language: Language,
     mut functions: Vec<Function>,
     records: Vec<hir::Record>,
     mut entry: Function,
+    exports: &[usize],
 ) -> Result<VerifiedMir, Diagnostic> {
     let field_modes = record_field_modes(&records)?;
     let mut field_classes = field_record_classes(&records);
@@ -1777,6 +1794,7 @@ pub(super) fn freeze(
         effects.push(analysis::summarize_effects(function, blocks, &effects));
     }
     let mut pending = vec![functions.len()];
+    pending.extend_from_slice(exports);
     let mut live_functions = BTreeSet::new();
     let mut services = BTreeSet::new();
     while let Some(index) = pending.pop() {
@@ -1826,7 +1844,7 @@ pub(super) fn freeze(
     static_field_keys(&mut functions, &mut entry, &records, &reachable, &live_functions, &static_list_inputs);
     verify_caught_string_keys(&functions, &entry, &reachable)?;
     let (reference_list_layouts, packed_dict_values, static_dict_values) =
-        list_layout::select(&functions, &entry, &reachable, &live_functions, &static_list_inputs);
+        list_layout::select(&functions, &entry, &reachable, &live_functions, &static_list_inputs, exports);
     require(
         list_layout::boundaries_agree(&functions, &entry, &reachable, &live_functions, &reference_list_layouts),
         "inconsistent reference list layout across a value transfer",

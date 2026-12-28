@@ -20,6 +20,7 @@ class StateAccess:
     operation: str
     source: Location
     syntax_end: tuple[int, int]
+    origin: bool = False
 
 
 @dataclass(frozen=True)
@@ -132,14 +133,14 @@ class StateAnalysis:
                 self.initializing.remove(symbol)
         return self.types[symbol]
 
-    def record_access(self, symbol, fn, node, operation):
+    def record_access(self, symbol, fn, node, operation, *, origin=False):
         access = StateAccess(fn.symbol, symbol, operation, fn.scope.location(node),
-                             (node.end_lineno, node.end_col_offset))
+                             (node.end_lineno, node.end_col_offset), origin)
         self.accesses[access] = None
 
     def use(self, symbol, fn, node, operation="read"):
         type_ref = self.require(symbol)
-        self.record_access(symbol, fn, node, operation)
+        self.record_access(symbol, fn, node, operation, origin=operation == "read")
         return Value(type_ref, symbol)
 
     def record_call(self, fn, node, kind, target=None, name=""):
@@ -289,7 +290,7 @@ class StateAnalysis:
                 fn.scope.fail(node, "unsupported method on shared state")
         target = self.resolved_name(node.func, fn, env)
         if isinstance(target, ModelSchema):
-            self.record_call(fn, node, "checked", name="model constructor")
+            self.record_call(fn, node, "checked", target.symbol, name="model constructor")
             context = "composite" if any(map(carries_alias, (*arguments, *keywords.values()))) else ""
             return Value(TypeRef("model", declaration=target.symbol), context=context)
         if isinstance(target, Function):

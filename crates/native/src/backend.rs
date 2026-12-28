@@ -1,6 +1,6 @@
 //! The only application emitter. The parser and MIR have no LLVM dependency.
 #![allow(unsafe_op_in_unsafe_fn)]
-use crate::hir::{Binary, BridgeMode, Constant, Fault, FieldInit, IoKind, Unary};
+use crate::hir::{Binary, BridgeMode, Constant, Fault, FieldInit, IoKind, JsonOutput, Unary};
 use crate::mir::memory::{OwnerSlot, ReturnAbi};
 use crate::mir::list_layout::{FunctionLayouts, RefListLayout};
 use crate::mir::{
@@ -326,6 +326,7 @@ struct Module {
     data: LLVMTargetDataRef,
     records: Vec<LLVMTypeRef>,
     reference_lists: bool,
+    service_json: bool,
     reference_dicts: bool,
     strrecord_dict_hash_memo: Cell<bool>,
     packed_dict_values: bool,
@@ -424,6 +425,7 @@ impl Module {
             data,
             records: Vec::new(),
             reference_lists: false,
+            service_json: false,
             reference_dicts: false,
             strrecord_dict_hash_memo: Cell::new(false),
             packed_dict_values: false,
@@ -1243,7 +1245,7 @@ impl FunctionEmitter<'_> {
         llvm.at(self.blocks[0]);
         if order.iter().any(|site| matches!(self.function.blocks[site.0].end,
             Some(Term::Try { operation: Fallible::BytesConcat(..) | Fallible::BytesFromArray(..)
-                | Fallible::JsonScalarRecordEncode(..)
+                | Fallible::JsonEncode(..)
                 | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive, _), .. })))
         {
             self.bytes_out = LLVMBuildAlloca(llvm.builder, llvm.value_type(&Ty::Bytes), c"bytes.out".as_ptr());
@@ -1259,25 +1261,40 @@ impl FunctionEmitter<'_> {
             self.io_count_out = LLVMBuildAlloca(llvm.builder, llvm.int(64), c"io.count.out".as_ptr());
         }
         if let Some(capacity) = order.iter().filter_map(|site| match self.function.blocks[site.0].end {
-            Some(Term::Try { operation: Fallible::JsonScalarRecordArgs(_, class, _)
-                | Fallible::JsonScalarRecordEncode(_, class), .. }) => {
+            Some(Term::Try { operation: Fallible::JsonScalarRecordArgs(_, class, _), .. }) => {
                 let shape = crate::hir::json_shape(self.plan.records(), class)
                     .expect("verified JSON scratch shape");
                 Some(shape.leaf_types().len())
             }
+            Some(Term::Try { operation: Fallible::JsonEncode(_, JsonOutput::Record(class)), .. }) => {
+                let shape = crate::hir::json_output_shape(self.plan.records(), class)
+                    .expect("verified JSON output scratch shape");
+                (!shape.requires_layout()).then(|| shape.leaf_types().len())
+            }
             _ => None,
         }).max()
         {
-            self.json_scalar_out = LLVMBuildArrayAlloca(llvm.builder, llvm.json_scalar(),
-                llvm.c_int(64, capacity as i64), c"json.fields.out".as_ptr());
             if order.iter().any(|site| match self.function.blocks[site.0].end {
-                Some(Term::Try { operation: Fallible::JsonScalarRecordEncode(_, class), .. }) =>
-                    crate::hir::json_shape(self.plan.records(), class)
-                        .is_some_and(|shape| shape.leaf_types() != shape.transport_types()),
+                Some(Term::Try { operation: Fallible::JsonEncode(_, JsonOutput::Record(class)), .. }) =>
+                    crate::hir::json_output_shape(self.plan.records(), class)
+                        .is_some_and(|shape| !shape.requires_layout() && shape.contains_string()),
                 _ => false,
             }) {
-                self.json_string_out = LLVMBuildArrayAlloca(llvm.builder, llvm.value_type(&Ty::Str),
-                    llvm.c_int(64, capacity as i64), c"json.strings.out".as_ptr());
+                // The encoder borrows both arrays simultaneously. Use one
+                // stack allocation with disjoint members, including after an
+                // exported adapter is inlined and the stack slots are colored.
+                let scratch_type = llvm.aggregate(&mut [
+                    LLVMArrayType2(llvm.json_scalar(), capacity as u64),
+                    LLVMArrayType2(llvm.value_type(&Ty::Str), capacity as u64),
+                ]);
+                let scratch = LLVMBuildAlloca(llvm.builder, scratch_type, c"json.scratch".as_ptr());
+                self.json_scalar_out = LLVMBuildStructGEP2(llvm.builder, scratch_type, scratch, 0,
+                    c"json.fields.out".as_ptr());
+                self.json_string_out = LLVMBuildStructGEP2(llvm.builder, scratch_type, scratch, 1,
+                    c"json.strings.out".as_ptr());
+            } else {
+                self.json_scalar_out = LLVMBuildArrayAlloca(llvm.builder, llvm.json_scalar(),
+                    llvm.c_int(64, capacity as i64), c"json.fields.out".as_ptr());
             }
         }
         if order.iter().any(|site| matches!(self.function.blocks[site.0].end,
@@ -1532,7 +1549,8 @@ impl FunctionEmitter<'_> {
                     } else {
                         llvm.status(*fault)
                     };
-                    self.route_error(id, status, llvm.c_int(32, self.line(*span)));
+                    let site = if *fault == Fault::ServiceHttp { i64::from(span.0) } else { self.line(*span) };
+                    self.route_error(id, status, llvm.c_int(32, site));
                 }
                 Term::Propagate { status, site } => {
                     let origin = *status;
@@ -1588,7 +1606,7 @@ impl FunctionEmitter<'_> {
                         | Fallible::StringConcat(..)
                         | Fallible::BytesConcat(..)
                         | Fallible::BytesFromArray(..)
-                        | Fallible::JsonScalarRecordEncode(..)
+                        | Fallible::JsonEncode(..)
                         | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive, _)
                         | Fallible::JsonMaterializeString(..)
                         | Fallible::StringFieldRead(..)
@@ -2034,8 +2052,11 @@ impl FunctionEmitter<'_> {
                 self.checked_json_record_args(value(*input), *class, window.map(value)),
             Fallible::JsonArrayNext(input, range, cursor) =>
                 self.checked_json_array_next(value(*input), value(*range), value(*cursor)),
-            Fallible::JsonScalarRecordEncode(input, class) =>
-                self.checked_json_record_encode(value(*input), *class),
+            Fallible::JsonEncode(input, output) => match *output {
+                JsonOutput::Record(class) => self.checked_json_record_encode(value(*input), class),
+                JsonOutput::RecordList(class) => self.checked_json_list_encode(value(*input), class),
+                JsonOutput::String => self.checked_json_string_encode(value(*input)),
+            },
             Fallible::JsonMaterializeString(input, range, nullable) =>
                 self.checked_json_string(value(*input), value(*range), *nullable),
             Fallible::OptionalValue(..) | Fallible::OptionalClone(..) | Fallible::OptionalGet(..)
@@ -2372,10 +2393,24 @@ pub fn emit_project(
     object: &Path,
     assembly: &Path,
 ) -> Result<Emitted, String> {
+    emit_unit(plan, source, path, origins, optimized, object, assembly, None)
+}
+
+fn emit_unit(
+    plan: &VerifiedMir,
+    source: &str,
+    path: &str,
+    origins: &[crate::SourceOrigin],
+    optimized: bool,
+    object: &Path,
+    assembly: &Path,
+    service: Option<service_entry::Export<'_>>,
+) -> Result<Emitted, String> {
     // LLVM handles never leave this function and all application operands have
     // been checked by the MIR verifier before this unsafe interface is entered.
     unsafe {
         let mut llvm = Module::new(path, optimized)?;
+        llvm.service_json = service.is_some();
         let mut layouts = Vec::new();
         for record in plan.records() {
             let mut fields = record
@@ -2426,7 +2461,9 @@ pub fn emit_project(
                         operation: Fallible::StringFieldRead(..) | Fallible::StringFieldWrite(..), ..
                     }))
                 })));
-        llvm.reference_lists = llvm.reference_dicts || string_field_support
+        let external_state_ref_lists = service.is_some() && plan.entry().memory.field_containers
+            .contains(&Ty::List(ListElement::Str));
+        llvm.reference_lists = llvm.reference_dicts || string_field_support || external_state_ref_lists
             || reference_list_layouts.iter().any(|layout| layout.needs_runtime());
         llvm.packed_dict_values = llvm.reference_dicts && plan.packed_dict_values();
         let targets = functions
@@ -2587,8 +2624,12 @@ pub fn emit_project(
             }
             .generate()?;
         }
+        if let Some(export) = &service {
+            service_entry::emit(&llvm, export, &targets, heap, &record_field_releases)?;
+        }
         let string_support = llvm.reference_lists || [
             c"pyr_native_string_concat",
+            c"pyr_native_string_direct_view",
             c"pyr_native_string_copy",
             c"pyr_native_string_copy_window",
             c"pyr_native_string_compare",
@@ -2620,6 +2661,7 @@ pub fn emit_project(
             c"pyr_native_list_retain",
             c"pyr_native_list_reserve_one",
             c"pyr_native_list_slice",
+            c"pyr_native_service_list_copy",
         ]
         .iter()
         .any(|name| !LLVMGetNamedFunction(llvm.module, name.as_ptr()).is_null());
@@ -2670,7 +2712,9 @@ pub fn emit_project(
                     Some(Term::Try { operation: Fallible::Raise(Fault::CallBinding), .. }))
             })
         });
-        let json_scalar_output_support = [c"pyr_native_json_write_record", c"pyr_native_json_write_layout"]
+        let json_scalar_output_support = [c"pyr_native_json_write_record", c"pyr_native_json_write_layout",
+            c"pyr_native_json_write_record_list", c"pyr_native_json_write_string",
+            c"pyr_native_service_json_write_record", c"pyr_native_service_json_write_layout"]
             .iter().any(|name| !LLVMGetNamedFunction(llvm.module, name.as_ptr()).is_null());
         let mut explicit_faults: Vec<_> = functions.iter().enumerate().filter(|(id, _)| plan.is_live(*id))
             .flat_map(|(_, function)| reachable(function).into_iter().filter_map(|block| {
@@ -2700,7 +2744,8 @@ pub fn emit_project(
                     .collect(),
             }
         });
-        llvm.main_function(
+        if service.is_none() {
+            llvm.main_function(
             targets.last().copied().flatten().unwrap(),
             entry_fallible,
             path,
@@ -2715,7 +2760,8 @@ pub fn emit_project(
             plan.entry().explicit_error_message,
             strdict_support,
             strrecord_dict_support,
-        )?;
+            )?;
+        }
         llvm.verify()
             .map_err(|error| format!("LLVM verification before optimization: {error}"))?;
         let original = message(LLVMPrintModuleToString(llvm.module));
@@ -2726,6 +2772,22 @@ pub fn emit_project(
             {
                 llvm.narrow_unsigned_remainders();
             }
+        }
+        if service.as_ref().is_some_and(|export| export.sanitize_address) {
+            let name = c"sanitize_address";
+            let kind = LLVMGetEnumAttributeKindForName(name.as_ptr(), name.to_bytes().len());
+            if kind == 0 {
+                return Err("LLVM AddressSanitizer attribute is unavailable".into());
+            }
+            let attribute = LLVMCreateEnumAttribute(llvm.context, kind, 0);
+            let mut function = LLVMGetFirstFunction(llvm.module);
+            while !function.is_null() {
+                if LLVMIsDeclaration(function) == 0 {
+                    LLVMAddAttributeAtIndex(function, u32::MAX, attribute);
+                }
+                function = LLVMGetNextFunction(function);
+            }
+            llvm.passes(c"asan")?;
         }
         llvm.verify()
             .map_err(|error| format!("LLVM verification after optimization: {error}"))?;
@@ -2773,3 +2835,4 @@ pub fn emit_project(
     }
 }
 pub mod external_receive;
+pub mod service_entry;

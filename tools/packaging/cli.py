@@ -14,7 +14,7 @@ from lockfile import (
     resolve, schema, string,
 )
 from product import HYBRID_ENGINE, TARGET, SourceError, build_platform, digest, run, syntax_diagnostic
-from service import ServiceUnsupported, compile_service, plan_service
+from service import ServiceUnsupported, compile_service, plan_general_service, plan_service, service_inputs
 
 
 DIAGNOSTIC = re.compile(r"^.+:\d+:\d+: (E\d{4}\b|SyntaxError:)", re.MULTILINE)
@@ -45,6 +45,7 @@ class Project:
     console: ConsoleEntry | None
     optimization: int
     service_module: str | None
+    concurrency: str
 
 
 def console_entry(root, name, source_root):
@@ -68,7 +69,7 @@ def load_project(manifest, *, inspect_routes=False):
     manifest = manifest.resolve()
     root = manifest.parent
     data = read_toml(manifest)
-    keys(data, "project file", ["schema_version", "project", "build"], ["dependencies"])
+    keys(data, "project file", ["schema_version", "project", "build"], ["dependencies", "service"])
     schema(data, "project file")
     project = data["project"]
     build = data["build"]
@@ -81,6 +82,15 @@ def load_project(manifest, *, inspect_routes=False):
         raise ProjectError("project.kind: expected cli or service")
     if profile not in {"native", "hybrid"}:
         raise ProjectError(f"build.profile: unsupported profile {profile!r}; expected native or hybrid")
+    concurrency = "preserve"
+    if "service" in data:
+        if kind != "service" or profile != "native":
+            raise ProjectError("[service] requires a Native service project")
+        settings = data["service"]
+        keys(settings, "service", ["concurrency"], [])
+        concurrency = string(settings["concurrency"], "service.concurrency")
+        if concurrency not in {"preserve", "sequential"}:
+            raise ProjectError("service.concurrency: expected preserve or sequential")
     if build["target"] != TARGET:
         raise ProjectError(f"build.target: expected {TARGET}")
     optimization = build.get("optimization", 2)
@@ -114,7 +124,7 @@ def load_project(manifest, *, inspect_routes=False):
     if locked.inventory and profile != "hybrid":
         raise ProjectError("lockfile.inventory requires the Hybrid profile")
     return Project(manifest, entry, frozenset({manifest, entry} | locked.inputs),
-                   kind, profile, locked, entry_object, console, optimization, service_module)
+                   kind, profile, locked, entry_object, console, optimization, service_module, concurrency)
 
 
 def inspect_service(project, emit):
@@ -169,7 +179,12 @@ def inspect_service(project, emit):
         elif emit == "effects":
             from service_effects import compile_execution_plan
 
-            output = {"entry": graph.entry, "effects": asdict(compile_execution_plan(graph, analyzer))}
+            output = {"entry": graph.entry, "concurrency": project.concurrency,
+                      "effects": asdict(compile_execution_plan(graph, analyzer, concurrency=project.concurrency))}
+        elif emit == "service-plan":
+            from service_ir import compiler_input
+
+            output = compiler_input(graph, analyzer, concurrency=project.concurrency)
         else:
             output = asdict(graph)
             del output["models"]
@@ -206,12 +221,32 @@ def compile_app(installation, project, command, output, cache_dir):
     service = project.kind == "service"
     if service and hybrid:
         raise Unsupported(f"{project.entry}: Hybrid service builds are unavailable in this preview")
-    if service and not (installation / "service/composed-shell.py").is_file():
+    legacy_services = (installation / "service/composed-shell.py").is_file()
+    general_services = (installation / "service/generalized.a").is_file()
+    if service and not (legacy_services or general_services):
         raise Unsupported(f"{project.entry}: Native service builds require the HTTP toolchain")
+    if service and project.concurrency == "sequential" and not general_services:
+        raise Unsupported(f"{project.manifest}: sequential execution requires the generalized Native host")
     if hybrid and not (installation / HYBRID_ENGINE).is_file():
         raise Unsupported(f"{project.entry}: Hybrid project builds require a Hybrid-enabled installation")
     build_platform(http=service)
-    plan = plan_service(installation, project.entry, project.entry_object) if service else None
+    plan = None
+    if service and general_services:
+        try:
+            plan = plan_general_service(project.manifest.parent, project.service_module,
+                                        project.entry_object, project.concurrency)
+        except ServiceUnsupported as error:
+            if project.concurrency != "preserve" or not legacy_services:
+                raise
+            try:
+                legacy = plan_service(installation, project.entry, project.entry_object)
+            except ServiceUnsupported:
+                raise error from None
+            if not legacy[0]:
+                raise
+            plan = legacy
+    elif service:
+        plan = plan_service(installation, project.entry, project.entry_object)
     if command == "check":
         if service:
             with tempfile.TemporaryDirectory(prefix="pyrustc-check-") as directory:
@@ -231,7 +266,7 @@ def compile_app(installation, project, command, output, cache_dir):
         executable = stage / "app"
         cache_status = None
         if cache_dir is not None:
-            inputs = project.inputs | (plan[2].keys() if plan else set())
+            inputs = project.inputs | (service_inputs(plan).keys() if plan else set())
             cache_status, result = traced_build(
                 installation, project.manifest, cache_dir.resolve(), stage,
                 executable, project.profile, project.optimization, inputs,
@@ -258,7 +293,7 @@ def compile_app(installation, project, command, output, cache_dir):
             if stream.read(4) != b"\x7fELF" or not os.access(executable, os.X_OK):
                 raise ValueError("build did not produce an executable ELF")
         project.locked.verify()
-        if plan and any(digest(path) != expected for path, expected in plan[2].items()):
+        if plan and any(digest(path) != expected for path, expected in service_inputs(plan).items()):
             raise ServiceUnsupported("service source changed during compilation")
         os.replace(executable, output)
     if cache_status:
@@ -315,7 +350,7 @@ def main():
         inspect = commands.add_parser("inspect", allow_abbrev=False)
         inspect.add_argument("--project", type=Path, required=True)
         inspect.add_argument("--emit", choices=("routes", "schemas", "bindings", "responses", "ownership",
-                                                "dependencies", "state", "effects"),
+                                                "dependencies", "state", "effects", "service-plan"),
                              required=True)
     args = parser.parse_args()
     if args.version == (args.command is not None):

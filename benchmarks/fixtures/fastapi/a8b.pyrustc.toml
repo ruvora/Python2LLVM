@@ -1,0 +1,13 @@
+schema_version = 1
+
+[project]
+name = "product-catalog"
+kind = "service"
+entry = "main:app"
+
+[build]
+profile = "native"
+target = "x86_64-unknown-linux-gnu"
+
+[service]
+concurrency = "sequential"

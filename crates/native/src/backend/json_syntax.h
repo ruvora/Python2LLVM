@@ -33,7 +33,8 @@ PyrJsonDiagnostic pyr_json_check_syntax(const unsigned char *data, size_t length
 int64_t pyr_native_json_syntax_offset(const unsigned char *data, size_t length);
 
 enum PyrJsonScalarKind {
-    PYR_JSON_I64, PYR_JSON_BOOL, PYR_JSON_RECORD, PYR_JSON_F64, PYR_JSON_STRING, PYR_JSON_RECORD_LIST
+    PYR_JSON_I64, PYR_JSON_BOOL, PYR_JSON_RECORD, PYR_JSON_F64, PYR_JSON_STRING, PYR_JSON_RECORD_LIST,
+    PYR_JSON_I64_LIST, PYR_JSON_BOOL_LIST
 };
 enum PyrJsonPresence { PYR_JSON_ABSENT, PYR_JSON_NULL, PYR_JSON_VALUE };
 

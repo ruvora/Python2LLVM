@@ -11,6 +11,7 @@ pub(crate) mod string;
 pub(crate) mod suspension;
 mod http_host;
 mod http_timer;
+pub mod service;
 mod verify;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -122,7 +123,7 @@ pub(crate) enum Fallible {
     BytesFromArray(ValueId),
     JsonScalarRecordArgs(ValueId, usize, Option<ValueId>),
     JsonArrayNext(ValueId, ValueId, ValueId),
-    JsonScalarRecordEncode(ValueId, usize),
+    JsonEncode(ValueId, hir::JsonOutput),
     NativeIo(IoKind, Vec<ValueId>),
     JsonMaterializeString(ValueId, ValueId, bool),
     StringSlice(ValueId, ValueId, ValueId, u8),
@@ -662,6 +663,30 @@ impl Builder {
                     self.checked(ty, Fallible::DictRead(dict, key), at)
                 }
             }
+            Expr::DictGet { dict, key, default } => {
+                let dict = self.expression(dict)?;
+                let key = self.expression(key)?;
+                let default = self.expression(default)?;
+                let found = self.emit(Ty::Bool, Op::DictContains(dict, key, false));
+                let read = self.block(vec![]);
+                let merge = self.block(vec![ty.clone()]);
+                self.end(Term::If(
+                    found,
+                    Edge { target: read, args: vec![] },
+                    Edge { target: merge, args: vec![default] },
+                ));
+                self.current = Some(read);
+                let payload = ty.optional_payload().unwrap_or(&ty).clone();
+                let value = self.checked(payload, Fallible::DictRead(dict, key), at);
+                let value = if ty.optional_payload().is_some() {
+                    self.emit(ty, Op::OptionalValue(value))
+                } else {
+                    value
+                };
+                self.jump(merge, vec![value]);
+                self.current = Some(merge);
+                self.function.blocks[merge.0].params[0]
+            }
             Expr::StringIndex(value, index) => {
                 let value = self.expression(value)?;
                 let index = self.expression(index)?;
@@ -759,9 +784,9 @@ impl Builder {
                 let input = self.expression(input)?;
                 self.decode_json_record(*class, shape, input, None, at)
             }
-            Expr::JsonEncode(input, class) => {
+            Expr::JsonEncode(input, output) => {
                 let input = self.expression(input)?;
-                self.checked(Ty::Bytes, Fallible::JsonScalarRecordEncode(input, *class), at)
+                self.checked(Ty::Bytes, Fallible::JsonEncode(input, *output), at)
             }
             Expr::NativeIo(operation, args) => {
                 let args = args.iter().map(|value| self.expression(value)).collect::<Result<Vec<_>, _>>()?;
@@ -777,6 +802,10 @@ impl Builder {
                     .map(|field| self.expression(field))
                     .collect::<Result<_, _>>()?;
                 self.emit(ty, Op::Aggregate(fields))
+            }
+            Expr::EvaluateThen(value, result) => {
+                self.expression(value)?;
+                self.expression(result)?
             }
             Expr::Index(value, field) => {
                 let value = self.expression(value)?;
@@ -1468,6 +1497,14 @@ fn nested_container_types<'a>(unit: impl Iterator<Item = &'a Function> + 'a)
 }
 
 pub fn lower(program: hir::Program) -> Result<VerifiedMir, Diagnostic> {
+    lower_with_export(program, None)
+}
+
+fn lower_with_export(program: hir::Program, export: Option<&str>) -> Result<VerifiedMir, Diagnostic> {
+    lower_with_exports(program, export.as_slice())
+}
+
+fn lower_with_exports(program: hir::Program, exports: &[&str]) -> Result<VerifiedMir, Diagnostic> {
     let lower_functions = |classes: &BTreeSet<usize>| {
         let lower_function = |hir: &hir::Function| {
             let mut builder = Builder::new(hir);
@@ -1500,7 +1537,15 @@ pub fn lower(program: hir::Program) -> Result<VerifiedMir, Diagnostic> {
     if !classes.is_empty() {
         (functions, entry) = lower_functions(&classes)?;
     }
-    verify::freeze(program.language, functions, program.records, entry)
+    if exports.is_empty() {
+        verify::freeze(program.language, functions, program.records, entry)
+    } else {
+        let roots = exports.iter().map(|&name| {
+            functions.iter().position(|function| function.name == name)
+                .ok_or_else(|| Diagnostic::new("E1610 InvalidMir", Span(0), "service export is missing"))
+        }).collect::<Result<Vec<_>, _>>()?;
+        verify::freeze_with_exports(program.language, functions, program.records, entry, &roots)
+    }
 }
 
 fn order_callees_first(functions: &mut Vec<Function>, entry: &mut Function) -> Result<(), Diagnostic> {

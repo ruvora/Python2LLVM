@@ -213,9 +213,10 @@ def join(left, right):
 
 
 class EffectAnalysis:
-    def __init__(self, flows, aliases):
+    def __init__(self, flows, aliases, *, workers=True):
         self.flows = flows
         self.aliases = aliases
+        self.workers = workers
         self.reads, self.writes, self.obligations, self.suspensions = set(), set(), {}, {}
         self.may_raise = False
 
@@ -234,7 +235,7 @@ class EffectAnalysis:
             return self.unknown(replace(event, kind="unknown", description="unresolved function body"), history)
         if event.kind != "scheduled" and flow.asynchronous != (event.kind == "await_call"):
             return self.unknown(replace(event, kind="unknown", description="unproven coroutine call"), history)
-        worker = event.kind == "scheduled" and not flow.asynchronous
+        worker = self.workers and event.kind == "scheduled" and not flow.asynchronous
         if worker:
             history = self.suspend(replace(event, kind="worker_enter"), history)
         continuing, returned = self.sequence(flow.body, history)
@@ -294,7 +295,10 @@ class EffectAnalysis:
         return history
 
 
-def compile_execution_plan(graph, analyzer):
+def compile_execution_plan(graph, analyzer, *, concurrency="preserve"):
+    if concurrency not in {"preserve", "sequential"}:
+        raise ValueError(f"unknown service concurrency policy {concurrency!r}")
+    sequential = concurrency == "sequential"
     state = compile_state_plan(graph, analyzer)
     aliases = state_aliases(state)
     indexes = ({}, {})
@@ -308,7 +312,7 @@ def compile_execution_plan(graph, analyzer):
         for site in sites:
             index.setdefault((site.function, site.source, site.syntax_end), []).append(site)
             functions.add(site.function)
-    functions.update(call.target for call in state.calls if call.target is not None)
+    functions.update(call.target for call in state.calls if call.kind == "project")
     flows = {}
     for symbol in ordered(functions):
         function = analyzer.functions[symbol]
@@ -328,7 +332,7 @@ def compile_execution_plan(graph, analyzer):
                    for slot in summaries[signature.symbol].writes for alias in aliases[slot]}
     routes = []
     for route, cache in caches:
-        analysis = EffectAnalysis(flows, aliases)
+        analysis = EffectAnalysis(flows, aliases, workers=not sequential)
         operations, serial, seen_slots = [], [], set()
         for use in cache.uses:
             occurrence = use.occurrence
@@ -341,14 +345,16 @@ def compile_execution_plan(graph, analyzer):
             summary = summaries[signature.symbol]
             if signature.asynchronous:
                 continue
-            if not summary.may_suspend and not summary.obligations and mutable.isdisjoint(summary.reads + summary.writes):
+            if (not summary.may_suspend and not summary.obligations
+                    and (sequential or mutable.isdisjoint(summary.reads + summary.writes))):
                 serial.append(signature.symbol)
             else:
                 analysis.obligations[Event("sync_equivalence", signature.symbol.source, signature.symbol,
                                            "serial execution equivalence requires proof")] = None
-        for slot in ordered(analysis.writes & sync_writes):
-            analysis.obligations[Event("threaded_writer", route.source, slot,
-                                       "original worker-thread writer may overlap this update")] = None
+        if not sequential:
+            for slot in ordered(analysis.writes & sync_writes):
+                analysis.obligations[Event("threaded_writer", route.source, slot,
+                                           "original worker-thread writer may overlap this update")] = None
         for slot in ordered((analysis.reads | analysis.writes).intersection(state.unresolved)):
             analysis.obligations[Event("unresolved_state", route.source, slot, "shared storage type requires proof")] = None
         unsafe = any(event.kind in {"interrupted_write", "unknown", "unresolved_state"}

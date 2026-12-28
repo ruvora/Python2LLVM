@@ -164,6 +164,9 @@ pub fn request_header_values_ref<'a>(
     request.0.headers.iter().filter(move |(key, _)| key.eq_ignore_ascii_case(name))
         .map(|(_, value)| value.as_slice())
 }
+pub fn request_header_items(request: &Request) -> impl Iterator<Item = (&[u8], &[u8])> {
+    request.0.headers.iter().map(|(name, value)| (name.as_bytes(), value.as_slice()))
+}
 pub fn request_client(request: &Request) -> SocketAddr {
     request.0.client
 }
@@ -173,6 +176,15 @@ pub fn request_server(request: &Request) -> SocketAddr {
 pub fn request_life(request: &Request) -> RequestLife {
     request.0.life.clone()
 }
+/// Yield a suspended request to the executor and stop if its connection closed.
+pub async fn request_checkpoint(life: &RequestLife) -> TransportResult<()> {
+    tokio::select! {
+        biased;
+        _ = life.disconnected() => Err(TransportError::Closed),
+        _ = tokio::task::yield_now() => Ok(()),
+    }
+}
+
 pub fn request_header_values(request: Request, name: String) -> PyResult<List<Bytes>> {
     let name = HeaderName::try_from(name).map_err(value_error)?;
     Ok(List::from_vec(
@@ -200,6 +212,39 @@ pub fn response_new(status: i64, body: Bytes) -> PyResult<Response> {
         body,
         headers: Vec::new(),
     })))
+}
+
+pub fn buffered_transport_response(
+    status: u16,
+    body: Vec<u8>,
+    headers: &[(&str, &[u8])],
+) -> TransportResult<Reply> {
+    let protocol = |error: PyError| TransportError::Protocol(error.to_string());
+    let mut response = response_new(i64::from(status), Bytes::from_vec(body)).map_err(protocol)?;
+    for &(name, value) in headers {
+        response = response_with_header(response, name.into(), Bytes::from_slice(value)).map_err(protocol)?;
+    }
+    Ok(Reply::Buffered(response))
+}
+
+pub fn owned_transport_response<T: AsRef<[u8]> + Send + 'static>(
+    status: u16,
+    body: T,
+    headers: &[(&str, &[u8])],
+) -> TransportResult<Reply> {
+    let protocol = |error: &dyn std::fmt::Display| TransportError::Protocol(error.to_string());
+    let status = StatusCode::from_u16(status).map_err(|error| protocol(&error))?;
+    let mut fields = hyper::HeaderMap::with_capacity(headers.len());
+    for &(name, value) in headers {
+        let name = HeaderName::try_from(name).map_err(|error| protocol(&error))?;
+        if matches!(name.as_str(), "content-length" | "transfer-encoding") {
+            return Err(TransportError::Protocol("HTTP transport owns response framing".into()));
+        }
+        fields.append(name, HeaderValue::from_bytes(value).map_err(|error| protocol(&error))?);
+    }
+    Ok(Reply::OwnedBuffered(transport::OwnedBufferedResponse {
+        status, headers: fields, body: WireBytes::from_owner(body),
+    }))
 }
 pub fn response_status(response: Response) -> PyResult<i64> {
     Ok(i64::from(response.0.status))
@@ -517,17 +562,23 @@ async fn process_request(
         query: Bytes::from_slice(parts.uri.query().unwrap_or("").as_bytes()),
         client,
         server,
-        life,
+        life: life.clone(),
     }));
     let head = parts.method == hyper::Method::HEAD;
     let result = handler.call(request, deferred).await.and_then(|reply| match reply {
         Reply::Buffered(response) => wire_response(response),
+        Reply::OwnedBuffered(response) => {
+            let mut wire = WireResponse::new(WireBody::full(response.body));
+            *wire.status_mut() = response.status;
+            *wire.headers_mut() = response.headers;
+            Ok(wire)
+        }
         Reply::Streaming(response) => transport::wire_stream(response, head),
     });
     match result {
         Ok(response) => response,
         Err(error) => {
-            if failure.borrow().is_none() {
+            if !life.is_disconnected() && failure.borrow().is_none() {
                 *failure.borrow_mut() = Some(error);
             }
             wire_error(500, "Internal Server Error")
@@ -584,6 +635,23 @@ pub async fn shutdown_signal() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn checkpoint_yields_and_observes_disconnect_before_resume() {
+        use std::task::{Context, Poll, Waker};
+
+        let connection = ConnectionLife::new();
+        let guard = connection.guard();
+        let life = RequestLife::new(connection);
+        let mut checkpoint = std::pin::pin!(request_checkpoint(&life));
+        let mut context = Context::from_waker(Waker::noop());
+        assert!(checkpoint.as_mut().poll(&mut context).is_pending());
+        drop(guard);
+        assert!(matches!(
+            checkpoint.as_mut().poll(&mut context),
+            Poll::Ready(Err(TransportError::Closed))
+        ));
+    }
 
     #[test]
     fn large_buffered_response_keeps_the_original_body_allocation() {

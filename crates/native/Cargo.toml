@@ -8,14 +8,19 @@ license = "MIT"
 
 [features]
 default = ["llvm"]
-llvm = ["dep:llvm-sys", "dep:serde_json"]
+llvm = ["dep:llvm-sys"]
+service-proof = ["llvm"]
+service-runtime = ["dep:libc", "dep:pyrustc-web-runtime"]
 
 [dependencies]
 rustpython-parser = "=0.4.0"
 rustpython-ast = { version = "=0.4.0", features = ["visitor", "fold", "all-nodes-with-ranges"] }
 sha2 = "=0.10.9"
 llvm-sys = { version = "=191.1.2", optional = true, features = ["force-dynamic", "strict-versioning"] }
-serde_json = { version = "1", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision", "preserve_order"] }
+pyrustc-web-runtime = { path = "../web-runtime", optional = true }
+libc = { version = "0.2", optional = true }
 
 [profile.release]
 overflow-checks = true

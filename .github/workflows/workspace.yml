@@ -9,6 +9,56 @@ permissions:
   contents: read
 
 jobs:
+  service-handoff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out the pinned A8-B fixture
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          repository: Vishnu02071999/fastapi-pydantic-demo
+          ref: 1dfcb3f7d00ec82366a73eb02bb7bc5e00a9049e
+          path: .ci-fixtures/a8b
+          persist-credentials: false
+      - name: Build pinned Linux LLVM and CPython environment
+        run: |
+          docker build -t python2llvm-service-toolchain:ci \
+            -f tools/build-support/v180-r1/host-source/native/Dockerfile.toolchain crates/native/tests
+          docker build -t python2llvm-service-proof:ci \
+            -f crates/native/tests/Dockerfile.service-proof crates/native/tests
+      - name: Run generated service calls and allocation failure sweeps
+        run: |
+          docker run --rm --volume "$PWD:/source:ro" --workdir /source \
+            -e CARGO_TARGET_DIR=/tmp/python2llvm-target python2llvm-service-proof:ci sh -ec '
+              python -m pip --disable-pip-version-check --no-cache-dir install --require-hashes -q \
+                -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
+              rustup toolchain install nightly-2026-12-03 --profile minimal
+              cargo +nightly-2026-12-03 build --locked --features service-proof --manifest-path crates/native/Cargo.toml
+              cargo +nightly-2026-12-03 test --locked --lib --manifest-path crates/native/Cargo.toml
+              cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib checkpoint_yields_and_observes_disconnect_before_resume
+              set --
+              if test -d .ci-fixtures/a8b; then set -- --external .ci-fixtures/a8b; fi
+              python -B benchmarks/fixtures/fastapi/check_service_handoff.py \
+                --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" "$@"
+              if test -d .ci-fixtures/a8b; then
+                cargo +nightly-2026-12-03 rustc --locked --no-default-features --features service-runtime \
+                  --manifest-path crates/native/Cargo.toml --lib --crate-type staticlib
+                python -B benchmarks/fixtures/fastapi/check_service_product.py \
+                  --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" \
+                  --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" \
+                  --external .ci-fixtures/a8b --work "$(mktemp -d)"
+                install -m 755 crates/native/tests/service-sanitizer-cc /tmp/service-sanitizer-cc
+                CC=/tmp/service-sanitizer-cc CARGO_TARGET_DIR="$CARGO_TARGET_DIR/sanitized" \
+                  cargo +nightly-2026-12-03 build --locked --manifest-path crates/native/Cargo.toml
+                python -B benchmarks/fixtures/fastapi/check_service_safety.py \
+                  --compiler "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" \
+                  --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" --external .ci-fixtures/a8b
+              fi
+            '
+
   cargo-metadata:
     runs-on: ubuntu-24.04
     steps:
@@ -56,6 +106,22 @@ jobs:
           ref: 1dfcb3f7d00ec82366a73eb02bb7bc5e00a9049e
           path: .ci-fixtures/a8b
           persist-credentials: false
+      - name: Lower service plans with the Native compiler
+        run: |
+          cargo +stable build --locked --no-default-features --manifest-path crates/native/Cargo.toml
+          external=()
+          if test -d .ci-fixtures/a8b; then external=(--external .ci-fixtures/a8b); fi
+          python3 -B benchmarks/fixtures/fastapi/check_service_ir.py \
+            --compiler crates/native/target/debug/pyrustc-native "${external[@]}"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14.8'
+      - name: Compare Native binding with the CPython 3.14 reference
+        run: |
+          external=()
+          if test -d .ci-fixtures/a8b; then external=(--external .ci-fixtures/a8b); fi
+          python -B benchmarks/fixtures/fastapi/check_native_binding.py \
+            --compiler crates/native/target/debug/pyrustc-native "${external[@]}"
       - name: Compare with pinned FastAPI and Pydantic
         if: github.event_name == 'pull_request'
         run: |

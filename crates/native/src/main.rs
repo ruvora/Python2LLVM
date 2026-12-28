@@ -1,6 +1,9 @@
 use pyrustc_native::{CompileOptions, Language, ProjectSources, analyze_project, mir};
 use std::path::PathBuf;
 
+#[cfg(all(feature = "service-proof", target_os = "linux"))]
+mod service_probe;
+
 const HELP: &str = "pyrustc-native <check|inspect|build> <source.py> [options]\n\
   --language=native          Default. Python syntax with checked signed i64 integers.\n\
   --language=python-subset  Preserve supported Python 3.14 semantics and prove integer ranges.\n\
@@ -102,6 +105,56 @@ fn main() -> std::process::ExitCode {
 fn execute() -> Result<(), String> {
     use std::time::Instant;
 
+    let mut command = std::env::args_os().skip(1);
+    if let Some(operation) = command.next() {
+        if operation == "inspect-service" {
+            return inspect_service(command);
+        }
+        if operation == "bind-service" {
+            return bind_service(command);
+        }
+        #[cfg(feature = "llvm")]
+        if operation == "emit-service" {
+            let path = command.next().map(std::path::PathBuf::from)
+                .ok_or("usage: pyrustc-native emit-service DIRECTORY [-O0]")?;
+            let optimized = match command.next().as_deref().and_then(std::ffi::OsStr::to_str) {
+                Some("-O0") => false,
+                Some("-O2") | None => true,
+                _ => return Err("usage: pyrustc-native emit-service DIRECTORY [-O0]".into()),
+            };
+            let sanitize_address = match command.next().as_deref().and_then(std::ffi::OsStr::to_str) {
+                Some("--asan") => true,
+                None => false,
+                _ => return Err("usage: pyrustc-native emit-service DIRECTORY [-O0] [--asan]".into()),
+            };
+            if command.next().is_some() || !path.is_dir() {
+                return Err("emit-service requires an existing output directory".into());
+            }
+            let service = pyrustc_native::hir::service::Service::read(std::io::stdin().lock())?;
+            return pyrustc_native::backend::service_entry::emit_service(&service, &path, optimized, sanitize_address);
+        }
+        if operation == "inspect-service-state" {
+            if command.next().is_some() {
+                return Err("usage: pyrustc-native inspect-service-state".into());
+            }
+            let service = pyrustc_native::hir::service::Service::read(std::io::stdin().lock())?;
+            let state = mir::service::state::lower(&service)?;
+            let report = serde_json::json!({
+                "module_class": state.module_class,
+                "application_class": state.application_class,
+                "verified": format!("{:#?}", state.verified),
+            });
+            return serde_json::to_writer(std::io::stdout().lock(), &report).map_err(|error| error.to_string());
+        }
+        #[cfg(all(feature = "service-proof", target_os = "linux"))]
+        if operation == "service-probe" {
+            return service_probe::run(command);
+        }
+        #[cfg(all(feature = "service-proof", target_os = "linux"))]
+        if operation == "service-multi-probe" {
+            return service_probe::run_routes(command);
+        }
+    }
     let Some(args) = parse()? else {
         return Ok(());
     };
@@ -168,6 +221,61 @@ fn execute() -> Result<(), String> {
         std::fs::write(&receive_file, ir).map_err(|error| format!("{}: {error}", receive_file.display()))?;
     }
     Ok(())
+}
+
+fn inspect_service(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<(), String> {
+    let proof = match args.next() {
+        None => None,
+        Some(option) if option == "--leaf" || option == "--records" => Some((option, args.next()
+            .and_then(|index| index.to_str()?.parse::<usize>().ok())
+            .ok_or("expected a zero-based route index")?)),
+        Some(_) => return Err("usage: pyrustc-native inspect-service [--leaf INDEX | --records INDEX]".into()),
+    };
+    if args.next().is_some() {
+        return Err("usage: pyrustc-native inspect-service [--leaf INDEX | --records INDEX]".into());
+    }
+    let service = pyrustc_native::hir::service::Service::read(std::io::stdin().lock())?;
+    let control_flow = mir::service::lower(&service)?;
+    let (verified_leaf, verified_records) = match proof {
+        Some((option, index)) if option == "--leaf" => (
+            Some(format!("{:#?}", mir::service::lower_scalar_leaf(&service, index)?)), None,
+        ),
+        Some((_, index)) => (
+            None, Some(format!("{:#?}", mir::service::lower_body_materializers(&service, index)?)),
+        ),
+        None => (None, None),
+    };
+    let result = serde_json::json!({
+        "hir": service,
+        "control_flow": control_flow,
+        "verified_leaf": verified_leaf,
+        "verified_records": verified_records,
+    });
+    serde_json::to_writer(std::io::stdout().lock(), &result).map_err(|error| error.to_string())
+}
+
+fn bind_service(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<(), String> {
+    use pyrustc_native::hir::service::Service;
+    use pyrustc_native::mir::service::binding::Request;
+    use serde::Deserialize;
+    use serde_json::json;
+
+    let route = args.next().and_then(|value| value.to_str()?.parse::<usize>().ok())
+        .ok_or("usage: pyrustc-native bind-service INDEX")?;
+    if args.next().is_some() {
+        return Err("usage: pyrustc-native bind-service INDEX".into());
+    }
+    let mut input = serde_json::Deserializer::from_reader(std::io::stdin().lock());
+    let service = Service::deserialize(&mut input).map_err(|error| error.to_string())?;
+    service.check_references()?;
+    let control_flow = mir::service::lower(&service)?;
+    let requests = Vec::<Request>::deserialize(&mut input).map_err(|error| error.to_string())?;
+    input.end().map_err(|error| error.to_string())?;
+    let results = requests.iter().map(|request| match control_flow.bind_request(route, request.view()) {
+        Ok(bound) => Ok(json!({"arguments": bound.slots()})),
+        Err(error) => Ok(json!({"response": error.response()?, "rejection": error})),
+    }).collect::<Result<Vec<_>, String>>()?;
+    serde_json::to_writer(std::io::stdout().lock(), &results).map_err(|error| error.to_string())
 }
 
 #[cfg(not(feature = "llvm"))]
@@ -423,6 +531,7 @@ fn build(
         metadata["native_string_record_dict_entry_stride"] = serde_json::json!(32);
         metadata["native_string_record_dict_hash_memo"] = serde_json::json!(emit.strrecord_dict_hash_memo);
     }
+    metadata.sort_all_objects();
     for (extension, content) in [
         (".hir", hir.to_owned()),
         (".mir", format!("{verified:#?}\n")),

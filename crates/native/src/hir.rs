@@ -6,6 +6,7 @@ use rustpython_parser::ast::{self as py, Ranged};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod call_binding;
+pub mod service;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BridgeMode {
@@ -88,6 +89,7 @@ pub enum Fault {
     StopIteration = 17,
     ValueMessage = 18,
     NoActiveException = 19,
+    ServiceHttp = 20,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -125,6 +127,11 @@ pub enum Expr {
     Dict(Vec<(Expression, Expression)>),
     DictLength(Box<Expression>),
     DictRead(Box<Expression>, Box<Expression>),
+    DictGet {
+        dict: Box<Expression>,
+        key: Box<Expression>,
+        default: Box<Expression>,
+    },
     DictContains(Box<Expression>, Box<Expression>, bool),
     StringIndex(Box<Expression>, Box<Expression>),
     Slice {
@@ -154,10 +161,11 @@ pub enum Expr {
         input: Box<Expression>,
         shape: JsonShape,
     },
-    JsonEncode(Box<Expression>, usize),
+    JsonEncode(Box<Expression>, JsonOutput),
     NativeIo(IoKind, Vec<Expression>),
     Field(Box<Expression>, usize),
     Aggregate(Vec<Expression>),
+    EvaluateThen(Box<Expression>, Box<Expression>),
     Index(Box<Expression>, usize),
     Input,
     Print(Box<Expression>),
@@ -172,6 +180,13 @@ pub enum Expr {
 pub struct CallArguments {
     pub source_order: Vec<Expression>,
     pub parameter_order: Option<Vec<usize>>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum JsonOutput {
+    Record(usize),
+    RecordList(usize),
+    String,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -333,6 +348,10 @@ pub struct Record {
 
 impl Record {
     pub(crate) fn json_fields(&self) -> Option<Vec<(&str, &Ty)>> {
+        self.json_schema_fields(false)
+    }
+
+    fn json_schema_fields(&self, output: bool) -> Option<Vec<(&str, &Ty)>> {
         if self.params.len() != self.fields.len() || self.params.len() > 64 {
             return None;
         }
@@ -342,7 +361,8 @@ impl Record {
             let (name, ty) = self.fields.get(field)?;
             let base = ty.optional_payload().unwrap_or(ty);
             if (!matches!(base, Ty::Int | Ty::Bool | Ty::Float | Ty::Str)
-                && !matches!(ty, Ty::Record(_) | Ty::List(ListElement::Record(_))))
+                && !matches!(ty, Ty::Record(_) | Ty::List(ListElement::Record(_)))
+                && !(output && matches!(ty, Ty::List(ListElement::Int | ListElement::Bool))))
                 || self.params.get(*index)? != ty
                 || ordered[*index].replace((name.as_str(), ty)).is_some()
             {
@@ -361,6 +381,10 @@ pub enum JsonShape {
 }
 
 impl JsonShape {
+    pub(crate) fn requires_layout(&self) -> bool {
+        self.leaf_types().iter().any(|ty| matches!(ty, Ty::List(_)))
+    }
+
     pub(crate) fn contains_string(&self) -> bool {
         match self {
             Self::Leaf(ty) => *ty == Ty::Str || ty.optional_payload() == Some(&Ty::Str),
@@ -391,26 +415,35 @@ impl JsonShape {
 }
 
 pub(crate) fn json_shape(records: &[Record], class: usize) -> Option<JsonShape> {
+    json_schema_shape(records, class, false)
+}
+
+pub(crate) fn json_output_shape(records: &[Record], class: usize) -> Option<JsonShape> {
+    json_schema_shape(records, class, true)
+}
+
+fn json_schema_shape(records: &[Record], class: usize, output: bool) -> Option<JsonShape> {
     fn record(records: &[Record], class: usize, remaining: &mut usize, depth: usize,
-              allow_list: bool) -> Option<JsonShape> {
+              allow_list: bool, output: bool) -> Option<JsonShape> {
         if depth > 16 {
             return None;
         }
-        let fields = records.get(class)?.json_fields()?;
+        let fields = records.get(class)?.json_schema_fields(output)?;
         *remaining = remaining.checked_sub(fields.len())?;
         let fields = fields.into_iter().map(|(_, ty)| match ty {
-            Ty::Record(child) if *child < class => record(records, *child, remaining, depth + 1, allow_list),
+            Ty::Record(child) if *child < class => record(records, *child, remaining, depth + 1, allow_list, output),
             Ty::Record(_) => None,
             Ty::List(ListElement::Record(child)) if allow_list && *child < class => {
-                let item = record(records, *child, remaining, depth + 2, false)?;
+                let item = record(records, *child, remaining, depth + 2, false, output)?;
                 Some(JsonShape::RecordList(*child, Box::new(item)))
             }
+            Ty::List(ListElement::Int | ListElement::Bool) if output => Some(JsonShape::Leaf(ty.clone())),
             Ty::List(_) => None,
             ty => Some(JsonShape::Leaf(ty.clone())),
         }).collect::<Option<Vec<_>>>()?;
         Some(JsonShape::Record(class, fields))
     }
-    record(records, class, &mut 64, 1, true)
+    record(records, class, &mut 64, 1, true, output)
 }
 
 #[derive(Debug)]
@@ -472,6 +505,7 @@ struct Module {
     constructors: Vec<Option<Vec<Parameter>>>,
     methods: BTreeMap<(usize, String), Signature>,
     default_roots: Vec<DefaultRoot>,
+    service_http_sites: usize,
 }
 
 fn span(node: &impl Ranged) -> Span {
@@ -1154,6 +1188,33 @@ impl Body {
         let at = span(call);
         if let py::Expr::Attribute(method) = &*call.func {
             let receiver = self.expr(module, &method.value)?;
+            if let Ty::Dict(layout) = receiver.ty
+                && method.attr.as_str() == "get"
+            {
+                let value_ty = layout.ty();
+                if !value_ty.scalar() {
+                    return Err(unsupported(call, "native dict.get currently requires scalar values"));
+                }
+                let (key, default) = match (call.args.as_slice(), call.keywords.as_slice()) {
+                    ([key], []) => (key, constant(at, Constant::None)),
+                    ([key, default], []) => (key, self.expr(module, default)?),
+                    _ => return Err(unsupported(call, "dict.get takes a key and optional positional default")),
+                };
+                let key = self.dict_key(module, key, &layout.key())?;
+                let ty = if default.ty == value_ty {
+                    value_ty
+                } else if default.ty == Ty::None {
+                    Ty::Optional(Box::new(value_ty))
+                } else {
+                    return Err(mismatch(at, &value_ty, &default.ty));
+                };
+                let default = Self::coerce_optional(&ty, default);
+                return Ok(Expression {
+                    ty, span: at, kind: Expr::DictGet {
+                        dict: Box::new(receiver), key: Box::new(key), default: Box::new(default),
+                    },
+                });
+            }
             if let Ty::Record(class) = receiver.ty {
                 let signature = module.methods.get(&(class, method.attr.to_string()))
                     .ok_or_else(|| unsupported(method, "no exact instance method for this receiver"))?;
@@ -1286,7 +1347,23 @@ impl Body {
                 .iter()
                 .map(|arg| self.expr(module, arg))
                 .collect::<Result<Vec<_>, _>>()?;
-            if self.builtin(target) && target == "print" {
+            if target == "<service-discard>" {
+                if args.len() != 1 {
+                    return Err(unsupported(call, "discard requires one Native expression"));
+                }
+                (Ty::Int, Expr::EvaluateThen(Box::new(args.remove(0)), Box::new(constant(at, Constant::Int(0)))))
+            } else if target == "<service-json>" {
+                let [value] = args.as_slice() else {
+                    return Err(unsupported(call, "expected one Native JSON value"));
+                };
+                let output = match value.ty {
+                    Ty::Record(class) if json_output_shape(&module.records, class).is_some() => JsonOutput::Record(class),
+                    Ty::List(ListElement::Record(class)) if json_output_shape(&module.records, class).is_some() => JsonOutput::RecordList(class),
+                    Ty::Str => JsonOutput::String,
+                    _ => return Err(unsupported(call, "unverified Native JSON value")),
+                };
+                (Ty::Bytes, Expr::JsonEncode(Box::new(args.remove(0)), output))
+            } else if self.builtin(target) && target == "print" {
                 if args.len() != 1 || !matches!(args[0].ty, Ty::Int | Ty::Bool | Ty::None | Ty::Str)
                 {
                     return Err(unsupported(
@@ -1316,10 +1393,10 @@ impl Body {
                 let Ty::Record(class) = record.ty else {
                     return Err(unsupported(call, "JSON encode requires an exact scalar record"));
                 };
-                if json_shape(&module.records, class).is_none() {
+                if json_output_shape(&module.records, class).is_none() {
                     return Err(unsupported(call, "JSON encode requires an exact bounded record schema"));
                 }
-                (Ty::Bytes, Expr::JsonEncode(Box::new(args.remove(0)), class))
+                (Ty::Bytes, Expr::JsonEncode(Box::new(args.remove(0)), JsonOutput::Record(class)))
             } else if self.builtin(target) && target == "bytearray" {
                 let kind = match args.as_slice() {
                     [] => Expr::List(Vec::new()),
@@ -2053,6 +2130,15 @@ impl Body {
                 let exception = node.exc.as_deref().ok_or_else(|| {
                     unsupported(node, "re-raise requires an active native exception handler")
                 })?;
+                if let py::Expr::Name(name) = exception
+                    && let Some(site) = name.id.as_str().strip_prefix("<service-http:").and_then(|name| name.strip_suffix('>'))
+                    && let Ok(site) = site.parse::<u32>()
+                    && (site as usize) < module.service_http_sites
+                {
+                    return Ok((Some(Statement::Raise {
+                        fault: Fault::ServiceHttp, span: Span(site), message: None,
+                    }), false));
+                }
                 let (target, message) = match exception {
                     py::Expr::Name(name) => (name, None),
                     py::Expr::Call(call) if call.keywords.is_empty() => {
@@ -2145,6 +2231,30 @@ impl Body {
                 return Ok((Some(Statement::Try { body, handlers, otherwise, finally, span: span(node) }), continues));
             }
             py::Stmt::If(node) => {
+                if let py::Expr::BoolOp(test) = node.test.as_ref()
+                    && test.op == py::BoolOp::Or
+                    && let [first, next, rest @ ..] = test.values.as_slice()
+                    && optional_comparison(first).is_some()
+                    && matches!(node.body.as_slice(), [py::Stmt::Raise(_)] | [py::Stmt::Return(_)])
+                {
+                    // Keep the ordinary optional branch proof on the edge
+                    // that evaluates the remaining disjunction. The original
+                    // terminating arm runs exactly once if any test succeeds.
+                    let remaining = if rest.is_empty() {
+                        next.clone()
+                    } else {
+                        py::Expr::BoolOp(py::ExprBoolOp {
+                            range: test.range, op: test.op,
+                            values: std::iter::once(next.clone()).chain(rest.iter().cloned()).collect(),
+                        })
+                    };
+                    let mut outer = node.clone();
+                    let mut inner = node.clone();
+                    outer.test = Box::new(first.clone());
+                    inner.test = Box::new(remaining);
+                    outer.orelse = vec![py::Stmt::If(inner)];
+                    return self.statement(module, &py::Stmt::If(outer));
+                }
                 let mut condition = self.condition(module, &node.test)?;
                 let mut branch_guard = None;
                 if let Expr::OptionalTest { value, invert, guard } = &mut condition.kind
@@ -2470,6 +2580,20 @@ fn function_body(
 }
 
 pub fn lower(suite: &[py::Stmt], options: CompileOptions) -> Result<Program, Diagnostic> {
+    lower_with_records(suite, options, Vec::new())
+}
+
+pub(crate) fn lower_with_records(
+    suite: &[py::Stmt], options: CompileOptions, records: Vec<Record>,
+) -> Result<Program, Diagnostic> {
+    lower_with_service_records(suite, options, records, &BTreeSet::new(), 0)
+}
+
+pub(crate) fn lower_with_service_records(
+    suite: &[py::Stmt], options: CompileOptions, records: Vec<Record>,
+    service_constructors: &BTreeSet<usize>,
+    service_http_sites: usize,
+) -> Result<Program, Diagnostic> {
     let mut globals = BTreeSet::new();
     collect_bindings(suite, &mut globals);
     let mut writes = BTreeSet::new();
@@ -2479,18 +2603,25 @@ pub fn lower(suite: &[py::Stmt], options: CompileOptions) -> Result<Program, Dia
     {
         collect_bindings(std::slice::from_ref(stmt), &mut writes);
     }
+    let constructors = records.iter().enumerate().map(|(index, record)| {
+        service_constructors.contains(&index).then(|| record.fields.iter().map(|(name, ty)| Parameter {
+            name: name.clone(), ty: ty.clone(), kind: ParameterKind::KeywordOnly, default: None,
+        }).collect())
+    }).collect();
+    let mut class_methods: Vec<BTreeMap<String, MethodDefinition<'_>>> =
+        (0..records.len()).map(|_| BTreeMap::new()).collect();
     let mut module = Module {
         options,
         signatures: BTreeMap::new(),
-        records: Vec::new(),
-        constructors: Vec::new(),
+        records,
+        constructors,
         methods: BTreeMap::new(),
         default_roots: Vec::new(),
+        service_http_sites,
     };
     let mut entry = Body::new(BTreeSet::new(), globals.clone(), Ty::None, true);
     let mut entry_body = Vec::new();
     let mut functions = Vec::new();
-    let mut class_methods: Vec<BTreeMap<String, MethodDefinition<'_>>> = Vec::new();
     let mut defs = BTreeSet::new();
     for stmt in suite {
         match stmt {
