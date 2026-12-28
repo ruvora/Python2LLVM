@@ -147,12 +147,21 @@ def inspect_service(project, emit):
                 for route in graph.routes
             ]}
         elif emit == "dependencies":
+            from dependency_cache import compile_dependency_cache
             from dependency_graph import compile_dependency_graph
 
-            output = {"entry": graph.entry, "dependencies": [
-                {"method": route.method, "path": route.path, **asdict(compile_dependency_graph(route, analyzer))}
-                for route in graph.routes
-            ]}
+            dependencies = []
+            for route in graph.routes:
+                dependency_graph = compile_dependency_graph(route, analyzer)
+                cache = compile_dependency_cache(dependency_graph)
+                dependencies.append({
+                    "method": route.method, "path": route.path, **asdict(dependency_graph),
+                    "cache": {
+                        "slots": [asdict(slot) for slot in cache.slots],
+                        "uses": [{"path": use.occurrence.path, "slot": use.slot} for use in cache.uses],
+                    },
+                })
+            output = {"entry": graph.entry, "dependencies": dependencies}
         else:
             output = asdict(graph)
             del output["models"]

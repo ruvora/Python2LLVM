@@ -390,11 +390,50 @@ The signatures share the function declaration symbol. A decorator dependency
 has no argument destination.
 
 This stage resolves project functions and diagnoses unresolved calls, cycles
-and yield dependencies. It records the solver's traversal order. Cache-hit
-decisions, dependency binding failures, runtime calls and state effects are
-specified in later a3 stages. The fixed FastAPI reference checks the effective
+and yield dependencies. It records the solver's traversal order. The fixed
+FastAPI reference checks the effective
 dependency trees of A7-B, A8-A and A8-B and observes a separate nested fixture
 with repeated calls, router inclusions and source aliases.
+
+## a3-2 request dependency cache
+
+The dependency inspector lists a route's cache slots and maps each occurrence
+to its slot. A slot carries callable identity and the declared return type
+when available. For the supported ordinary function dependencies, the pinned
+FastAPI key is the callable, an empty security scope list and an empty
+computed scope. The compiler uses the resolved function symbol for the
+callable. An import alias reuses that symbol and a same-named function from
+another module receives its own slot. Security dependencies, explicit
+dependency scopes, dynamic overrides and yield dependencies require separate
+contracts.
+
+Each request starts with empty slots. For every occurrence, resolve children
+and bind the callable's own inputs before checking the slot. A valid cached
+value is reused only when the occurrence has `use_cache=True`. A successful
+callback fills an empty slot regardless of its `use_cache` flag. A bypass
+with a populated slot uses the new result for that occurrence and preserves
+the existing slot. A valid null result still initializes its slot.
+
+Validation failures skip the affected callback and leave its slot unchanged.
+Sibling occurrences are still visited and their validation issues are
+aggregated in solver order. An exception from the callback aborts resolution
+before that occurrence publishes a result. Only successful dependency
+resolution exposes argument bindings to the endpoint.
+
+The request owns the holder for each published slot. Injected occurrences
+borrow the slot's value, with no independent obligation to release the slot.
+A bypass result that goes to an argument has a separate temporary holder. A
+discarded bypass result has no consumer. The request must end its dependent
+borrows before cleaning initialized holders, including on validation failure,
+exception or cancellation. Lowering must resolve whether each holder owns a
+value or preserves a borrow from another owner. These obligations also apply
+when a callback returns a value derived from one of its own dependencies.
+
+The development evaluator uses caller-supplied binding and invocation hooks.
+Pull request CI compares the cache keys, values, call order, validation
+failures and exceptions with pinned FastAPI. Its request-isolation test
+interleaves reference evaluator requests. Native storage, the final
+ownership proof and execution under the HTTP host follow in later stages.
 
 ## Supported contract for implementation
 

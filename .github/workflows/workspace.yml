@@ -42,6 +42,8 @@ jobs:
         run: python3 -B benchmarks/fixtures/fastapi/check_request_ownership.py
       - name: Verify dependency graph order and call targets
         run: python3 -B benchmarks/fixtures/fastapi/check_dependency_graph.py
+      - name: Verify request dependency cache plans
+        run: python3 -B benchmarks/fixtures/fastapi/check_dependency_cache.py
       - name: Check out the pinned A8-B fixture
         if: github.event_name == 'pull_request'
         uses: actions/checkout@v4
@@ -66,6 +68,7 @@ jobs:
               python -B "$fixtures/check_response_projection.py" --reference --external "$external"
               python -B "$fixtures/check_request_ownership.py" --external "$external"
               python -B "$fixtures/check_dependency_graph.py" --reference --external "$external"
+              python -B "$fixtures/check_dependency_cache.py" --reference
               python -B "$fixtures/check_route_graph.py" --external "$external" --tcp
               python -B "$fixtures/oracle.py" "$fixtures/a8a" "$external" > /tmp/oracle.jsonl
               cmp "$fixtures/oracle-linux.jsonl" /tmp/oracle.jsonl
