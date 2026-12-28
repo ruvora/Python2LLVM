@@ -16,7 +16,10 @@ import time
 
 from check_model_schema import INVENTORY
 from check_route_graph import FIXTURES
-from check_service_product import build, refused, serve, tcp_request
+from check_service_product import (
+    CHECKPOINT_APP, DEPENDENCY_ORDER_APP, build, dependency_order_requests,
+    refused, serve, service_fixture, tcp_request,
+)
 from check_service_safety import disconnect
 from oracle import reference_cases
 
@@ -86,13 +89,36 @@ def raw_response(port, method, path, body=b""):
     return status, tuple(headers.get(name) for name in WIRE_HEADERS), wire
 
 
+def compare_request(native, cpython, method, path, payload=b""):
+    expected = raw_response(cpython, method, path, payload)
+    observed = raw_response(native, method, path, payload)
+    assert observed == expected, (method, path, expected, observed)
+    return observed[0], observed[2]
+
+
 def compare(native, cpython, cases):
     for case in cases:
         method, path, payload, status = case
-        expected = raw_response(cpython, method, path, payload or b"")
-        observed = raw_response(native, method, path, payload or b"")
-        assert expected[0] == status, (case, expected)
-        assert observed == expected, (case, expected, observed)
+        observed, _ = compare_request(native, cpython, method, path, payload or b"")
+        assert observed == status, (case, observed)
+
+
+def check_a4_reviews(product, root):
+    dependencies, _ = service_fixture(root / "dependency-order", DEPENDENCY_ORDER_APP)
+    with (serve(product / "dependency-order.elf") as native,
+          cpython_server(dependencies.parent, "main:app") as cpython):
+        dependency_order_requests(native, cpython, compare=compare_request)
+
+    checkpoints, _ = service_fixture(root / "checkpoints", CHECKPOINT_APP)
+    with (serve(product / "checkpoints.elf") as native,
+          cpython_server(checkpoints.parent, "main:app") as cpython):
+        compare(native, cpython, [
+            ("POST", "/wait", '{"count":7,"label":"한글"}'.encode(), 200),
+            ("POST", "/wait", b'{"label":"missing"}', 422),
+            ("GET", "/quick", None, 200),
+            ("GET", "/invalid-response", None, 500),
+        ])
+    print("a4 review TCP: 9 dependency-order and 4 checkpoint/error cases")
 
 
 def check_inventory(output, root):
@@ -245,6 +271,7 @@ def main():
     check_inventory(product / "a7b.elf", root / "inventory")
     check_cards(product / "a8a.elf", root / "cards", cards)
     check_products(product / "a8b.elf", root / "products", products)
+    check_a4_reviews(product, root)
     cli = product / "installed/bin/pyrustc"
     check_holdout(cli, product)
     hello = FIXTURES.parents[2] / "examples/hello/pyrustc.toml"

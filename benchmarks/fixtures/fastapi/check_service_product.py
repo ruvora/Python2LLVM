@@ -228,9 +228,13 @@ def build(cli, project, output, *, audit_generalized=True):
             assert not any(any(path in line for path in (
                 "service/scripts/", "service/composed.a", "service/inventory.a",
             )) for line in lines), "app build used a legacy adapter"
-            assert not any('.ll"' in line or re.search(
-                r'execve\("[^"]*/(?:llvm-as|llvm-link|llc|opt)(?:-\d+)?"', line
-            ) for line in lines), "app build passed through external LLVM postprocessing"
+            assert not any('.ll"' in line for line in lines), "app build used an LLVM IR file"
+            for line in lines:
+                tool = re.search(r'execve\("([^"]*/(?:llvm-as|llvm-link|llc|opt)(?:-\d+)?)"', line)
+                if tool:
+                    assert f'["{tool[1]}", "--version"]' in line, (
+                        "app build passed through external LLVM postprocessing", line,
+                    )
     dynamic = subprocess.check_output(["readelf", "-d", output], text=True)
     assert "RUNPATH" not in dynamic and "RPATH" not in dynamic, dynamic
     assert not any(library in dynamic.lower() for library in ("libpython", "libllvm", "libstd-")), dynamic
@@ -304,16 +308,16 @@ def check_dependency_order(cli, work):
         dependency_order_requests(port, reference)
 
 
-def dependency_order_requests(port, reference):
-    assert assert_tcp_reference(port, reference, "POST", "/probe?n=bad", b'{"amount":1}')[0] == 422
-    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"2")
-    assert assert_tcp_reference(port, reference, "POST", "/probe?n=1", b'{"amount":null}')[0] == 422
-    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"4")
-    assert assert_tcp_reference(port, reference, "POST", "/probe?n=bad", b'{"amount":')[0] == 422
-    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"4")
-    assert assert_tcp_reference(port, reference, "GET", "/conflict?n=bad")[0] == 409
-    assert assert_tcp_reference(port, reference, "POST", "/probe?n=1", b'{"amount":2}') == (200, b"19")
-    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"6")
+def dependency_order_requests(port, reference, *, compare=assert_tcp_reference):
+    assert compare(port, reference, "POST", "/probe?n=bad", b'{"amount":1}')[0] == 422
+    assert compare(port, reference, "GET", "/count") == (200, b"2")
+    assert compare(port, reference, "POST", "/probe?n=1", b'{"amount":null}')[0] == 422
+    assert compare(port, reference, "GET", "/count") == (200, b"4")
+    assert compare(port, reference, "POST", "/probe?n=bad", b'{"amount":')[0] == 422
+    assert compare(port, reference, "GET", "/count") == (200, b"4")
+    assert compare(port, reference, "GET", "/conflict?n=bad")[0] == 409
+    assert compare(port, reference, "POST", "/probe?n=1", b'{"amount":2}') == (200, b"19")
+    assert compare(port, reference, "GET", "/count") == (200, b"6")
 
 
 def check_routing(cli, work):

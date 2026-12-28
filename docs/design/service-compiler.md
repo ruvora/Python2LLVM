@@ -790,6 +790,8 @@ an integer path converter. Its second build changes a source route and a
 validation alias; both changes are checked in the new ELF. During each
 generalized build the process trace identifies the installed compiler's
 `emit-service` call and the installed common host archive on the link line.
+The audit permits LLVM version probes and checks that application builds
+neither invoke external LLVM processing nor consume textual LLVM IR.
 
 The [TCP integration check](../../benchmarks/fixtures/fastapi/check_service_integration.py)
 starts a pinned CPython/FastAPI/Uvicorn server and the compiled ELF on separate
@@ -799,7 +801,8 @@ and Location. The CPython server uses a whole-request gate for the explicitly
 sequential A8 fixtures and parcel ledger. A7-B executes overlapping
 reservations under the original concurrency contract. The integration
 check verifies request cache isolation, committed state after a peer reset,
-and final state through subsequent TCP requests.
+and final state through subsequent TCP requests. The a4 dependency-order
+and checkpoint/error fixtures also run against actual CPython TCP servers.
 
 The [offline deployment check](../../benchmarks/fixtures/fastapi/check_service_deployment.sh)
 starts the resulting four ELFs and executes the Native CLI example in a
