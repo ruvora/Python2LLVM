@@ -11,6 +11,7 @@ pub(crate) mod string;
 pub(crate) mod suspension;
 mod http_host;
 mod http_timer;
+pub mod service;
 mod verify;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

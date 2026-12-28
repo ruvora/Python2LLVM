@@ -5,7 +5,7 @@ use super::{BlockId, Fallible, Function, IoKind, Op, Term, Ty, VerifiedMir, susp
 use std::fmt::Write;
 
 pub(super) fn emit(mir: &VerifiedMir) -> Result<String, String> {
-    let functions = mir.functions();
+    let functions = &mir.functions;
     let may_suspend = suspension::transitive(functions);
     if !mir.has_http_host_await() {
         return Err("E1772 missing HTTP host await".into());

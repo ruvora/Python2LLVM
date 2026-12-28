@@ -533,6 +533,34 @@ and after a shared write using the pinned FastAPI exit stacks. These are
 plan and reference checks. a4 must verify actual emitted calls, state
 borrows across suspension, and cancellation edges in VerifiedMir.
 
+### Service IR lowering (a4-1)
+
+The development inspector emits a versioned compiler input from the Route
+Graph, Model Schema, request and response boundary, and dependency, state and
+effect analyses. It includes the decoded source snapshots used by declaration
+analysis. The Native compiler reads this input through a developer-only command:
+
+```bash
+python3 -B tools/packaging/cli.py inspect --project project/pyrustc.toml \
+  --emit=service-plan | pyrustc-native inspect-service
+```
+
+The Rust front end checks declaration references and imports structured service
+HIR. It keeps route order, model field order, state initialization order and the
+ordered uses of each request cache slot. Service control-flow lowering assigns
+numeric block and callable IDs to the request and aggregate construction
+plans. An endpoint block requires successful binding and cannot execute twice
+along a path. The compiler retains ownership actions and runtime descriptors
+for later lowering.
+
+Adding `--leaf INDEX` to the Native command verifies a closed synchronous
+scalar endpoint and a direct-call adapter over pre-bound arguments. The compiler
+locates the original top-level AST declaration by symbol and source position,
+lowers the body through existing HIR and MIR, and runs the existing verifier.
+This proof covers the selected handler and adapter. Native HTTP binding,
+dependency and state execution, response encoding, coroutine cleanup and
+service object emission remain separate a4 steps.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |

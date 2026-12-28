@@ -163,7 +163,6 @@ impl ListElement {
         matches!(self, Self::IntList | Self::StrRecordDict(_))
     }
 
-    #[cfg(feature = "llvm")]
     pub(crate) fn bytes(self) -> i64 {
         match self {
             Self::Bool | Self::ByteArray => 1,

@@ -56,6 +56,13 @@ jobs:
           ref: 1dfcb3f7d00ec82366a73eb02bb7bc5e00a9049e
           path: .ci-fixtures/a8b
           persist-credentials: false
+      - name: Lower service plans with the Native compiler
+        run: |
+          cargo +stable build --locked --no-default-features --manifest-path crates/native/Cargo.toml
+          external=()
+          if test -d .ci-fixtures/a8b; then external=(--external .ci-fixtures/a8b); fi
+          python3 -B benchmarks/fixtures/fastapi/check_service_ir.py \
+            --compiler crates/native/target/debug/pyrustc-native "${external[@]}"
       - name: Compare with pinned FastAPI and Pydantic
         if: github.event_name == 'pull_request'
         run: |

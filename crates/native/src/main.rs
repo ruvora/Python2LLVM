@@ -102,6 +102,10 @@ fn main() -> std::process::ExitCode {
 fn execute() -> Result<(), String> {
     use std::time::Instant;
 
+    let mut command = std::env::args_os().skip(1);
+    if command.next().is_some_and(|command| command == "inspect-service") {
+        return inspect_service(command);
+    }
     let Some(args) = parse()? else {
         return Ok(());
     };
@@ -168,6 +172,30 @@ fn execute() -> Result<(), String> {
         std::fs::write(&receive_file, ir).map_err(|error| format!("{}: {error}", receive_file.display()))?;
     }
     Ok(())
+}
+
+fn inspect_service(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<(), String> {
+    let leaf = match args.next() {
+        None => None,
+        Some(option) if option == "--leaf" => Some(args.next()
+            .and_then(|index| index.to_str()?.parse::<usize>().ok())
+            .ok_or("--leaf requires a zero-based route index")?),
+        Some(_) => return Err("usage: pyrustc-native inspect-service [--leaf INDEX]".into()),
+    };
+    if args.next().is_some() {
+        return Err("usage: pyrustc-native inspect-service [--leaf INDEX]".into());
+    }
+    let service = pyrustc_native::hir::service::Service::read(std::io::stdin().lock())?;
+    let control_flow = mir::service::lower(&service)?;
+    let verified_leaf = leaf.map(|index| {
+        mir::service::lower_scalar_leaf(&service, index).map(|mir| format!("{mir:#?}"))
+    }).transpose()?;
+    let result = serde_json::json!({
+        "hir": service,
+        "control_flow": control_flow,
+        "verified_leaf": verified_leaf,
+    });
+    serde_json::to_writer(std::io::stdout().lock(), &result).map_err(|error| error.to_string())
 }
 
 #[cfg(not(feature = "llvm"))]

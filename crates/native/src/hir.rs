@@ -6,6 +6,7 @@ use rustpython_parser::ast::{self as py, Ranged};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod call_binding;
+pub mod service;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BridgeMode {
