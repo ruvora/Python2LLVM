@@ -1,0 +1,11 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "basic",
+      "file": "basic.py",
+      "source_sha256": "94d606449b1b2622c6dbb723dad514db5afc9d47c0aab1d61a481d93c6f04740",
+      "stdout": "Warning builtins Exception True True ('message', 17) ('message', 17) Warning('message', 17)\ncanonical True\nUserWarning builtins Warning True True ('message', 17) ('message', 17) UserWarning('message', 17)\ncanonical True\nDeprecationWarning builtins Warning True True ('message', 17) ('message', 17) DeprecationWarning('message', 17)\ncanonical True\nPendingDeprecationWarning builtins Warning True True ('message', 17) ('message', 17) PendingDeprecationWarning('message', 17)\ncanonical True\nSyntaxWarning builtins Warning True True ('message', 17) ('message', 17) SyntaxWarning('message', 17)\ncanonical True\nRuntimeWarning builtins Warning True True ('message', 17) ('message', 17) RuntimeWarning('message', 17)\ncanonical True\nFutureWarning builtins Warning True True ('message', 17) ('message', 17) FutureWarning('message', 17)\ncanonical True\nImportWarning builtins Warning True True ('message', 17) ('message', 17) ImportWarning('message', 17)\ncanonical True\nUnicodeWarning builtins Warning True True ('message', 17) ('message', 17) UnicodeWarning('message', 17)\ncanonical True\nBytesWarning builtins Warning True True ('message', 17) ('message', 17) BytesWarning('message', 17)\ncanonical True\nResourceWarning builtins Warning True True ('message', 17) ('message', 17) ResourceWarning('message', 17)\ncanonical True\nEncodingWarning builtins Warning True True ('message', 17) ('message', 17) EncodingWarning('message', 17)\ncanonical True\ndefault expressions True True\nraised identity True True actual dict True\nshared payload ([19, 23],)\nhierarchy ['Custom', 'UserWarning', 'Warning', 'Exception', 'BaseException', 'object']\n"
+    }
+  ]
+}

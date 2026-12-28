@@ -1,0 +1,71 @@
+{
+  "hooks": {
+    "values": [
+      3,
+      7,
+      "fallback",
+      "fallback",
+      [
+        "ValueError",
+        "getter body"
+      ],
+      3
+    ],
+    "trace": [
+      "set:value",
+      "get:value",
+      "get:custom",
+      "get:absent",
+      "fallback:absent",
+      "get:missing",
+      "fallback:missing",
+      "get:broken",
+      "del:value"
+    ],
+    "direct_property_error": [
+      null,
+      false
+    ]
+  },
+  "storage": [
+    1,
+    2,
+    true,
+    true,
+    3,
+    false,
+    true,
+    true,
+    false,
+    2,
+    true,
+    "slot",
+    "raw",
+    [
+      "TypeError",
+      "cannot delete __dict__"
+    ]
+  ],
+  "metaclass": {
+    "values": [
+      2,
+      11,
+      "meta fallback",
+      2
+    ],
+    "trace": [
+      "meta_set:x",
+      "meta_get:x",
+      "meta_get:custom",
+      "meta_get:absent",
+      "meta_fallback:absent",
+      "meta_del:x"
+    ]
+  },
+  "slots": [
+    "wrapper_descriptor",
+    "method-wrapper",
+    true,
+    true
+  ]
+}

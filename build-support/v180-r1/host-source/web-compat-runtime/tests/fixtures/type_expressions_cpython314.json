@@ -1,0 +1,211 @@
+{
+  "subscriptions": [
+    [
+      "list[int]",
+      "GenericAlias",
+      true,
+      true,
+      true
+    ],
+    [
+      "dict[int]",
+      "GenericAlias",
+      true,
+      true,
+      true
+    ],
+    [
+      "tuple[int]",
+      "GenericAlias",
+      true,
+      true,
+      true
+    ],
+    [
+      "set[int]",
+      "GenericAlias",
+      true,
+      true,
+      true
+    ],
+    [
+      "frozenset[int]",
+      "GenericAlias",
+      true,
+      true,
+      true
+    ],
+    [
+      "type[int]",
+      "GenericAlias",
+      true,
+      true,
+      true
+    ]
+  ],
+  "constructor": [
+    [
+      "None[int]",
+      true
+    ],
+    [
+      "1[int]",
+      true
+    ],
+    [
+      "()[int]",
+      true
+    ],
+    [
+      "int[int]",
+      true
+    ]
+  ],
+  "empty_and_lists": [
+    "list[()]",
+    "dict[str, int]",
+    "list[[int, str]]",
+    "list['X']"
+  ],
+  "alias_equality": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+  ],
+  "iterator": [
+    "generic_alias_iterator",
+    "*tuple[int, ...]",
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "descriptor": [
+    "classmethod_descriptor",
+    true,
+    null,
+    null,
+    false
+  ],
+  "call": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "union": [
+    "int | str",
+    "str | int",
+    true,
+    true,
+    "int | None",
+    "None | int",
+    "int | str",
+    "Union",
+    "typing",
+    true,
+    true
+  ],
+  "union_args": [
+    true,
+    true,
+    true,
+    "ForwardRef('X') | int",
+    "1 | 2",
+    true
+  ],
+  "runtime_checks": [
+    true,
+    true,
+    false,
+    true
+  ],
+  "errors": {
+    "ga_zero": [
+      "TypeError",
+      "GenericAlias expected 2 arguments, got 0"
+    ],
+    "ga_one": [
+      "TypeError",
+      "GenericAlias expected 2 arguments, got 1"
+    ],
+    "ga_keyword": [
+      "TypeError",
+      "GenericAlias() takes no keyword arguments"
+    ],
+    "ga_index": [
+      "TypeError",
+      "list[int] is not a generic class"
+    ],
+    "union_index": [
+      "TypeError",
+      "int | str is not a generic class"
+    ],
+    "union_empty": [
+      "TypeError",
+      "Cannot take a Union of no types."
+    ],
+    "union_call": [
+      "TypeError",
+      "cannot create 'typing.Union' instances"
+    ],
+    "isinstance_parameterized": [
+      "TypeError",
+      "isinstance() argument 2 cannot be a parameterized generic"
+    ],
+    "isinstance_union_error": [
+      "TypeError",
+      "isinstance() argument 2 cannot be a parameterized generic"
+    ],
+    "str_subscript": [
+      "TypeError",
+      "type 'str' is not subscriptable"
+    ]
+  },
+  "readonly": {
+    "alias__args__": [
+      "readonly attribute",
+      null,
+      false
+    ],
+    "alias__parameters__": [
+      "attribute '__parameters__' of 'types.GenericAlias' objects is not writable",
+      null,
+      false
+    ],
+    "aliasfoo": [
+      "'types.GenericAlias' object has no attribute 'foo' and no __dict__ for setting new attributes",
+      "foo",
+      true
+    ],
+    "union__args__": [
+      "readonly attribute",
+      null,
+      false
+    ],
+    "union__parameters__": [
+      "attribute '__parameters__' of 'typing.Union' objects is not writable",
+      null,
+      false
+    ],
+    "unionfoo": [
+      "'typing.Union' object has no attribute 'foo' and no __dict__ for setting new attributes",
+      "foo",
+      true
+    ]
+  },
+  "orig_class": [
+    true,
+    true
+  ],
+  "parameters": [
+    true,
+    true,
+    true
+  ]
+}

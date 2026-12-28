@@ -1,0 +1,8 @@
+FROM rust@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=2 update \
+    && apt-get install -y --no-install-recommends llvm-19=1:19.1.7-3~deb12u1 llvm-19-dev=1:19.1.7-3~deb12u1 strace \
+    && test "$(llvm-config-19 --version)" = 19.1.7 \
+    && rm -rf /var/lib/apt/lists/*
+ENV LLVM_SYS_191_PREFIX=/usr/lib/llvm-19 RUSTUP_TOOLCHAIN=1.100.1 CARGO_BUILD_JOBS=1
+WORKDIR /src

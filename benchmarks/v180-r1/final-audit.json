@@ -1,0 +1,1256 @@
+{
+  "app": {
+    "APP01": {
+      "cpu": {
+        "interval": [
+          1.0128715877152898,
+          1.031196326813988
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      },
+      "p95": {
+        "interval": [
+          0.9804424918767589,
+          1.016712958284981
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.0869565217391304,
+          1.133399209486166
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "throughput": {
+        "interval": [
+          0.9961342104575668,
+          1.0084890450612225
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    "APP02": {
+      "cpu": {
+        "interval": [
+          1.00063830991719,
+          1.0167297014384284
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      },
+      "p95": {
+        "interval": [
+          0.9642081946307285,
+          1.0088560796660906
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.1304347826086956,
+          1.1363636363636365
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "throughput": {
+        "interval": [
+          0.9963713975787876,
+          1.0026005666692472
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    "APP03": {
+      "cpu": {
+        "interval": [
+          0.9820302913253862,
+          1.0040318907339525
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      },
+      "p95": {
+        "interval": [
+          0.968299711815562,
+          1.0269770112040002
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.1363636363636365,
+          1.1363636363636365
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "throughput": {
+        "interval": [
+          0.9895908243007063,
+          0.9999855022433484
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    "APP04": {
+      "cpu": {
+        "interval": [
+          1.004754135401593,
+          1.0442742958725386
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      },
+      "p95": {
+        "interval": [
+          0.9637500170726493,
+          1.0162976327485622
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.1428571428571428,
+          1.1851851851851851
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "throughput": {
+        "interval": [
+          0.9977700055235864,
+          1.0053921842686544
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    "APP05": {
+      "cpu": {
+        "interval": [
+          0.9300495210916706,
+          0.9375868235057907
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      },
+      "p95": {
+        "interval": [
+          0.9980309269039683,
+          1.053103487712649
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.0454545454545454,
+          1.0681818181818181
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "throughput": {
+        "interval": [
+          0.9958023984225517,
+          1.0034282940397645
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    "APP06": {
+      "cpu": {
+        "interval": [
+          0.9319976686074471,
+          0.9926895088846237
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      },
+      "p95": {
+        "interval": [
+          1.0126917845545558,
+          1.0852643779359348
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.0454545454545454,
+          1.0909090909090908
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "throughput": {
+        "interval": [
+          0.9957539195175571,
+          1.0075216196483758
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    "APP07": {
+      "cpu": {
+        "interval": [
+          0.957050178495982,
+          0.9677374357302597
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      },
+      "p95": {
+        "interval": [
+          0.996088443176856,
+          1.0400616134891523
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.0454545454545454,
+          1.0681818181818181
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "throughput": {
+        "interval": [
+          0.9987514383525762,
+          1.0050195115627396
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    "APP08": {
+      "cpu": {
+        "interval": [
+          1.0076571036079096,
+          1.0189532308579305
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      },
+      "p95": {
+        "interval": [
+          0.9729086736390821,
+          1.0064387419078116
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.0869565217391304,
+          1.1363636363636365
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "throughput": {
+        "interval": [
+          0.9929249392559354,
+          1.0038704396199738
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    "APP09": {
+      "cpu": {
+        "interval": [
+          0.9969258237467689,
+          1.0110316849065724
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      },
+      "p95": {
+        "interval": [
+          0.9624200917368224,
+          1.02048574252292
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.1153846153846154,
+          1.16
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      },
+      "throughput": {
+        "interval": [
+          0.9949747638918445,
+          1.0058449136925722
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    }
+  },
+  "builds": {
+    "builds": {
+      "A7-A": {
+        "cold": [
+          2.099229953,
+          1.521823843,
+          1.91601015
+        ],
+        "cold_median": 1.91601015,
+        "elf_bytes": [
+          6422144,
+          6422144,
+          6422144
+        ],
+        "pass": true,
+        "repeat": [
+          1.599911894,
+          1.600445198,
+          1.590741122
+        ],
+        "repeat_median": 1.599911894,
+        "size_limit_bytes": 8388608,
+        "time_limit_s": 5
+      },
+      "A7-B": {
+        "cold": [
+          0.576725219,
+          0.507772754,
+          0.501054948
+        ],
+        "cold_median": 0.507772754,
+        "elf_bytes": [
+          6161944,
+          6161944,
+          6161944
+        ],
+        "pass": true,
+        "repeat": [
+          0.510896625,
+          0.508416825,
+          0.510633273
+        ],
+        "repeat_median": 0.510633273,
+        "size_limit_bytes": 8388608,
+        "time_limit_s": 5
+      },
+      "filetype": {
+        "cold": [
+          56.736332839,
+          53.564002534,
+          52.568972797
+        ],
+        "cold_median": 53.564002534,
+        "elf_bytes": [
+          37855392,
+          37855392,
+          37855392
+        ],
+        "pass": true,
+        "repeat": [
+          53.437147007,
+          53.430797556,
+          51.375163329
+        ],
+        "repeat_median": 53.430797556,
+        "size_limit_bytes": 50331648,
+        "time_limit_s": 120
+      }
+    },
+    "packages": {
+      "hybrid": {
+        "bytes": 1983533004,
+        "limit": 2147483648,
+        "pass": true
+      },
+      "native": {
+        "bytes": 201646240,
+        "limit": 234881024,
+        "pass": true
+      }
+    }
+  },
+  "common": {
+    "b10_absolute": {
+      "ci95": [
+        0.8222896291845287,
+        0.838059049822703
+      ],
+      "median": 0.8296983798121844,
+      "verdict": "PERFORMANCE_FAIL"
+    },
+    "b10_scope": "V179-r1/B10/same_c_storage/absolute_cpu",
+    "counts": {
+      "cpu": {
+        "EQUIVALENT": 189
+      },
+      "rss": {
+        "EQUIVALENT": 190
+      }
+    },
+    "e06_relative_cpu_ci95": [
+      0.9897546561346448,
+      1.0172057205364102
+    ],
+    "elf": 197,
+    "relative": {
+      "benchmark/element-return": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/iteration-mutation": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/merged-multiple": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/owned": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/pop-middle-tail": {
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/range-shared": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/replace-self": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/sequence-random": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/shared": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/slice-isolation": {
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/sparse-root": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/static": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "benchmark/static-literals": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-long/long-independent-invocations": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-long/long-invariant-groups": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-long/long-permuted": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-long/long-random": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-long/long-sequential": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/ascii": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/cross-width": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/delete-reinsert": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/duplicate": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/fixed-read": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/fixed-update": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/float": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/long-lookups": {
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/many-live": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/ordered-update": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/short-keys": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/slice-key": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-primary/unicode": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-targets/dynamic-move": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-targets/rehash": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "final-targets/retained": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "independent-final/long-lookups": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "independent/pop-middle-tail": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "independent/slice-isolation": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "matched/owned": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "matched/shared": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "matched/static": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "matched/static-literals": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-alias": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-churn": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-collisions": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-delete-reinsert": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-duplicate-update": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-fixed-read": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-fixed-update": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-float-values": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-function-return": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-insert": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-large": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-lookup-hit-miss": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-many-live": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-ordered-read": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-ordered-write": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/dict-random-read": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/indexed-lookup": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-boolean": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-fixed-update": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-function-return": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-grow-and-scan": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-indexed-read": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-middle-pop": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-sequential-read": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-shared-alias": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-simultaneous-lists": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-slice": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-strict-f64": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/list-tail-pop-and-shrink": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/record-caller-slot": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/record-owned": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/record-shared": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/record-stack": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/record-two-live": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/scalar-call-chain": {
+        "cpu": "EQUIVALENT"
+      },
+      "v165/scalar-checked-int": {
+        "cpu": "EQUIVALENT"
+      },
+      "v165/scalar-empty": {
+        "rss": "EQUIVALENT"
+      },
+      "v165/scalar-fixed-projection": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/scalar-record-update": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/scalar-strict-float": {
+        "cpu": "EQUIVALENT"
+      },
+      "v165/string-ascii-concat": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/string-borrowed-slice-length": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/string-emoji-concat": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/string-hangul-concat": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/string-latin1-concat": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/string-mixed-many-live": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/string-random-index-compare": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/string-short-returned-slice": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v165/string-utf8-output": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/borrowed-lookup": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/compaction": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/cross-view": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/delete-iterate-update": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/fixed-key": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/function-return-duplicate": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/long-cross": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/many-live": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/missing-payload": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/owned-growth": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/self-assign": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/shared-retained": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v168/small-range": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/alias": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/borrowed": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/calls": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/distinct": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/fixed": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/iteration": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/many": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/owned": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/pop_last": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/pop_middle": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/random_read": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/replacement": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/retained": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/sequential": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/shared": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v169/slice": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-alias-iterate": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-concurrent-tables": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-delete-reinsert": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-distinct-share": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-external": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-fixed": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-growth-compact": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-missing": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-random": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-repeated-share": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-replace": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-retained-return": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-sequential": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/int-unique": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-alias-iterate": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-concurrent-tables": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-delete-reinsert": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-distinct-share": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-external": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-fixed": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-growth-compact": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-missing": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-random": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-repeated-share": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-replace": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-retained-return": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-sequential": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v170/str-unique": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B01": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B02": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B03": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B04": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B05": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B06": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B07": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B08": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B09": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B10": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B11": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B12": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v171/B13": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C01": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C02": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C03": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C04": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C05": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C06": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C07": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C08": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C09": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C10": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C11": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C12": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v172/C13": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D01": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D02": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D03": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D04": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D05": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D06": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D07": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D08": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D09": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D10": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D11": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v173/D12": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v174/E01": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v174/E02": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v174/E03": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v174/E04": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v174/E05": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v174/E06": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v174/E07": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      },
+      "v174/E08": {
+        "cpu": "EQUIVALENT",
+        "rss": "EQUIVALENT"
+      }
+    }
+  },
+  "counts": {
+    "PASS": 36
+  },
+  "legacy_native_tcp": 21,
+  "relative": {
+    "cpu": {
+      "interval": [
+        0.9549495382682465,
+        1.0476077442515939
+      ],
+      "limit": 1.05,
+      "verdict": "PASS"
+    },
+    "rss": {
+      "interval": [
+        1.0,
+        1.04
+      ],
+      "limit": 1.1,
+      "verdict": "PASS"
+    }
+  },
+  "soak": {
+    "completed_streams": 230400,
+    "drained": {
+      "delivered": 921600,
+      "fd": 10,
+      "journal_bytes": 25165824,
+      "journal_entries": 921600,
+      "journal_slots": 1048576,
+      "memory_kib": {
+        "RssAnon": 22016,
+        "VmHWM": 24960,
+        "VmRSS": 24960
+      }
+    },
+    "errors": {},
+    "idle": {
+      "delivered": 0,
+      "fd": 10,
+      "journal_bytes": 0,
+      "journal_entries": 0,
+      "journal_slots": 0,
+      "memory_kib": {
+        "RssAnon": 128,
+        "VmHWM": 2944,
+        "VmRSS": 2944
+      }
+    },
+    "journal": {
+      "counts": {
+        "stream:chunk": 691200,
+        "stream:closed": 230400
+      },
+      "digest": "662d1e0b0016937f4c7abd0780888afee3adbf3784045067703eb11a13ab2bc5",
+      "journal_bytes": 25165824,
+      "journal_slots": 1048576,
+      "owned_event_string_bytes": 0,
+      "static_string_bytes": 25
+    },
+    "load_ns": 1800003258191,
+    "process_exit": 0,
+    "valid": {
+      "0": 115200,
+      "1": 115200,
+      "2": 115200,
+      "3": 115200,
+      "4": 115200,
+      "5": 115200,
+      "6": 115200,
+      "7": 115200
+    }
+  }
+}

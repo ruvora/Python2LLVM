@@ -1,0 +1,17 @@
+[package]
+name = "pyrustc-native-bridge"
+version = "0.160.0"
+edition = "2024"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+pyrustc-web-compat-runtime = { path = "../../web-compat-runtime" }
+
+[profile.release]
+panic = "abort"
+overflow-checks = true

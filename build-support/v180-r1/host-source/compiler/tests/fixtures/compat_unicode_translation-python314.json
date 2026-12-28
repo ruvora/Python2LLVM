@@ -1,0 +1,20 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "runtime_python_dependency": false,
+  "cases": [
+    {
+      "name": "core",
+      "sources_sha256": {
+        "main.py": "a4ae977e572abde3815a71ef80fc863ce4cc2434c65a81b8882e7e2c5f7425a5"
+      },
+      "stdout": "staticmethod builtin_function_or_method True\nNone None str.maketrans\nmethod_descriptor True\nTrue\nTrue\n{} dict\n{97: 'x', True: 'y'} dict\n{97: 98} dict\n{97: None} dict\n{128640: 97, 54620: None} dict\n \n \n \n \n \n \n \naba aba\nb b\nbbb bbb\nXYbXY XYbXY\nb b\n한b한 한b한\n🚀b🚀 🚀b🚀\na한a a한a\n한 한\nb한b b한b\nXY한XY XY한XY\n한 한\n한한한 한한한\n🚀한🚀 🚀한🚀\n🚀a🚀 🚀a🚀\n🚀🚀 🚀🚀\n🚀b🚀 🚀b🚀\n🚀XY🚀 🚀XY🚀\n🚀🚀 🚀🚀\n🚀한🚀 🚀한🚀\n🚀🚀🚀 🚀🚀🚀\nTypeError maketrans expected at least 1 argument, got 0\nTypeError if you give only one argument to maketrans it must be a dict\nValueError string keys in translatetable must be of length 1\nTypeError keys in translate table mustbe strings or integers\nValueError the first two maketrans arguments must have equal length\nTypeError first maketrans argument must be a string if there is a second argument\nTypeError maketrans() argument 2 must be str, not None\nTypeError maketrans() argument 3 must be str, not None\nTypeError maketrans expected at most 3 arguments, got 4\nTypeError if you give only one argument to maketrans it must be a dict\nTrue z\nTypeError 'NoneType' object is not subscriptable\nTypeError 'int' object is not subscriptable\na\na\na\na\nTypeError character mapping must return integer, None or str\nValueError character mapping must be in range(0x110000)\nValueError character mapping must be in range(0x110000)\nValueError character mapping must be in range(0x110000)\nTypeError str.maketrans() takes no keyword arguments\nTypeError str.translate() takes no keyword arguments\n"
+    },
+    {
+      "name": "callbacks",
+      "sources_sha256": {
+        "main.py": "cd60458870548e6865248be218be00b151f5f0ba53a720e2fd713232360d16e0"
+      },
+      "stdout": "aba [97, 98]\nb [97, 98]\nZbZ [97, 98]\nXYbXY [97, 97, 98, 97]\nb [97, 97, 98, 97]\n한b한 [97, 97, 98, 97]\nababa [97, 98]\nbb [97, 98]\nZbZbZ [97, 98]\nXYbXYbXY [97, 97, 98, 97, 98, 97]\nbb [97, 97, 98, 97, 98, 97]\n한b한b한 [97, 97, 98, 97, 98, 97]\na한a [97, 54620, 97]\n한 [97, 54620, 54620, 97]\nZ한Z [97, 54620, 97]\nXY한XY [97, 54620, 97]\n한 [97, 54620, 97]\n한한한 [97, 54620, 97]\n한ab [54620, 97, 98]\n한b [54620, 97, 98, 98]\n한Zb [54620, 97, 98]\n한XYb [54620, 97, 98]\n한b [54620, 97, 98]\n한한b [54620, 97, 98]\n🚀a🚀 [128640, 97, 128640]\n🚀🚀 [128640, 97, 128640, 128640]\n🚀Z🚀 [128640, 97, 128640]\n🚀XY🚀 [128640, 97, 128640]\n🚀🚀 [128640, 97, 128640]\n🚀한🚀 [128640, 97, 128640]\nZZZ [97, 97, 98, 97]\nZZ [54620, 97, 98, 98]\naba [97, 98]\na한a [97, 54620, 97]\nTrue same exception [97]\ncallback [97]\ncharacter mapping must return integer, None or str []\n"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "python": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "constructors",
+      "sources_sha256": {
+        "main.py": "72be9e7f085265cdf0418289810a0d9e05f16903bdda1c908a6963a391bcc6e1"
+      },
+      "stdout": "BaseExceptionGroup good ('ExceptionGroup', 'm', [('ValueError', 'a'), ('TypeError', 'b')])\nBaseExceptionGroup base ('BaseExceptionGroup', 'm', [('ValueError', 'a'), ('GeneratorExit', 'c')])\nBaseExceptionGroup empty ValueError second argument (exceptions) must be a non-empty sequence\nBaseExceptionGroup invalid ValueError Item 0 of second argument (exceptions) is not an exception\nBaseExceptionGroup generator TypeError second argument (exceptions) must be a sequence\nExceptionGroup good ('ExceptionGroup', 'm', [('ValueError', 'a'), ('TypeError', 'b')])\nExceptionGroup base TypeError Cannot nest BaseExceptions in an ExceptionGroup\nExceptionGroup empty ValueError second argument (exceptions) must be a non-empty sequence\nExceptionGroup invalid ValueError Item 0 of second argument (exceptions) is not an exception\nExceptionGroup generator TypeError second argument (exceptions) must be a sequence\nmro True True\nmembers member_descriptor member_descriptor True\nstable True\nsplit (('ExceptionGroup', 'root', [('ValueError', 'a')]), ('BaseExceptionGroup', 'root', [('BaseExceptionGroup', 'nested', [('TypeError', 'b'), ('GeneratorExit', 'c')])]))\nsubgroup ('ExceptionGroup', 'root', [('ValueError', 'a'), ('ExceptionGroup', 'nested', [('TypeError', 'b')])]) True\npredicate ('ExceptionGroup', 'root', [('ValueError', 'a')]) ['BaseExceptionGroup', 'ValueError', 'BaseExceptionGroup', 'TypeError', 'GeneratorExit']\nderive (('Derived', 'derived', [('ValueError', 'a')]), ('Derived', 'derived', [('TypeError', 'b')])) ['derive', 'derive']\ndefault ('ExceptionGroup', 'd', [('ValueError', 'a')])\nreadonly message readonly attribute\nreadonly exceptions readonly attribute\nfrozen True ('ExceptionGroup', 'frozen', [('ValueError', 'a')]) ExceptionGroup('frozen', [ValueError('a')])\nargs ExceptionGroup('frozen', (ValueError('a'),)) frozen (1 sub-exception)\nmetadata False True ['note'] False\n"
+    },
+    {
+      "name": "static_handlers",
+      "sources_sha256": {
+        "main.py": "75e8543d93232f8499a6a6c234f960ad1da61be166678f82b568915fe5c27b68"
+      },
+      "stdout": "merge ('ExceptionGroup', '', [('RuntimeError', 'new'), ('ExceptionGroup', 'root', [('TypeError', 'b'), ('IndexError', 'c')])])\nevents [('V', True), ('value', ('ExceptionGroup', 'root', [('ValueError', 'a')])), ('T', True), ('type', ('ExceptionGroup', 'root', [('TypeError', 'b')]))]\nidentity True True True\nalias cleared\nframe ExceptionGroup naked True True\nnaked ('ExceptionGroup', '', [('ValueError', 'naked')]) True\nlate selector True\nlate error catching classes that do not inherit from BaseException is not allowed True\nloops [0, 2, 8]\nhandled ['v', 't', 'finally'] True\nmerged caller traceback ['<module>']\nmerged inline traceback True\n"
+    },
+    {
+      "name": "suspended_body",
+      "sources_sha256": {
+        "main.py": "dfb632497ce5165a4ae621774c0474cbe9b7f4a8215326e73d259173adca245f"
+      },
+      "stdout": "coroutine body pause True\npending cleanup pause True True\npropagated ('ExceptionGroup', 'body', [('TypeError', 'other')]) True True\ncaller restored True\nevents [('cleanup before', True), ('cleanup after', True), ('select value', True), ('handled value', True, True), ('select type', True), ('reraised type', True, True), ('outer finally', True)]\nfinished True True True\nasgi enter pause response pause exit pause\nasgi result response complete [('exit payload', True, True, True), ('exit active', True), ('request handled', 'ExceptionGroup', ('complete',))]\ngenerator handler ('received',) True\ngenerator generator pause generator cleanup generator final\ngenerator error ('ExceptionGroup', 'generator', [('TypeError', 'rest')])\nnormal generator pause generator cleanup generator else generator final\nnormal return generator return\ninject ready\ninjected handler True True\ninjected done\nmerged pause\nmerged coroutine traceback ['<module>']\n"
+    }
+  ]
+}

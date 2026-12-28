@@ -1,0 +1,4 @@
+# Preserve bytes used by the dependency and license SHA-256 checks.
+/compat/web/locks/** -text
+/compat/web/requirements.in -text
+/compat/web/manifest.toml -text

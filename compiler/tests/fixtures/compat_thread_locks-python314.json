@@ -1,0 +1,26 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "basic",
+      "sources_sha256": {
+        "main.py": "c9c09efc9acb604d5913b465404d410906f062111941de460208d51a92c74a5f"
+      },
+      "stdout": "_thread built-in True\nTrue True\nlock _thread RLock _thread\nTrue False True True False\nNone False True None\nTrue True None\nlock context True True\nlock end False\nTrue False\nTrue False False 0\nrlock first True True True 1\nrlock second 2 True 3\nrlock outer 1\nrlock end False False 0\nsaved 2 True False 0\nrestored None 2\nTrue True True\nTrue True\nmethod_descriptor True\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "479f422ff767e75a6e87de390706e372aa771386da0eb452e017bb17671d60a8"
+      },
+      "stdout": "RuntimeError release unlocked lock\nRuntimeError cannot release un-acquired lock\nRuntimeError cannot release un-acquired lock\nTypeError lock expected 0 arguments, got 1\nTypeError lock() takes no keyword arguments\nValueError can't specify a timeout for a non-blocking call\nValueError timeout value must be a non-negative number\nTypeError 'str' object cannot be interpreted as an integer or float\nOverflowError timestamp out of range for C PyTime_t\nOverflowError timeout value is too large\nTypeError acquire() takes at most 2 arguments (3 given)\nTypeError argument for acquire() given by name ('blocking') and position (1)\nTypeError acquire() got an unexpected keyword argument 'unknown'\nTypeError _acquire_restore() argument 1 must be tuple of length 2, not 0\nTypeError _acquire_restore() argument 1 must be 2-item tuple, not int\nTypeError type '_thread.lock' is not an acceptable base type\n"
+    },
+    {
+      "name": "conversions",
+      "sources_sha256": {
+        "main.py": "dbe6a40ccce0a295392a401eca55649164bfec6d04105d9afc20c7c40a9da0a7"
+      },
+      "stdout": "True ['bool', 'index']\nTypeError 'FloatOnly' object cannot be interpreted as an integer or float [] False\nTrue ['bool-error'] False\ninside exceptional context True\nTrue False\ninside rlock exceptional context True\nTrue\n"
+    }
+  ]
+}

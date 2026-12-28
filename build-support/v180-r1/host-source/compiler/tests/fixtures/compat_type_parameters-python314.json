@@ -1,0 +1,64 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "aliases_native",
+      "sources_sha256": {
+        "main.py": "2cf3c0c4794b00746f8d2d55cb3c9213d30303960d1557511a5b33e90580a424"
+      },
+      "stdout": "[] Alias __main__ TypeAliasType typing\n()\nTrue ['evaluate']\nTrue True ['evaluate', 'evaluate']\nAlias Alias ('.format',) (1,)\nchanged.module\nNotImplementedError \nTrue\nNameError not_defined\nTrue\nTypeError Only generic type aliases are subscriptable\nAttributeError\n",
+      "scope": "actual Python syntax and native runtime"
+    },
+    {
+      "name": "aliases_scopes",
+      "sources_sha256": {
+        "main.py": "4f474e447c9f4e02e035089e80e1a45e369c491eb710c5c15846404de01f5e0d"
+      },
+      "stdout": "T typing ('T',)\nTrue True\nTrue\nTrue True Generic[int]\nTrue True\nouter.<locals>.Local outer.<locals>.Parametric\n('current',) ('T', 'current')\nTrue\nTrue\n('__classdict__',) ('T', '__classdict__')\n__Alias __T\nTrue True\n",
+      "scope": "actual Python syntax and native runtime"
+    },
+    {
+      "name": "functions_closures",
+      "sources_sha256": {
+        "main.py": "23c473ca967f1458578b9231ee07a452b92bde87a37e8c8969db86c42b5cfa76"
+      },
+      "stdout": "outer.<locals>.inner outer.<locals>.T\n('T', 'value') ('value',)\nTrue True True\nHolder.method True\nTrue True\nTrue\nTrue\nTrue\n",
+      "scope": "actual Python syntax and native runtime"
+    },
+    {
+      "name": "functions_native",
+      "sources_sha256": {
+        "main.py": "ade8c74bfcb2ed7e1d563aa96c08da39907bbfe2eff83e2eeb11246e31f569c6"
+      },
+      "stdout": "['decorator', 'positional', 'keyword', 'apply']\ngeneric generic __main__\n('outside',) {'keyword': 'outside'}\nTrue ('outside', 'outside')\n('T',) 13\n[('TypeVar', 'T', 'typing'), ('TypeVarTuple', 'Ts', 'typing'), ('ParamSpec', 'P', 'typing')]\nTrue\nTrue True\nFalse\ntuple public key\n__type_params__ must be set to a tuple\n__type_params__ must be set to a tuple\n()\n(1,) {}\nFalse False outside\n",
+      "scope": "actual Python syntax and native runtime"
+    },
+    {
+      "name": "import_cache_none",
+      "sources_sha256": {
+        "main.py": "f18e618d111bfd31e80e8347fa05938f0de4031f1a9415048be37f6336f03888"
+      },
+      "stdout": "ModuleNotFoundError typing None import of typing halted; None in sys.modules\n['decorator']\nFalse False\n",
+      "scope": "actual Python syntax and native runtime"
+    },
+    {
+      "name": "instrumented_typing_hook",
+      "sources_sha256": {
+        "generic_support.py": "7e36370d92a0b5d7fb54ae384e2378803c2eadc4738080b14adefcc91e93389c",
+        "main.py": "97bd46ae21a008df778e11144f203f95e310bb10a4ecb6de8ca353ee523c7caa"
+      },
+      "stdout": "<generic parameters of C> <generic parameters of C>\nTrue True\nTrue\n['decorator', 'generic-base', 'base', 'apply']\nC C generic class doc\nTrue True\nTrue\n('T',) True\nTypeVar typing T typing True\nTrue True\nT T ('.format',) (1,)\nNotImplementedError \nouter.<locals>.Inner outer.<locals>.T\nTrue ('T', 'value')\nTrue\nOuter.Inner True\n('__classdict__',)\n__T ('_Private__T',) True\n",
+      "scope": "instrumented_typing_hook; not original typing support"
+    },
+    {
+      "name": "intrinsic_import_hook",
+      "sources_sha256": {
+        "generic_support.py": "dc343e67dbac47d0d34b68180dc0a668e863fcae83c661fa22d371ea197e9bd0",
+        "main.py": "fc4c3b64ca192fc2c16dbb81c040ae09dda5bcd57999c452e323189d8db3164f",
+        "returned.py": "a071a684666885636bbb65d095135a0786e45cf7438a6427b9fb3827b9636e98"
+      },
+      "stdout": "[('typing', True, True, 'list', 0, 0)]\nTrue\nAttributeError _GenericAlias True\nKeyError 'typing'\n4 True\nKeyError '__builtins__'\nKeyError '__import__'\n",
+      "scope": "instrumented_typing_hook; not original typing support"
+    }
+  ]
+}

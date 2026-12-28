@@ -1,0 +1,27 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "source_sha256": "53dccdf78459c636844f438ac7d2ae9ed339a15a2057674692febbb32daa9775",
+  "modules": {
+    "articles/__init__.py": {
+      "source": "print('articles-init')\n",
+      "sha256": "b04acce422740a8699da1bdc170726f637c319af7df2a5ba319c0e79d547ad63"
+    },
+    "articles/migrations/__init__.py": {
+      "source": "print('migrations-init')\nmarker = 42\n",
+      "sha256": "42b12dc884839b04e82b19573b6ddc0eb68e3cda6f1b5c42f4a337cae6d1d36a"
+    },
+    "articles/migrations/0001_initial.py": {
+      "source": "print('first-init')\nvalue = 41\ndef label():\n    return __name__\n",
+      "sha256": "343e321911300e1c3957a02cafb973aab36251b306db4d342482ec8f547efd03"
+    },
+    "articles/migrations/0002_seed_article.py": {
+      "source": "from . import marker\nprint('second-init')\nvalue = marker\n",
+      "sha256": "097f3eb3a09ea7e0020e16c973bbd24df59e59fbc342ca12f4ac60fbb1a401ad"
+    },
+    "123.py": {
+      "source": "print('top-init')\nvalue = 43\n",
+      "sha256": "ead8dfac8b654e340b52a8401dde2815bb33a24a94f091ed010d01685ed244e3"
+    }
+  },
+  "stdout": "entry\narticles-init\nmigrations-init\nfirst-init\nsecond-init\ntop-init\n41 42 43\narticles.migrations.0001_initial articles.migrations\narticles.migrations.0002_seed_article articles.migrations\narticles.migrations.0001_initial articles.migrations.0001_initial\nTrue\nTrue\nnumeric-modules-ok\n"
+}

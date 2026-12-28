@@ -1,0 +1,12 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "source_url": "https://github.com/python/cpython/blob/v3.14.8/Lib/_pydatetime.py",
+  "sources_sha256": {
+    "main.py": "5f41c026888cc03a198c3be5afcab261657be9ca09947453268a4f37912ad4db",
+    "original_datetime.py": "642a081d2312a64d40ecf6a249a88b0984391f8a4a19326bf91c724c789fb687",
+    "operator.py": "eb4bd627ac1a6ecd480cdaa7521322095506dc0cbad4106e0a272a5195b04e10"
+  },
+  "license_sha256": "935cf13e19f8c31b497d20b05d73623431a226b230c3599bc30fa3348979bc68",
+  "scope": "Unchanged complete pure-Python datetime module plus unchanged operator.py, under a standalone alias. Canonical full stdlib graph and strptime/warnings paths are separate. No runtime CPython.",
+  "stdout": "1 9999 UTC\n2024-02-29\n0001-01-01 9999-12-31\n1 2 3\n2\n2\n-1 86399\n"
+}

@@ -1,0 +1,12 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "source": "https://github.com/python/cpython/blob/v3.14.8/Lib/_pydatetime.py",
+  "source_sha256": "642a081d2312a64d40ecf6a249a88b0984391f8a4a19326bf91c724c789fb687",
+  "source_byte_range": [
+    47933,
+    48674
+  ],
+  "extracted_sha256": "37f6a50e5f71a4b4a562e421f5e7db24432de3683efc169854fe78d419fabee5",
+  "scope": "Unchanged original IsoCalendarDate class, _IsoCalendarDate alias and deletion statements only; not full module startup",
+  "runtime_python_dependency": false
+}

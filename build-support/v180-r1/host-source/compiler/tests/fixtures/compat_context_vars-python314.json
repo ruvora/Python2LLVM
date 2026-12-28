@@ -1,0 +1,10 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "native_api",
+      "source_sha256": "68aae5ff61bba730f338291e5f345a4f5c8b30b70b8bcb0eb4730088ae154494",
+      "stdout": "provider built-in True\ntype ContextVar _contextvars value\ndefaults default None\nmissing True\nold True one\nmapping one None 42 True False 1\niterators keys values items\niterator True True\nvalues one True\nchild-before one left right\nrun child\nafter two child\nequal True False False\ncopy child copy False\nforeign-context\nforeign-variable\nout-of-order default False\nrestored one\nused-first\ntoken-enter True one inside\ntoken-exit one True\nerror original one failed-child\nmissing-callable-first\nalready-entered\ncoroutine-executor one\ngenerator-executor one\nmissing-type MISSING Token <Token.MISSING>\ngeneric True True\nreadonly name\nreadonly var\nreadonly old_value\nclosed-layout\ntoken-constructor Tokens can only be created by ContextVars\nempty False True None\n"
+    }
+  ]
+}

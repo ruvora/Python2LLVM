@@ -1,0 +1,26 @@
+[package]
+name = "pyrustc-web-runtime"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[features]
+native-http-v1-a1 = ["serde_json/preserve_order"]
+reference-native-profile = []
+reference-native-fault-injection = ["reference-native-profile"]
+
+[[example]]
+name = "fastapi_native_profile"
+required-features = ["reference-native-profile"]
+
+[dependencies]
+pyrustc-runtime = { path = "../runtime" }
+bumpalo = "3"
+bytes = "1"
+http-body-util = "0.1"
+hyper = { version = "=1.13.1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+serde_json = { version = "1", features = ["raw_value"] }
+serde_core = "1"
+tokio = { version = "=1.54.1", features = ["rt", "net", "time", "sync", "macros", "signal"] }
+

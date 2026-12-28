@@ -1,0 +1,256 @@
+{
+  "dict_overwrite": {
+    "result": [
+      [
+        "before",
+        7
+      ],
+      [
+        "x",
+        1
+      ]
+    ],
+    "trace": []
+  },
+  "nonstr": {
+    "result": [
+      [
+        "before",
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "trace": []
+  },
+  "proxy": {
+    "result": [
+      [
+        "before",
+        0
+      ],
+      [
+        "x",
+        3
+      ]
+    ],
+    "trace": []
+  },
+  "mapping": {
+    "result": [
+      [
+        "before",
+        0
+      ],
+      [
+        "b",
+        "b!"
+      ],
+      [
+        "a",
+        "a!"
+      ]
+    ],
+    "trace": [
+      "keys",
+      "get:b",
+      "get:a"
+    ]
+  },
+  "repeated": {
+    "result": [
+      [
+        "before",
+        0
+      ],
+      [
+        "a",
+        "a!"
+      ]
+    ],
+    "trace": [
+      "keys",
+      "get:a",
+      "get:a"
+    ]
+  },
+  "live_replace": {
+    "result": [
+      [
+        "before",
+        0
+      ],
+      [
+        "a",
+        "a!"
+      ],
+      [
+        "c",
+        "c!"
+      ]
+    ],
+    "trace": [
+      "keys",
+      "get:a",
+      "get:c"
+    ]
+  },
+  "live_append": {
+    "result": [
+      [
+        "before",
+        0
+      ],
+      [
+        "a",
+        "a!"
+      ],
+      [
+        "b",
+        "b!"
+      ],
+      [
+        "c",
+        "c!"
+      ]
+    ],
+    "trace": [
+      "keys",
+      "get:a",
+      "get:b",
+      "get:c"
+    ]
+  },
+  "live_remove": {
+    "result": [
+      [
+        "before",
+        0
+      ],
+      [
+        "a",
+        "a!"
+      ]
+    ],
+    "trace": [
+      "keys",
+      "get:a"
+    ]
+  },
+  "keys_collect": {
+    "result": [
+      [
+        "before",
+        0
+      ],
+      [
+        1,
+        "1!"
+      ],
+      [
+        2,
+        "2!"
+      ]
+    ],
+    "trace": [
+      "keys",
+      "star.iter",
+      "iterator.iter",
+      "iterator.hint",
+      "next:0",
+      "next:1",
+      "stop",
+      "get:1",
+      "get:2"
+    ]
+  },
+  "primitive_int": {
+    "error": [
+      "TypeError",
+      "'int' object is not a mapping"
+    ],
+    "trace": []
+  },
+  "primitive_none": {
+    "error": [
+      "TypeError",
+      "'NoneType' object is not a mapping"
+    ],
+    "trace": []
+  },
+  "bad_keys_attribute": {
+    "error": [
+      "TypeError",
+      "'int' object is not callable"
+    ],
+    "trace": []
+  },
+  "bad_keys_result": {
+    "error": [
+      "TypeError",
+      "Mapping.keys() returned a non-iterable (type int)"
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "keys_AttributeError": {
+    "error": [
+      "TypeError",
+      "'Mapping' object is not a mapping"
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "keys_KeyError": {
+    "error": [
+      "KeyError",
+      "'body'"
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "keys_ValueError": {
+    "error": [
+      "ValueError",
+      "body"
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "getitem_AttributeError": {
+    "error": [
+      "TypeError",
+      "'Mapping' object is not a mapping"
+    ],
+    "trace": [
+      "keys",
+      "get:x"
+    ]
+  },
+  "getitem_KeyError": {
+    "error": [
+      "KeyError",
+      "'body'"
+    ],
+    "trace": [
+      "keys",
+      "get:x"
+    ]
+  },
+  "getitem_ValueError": {
+    "error": [
+      "ValueError",
+      "body"
+    ],
+    "trace": [
+      "keys",
+      "get:x"
+    ]
+  }
+}

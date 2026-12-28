@@ -1,0 +1,16 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "native_api",
+      "source_sha256": "63319058714d7f52605889789c877831dfc5405e333d6c09f0a25dd443ad3e80",
+      "stdout": "Plain True True\nTrue (<class 'int'>, <class 'str'>) () False list[int, str]\nmappingproxy True\ndict\n42\nforwarded missing tag\nSlotted True True\nTrue (<class 'int'>, <class 'str'>) () False list[int, str]\nmappingproxy True\nno physical dict\n42\nforwarded missing tag\nEmpty True True\nTrue (<class 'int'>, <class 'str'>) () False list[int, str]\nmappingproxy True\nno physical dict\nno physical tag\nforwarded missing tag\n7 True\nTrue mappingproxy\nmember_descriptor member_descriptor\ngetset_descriptor wrapper_descriptor\nAttributeError readonly attribute\nAttributeError attribute '__parameters__' of 'types.GenericAlias' objects is not writable\ncustom<list[int]> custom<list[int]> 42 99\nmethod name forwarded\n8 dict\n('override',)\n42\nTypeError GenericAlias() takes no keyword arguments\ngeneric-alias-subclasses-ok\n"
+    },
+    {
+      "name": "original_module",
+      "source_sha256": "e142e043132341869f05c7669ca57ee24b36e0aefbab71049642c238a5fc10bf",
+      "stdout": "_CallableGenericAlias True True\n(<class 'int'>, <class 'str'>, <class 'float'>) () False\ncollections.abc.Callable[[int, str], float] collections.abc.Callable[[int, str], float]\nlist[int, str, float]\ncollections.abc.Callable[[], int]\nlist[..., str]\nTypeError Callable must be used as Callable[[arg, ...], result].\nTypeError Callable must be used as Callable[[arg, ...], result].\nTypeError Expected a list of types, an ellipsis, ParamSpec, or Concatenate. Got <class 'int'>\noriginal-callable-generic-alias-ok\n",
+      "module_sha256": "e3a6079b2553280c3e90862138bdc2ead11b9f1e27c92ca93a70323a57faa378"
+    }
+  ]
+}

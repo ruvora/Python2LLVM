@@ -1,0 +1,34 @@
+read_none	b:610a62620a636363	b:
+readline_none	b:610a	b:62620a636363
+readlines_none	[b:610a,b:62620a,b:636363]	b:
+read_negative	b:610a62620a636363	b:
+readline_negative	b:610a	b:62620a636363
+readlines_negative	[b:610a,b:62620a,b:636363]	b:
+read_zero	b:	b:610a62620a636363
+readline_zero	b:	b:610a62620a636363
+readlines_zero	[b:610a,b:62620a,b:636363]	b:
+read_one	b:61	b:0a62620a636363
+readline_one	b:61	b:0a62620a636363
+readlines_one	[b:610a]	b:62620a636363
+read_two	b:610a	b:62620a636363
+readline_two	b:610a	b:62620a636363
+readlines_two	[b:610a]	b:62620a636363
+read_large	b:610a62620a636363	b:
+readline_large	b:610a	b:62620a636363
+readlines_large	[b:610a,b:62620a,b:636363]	b:
+read_float	TypeError:argument should be integer or None, not 'float'	b:616263
+readline_float	TypeError:argument should be integer or None, not 'float'	b:616263
+readlines_float	TypeError:integer argument expected, got 'float'	b:616263
+read_str	TypeError:argument should be integer or None, not 'str'	b:616263
+readline_str	TypeError:argument should be integer or None, not 'str'	b:616263
+readlines_str	TypeError:integer argument expected, got 'str'	b:616263
+read_huge	OverflowError:cannot fit 'int' into an index-sized integer	b:616263
+readline_huge	OverflowError:cannot fit 'int' into an index-sized integer	b:616263
+readlines_huge	OverflowError:Python int too large to convert to C ssize_t	b:616263
+iterate_empty	[]	b:
+iterate_binary	[b:00ff0a,b:0d0a,b:01]	b:
+iterate_tail	[b:610a,b:62]	b:
+unicode_errors	3,None,None	eab080f09f98800a61ceb2
+writelines_string	None	6162
+writelines_bad_list	TypeError:string argument expected, got 'bytes'	6669727374
+writelines_noniter	TypeError:'int' object is not iterable	

@@ -1,0 +1,26 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "basic",
+      "sources_sha256": {
+        "main.py": "8a2effed553202aa3c1ec922cbafc318cd0b3f3a2da40f8e15bf3dd5bf5b5ffb"
+      },
+      "stdout": "normal [('acquire', 'normal'), ('await', 'normal')]\n[1, 2, 3] [('acquire', 'normal'), ('await', 'normal'), ('resume', 'normal'), 'iter', ('next', 0), ('next', 1), ('next', 2), ('next', 3), ('next', 4), ('else', 'normal'), ('finally', 'normal')] True True\nbreak [('acquire', 'break'), ('await', 'break')]\n[1] [('acquire', 'break'), ('await', 'break'), ('resume', 'break'), 'iter', ('next', 0), ('next', 1), ('next', 2), ('finally', 'break')] True True\nreturn [('acquire', 'return'), ('await', 'return')]\n('early', [1]) [('acquire', 'return'), ('await', 'return'), ('resume', 'return'), 'iter', ('next', 0), ('next', 1), ('next', 2), ('finally', 'return')] True True\nempty [('acquire', 'empty'), ('await', 'empty')]\n[] [('acquire', 'empty'), ('await', 'empty'), ('resume', 'empty'), 'iter', ('next', 0), ('else', 'empty'), ('finally', 'empty')] True True\nouter inner\ninner\n[(1, 3), (1, 4)] [('acquire', 'outer'), ('await', 'outer'), ('resume', 'outer'), ('acquire', 'inner'), ('await', 'inner'), ('resume', 'inner'), ('inner else', 1), ('acquire', 'inner'), ('await', 'inner'), ('resume', 'inner'), ('inner else', 2), 'outer else']\nreturn input return cleanup\n17 [('acquire', 'return input'), ('await', 'return input'), ('resume', 'return input'), ('await', 'return cleanup'), ('resume', 'return cleanup')]\nexit input body cleanup\nbody cleanup\nfinished [('acquire', 'exit input'), ('await', 'exit input'), ('resume', 'exit input'), 'iter', ('next', 0), ('await', 'body cleanup'), ('resume', 'body cleanup'), ('next', 1), ('await', 'body cleanup'), ('resume', 'body cleanup'), 'outer finally']\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "9a6d072541340be34a4d41c47e830bc833baee5e3e36aa251cf7334782d1b309"
+      },
+      "stdout": "pending\ncaught iter body\npending ['await done', 'iter failed']\ndone ['await done', 'iter failed', 'await done', 'finally']\npending\ncaught next body\npending ['await done', 'iter ok']\ndone ['await done', 'iter ok', 'await done', 'finally']\npending\ncaught body failed\npending ['await done', ('body', 1)]\ndone ['await done', ('body', 1), 'await done', 'finally']\npending\ncaught injected\npending ['await done']\ndone ['await done', 'await done', 'finally']\npending\ntarget not enough values to unpack (expected 2, got 1)\n42 ['await done']\npending None ['await done', 'finally'] True True\npending\nresult 'NoneType' object is not iterable\nNone ['await done']\npending\nresult 'int' object is not iterable\nNone ['await done']\nawait 'int' object can't be awaited\nNone\n"
+    },
+    {
+      "name": "stream",
+      "sources_sha256": {
+        "main.py": "38dab407db620bc7d708ed93251b454368173350eda3c49ee8f9d4436e65ddb8"
+      },
+      "stdout": "acquire values generator\nyielded 1 None ['await finally']\nyielded 2\ndone ['await finally', 'stream finally'] True\nacquire values\nempty ['await finally', 'loop else', 'stream finally'] True\nacquire values\nyielded 9\nclosed None ['await finally', 'stream finally'] True True\n"
+    }
+  ]
+}

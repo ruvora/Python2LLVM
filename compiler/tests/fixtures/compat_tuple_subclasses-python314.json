@@ -1,0 +1,16 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "native_api",
+      "source_sha256": "6c5b39dc6920cc5953dd2c6125d4b145ee6151117c99cf7079371e6fe8e92025",
+      "stdout": "TupleValue True (1, 2, 3) 1 3\ntuple False (2, 3) (3, 2, 1)\ntuple (1, 2, 3, 4) tuple False\n(1, 2, 3, 1, 2, 3) (1, 2, 3, 1, 2, 3) True True 1 2\nTrue False False\n{'label': 42} 42\n{'label': 42} {'replacement': 7} 7\n{} {'label': 42}\nFalse False\ntuple-key tuple-key 1\n(20, 22) 42 20\n(4, 5) 8 {}\n7 True 12 custom<(1, 2)>\n(9, 8) ['len', 'len', ('get', 1), 'iter']\nactual-reflected-add actual-reflected-mul\n(4, 5) mixed True False\nTypeError nonempty __slots__ not supported for subtype of 'tuple'\nTypeError nonempty __slots__ not supported for subtype of 'tuple'\nTypeError cannot use 'Unhashable' as a dict key (unhashable type: 'Unhashable')\nTypeError object.__new__(TupleValue) is not safe, use TupleValue.__new__()\nTypeError tuple.__new__(list): list is not a subtype of tuple\nTypeError tuple expected at most 1 argument, got 2\nTypeError tuple() takes no keyword arguments\ntuple-layout-ok\n"
+    },
+    {
+      "name": "original_module",
+      "source_sha256": "aa74c327b715b8f46de0884a25f9baa4612e05f0b685b5f58300cb2aab2bab0c",
+      "module_sha256": "37f6a50e5f71a4b4a562e421f5e7db24432de3683efc169854fe78d419fabee5",
+      "stdout": "IsoCalendarDate True IsoCalendarDate(year=2026, week=50, weekday=5)\n2026 50 5 3\n(2026, 50, 5) 2026 5 (50, 5) (5, 50, 2026)\nTrue True\n(2026, 50, 5, 9) tuple False\n(<class 'tuple'>, ((2026, 50, 5),))\noriginal-class original-class\n{'note': 'real-subclass-dictionary'} real-subclass-dictionary\nyear-readonly\noriginal-isocalendar-ok\n"
+    }
+  ]
+}

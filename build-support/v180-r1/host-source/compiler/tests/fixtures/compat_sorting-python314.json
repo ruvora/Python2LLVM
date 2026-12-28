@@ -1,0 +1,27 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "runtime_python_dependency": false,
+  "cases": [
+    {
+      "name": "core",
+      "sources_sha256": {
+        "main.py": "4557b709d3bff65729cbb91e8b28e9e29b88e09271bb022ceda70e4d19b7388c"
+      },
+      "stdout": "empty [] [] False True\nnumbers [-1606938044258990275541962092341162602522202993782792835301376, -2, False, -0.0, 0, True, 1.0, 3, 1606938044258990275541962092341162602522202993782792835301376] [3, -2, True, 1.0, False, -0.0, 0, 1606938044258990275541962092341162602522202993782792835301376, -1606938044258990275541962092341162602522202993782792835301376] False True\nreverse [True, 1, 1.0, False, 0, -0.0] [True, 1, 1.0, False, 0, -0.0] False True\ninfinity [-inf, -1606938044258990275541962092341162602522202993782792835301376, 0, 1606938044258990275541962092341162602522202993782792835301376, inf] [1606938044258990275541962092341162602522202993782792835301376, inf, -1606938044258990275541962092341162602522202993782792835301376, -inf, 0] False True\ntext ['', 'a', 'a', 'a\\x00b', '가', '한', '🚀'] ['한', 'a', '🚀', '가', '', 'a\\x00b', 'a'] False True\nbytes [b'\\xff', b'a\\x00', b'a', b'a', b''] [b'a', b'', b'\\xff', b'a\\x00', b'a'] False True\nstable False ['b', 'd', 'a', 'c'] False\nstable True ['a', 'c', 'b', 'd'] True\ncounter [('b', 2), ('a', 2), ('c', 1)]\nenum True [1, 2, 3]\nsingleton True\nempty-key []\n"
+    },
+    {
+      "name": "callbacks",
+      "sources_sha256": {
+        "main.py": "b97b9118c359b2bd8a0be2a15cc80d604b8e02fac92986e6024a67c8e190dbc5"
+      },
+      "stdout": "result 0 [1, 2, 3]\nevents ['iter', 'len', 'next:0', 'next:1', 'next:2', 'next:3', 'reverse', 'key:3', 'key:1', 'key:2'] 3\nresult 1 [1, 2, 3]\nevents ['iter', 'len', 'hint', 'next:0', 'next:1', 'next:2', 'next:3', 'reverse', 'key:3', 'key:1', 'key:2'] 3\nerror 2 ValueError len failure\nevents ['iter', 'len'] 0\nerror 3 ValueError __len__() should return >= 0\nevents ['iter', 'len'] 0\nerror 4 RuntimeError next failure\nevents ['iter', 'len', 'next:0', 'next:1'] 1\nkeyword TypeError sort() got an unexpected keyword argument 'unavailable' ['iter', 'len', 'next:0', 'next:1', 'next:2', 'next:3']\nkey-failure ValueError key failure ['iter', 'len', 'next:0', 'next:1', 'next:2', 'next:3', 'reverse', 'key:3', 'key:1']\nsubtype [3, 2, 1] True [3, 1, 2] ['subtype.iter', 'subtype.len', 'key:3', 'key:1', 'key:2']\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "cb569b45e7ab51aca3242db148ba776104eda1e569eac434f6a31f9d1f560573"
+      },
+      "stdout": "arity0 TypeError sorted expected 1 argument, got 0\narity2 TypeError sorted expected 1 argument, got 2\niterable-keyword TypeError sorted expected 1 argument, got 0\nunknown TypeError sort() got an unexpected keyword argument 'unknown'\nnoniterable TypeError 'int' object is not iterable\nnoncallable-key TypeError 'int' object is not callable\nempty-key ok []\nreverse-failure RuntimeError reverse failure\nreverse-return TypeError __bool__ should return bool, returned int\n"
+    }
+  ]
+}

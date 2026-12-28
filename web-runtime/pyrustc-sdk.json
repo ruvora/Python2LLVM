@@ -1,0 +1,245 @@
+{
+  "schema": 1,
+  "toolchain": "nightly-2026-12-03",
+  "crates": [
+    {
+      "name": "pyrustc_web_runtime",
+      "package": "pyrustc-web-runtime",
+      "manifest": "Cargo.toml"
+    }
+  ],
+  "modules": [
+    {
+      "name": "pyrustc.http",
+      "crate": "pyrustc_web_runtime",
+      "stub": "python/http.pyi",
+      "types": [
+        {
+          "name": "Request",
+          "rust": "pyrustc_web_runtime::Request",
+          "ownership": "rust",
+          "representation": "shared_handle",
+          "clone": "shared",
+          "send": true,
+          "sync": true,
+          "methods": [
+            {
+              "name": "method",
+              "rust": "pyrustc_web_runtime::request_method",
+              "parameters": [],
+              "returns": "str",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "target",
+              "rust": "pyrustc_web_runtime::request_target",
+              "parameters": [],
+              "returns": "str",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "body",
+              "rust": "pyrustc_web_runtime::request_body",
+              "parameters": [],
+              "returns": "bytes",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "headers",
+              "rust": "pyrustc_web_runtime::request_headers",
+              "parameters": [],
+              "returns": "list[tuple[str, bytes]]",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "header_values",
+              "rust": "pyrustc_web_runtime::request_header_values",
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": "str",
+                  "retention": "call"
+                }
+              ],
+              "returns": "list[bytes]",
+              "errors": "result",
+              "thread": "send_sync"
+            }
+          ]
+        },
+        {
+          "name": "Response",
+          "rust": "pyrustc_web_runtime::Response",
+          "ownership": "rust",
+          "representation": "shared_handle",
+          "clone": "shared",
+          "send": true,
+          "sync": true,
+          "methods": [
+            {
+              "name": "status",
+              "rust": "pyrustc_web_runtime::response_status",
+              "parameters": [],
+              "returns": "int",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "body",
+              "rust": "pyrustc_web_runtime::response_body",
+              "parameters": [],
+              "returns": "bytes",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "with_header",
+              "rust": "pyrustc_web_runtime::response_with_header",
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": "str",
+                  "retention": "call"
+                },
+                {
+                  "name": "value",
+                  "type": "bytes",
+                  "retention": "call"
+                }
+              ],
+              "returns": "Response",
+              "errors": "result",
+              "thread": "send_sync"
+            }
+          ],
+          "constructor": {
+            "name": "Response",
+            "rust": "pyrustc_web_runtime::response_new",
+            "parameters": [
+              {
+                "name": "status",
+                "type": "int",
+                "retention": "call"
+              },
+              {
+                "name": "body",
+                "type": "bytes",
+                "retention": "call"
+              }
+            ],
+            "returns": "Response",
+            "errors": "result",
+            "thread": "send_sync"
+          }
+        },
+        {
+          "name": "Listener",
+          "rust": "pyrustc_web_runtime::Listener",
+          "ownership": "rust",
+          "representation": "shared_handle",
+          "clone": "shared",
+          "send": true,
+          "sync": true,
+          "methods": [
+            {
+              "name": "address",
+              "rust": "pyrustc_web_runtime::listener_address",
+              "parameters": [],
+              "returns": "str",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "close",
+              "rust": "pyrustc_web_runtime::listener_close",
+              "parameters": [],
+              "returns": "None",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "serve",
+              "rust": "pyrustc_web_runtime::serve",
+              "parameters": [
+                {
+                  "name": "handler",
+                  "type": "Callable[[Request], Response]",
+                  "retention": "call",
+                  "callback": "local"
+                },
+                {
+                  "name": "max_requests",
+                  "type": "int",
+                  "retention": "call"
+                },
+                {
+                  "name": "max_body_bytes",
+                  "type": "int",
+                  "retention": "call"
+                }
+              ],
+              "returns": "int",
+              "errors": "result",
+              "thread": "local"
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "name": "bind",
+          "rust": "pyrustc_web_runtime::bind",
+          "parameters": [
+            {
+              "name": "host",
+              "type": "str",
+              "retention": "call"
+            },
+            {
+              "name": "port",
+              "type": "int",
+              "retention": "call"
+            }
+          ],
+          "returns": "Listener",
+          "errors": "result",
+          "thread": "send_sync"
+        },
+        {
+          "name": "serve",
+          "rust": "pyrustc_web_runtime::serve",
+          "parameters": [
+            {
+              "name": "listener",
+              "type": "Listener",
+              "retention": "call"
+            },
+            {
+              "name": "handler",
+              "type": "Callable[[Request], Response]",
+              "retention": "call",
+              "callback": "local"
+            },
+            {
+              "name": "max_requests",
+              "type": "int",
+              "retention": "call"
+            },
+            {
+              "name": "max_body_bytes",
+              "type": "int",
+              "retention": "call"
+            }
+          ],
+          "returns": "int",
+          "errors": "result",
+          "thread": "local"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "approved_baseline": "V180-r1",
+  "archived_rebuild": {
+    "application_elfs_byte_identical": 5,
+    "hybrid_payload_files_byte_identical": 721,
+    "native_compiler_byte_identical": true,
+    "native_hosts_byte_identical": 2
+  },
+  "installed_profiles": {
+    "hybrid": {
+      "installed_version": "v180-r1-hybrid",
+      "manifest_sha256": "3e865c29a2974cb8500aa1c22a0afafe325e05dbf78731d7c79b97a992fd3f5d",
+      "verified_payload_files": 745
+    },
+    "native": {
+      "installed_version": "v180-r1",
+      "manifest_sha256": "6abc36211e5c23fc5f2e4506a1702575917ca2a2a7e561d3a74728980fbf02fc",
+      "verified_payload_files": 24
+    }
+  },
+  "malachite_relink_materials_sha256": "62e8ad500625785802bdec1f48785def3310e9d538a6c0a47a6aacd5239c35e4",
+  "native_compiler_sha256": "1f0d822502e168cc05c3ee2ff93ac67f070363f4e7a97e7926e4df3869435eea",
+  "native_source_version": "0.176.0",
+  "notice_inventory_sha256": "d1b2dc5573ae8d3bed86fceae5486862ee555a5668b32d81f990c5853d322111",
+  "official_members_verified": 7130,
+  "project_copyright": "Copyright (c) 2026 shinYEB",
+  "project_license": "MIT",
+  "project_license_sha256": "00b355abc0e7b310b5ed66d61b5fbe175259f8233e8617fd17891873acd91447",
+  "public_installer_asset": "python2llvm-v1.0.0-linux-x86_64.tar.gz",
+  "public_project_name": "Python2LLVM",
+  "public_source_asset": "python2llvm-v1.0.0-source.zip",
+  "public_tag_for_review": "v1.0.0",
+  "release_manifest_sha256": "1a5cce5bc9677106dabca297347d406d55d1d3f078b007c1d72851e0a089a21b",
+  "source_archive": "pyrustc-v180-linux-x86_64.tar.gz",
+  "source_archive_sha256": "0294628b8e5fd12954c5d6dac715792fe5e9802066836187a8bd00d10d675443",
+  "status": "pre-publication review",
+  "target": "x86_64-unknown-linux-gnu"
+}

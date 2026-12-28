@@ -1,0 +1,50 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "source_intrinsics",
+      "source_sha256": "2cdbb59cf853273bb30f6a5dbab308691b3e7fdbf905a3b3a4e18293a9ae33a1",
+      "stdout": "2 1 3 3\n9223372036854775808 0.0 1\n[3, 1, -1, -3]\n9223372036854775806\n1000000000000000000000000000000\n1000000000000000000000000000001\nrange() arg 3 must not be zero\nindex\n[0, 1]\n41 custom abs\n88\n99\n[1, 3, 'done', 4]\nlocal len local abs local range\nrebound builtin\n3\n2\nsecond\n"
+    },
+    {
+      "name": "exact_strings",
+      "source_sha256": "30c6fd4e9d6b95381d9898553bb8c3dd4950b3aca55d1a3b341ba3276d613752",
+      "stdout": "True False\n한글\n한글 | 한글\nTrue True False\n한글 True\nreceiver evaluated\nreceiver evaluated\noverridden strip overridden prefix GE overridden suffix ET\nequality GET\nTrue\ninequality GET\nTrue\nreceiver evaluated\nequality GET\ntruth tested\ntruthy branch\nreceiver evaluated\nattribute lookup strip\nlookup failed\n"
+    },
+    {
+      "name": "access",
+      "source_sha256": "060f79cab0872bcb021aeefc1374309635f25cc900a2a097bc9bf35cc39be29f",
+      "stdout": "True True True\nTrue False True True\n[1, 2, 3, 9] 3 [9, 3, 2, 1] [2, 9]\nz한 128 b'A\\x80\\xff\\x00'\n7 True True\nTrue True\nTrue True True\n7 8 4\n"
+    },
+    {
+      "name": "for",
+      "source_sha256": "0084d0da5a270878b3a032bd891fe024b0a7818abf5f55c41052f72b95cfffcf",
+      "stdout": "exhausted 8\nbreak 2\n한\n🙂\n0\n255\nb\na\nempty\n"
+    },
+    {
+      "name": "short_circuit",
+      "source_sha256": "4ebde2811afdd2f765551354a3c738482bfc9428986e1e8d0c24ff78e2dfa8e8",
+      "stdout": "value\nbool a False\na\nbool a False\nbool a False\nnot-value True\nbool a False\nif-false\nbool a False\nbool b True\nconditional 1\ncondition-chain\nright middle\ncompare left middle\nbool comparison False\nvalue-chain\nright middle\ncompare left middle\nbool comparison False\nbool comparison False\nright middle\ncompare left middle\nbool comparison False\nbool comparison False\nnot-chain True\n"
+    },
+    {
+      "name": "while",
+      "source_sha256": "e870f5a6f1397a41ccdefba9211f4892d8fc42e79a3d197afd58a78658d28fa8",
+      "stdout": "6 12\nnatural 8\ninner-else\n12\n1\n"
+    },
+    {
+      "name": "unpack",
+      "source_sha256": "c2af4e98901097fd777f1e6ddbe2f0262076c3358a40634157b130c4425dd2d6",
+      "stdout": "1 2 3\n한 🙂\na 7\nb 9\n16\niter\nnext 0\nnext 1\nnext 2\n0 1\niter\nnext 0\nnext 1\nnot enough values to unpack (expected 2, got 1)\niter\nnext 0\nnext 1\nnext 2\ntoo many values to unpack (expected 2)\n1 not enough values to unpack (expected 2, got 1)\nstore 4\nstore 5\n"
+    },
+    {
+      "name": "arithmetic",
+      "source_sha256": "4122a5cbdea41540147b2f0fe5bcc1604da6c4338540c0b4b30ec38dd3102e76",
+      "stdout": "-3 4 -3 -4\n1.0\n1267650600228229401496703205376 0.037037037037037035 0 -1\n1 23 22 -18 1\nFalse True False\n한🙂한🙂 b'\\x00\\xff\\x00\\xff' [1, 2, 1, 2] (1, 1, 1)\n-2.0 0.75 -0.0\nright-reflected\nright\ndivision by zero\ndivision by zero\nnegative shift count\n"
+    },
+    {
+      "name": "augmented",
+      "source_sha256": "2a3bc86c3e30e14638309458f9de91700f5d7476c1b260dac60b1d67a63ce9e2",
+      "stdout": "[1, 2, 3] True\n[1, 2, 3, 1, 2, 3] True\n[1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3] True\n529\nreceiver\ngetter\nrhs\niadd 3\nadd 3\nsetter 7\nindex\nrhs\n[[1, 1, 1]] True\niter\npartial ['yielded']\n"
+    }
+  ]
+}

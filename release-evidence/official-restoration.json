@@ -1,0 +1,30 @@
+{
+  "approved_source_rebuild_receipt_digest": "d5eb91339ec656336a0fb7d1b34bbe3898d6b031f8646e3b182c89ff25615de6",
+  "archive_bytes": 1582490338,
+  "archive_digest": "0294628b8e5fd12954c5d6dac715792fe5e9802066836187a8bd00d10d675443",
+  "archive_sha256": "0294628b8e5fd12954c5d6dac715792fe5e9802066836187a8bd00d10d675443",
+  "candidate": "r1",
+  "cpython_free_archive_deployments": 3,
+  "documented_install_and_cli_example": "PASS",
+  "hybrid_payload_files_byte_identical": 721,
+  "logs": {
+    "archive-deployment.log": "34bb544e3c85bb5eb570ec581c4d291ad06bddade5483b295fbff6b30f5f68be",
+    "guide-install.log": "e4607bd5b333ea0e3d3d1e34693786b61b70fe02ad7ba046f052606cf53b52b5",
+    "restore-apps.log": "463a57be41ef7f14633de51f3ceebe95bae4f1c70202c7442a92f5a436c9b640"
+  },
+  "manifest_sha256": "1a5cce5bc9677106dabca297347d406d55d1d3f078b007c1d72851e0a089a21b",
+  "native_compiler_byte_identical": true,
+  "native_hosts_byte_identical": 2,
+  "native_unit_pass": 92,
+  "network": "loopback only",
+  "official_install_versions": {
+    "hybrid": "v180-r1-hybrid",
+    "native": "v180-r1"
+  },
+  "rebuilt_elfs_byte_identical": 5,
+  "release": "V180",
+  "result": "PASS",
+  "source_from_archive_only": true,
+  "tcp_on_8mib_stack": 2,
+  "verified_payload_files": 7130
+}

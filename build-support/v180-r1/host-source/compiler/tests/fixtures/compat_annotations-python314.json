@@ -1,0 +1,36 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "reference_implementation": "cpython",
+  "cases": [
+    {
+      "name": "closure",
+      "source_sha256": "53a797cb96d050bdebb46c21273da2a600437919479e6545dd7e582f6e68d9ea",
+      "stdout": "True ('captured',) ('captured',)\nTrue\nTrue True\nTrue 1 True\nTrue ('format',) ('format',)\n"
+    },
+    {
+      "name": "failures",
+      "source_sha256": "5a600b98dc4d49d68330c7fa8063733b5b3dbb61aff67da6ab37affbdebe3263",
+      "stdout": "NameError MissingType\n__annotate__ 2\nTrue\nNotImplementedError \nNotImplementedError \n"
+    },
+    {
+      "name": "lazy",
+      "source_sha256": "0cc042f0b71322b06720c04e27e2347298339f6d61f05c6f34b1da848f0e5a5c",
+      "stdout": "decorator ['default'] False\ndefined ['default'] 4\nfirst ['default', 'x', 'args', 'keyword', 'kwargs', 'return'] ['x', 'args', 'keyword', 'kwargs', 'return'] True True\ncached True ['default', 'x', 'args', 'keyword', 'kwargs', 'return']\ndirect False ['x', 'args', 'keyword', 'kwargs', 'return'] ['default', 'x', 'args', 'keyword', 'kwargs', 'return', 'x', 'args', 'keyword', 'kwargs', 'return']\n__annotate__ target.__annotate__ ('format',)\n"
+    },
+    {
+      "name": "locals",
+      "source_sha256": "ce7cb76078cc9326ee85dd8f32ba58ed00b515e2cc28177f3cf6c107afd00184",
+      "stdout": "3 ['attribute', 'subscript', 'index'] ('value',) None\n1 ('captured',)\nUnboundLocalError None\n"
+    },
+    {
+      "name": "methods",
+      "source_sha256": "11753afcd8ca7d02bd1f6237713bfee61daca1b8e79d00084fa3e418075a24d8",
+      "stdout": "early True ('__classdict__',)\nTrue True\n['x', '_Example__private', 'return'] True True True\nTrue ('__classdict__',)\nTrue True\nTrue True True\n('__classdict__',) True None\nNameError __qualname__\n"
+    },
+    {
+      "name": "setters",
+      "source_sha256": "e4e109eaa451eb17dcf24e185fea5b5e478cff070bfe38df35cb3eeb3168fa1b",
+      "stdout": "True\nFalse True\nTrue {'manual': 1}\nNone {}\n{'custom': 1} True\nTypeError __annotate__ must be callable or None\nTypeError __annotate__ returned non-dict of type 'int'\n"
+    }
+  ]
+}

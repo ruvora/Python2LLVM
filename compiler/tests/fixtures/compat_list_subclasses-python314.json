@@ -1,0 +1,16 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "native_api",
+      "source_sha256": "39d41c06b9864002fc0ab8ad47b3ee2c018fd99088a0734d35712062603ac3b6",
+      "stdout": "Plain True [1, 2, 3] 42 {'label': 42}\n1 3 list [2, 3] [3, 2, 1]\n[9, 7, 8] True 42\n[9, 7, 8, 9, 7, 8, 9, 7, 8, 9, 7, 8] True 42\nlist list False\n4 1 True True\n[3, 4, 5, 6] {'real': True} False\nFalse False\n[] 42\n[5, 6] ['iter', 'len']\n7 True 11 custom<[1, 2]>\n[8, 9] ['iter', 'len', 'override.len', 'override.len', 'override.iter', 'override.len']\ncustom<[1, 2, 1, 2]>\n[10, 20] 42\n99 [99]\nlist-layout-ok\n"
+    },
+    {
+      "name": "original_module",
+      "source_sha256": "91b06878486e1402d4f116c9e3f906b224cc9b1723d85f798771396884fba909",
+      "module_sha256": "9db977ddf6a83dfc15635b809ad5529abb863f54d45bb81e6a97cddfe1e398c3",
+      "stdout": "Choice Group NonCapture\nTrue True True\n['a', 'x', 'y'] [('name', 'value'), ('extra', 7)] ['prefix', ['a', 'x', 'y'], [('name', 'value'), ('extra', 7)]]\na ('extra', 7) actual-Django-class-dictionary {'note': 'actual-Django-class-dictionary'}\nlist list list\noriginal-Django-list-classes-ok\n"
+    }
+  ]
+}

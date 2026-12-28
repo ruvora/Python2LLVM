@@ -1,0 +1,118 @@
+{
+  "constructor": [
+    "ForwardRef",
+    "annotationlib",
+    "ForwardRef('Missing')",
+    "Missing",
+    null,
+    true,
+    false,
+    null,
+    null,
+    null,
+    null,
+    false,
+    false
+  ],
+  "repr_flags": [
+    "ForwardRef('X', module='where', is_class=True)",
+    "ForwardRef('X')"
+  ],
+  "equal": [
+    true,
+    false,
+    false,
+    false,
+    false
+  ],
+  "lookup": [
+    1,
+    2,
+    true
+  ],
+  "live_global": [
+    1,
+    2,
+    3
+  ],
+  "cell_priority": [
+    5,
+    6,
+    2
+  ],
+  "unresolved": [
+    true,
+    "Absent",
+    "Absent"
+  ],
+  "name_error": [
+    "NameError",
+    "name 'Absent' is not defined",
+    "Absent"
+  ],
+  "invalid_format": [
+    "NotImplementedError",
+    [
+      2
+    ]
+  ],
+  "module_cache": [
+    12,
+    13
+  ],
+  "extra_names": [
+    8,
+    {
+      "X": 7
+    }
+  ],
+  "empty_extra_equal": [
+    true,
+    true
+  ],
+  "resolved_cache": [
+    "Old",
+    "New",
+    "Old",
+    "ForwardRef('Old')"
+  ],
+  "bad_constructor": {
+    "42": [
+      "TypeError",
+      "Forward reference must be a string -- got 42"
+    ],
+    "None": [
+      "TypeError",
+      "Forward reference must be a string -- got None"
+    ],
+    "[]": [
+      "TypeError",
+      "Forward reference must be a string -- got []"
+    ]
+  },
+  "format_order": [
+    true,
+    [
+      [
+        4,
+        "Format"
+      ],
+      [
+        1,
+        "Format"
+      ]
+    ]
+  ],
+  "noncallable_owner": [
+    "NameError",
+    "X"
+  ],
+  "owner_module_truthiness": [
+    "NameError",
+    "X",
+    22,
+    "NameError",
+    "X",
+    23
+  ]
+}

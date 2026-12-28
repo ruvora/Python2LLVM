@@ -1,0 +1,33 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "classes",
+      "sources_sha256": {
+        "main.py": "cf4b0f108ebea61c7f49ec43c341dcbc67789f743075c9254d3ce12f3873e708"
+      },
+      "stdout": "[(2, 'global'), (2, 'global')] private outside\nContainer.<lambda> ('_Container__i',) 19\n[True, True]\n[42, 42] [[42], [42]]\n[True, True]\n"
+    },
+    {
+      "name": "closures",
+      "sources_sha256": {
+        "main.py": "5e85bc35bb89353b1fc8690fba0b4158990300da5d3cf59666d6a1b6702787a2"
+      },
+      "stdout": "global [2, 2] <lambda> ('i',) 19\nTrue\n[(2, 17), (2, 17)] [3, 4] saved saved\nouter.<locals>.<lambda> ('i', 'value') 19\nFalse\n('before', 'i', 'functions', 'defaults') ('i', 'value')\n[[(2, 4), (2, 4)], [(2, 4), (2, 4)]]\nTrue False\n6 6\nTrue\noutside [2, 2]\n[11, 12]\n[2]\n"
+    },
+    {
+      "name": "django_algorithm",
+      "sources_sha256": {
+        "main.py": "3fd63fc21c2f4bac05c1028aba89aa4542cddc428535ac62d1b70fd9636df558"
+      },
+      "stdout": "True\n"
+    },
+    {
+      "name": "generators",
+      "sources_sha256": {
+        "main.py": "855f4dd7cbdee1b2e92b3cf1a3aa9e2f7a9f07f2b9f892f84659cce43690ecd0"
+      },
+      "stdout": "[('first', 1), ('first', 2)]\n[[12, 22], [12, 22]] [('first', 1), ('first', 2), ('body', 2, 10), ('body', 2, 20), ('body', 2, 10), ('body', 2, 20)]\n('i',) <genexpr>\n[('new', 'keep'), ('keep', 'new')]\n('old_name', 'new_name')\n[19, 19]\n[102, 102]\n[[112, 212, 122, 222], [112, 212, 122, 222]]\n[[4, 5], [5, 6]]\n[[4, 5], [5, 6]]\n"
+    }
+  ]
+}

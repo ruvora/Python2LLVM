@@ -1,0 +1,24 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "runtime_python_dependency": false,
+  "reference_sources": [
+    "https://github.com/python/cpython/blob/v3.14.8/Objects/funcobject.c#L1197",
+    "https://github.com/python/cpython/blob/v3.14.8/Objects/typeobject.c"
+  ],
+  "cases": [
+    {
+      "name": "core",
+      "sources_sha256": {
+        "main.py": "17a547c5cf677f8f003e69e1d7b227d2ef52e99584641c3199df184a5f4d3f5d"
+      },
+      "stdout": "wrapper_descriptor True\n__get__ function.__get__ True\nReturn an attribute of instance, which is of type owner.\nmethod-wrapper True True\n__get__ function.__get__ True\nTrue True\nTrue\nmethod True True\n(['receiver'], 7) (['receiver'], 9)\nTrue\nTrue\nf f original function doc\n(['receiver'], 21)\n(False, 11) (17, 13)\nFalse False\nTrue True True\n42 True\nmethod-wrapper\n('bound', [1, 5], 3)\nTrue\nTrue\nTrue\nTrue True False\nFalse\nTrue 7\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "e2e48eb6b3da8a2d4fa276c5ff720ee245249f5143ecf2f4ce1be303df93e3cb"
+      },
+      "stdout": "zero TypeError __get__ expected at least 1 argument, got 0\none-none TypeError __get__(None, None) is invalid\nboth-none TypeError __get__(None, None) is invalid\nthree TypeError __get__ expected at most 2 arguments, got 3\nkeyword TypeError wrapper __get__() takes no keyword arguments\nkeywords-only TypeError wrapper __get__() takes no keyword arguments\nmany-keywords TypeError wrapper __get__() takes no keyword arguments\nunbound-zero TypeError descriptor '__get__' of 'function' object needs an argument\nunbound-wrong TypeError descriptor '__get__' requires a 'function' object but received a 'int'\nunbound-builtin TypeError descriptor '__get__' requires a 'function' object but received a 'builtin_function_or_method'\nunbound-none TypeError __get__(None, None) is invalid\nTrue True\n(17, 9)\n"
+    }
+  ]
+}

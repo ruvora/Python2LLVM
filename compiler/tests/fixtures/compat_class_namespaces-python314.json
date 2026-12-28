@@ -1,0 +1,27 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "runtime_python_dependency": false,
+  "cases": [
+    {
+      "name": "core",
+      "sources_sha256": {
+        "main.py": "a15bbcc04541f39634e0fdcde59ecfb897dbe9feaf85146e4d1d155e5374e367"
+      },
+      "stdout": "prepared.module 11 30 60\nFalse 41\n[('get', '__name__'), ('set', '__module__', 'prepared.module'), ('set', '__qualname__', 'Example'), ('set', 'value', 10), ('get', 'value'), ('set', 'copied', 11), ('get', 'outside'), ('get', 'missing'), ('del', 'value')]\nnamespace outer 17 prepared.module\n[('get', '__name__'), ('set', '__module__', 'prepared.module'), ('set', '__qualname__', 'enclosing.<locals>.Nested'), ('get', 'outer'), ('set', 'value', 'namespace outer')]\nTrue True\n[('get', '__name__'), ('set', '__module__', 'prepared.module'), ('set', '__qualname__', 'Resolved')]\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "660389e4685dd2848c8ef98f0fb1d5e9c1cc448cb12e56213ce2808913998176"
+      },
+      "stdout": "NameError name 'missing' is not defined missing False\nNone\n[('get', 'missing')]\nIndexError load None False\nNone\n[('get', 'missing')]\nValueError original None True\nNone\n[('get', 'missing')]\nValueError original None True\nNone\n9 False [('set', 'watched', 9)]\nNameError name 'watched' is not defined watched False\nNone\n[('set', 'watched', 7), ('del', 'watched')]\nNameError name 'watched' is not defined watched False\nNone\n[('set', 'watched', 7), ('del', 'watched')]\nNameError name 'watched' is not defined watched False\nNone\n[('set', 'watched', 7), ('del', 'watched')]\nNameError name 'watched' is not defined watched False\nNone\n[('del', 'watched')]\n"
+    },
+    {
+      "name": "cleanup",
+      "sources_sha256": {
+        "main.py": "1f67cb357166e4205861a55fd98490b28f5ce0c94906526462fdbc5faba83ebe"
+      },
+      "stdout": "ok\n[('set', False, 'original'), ('del', 'original'), ('set', True, None), ('del', None)]\nValueError clear store\nNone\n[('set', False, 'original'), ('del', 'original'), ('set', True, None)]\nNameError name 'error' is not defined\noriginal\n[('set', False, 'original'), ('del', 'original'), ('set', True, 'original'), ('del', 'original')]\nNameError name 'error' is not defined\nNone\n[('set', False, 'original'), ('del', 'original'), ('set', True, None), ('del', None)]\nok\n[('set', False, 'original'), ('del', 'original'), ('set', True, 'outer'), ('del', 'outer')]\nNone\nhandler body\n[('set', False, 'body'), ('set', True, 'body'), ('del', 'body')]\n"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "native_api",
+      "source_sha256": "859dd4c1793f31efdd17d5f967487f895b363a7aac87757316345c5aae23b956",
+      "stdout": "bytes_iterator builtins object\nwrapper_descriptor wrapper_descriptor method_descriptor\nmethod-wrapper True\nTrue True 2\n0 255 0\nstopped True 0\nTypeError cannot create 'bytes_iterator' instances\nTypeError type 'bytes_iterator' is not an acceptable base type\nlist_iterator builtins object\nwrapper_descriptor wrapper_descriptor method_descriptor\nmethod-wrapper True\nTrue True 2\n1 2 0\nstopped True 0\nTypeError cannot create 'list_iterator' instances\nTypeError type 'list_iterator' is not an acceptable base type\ntuple_iterator builtins object\nwrapper_descriptor wrapper_descriptor method_descriptor\nmethod-wrapper True\nTrue True 2\n3 4 0\nstopped True 0\nTypeError cannot create 'tuple_iterator' instances\nTypeError type 'tuple_iterator' is not an acceptable base type\nstr_ascii_iterator builtins object\nwrapper_descriptor wrapper_descriptor method_descriptor\nmethod-wrapper True\nTrue True 2\na b 0\nstopped True 0\nTypeError cannot create 'str_ascii_iterator' instances\nTypeError type 'str_ascii_iterator' is not an acceptable base type\nstr_iterator builtins object\nwrapper_descriptor wrapper_descriptor method_descriptor\nmethod-wrapper True\nTrue True 2\né 😀 0\nstopped True 0\nTypeError cannot create 'str_iterator' instances\nTypeError type 'str_iterator' is not an acceptable base type\n1 0\n1 2\ndone\nstill-done 0\nstr_ascii_iterator str_ascii_iterator str_iterator\niterator 3 10 2\n[11, 12] 0\nTrue 8\nTypeError no length 9\nAttributeError extra True\nAttributeError 'list_iterator' object attribute '__next__' is read-only\nconcrete-iterators-ok\n"
+    }
+  ]
+}

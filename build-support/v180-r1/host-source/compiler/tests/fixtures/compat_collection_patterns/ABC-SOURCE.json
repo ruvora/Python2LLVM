@@ -1,0 +1,9 @@
+{
+  "Source": "CPython 3.14.8 Lib/abc.py, unmodified pinned dependency snapshot",
+  "Upstream": "https://github.com/python/cpython/blob/v3.14.8/Lib/abc.py",
+  "Sha256": "d51c54428495cd62a5da4360315fa84f692b5aa9db21be986b3e14a83f7cf288",
+  "License": "PSF-2.0; original copyright and contributor agreement header retained",
+  "LicenseUrl": "https://github.com/python/cpython/blob/v3.14.8/LICENSE",
+  "Scope": "Unmodified original abc.py is preserved in ../compat_collection_patterns_original_abc.py. Attempted native startup reaches the explicit __slots__ layout gate, so full abc.py runtime support remains unproven. Functional fixtures use an explicitly user-defined PatternMeta delegating to the real _abc core; no abc/framework replacement module is supplied.",
+  "NativeOriginalAbcRuntimeGate": "native __slots__ class layouts are not implemented"
+}

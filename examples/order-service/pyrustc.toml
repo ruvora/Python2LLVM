@@ -1,0 +1,8 @@
+schema_version = 1
+[project]
+name = "fastapi_reference"
+kind = "service"
+entry = "app:app"
+[build]
+profile = "native"
+target = "x86_64-unknown-linux-gnu"

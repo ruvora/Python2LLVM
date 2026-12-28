@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "developer_only": true,
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "ucd": "16.0.0",
+  "generator": "web-compat-runtime/tests/generate_sre_unicode.py",
+  "generator_sha256": "12cfca7f7d7367d5bf2df4db5f14a08fa5f4abd536171f8207619ee240302061",
+  "generator_lf_sha256": "8c18aca04a5ca49c918a1e84907929a4a0ec2f685065c8ce4072cddc07749ff5",
+  "generated_file": "web-compat-runtime/src/sre/unicode_data.rs",
+  "generated_sha256": "8b0faefe9a257cc550c6ee9ff16355d3a3be05de118b556b4d321bb671341e9c",
+  "generated_lf_sha256": "70e5ce75cd4106cdf58261a23140795bfc8f401bb9ca808d309da54609f2d772",
+  "table_lengths": {
+    "DECIMAL": 71,
+    "DIGIT": 90,
+    "SPACE": 10,
+    "WORD": 771,
+    "CASED": 131,
+    "UPPERCASE": 656,
+    "LOWERCASE": 675,
+    "LOWER": 1460,
+    "UPPER": 1552
+  },
+  "sources": [
+    {
+      "url": "https://github.com/python/cpython/blob/v3.14.8/Modules/_sre/sre.c",
+      "role": "actual CPython Unicode casing predicates used by the extractor"
+    },
+    {
+      "url": "https://github.com/python/cpython/blob/v3.14.8/Objects/unicodectype.c",
+      "role": "case-map first-codepoint and character-property semantics"
+    },
+    {
+      "url": "https://www.unicode.org/Public/16.0.0/ucd/UnicodeData.txt",
+      "sha256": "ff58e5823bd095166564a006e47d111130813dcf8bf234ef79fa51a870edb48f",
+      "role": "upstream Unicode16 provenance; extractor uses pinned CPython tables rather than parsing this file"
+    }
+  ],
+  "license": {
+    "spdx": "Unicode-3.0",
+    "file": "compat/web/licenses/Unicode-3.0.txt",
+    "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+    "source_url": "https://www.unicode.org/license.txt"
+  },
+  "runtime_python_dependency": false
+}

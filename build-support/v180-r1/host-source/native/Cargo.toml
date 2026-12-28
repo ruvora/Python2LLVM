@@ -1,0 +1,20 @@
+[package]
+name = "pyrustc-native"
+version = "0.172.0"
+edition = "2024"
+license = "MIT"
+
+[workspace]
+
+[features]
+default = ["llvm"]
+llvm = ["dep:llvm-sys", "dep:serde_json"]
+
+[dependencies]
+rustpython-parser = "=0.4.0"
+rustpython-ast = { version = "=0.4.0", features = ["visitor", "all-nodes-with-ranges"] }
+llvm-sys = { version = "=191.1.2", optional = true, features = ["force-dynamic", "strict-versioning"] }
+serde_json = { version = "1", optional = true }
+
+[profile.release]
+overflow-checks = true

@@ -1,0 +1,11 @@
+schema_version = 1
+[project]
+name = "filetype"
+kind = "cli"
+entry = "examples.file:main"
+[build]
+profile = "hybrid"
+target = "x86_64-unknown-linux-gnu"
+
+[dependencies]
+lockfile="pyrustc.lock"

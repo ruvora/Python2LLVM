@@ -1,0 +1,19 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "lazy",
+      "sources_sha256": {
+        "main.py": "115a116f9063013bbc46dd318f35f5414e5273beda9e7c1aa0d5e0afa4a13935"
+      },
+      "stdout": "enumerate builtins True ['start', ('iter', 'e')]\n(1267650600228229401496703205376, None) (1267650600228229401496703205377, 5) done\n['start', ('iter', 'e'), ('next', 'e'), ('next', 'e'), ('next', 'e')]\nTrue\nmap builtins True ['strict', ('iter', 'a'), ('iter', 'b')]\n[11, 22] ['strict', ('iter', 'a'), ('iter', 'b'), ('next', 'a'), ('next', 'b'), ('callback', 1, 10), ('next', 'a'), ('next', 'b'), ('callback', 2, 20), ('next', 'a'), ('next', 'b')]\nzip builtins True ['strict', ('iter', 'a'), ('iter', 'b')]\n[(1, 10), (2, 20)] ['strict', ('iter', 'a'), ('iter', 'b'), ('next', 'a'), ('next', 'b'), ('next', 'a'), ('next', 'b'), ('next', 'a'), ('next', 'b')]\nfilter builtins True [('iter', 'f')]\n[2, 3] [('iter', 'f'), ('next', 'f'), ('next', 'f'), ('next', 'f'), ('next', 'f'), ('next', 'f'), ('next', 'f')]\n[None, None]\n[1, 2]\n"
+    },
+    {
+      "name": "errors_reentry",
+      "sources_sha256": {
+        "main.py": "acd0daa311e7ef6103fe211e1be812654971166fff9d3925862b88890ad76186"
+      },
+      "stdout": "enumerate\nStopIteration same stop same stop True\nvalue (0, 5)\nStopIteration  None False\nmap\nStopIteration same stop same stop True\nvalue 5\nStopIteration  None False\nzip\nStopIteration same stop same stop True\nvalue (5,)\nStopIteration  None False\nfilter\nStopIteration same stop same stop True\nvalue 5\nStopIteration  None False\nmap deferred ['iter', 'next', 'next', 'next', 'iter', 'next', 'next', 'next', 'iter', 'next', 'next', 'next', 'iter', 'next', 'next', 'next', 'iter']\nTypeError 'NoneType' object is not callable None False\nTypeError 'NoneType' object is not callable None False\nstrict map\nValueError map() argument 2 is shorter than argument 1 None False\nStopIteration  None False\nstrict map\nValueError map() argument 2 is longer than argument 1 None False\nStopIteration  None False\nstrict map\nvalue (1, 3)\nValueError map() argument 2 is shorter than argument 1 None False\nstrict map\nvalue (1, 2)\nValueError map() argument 2 is longer than argument 1 None False\nstrict zip\nValueError zip() argument 2 is shorter than argument 1 None False\nStopIteration  None False\nstrict zip\nValueError zip() argument 2 is longer than argument 1 None False\nStopIteration  None False\nstrict zip\nvalue (1, 3)\nValueError zip() argument 2 is shorter than argument 1 None False\nstrict zip\nvalue (1, 2)\nValueError zip() argument 2 is longer than argument 1 None False\nnested enum (10, 'inner')\nouter enum (11, 'outer')\nnested map 11\nouter map 10 12\nTypeError enumerate() missing required argument 'iterable'\nTypeError enumerate() takes at most 2 arguments (3 given)\nTypeError 'bad' is an invalid keyword argument for enumerate()\nTypeError 'iterable' is an invalid keyword argument for enumerate()\nTypeError map() must have at least two arguments.\nTypeError map() must have at least two arguments.\nTypeError map() got an unexpected keyword argument 'bad'\nTypeError zip() got an unexpected keyword argument 'bad'\nTypeError filter expected 2 arguments, got 0\nTypeError filter expected 2 arguments, got 1\nTypeError filter expected 2 arguments, got 3\nTypeError filter() takes no keyword arguments\n"
+    }
+  ]
+}

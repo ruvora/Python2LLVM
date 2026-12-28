@@ -1,0 +1,121 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "attribute_first",
+      "sources_sha256": {
+        "main.py": "0995bffecc08a2f7c82daf7d97e687f2568b4faaefd0e923895bc6a6700d91e0",
+        "pkg/__init__.py": "a7a5d02b6584ccec183e83f9ee6a60d435727fdcb34d3dfe638fd57f22c14402",
+        "pkg/child.py": "080ad70e1fbb7a5a40b9b8d29f6115a6ffee0966749e34d3403826f958a4be77",
+        "pkg/shadow.py": "6562c3643fdb74956eac3c5790f95faf460ad155158e5ed416b446dbaae55b7e"
+      },
+      "stdout": "pkg init\nshadow attribute wins\nchild init\n73 73\n"
+    },
+    {
+      "name": "builtin_module",
+      "sources_sha256": {
+        "builtins.py": "f631d95a6e7119eabc08a480233fa0621e4d7ff24102e6fdefe0bbc514b3ec9f",
+        "main.py": "7bd6350924be0d5565ca44276c8504f16af3c6b90720087c24ba595bb0a31dc9",
+        "other.py": "e8b9493efb8f33e8a9634c6206c743963173344a0a6f17c94596fb8b5cb80313"
+      },
+      "stdout": "True True True True\n7 7 7\n8 8\n"
+    },
+    {
+      "name": "builtin_snapshots",
+      "sources_sha256": {
+        "main.py": "1529d3089e2337c11e6f2a2e5b2d1e0ced499f395c14b26bfd1f512135367691"
+      },
+      "stdout": "0 99 0 99 99\n0 77 77 0\n"
+    },
+    {
+      "name": "cycles",
+      "sources_sha256": {
+        "a.py": "4c2b093f4781ee7846069f56b5b8eb04147b9481673bc78815a0f198542c76b7",
+        "b.py": "0d52e5ac2cc22575c7ed81a029d2e13511463752e23959eee970e63d09ed27f4",
+        "main.py": "3c890a16540f6e11472dcaba2200894abd1bda640bf26b710f15853d2531fbb1"
+      },
+      "stdout": "a start\nb start\nb saw 1 1\na end\nresult 1 2 1 True\n"
+    },
+    {
+      "name": "import_builtin_kwargs",
+      "sources_sha256": {
+        "main.py": "b24019cad0e4f5dff2ced8a0bfb04977f4b6cf0687df3e53a2ef8967ca97eaf9",
+        "pkg/__init__.py": "9f56e761d79bfdb34304a012586cb04d16b435ef6130091a97702e559260a2f2",
+        "pkg/child.py": "0a775022744f64c352863f165f2e125898419999bc57c83204772036d0ef6b2e"
+      },
+      "stdout": "True True True 42\n"
+    },
+    {
+      "name": "import_hook_return",
+      "sources_sha256": {
+        "dependency.py": "c2ea20e780164fa892ae08a71465f6b9c9b193e92bafa1ce180370fca470dfeb",
+        "main.py": "fc085a415d0fa2f0428581c0f830360741e8b78475fa006a3ddb88685de5f74a",
+        "pkg/__init__.py": "8517bf5ade747a3bdc43eb5ce181dc6528ac172007528aba5af090dd7b890f4a",
+        "pkg/child.py": "a633c0fd4242019d8c440a020797dec703cb87bb52e91f897caafaf5eb6b29b0"
+      },
+      "stdout": "True 77\n"
+    },
+    {
+      "name": "import_hook_scopes",
+      "sources_sha256": {
+        "dependency.py": "585c93666fcb046b7b264d3fa73202aa2a38254ae82a4b3ba19e873c2d5a9886",
+        "main.py": "e7f6faaa5f0468f62a4cb82fb721de34bfbf1a12a5d712849e865dafbc35c0b5"
+      },
+      "stdout": "hook dependency __main__ dict True None 0\nmodule 9\nhook dependency __main__ NoneType False None 0\nfunction 1\nhook dependency __main__ dict False None 0\nclass 9\n"
+    },
+    {
+      "name": "local_scopes",
+      "sources_sha256": {
+        "dependency.py": "5a72db41685d280995d407d0de5b82339a582559d8c45fa82a34d11194ee270d",
+        "main.py": "b780fd196264aa7ff6e4a8566bd5f4eb720c0dc656e54f532006d5279e831abb"
+      },
+      "stdout": "dependency init\n16 True 8 8 dependency docs\n"
+    },
+    {
+      "name": "module_dict",
+      "sources_sha256": {
+        "dependency.py": "3f0b874691bd7be58992e7d24e896f66ad07827df756b0948a50100ac0208533",
+        "main.py": "81d718303ec60401a2dcd59c4f20db7ea9bc53a262130dd09d3a71ce18f9ec27"
+      },
+      "stdout": "dict True True\n9 9 10\nTrue global shadow\n"
+    },
+    {
+      "name": "module_getattr",
+      "sources_sha256": {
+        "main.py": "e8c34f96d80fd14c6ae46a9d38bb5697c94210d2d6aaa195a05b8c6f59eaa528",
+        "pkg/__init__.py": "9229959c2a732efb1276cbe54492f3b3aa1c8ffe0f89e98feffcca5cf6669a76"
+      },
+      "stdout": "dynamic virtual\ndynamic virtual\ndynamic virtual\nprovided:virtual provided:virtual\ndynamic virtual\ndynamic virtual\n3 provided:virtual\ndynamic cached\ncached export cached export\n"
+    },
+    {
+      "name": "packages",
+      "sources_sha256": {
+        "main.py": "cc068648a80efeb8fac77fb30a6b55d37d4941a4712c172746ee270661f8c383",
+        "pkg/__init__.py": "2bf102c9ec4cc79d7a688a079637b1bd1a0949668a352cf6dcc23d1f273c6631",
+        "pkg/child.py": "3071583c9affa741ed2357ceba486d46b93f41f9b1e031bcb7e93b4dc86376d5",
+        "pkg/other.py": "594affce3772e961ee70da8685ac099dbbfb2df82a001a6a695740cf674bc543"
+      },
+      "stdout": "main __main__ None\npkg init\nchild init\npkg pkg True True 10\n14 13 pkg.child pkg.child\nTrue True\nother 3\n3 4\ncustom.entry custom.entry Renamed\n"
+    },
+    {
+      "name": "relative_hook",
+      "sources_sha256": {
+        "main.py": "0d122a3ae0ab5b92001c3e0122961901ffa0ceecb8cc3f5ebadd2265eff2d589",
+        "pkg/__init__.py": "0f8c6e2d3ef9adae359607c44f3e3d8c176c07d19bf7f829ccb361a0ff83d39d",
+        "pkg/child.py": "0340e40d6a3674e4ba2dd91fa0572254c396c0c9b67ec62a658155883bcf9612",
+        "pkg/sibling.py": "fca4abe6f8653f0d4a8fb8d78fb989efcb291ed65fd251599eb5f506a160c614"
+      },
+      "stdout": "relative hook pkg.child __main__ None 0\nrelative hook  pkg.child ('value',) 1\nrelative hook sibling pkg.child ('total',) 1\n13\n"
+    },
+    {
+      "name": "star_namespace",
+      "sources_sha256": {
+        "exports.py": "fda8d51351f04e7afbf7d638da98b84251eecd05ee58db06679a73d09a296662",
+        "main.py": "b278428bc035ea07413a5e3c18eb2c60bce40adcc609d8d1f52a70a50e585d88",
+        "ns/local.py": "d1cf516a08470a3bb96e5a4925f282cbb785bd5e1ccc7a14f9dfbd0e335fc8fd",
+        "plain.py": "5f6c6bd9b3c03f8ea6c3085f59dbc7401b1d364da7a99a62c36ec38ba0a56778"
+      },
+      "stdout": "namespace child\nns ns None 9\n5 6 3\n"
+    }
+  ]
+}

@@ -1,0 +1,3827 @@
+{
+  "approved_baseline": "V180-r1",
+  "cargo": [
+    {
+      "checksum": "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "ahash",
+      "notice_files": [
+        "cargo/ahash-0.8.17/LICENSE-APACHE",
+        "cargo/ahash-0.8.17/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.17"
+    },
+    {
+      "checksum": "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba",
+      "declared_license": "Unlicense OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "aho-corasick",
+      "notice_files": [
+        "cargo/aho-corasick-1.1.5/COPYING",
+        "cargo/aho-corasick-1.1.5/LICENSE-MIT",
+        "cargo/aho-corasick-1.1.5/UNLICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.1.5"
+    },
+    {
+      "checksum": "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "anyhow",
+      "notice_files": [
+        "cargo/anyhow-1.0.105/LICENSE-APACHE",
+        "cargo/anyhow-1.0.105/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.105"
+    },
+    {
+      "checksum": "523e5e187fff36fcb8d1d19ccf0ca4ca43ec3d158316057f66dc6f72716bc5ec",
+      "declared_license": "Apache-2.0 WITH LLVM-exception",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "ar_archive_writer",
+      "notice_files": [
+        "cargo/ar_archive_writer-0.5.5/LICENSE.txt"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.5.5"
+    },
+    {
+      "checksum": "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "arrayvec",
+      "notice_files": [
+        "cargo/arrayvec-0.7.9/LICENSE-APACHE",
+        "cargo/arrayvec-0.7.9/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.7.9"
+    },
+    {
+      "checksum": "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "atomic-waker",
+      "notice_files": [
+        "cargo/atomic-waker-1.1.2/LICENSE-APACHE",
+        "cargo/atomic-waker-1.1.2/LICENSE-MIT",
+        "cargo/atomic-waker-1.1.2/LICENSE-THIRD-PARTY"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.1.2"
+    },
+    {
+      "checksum": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "autocfg",
+      "notice_files": [
+        "cargo/autocfg-1.5.1/LICENSE-APACHE",
+        "cargo/autocfg-1.5.1/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.5.1"
+    },
+    {
+      "checksum": "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "native-engine"
+      ],
+      "name": "autocfg",
+      "notice_files": [
+        "cargo/autocfg-1.5.2/LICENSE-APACHE",
+        "cargo/autocfg-1.5.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.5.2"
+    },
+    {
+      "checksum": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "bitflags",
+      "notice_files": [
+        "cargo/bitflags-2.13.2/LICENSE-APACHE",
+        "cargo/bitflags-2.13.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.13.2"
+    },
+    {
+      "checksum": "3560a7b1951efe814fcd721938313adc56753ca39f4b23847d7e9a2402f5dbff",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "blake2b_simd",
+      "notice_files": [
+        "upstream/blake2_simd/47714dc3c424e82213d7f2eb4a833e3843017be5/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/blake2_simd/47714dc3c424e82213d7f2eb4a833e3843017be5/LICENSE": "https://raw.githubusercontent.com/oconnor663/blake2_simd/47714dc3c424e82213d7f2eb4a833e3843017be5/LICENSE"
+      },
+      "version": "1.0.5"
+    },
+    {
+      "checksum": "2380c0236432f7b22a70229df30f218f5293870c056beb76f5ca068e3273a366",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "blake2s_simd",
+      "notice_files": [
+        "upstream/blake2_simd/47714dc3c424e82213d7f2eb4a833e3843017be5/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/blake2_simd/47714dc3c424e82213d7f2eb4a833e3843017be5/LICENSE": "https://raw.githubusercontent.com/oconnor663/blake2_simd/47714dc3c424e82213d7f2eb4a833e3843017be5/LICENSE"
+      },
+      "version": "1.0.5"
+    },
+    {
+      "checksum": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "block-buffer",
+      "notice_files": [
+        "cargo/block-buffer-0.10.4/LICENSE-APACHE",
+        "cargo/block-buffer-0.10.4/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.4"
+    },
+    {
+      "checksum": "a680398c10c7bc0488067c4612226ea905a85f607134b69f3068d505d58c4214",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "bstr",
+      "notice_files": [
+        "cargo/bstr-1.14.0/COPYING",
+        "cargo/bstr-1.14.0/LICENSE-APACHE",
+        "cargo/bstr-1.14.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.14.0"
+    },
+    {
+      "checksum": "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "bumpalo",
+      "notice_files": [
+        "cargo/bumpalo-3.20.4/LICENSE-APACHE",
+        "cargo/bumpalo-3.20.4/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "3.20.4"
+    },
+    {
+      "checksum": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "bytes",
+      "notice_files": [
+        "cargo/bytes-1.12.2/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.12.2"
+    },
+    {
+      "checksum": "dec551ab6e7578819132c713a93c022a05d60159dc86e7a7050223577484c55a",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "castaway",
+      "notice_files": [
+        "cargo/castaway-0.2.4/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.4"
+    },
+    {
+      "checksum": "e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "cc",
+      "notice_files": [
+        "cargo/cc-1.14.0/LICENSE-APACHE",
+        "cargo/cc-1.14.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.14.0"
+    },
+    {
+      "checksum": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "cfg-if",
+      "notice_files": [
+        "cargo/cfg-if-1.0.5/LICENSE-APACHE",
+        "cargo/cfg-if-1.0.5/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.5"
+    },
+    {
+      "checksum": "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "chacha20",
+      "notice_files": [
+        "cargo/chacha20-0.10.2/LICENSE-APACHE",
+        "cargo/chacha20-0.10.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.2"
+    },
+    {
+      "checksum": "243d126bb3dd2afb1cd119791c13ce9b3f9614d2856bd3ac1a52ccb884e9045b",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "char_str",
+      "notice_files": [
+        "cargo/char_str-0.0.5/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.0.5"
+    },
+    {
+      "checksum": "79fcda08c33bb58b97008b2cdada6622500e949e060f5913361763121abd2416",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "compact_str",
+      "notice_files": [
+        "cargo/compact_str-0.10.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.0"
+    },
+    {
+      "checksum": "3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b",
+      "declared_license": "CC0-1.0 OR MIT-0 OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "constant_time_eq",
+      "notice_files": [
+        "cargo/constant_time_eq-0.4.2/LICENSE-APACHE",
+        "cargo/constant_time_eq-0.4.2/LICENSE-CC0",
+        "cargo/constant_time_eq-0.4.2/LICENSE-MIT0"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.4.2"
+    },
+    {
+      "checksum": "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "cpufeatures",
+      "notice_files": [
+        "cargo/cpufeatures-0.2.17/LICENSE-APACHE",
+        "cargo/cpufeatures-0.2.17/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.17"
+    },
+    {
+      "checksum": "792875f53bfca91efff5671af88fdc4e2522c9f2252002f23045316c3aaaba4f",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "cpufeatures",
+      "notice_files": [
+        "cargo/cpufeatures-0.3.2/LICENSE-APACHE",
+        "cargo/cpufeatures-0.3.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.3.2"
+    },
+    {
+      "checksum": "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "crunchy",
+      "notice_files": [
+        "cargo/crunchy-0.2.4/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.4"
+    },
+    {
+      "checksum": "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "crypto-common",
+      "notice_files": [
+        "cargo/crypto-common-0.1.7/LICENSE-APACHE",
+        "cargo/crypto-common-0.1.7/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.7"
+    },
+    {
+      "checksum": "4a9b99b9cbbe49445b21764dc0625032a89b145a2642e67603e1c936f5458d05",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "derive_more",
+      "notice_files": [
+        "cargo/derive_more-1.0.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.0"
+    },
+    {
+      "checksum": "cb7330aeadfbe296029522e6c40f315320aba36fc43a5b3632f3795348f3bd22",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "derive_more-impl",
+      "notice_files": [
+        "cargo/derive_more-impl-1.0.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.0"
+    },
+    {
+      "checksum": "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "digest",
+      "notice_files": [
+        "cargo/digest-0.10.7/LICENSE-APACHE",
+        "cargo/digest-0.10.7/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.7"
+    },
+    {
+      "checksum": "c6232dd377dcc64799954cbd3a9bb882e9cdc1308ccd87b1c098f1fb2eaf82a8",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "displaydoc",
+      "notice_files": [
+        "cargo/displaydoc-0.2.7/LICENSE-APACHE",
+        "cargo/displaydoc-0.2.7/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.7"
+    },
+    {
+      "checksum": "9bda8e21c04aca2ae33ffc2fd8c23134f3cac46db123ba97bd9d3f3b8a4a85e1",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "drop_bomb",
+      "notice_files": [
+        "cargo/drop_bomb-0.1.5/LICENSE-APACHE",
+        "cargo/drop_bomb-0.1.5/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.5"
+    },
+    {
+      "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "either",
+      "notice_files": [
+        "cargo/either-1.19.0/LICENSE-APACHE",
+        "cargo/either-1.19.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.19.0"
+    },
+    {
+      "checksum": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "equivalent",
+      "notice_files": [
+        "cargo/equivalent-1.0.3/LICENSE-APACHE",
+        "cargo/equivalent-1.0.3/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.3"
+    },
+    {
+      "checksum": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "errno",
+      "notice_files": [
+        "cargo/errno-0.3.15/LICENSE-APACHE",
+        "cargo/errno-0.3.15/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.3.15"
+    },
+    {
+      "checksum": "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "fallible-iterator",
+      "notice_files": [
+        "cargo/fallible-iterator-0.3.0/LICENSE-APACHE",
+        "cargo/fallible-iterator-0.3.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.3.0"
+    },
+    {
+      "checksum": "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "fallible-streaming-iterator",
+      "notice_files": [
+        "cargo/fallible-streaming-iterator-0.1.9/LICENSE-APACHE",
+        "cargo/fallible-streaming-iterator-0.1.9/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.9"
+    },
+    {
+      "checksum": "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "fastrand",
+      "notice_files": [
+        "cargo/fastrand-2.5.0/LICENSE-APACHE",
+        "cargo/fastrand-2.5.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.5.0"
+    },
+    {
+      "checksum": "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "find-msvc-tools",
+      "notice_files": [
+        "cargo/find-msvc-tools-0.1.18/LICENSE-APACHE",
+        "cargo/find-msvc-tools-0.1.18/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.18"
+    },
+    {
+      "checksum": "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb",
+      "declared_license": "Zlib",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "foldhash",
+      "notice_files": [
+        "cargo/foldhash-0.2.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.0"
+    },
+    {
+      "checksum": "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "form_urlencoded",
+      "notice_files": [
+        "cargo/form_urlencoded-1.2.3/LICENSE-APACHE",
+        "cargo/form_urlencoded-1.2.3/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.2.3"
+    },
+    {
+      "checksum": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "futures-core",
+      "notice_files": [
+        "cargo/futures-core-0.3.34/LICENSE-APACHE",
+        "cargo/futures-core-0.3.34/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.3.34"
+    },
+    {
+      "checksum": "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "generic-array",
+      "notice_files": [
+        "cargo/generic-array-0.14.7/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.14.7"
+    },
+    {
+      "checksum": "f12acc43d78db96af2d7b544fa9bf97d5dcfb5dcf04800a801afe6e0aee48c19",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "get-size-derive2",
+      "notice_files": [
+        "cargo/get-size-derive2-0.12.1/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.12.1"
+    },
+    {
+      "checksum": "faaafc5494d7daff51771d2fc9c1a0166b829af36f6718ac0ebbb10235a5fd9e",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "get-size2",
+      "notice_files": [
+        "cargo/get-size2-0.12.1/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.12.1"
+    },
+    {
+      "checksum": "cfe4fbac503b8d1f88e6676011885f34b7174f46e59956bba534ba83abded4df",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "getopts",
+      "notice_files": [
+        "cargo/getopts-0.2.24/LICENSE-APACHE",
+        "cargo/getopts-0.2.24/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.24"
+    },
+    {
+      "checksum": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "getrandom",
+      "notice_files": [
+        "cargo/getrandom-0.2.17/LICENSE-APACHE",
+        "cargo/getrandom-0.2.17/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.17"
+    },
+    {
+      "checksum": "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "getrandom",
+      "notice_files": [
+        "cargo/getrandom-0.4.4/LICENSE-APACHE",
+        "cargo/getrandom-0.4.4/LICENSE-MIT"
+      ],
+      "registry_crate": "https://static.crates.io/crates/getrandom/getrandom-0.4.4.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.4.4"
+    },
+    {
+      "checksum": "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "hashbrown",
+      "notice_files": [
+        "cargo/hashbrown-0.14.5/LICENSE-APACHE",
+        "cargo/hashbrown-0.14.5/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.14.5"
+    },
+    {
+      "checksum": "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "hashbrown",
+      "notice_files": [
+        "cargo/hashbrown-0.17.2/LICENSE-APACHE",
+        "cargo/hashbrown-0.17.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.17.2"
+    },
+    {
+      "checksum": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "heck",
+      "notice_files": [
+        "cargo/heck-0.5.0/LICENSE-APACHE",
+        "cargo/heck-0.5.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.5.0"
+    },
+    {
+      "checksum": "dfa686283ad6dd069f105e5ab091b04c62850d3e4cf5d67debad1933f55023df",
+      "declared_license": "CC0-1.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "hexf-parse",
+      "notice_files": [
+        "cargo/hexf-parse-0.2.1/supplement/CC0-1.0.txt"
+      ],
+      "status": "archived-source-supplement",
+      "version": "0.2.1"
+    },
+    {
+      "checksum": "a07dc2d082802d1782faa5b3c8ac252f3a4fc89f51e76c3f37dc2d1a5b857c05",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "http",
+      "notice_files": [
+        "cargo/http-1.6.0/LICENSE-APACHE",
+        "cargo/http-1.6.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.6.0"
+    },
+    {
+      "checksum": "ca2a8f2913ee65f60facd6a5905613afaa448497a0230cc41ce022d93290bc2c",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "http-body",
+      "notice_files": [
+        "cargo/http-body-1.1.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.1.0"
+    },
+    {
+      "checksum": "23169fe34a5fbcdd3f3862e78fb9b6fccd5f02a6dc6f732547005d45631ce71c",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "http-body-util",
+      "notice_files": [
+        "cargo/http-body-util-0.1.5/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.5"
+    },
+    {
+      "checksum": "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "httparse",
+      "notice_files": [
+        "cargo/httparse-1.10.1/LICENSE-APACHE",
+        "cargo/httparse-1.10.1/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.10.1"
+    },
+    {
+      "checksum": "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "httpdate",
+      "notice_files": [
+        "cargo/httpdate-1.0.3/LICENSE-APACHE",
+        "cargo/httpdate-1.0.3/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.3"
+    },
+    {
+      "checksum": "0b4103e2402359816f712c8d94e2258d6a1af36030e67bdec27448b22526eb0c",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "hyper",
+      "notice_files": [
+        "cargo/hyper-1.13.1/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.13.1"
+    },
+    {
+      "checksum": "94af64f0498600fb68aac31ebe9a148489f3f12b989fc22072be2b82368e268a",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "hyper-util",
+      "notice_files": [
+        "cargo/hyper-util-0.1.22/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.22"
+    },
+    {
+      "checksum": "fe090a42a0d3140fed8c63263ed1fecc02422cb2f4bfe55cd8de2de1b8e105dd",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "icu_collections",
+      "notice_files": [
+        "cargo/icu_collections-2.4.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.4.0"
+    },
+    {
+      "checksum": "25d29b57c17c6528d0dc4c2141cfa2d08200465acb537a3909c8b9b8a4a984c0",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "icu_locale_core",
+      "notice_files": [
+        "cargo/icu_locale_core-2.4.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.4.0"
+    },
+    {
+      "checksum": "404a3b8c486f205c87fe7f23ab6894d84a4ad76d6e4671ae1981ba7def87c599",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "icu_normalizer",
+      "notice_files": [
+        "cargo/icu_normalizer-2.4.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.4.0"
+    },
+    {
+      "checksum": "20f0088bfb7441f7a37fa0c9e20cb1e9cba1cac6b9ce8cd2a6dc44294f8e8cbc",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "icu_normalizer_data",
+      "notice_files": [
+        "cargo/icu_normalizer_data-2.4.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.4.0"
+    },
+    {
+      "checksum": "2ea83d991c56158f7cf898bf86436c1dfe7c07ee82fe88951f2695c9f37a379f",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "icu_properties",
+      "notice_files": [
+        "cargo/icu_properties-2.4.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.4.0"
+    },
+    {
+      "checksum": "b98f29af82d02b163fe50161388350e743bb3107cc8e8c2f7314cb505faddfcf",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "icu_properties_data",
+      "notice_files": [
+        "cargo/icu_properties_data-2.4.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.4.0"
+    },
+    {
+      "checksum": "413099315636c588ee8f011190b329b971a09a8fae9d157e01dcae8379468514",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "icu_provider",
+      "notice_files": [
+        "cargo/icu_provider-2.4.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.4.0"
+    },
+    {
+      "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "idna",
+      "notice_files": [
+        "cargo/idna-1.1.0/LICENSE-APACHE",
+        "cargo/idna-1.1.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.1.0"
+    },
+    {
+      "checksum": "cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "idna_adapter",
+      "notice_files": [
+        "cargo/idna_adapter-1.2.2/LICENSE-APACHE",
+        "cargo/idna_adapter-1.2.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.2.2"
+    },
+    {
+      "checksum": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "indexmap",
+      "notice_files": [
+        "cargo/indexmap-2.14.2/LICENSE-APACHE",
+        "cargo/indexmap-2.14.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.14.2"
+    },
+    {
+      "checksum": "8267aa6001e25494f3015f9663bbd88a18240c74483afa5f0934a1b3e4c388e9",
+      "declared_license": "Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "is-macro",
+      "notice_files": [
+        "cargo/is-macro-0.3.8/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.3.8"
+    },
+    {
+      "checksum": "b1c173a5686ce8bfa551b3563d0c2170bf24ca44da99c7ca4bfdab5418c3fe57",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "itertools",
+      "notice_files": [
+        "cargo/itertools-0.11.0/LICENSE-APACHE",
+        "cargo/itertools-0.11.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.11.0"
+    },
+    {
+      "checksum": "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "itertools",
+      "notice_files": [
+        "cargo/itertools-0.15.0/LICENSE-APACHE",
+        "cargo/itertools-0.15.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.15.0"
+    },
+    {
+      "checksum": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "itoa",
+      "notice_files": [
+        "cargo/itoa-1.0.19/LICENSE-APACHE",
+        "cargo/itoa-1.0.19/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.19"
+    },
+    {
+      "checksum": "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "js-sys",
+      "notice_files": [
+        "cargo/js-sys-0.3.107/LICENSE-APACHE",
+        "cargo/js-sys-0.3.107/LICENSE-MIT"
+      ],
+      "registry_crate": "https://static.crates.io/crates/js-sys/js-sys-0.3.107.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.3.107"
+    },
+    {
+      "checksum": "cb26cec98cce3a3d96cbb7bced3c4b16e3d13f27ec56dbd62cbc8f39cfb9d653",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "keccak",
+      "notice_files": [
+        "cargo/keccak-0.1.6/LICENSE-APACHE",
+        "cargo/keccak-0.1.6/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.6"
+    },
+    {
+      "checksum": "507460a910eb7b32ee961886ff48539633b788a36b65692b95f225b844c82553",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "lalrpop-util",
+      "notice_files": [
+        "cargo/lalrpop-util-0.20.2/LICENSE-APACHE",
+        "cargo/lalrpop-util-0.20.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.20.2"
+    },
+    {
+      "checksum": "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "native-engine"
+      ],
+      "name": "lazy_static",
+      "notice_files": [
+        "cargo/lazy_static-1.5.1/LICENSE-APACHE",
+        "cargo/lazy_static-1.5.1/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.5.1"
+    },
+    {
+      "checksum": "683b3a5ebd0130b8fb52ba0bdc718cc56815b6a097e28ae5a6997d0ad17dc05f",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "lexical-parse-float",
+      "notice_files": [
+        "cargo/lexical-parse-float-0.8.5/LICENSE-APACHE",
+        "cargo/lexical-parse-float-0.8.5/LICENSE-MIT",
+        "cargo/lexical-parse-float-0.8.5/LICENSE.md"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.5"
+    },
+    {
+      "checksum": "6d0994485ed0c312f6d965766754ea177d07f9c00c9b82a5ee62ed5b47945ee9",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "lexical-parse-integer",
+      "notice_files": [
+        "cargo/lexical-parse-integer-0.8.6/LICENSE-APACHE",
+        "cargo/lexical-parse-integer-0.8.6/LICENSE-MIT",
+        "cargo/lexical-parse-integer-0.8.6/LICENSE.md"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.6"
+    },
+    {
+      "checksum": "5255b9ff16ff898710eb9eb63cb39248ea8a5bb036bea8085b1a767ff6c4e3fc",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "lexical-util",
+      "notice_files": [
+        "cargo/lexical-util-0.8.5/LICENSE-APACHE",
+        "cargo/lexical-util-0.8.5/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.5"
+    },
+    {
+      "checksum": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "libc",
+      "notice_files": [
+        "cargo/libc-0.2.191/LICENSE-APACHE",
+        "cargo/libc-0.2.191/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.191"
+    },
+    {
+      "checksum": "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "libm",
+      "notice_files": [
+        "cargo/libm-0.2.16/LICENSE.txt"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.16"
+    },
+    {
+      "checksum": "7afda52a0fe64b054cb7027592478e1121f85e3a81cb767e9920eeb4578572aa",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "libsqlite3-sys",
+      "notice_files": [
+        "cargo/libsqlite3-sys-0.41.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.41.0"
+    },
+    {
+      "checksum": "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "litemap",
+      "notice_files": [
+        "cargo/litemap-0.8.3/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.3"
+    },
+    {
+      "checksum": "624da35021e256e2077c08d82bdc57322c91295c59be9f11dcbfe908164c5414",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "native-engine"
+      ],
+      "name": "llvm-sys",
+      "notice_files": [
+        "cargo/llvm-sys-191.1.2/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "191.1.2"
+    },
+    {
+      "checksum": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "log",
+      "notice_files": [
+        "cargo/log-0.4.35/LICENSE-APACHE",
+        "cargo/log-0.4.35/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.4.35"
+    },
+    {
+      "checksum": "2fbdf9cb251732db30a7200ebb6ae5d22fe8e11397364416617d2c2cf0c51cb5",
+      "declared_license": "LGPL-3.0-only",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "malachite",
+      "notice_files": [
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE"
+      },
+      "verified_library_source_archive": "corresponding-library-sources/malachite-0.4.22.crate",
+      "version": "0.4.22"
+    },
+    {
+      "checksum": "5ea0ed76adf7defc1a92240b5c36d5368cfe9251640dcce5bd2d0b7c1fd87aeb",
+      "declared_license": "LGPL-3.0-only",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "malachite-base",
+      "notice_files": [
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE"
+      },
+      "verified_library_source_archive": "corresponding-library-sources/malachite-base-0.4.22.crate",
+      "version": "0.4.22"
+    },
+    {
+      "checksum": "d149aaa2965d70381709d9df4c7ee1fc0de1c614a4efc2ee356f5e43d68749f8",
+      "declared_license": "LGPL-3.0-only",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "malachite-bigint",
+      "notice_files": [
+        "cargo/malachite-bigint-0.2.3/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "verified_library_source_archive": "corresponding-library-sources/malachite-bigint-0.2.3.crate",
+      "version": "0.2.3"
+    },
+    {
+      "checksum": "34a79feebb2bc9aa7762047c8e5495269a367da6b5a90a99882a0aeeac1841f7",
+      "declared_license": "LGPL-3.0-only",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "malachite-nz",
+      "notice_files": [
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE"
+      },
+      "verified_library_source_archive": "corresponding-library-sources/malachite-nz-0.4.22.crate",
+      "version": "0.4.22"
+    },
+    {
+      "checksum": "50f235d5747b1256b47620f5640c2a17a88c7569eebdf27cd9cb130e1a619191",
+      "declared_license": "LGPL-3.0-only",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "malachite-q",
+      "notice_files": [
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/COPYING.LESSER",
+        "upstream/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE": "https://raw.githubusercontent.com/mhogrefe/malachite/3c71c6c8a4eb3efb57caa9e609c8d35ec007cb24/LICENSE"
+      },
+      "verified_library_source_archive": "corresponding-library-sources/malachite-q-0.4.22.crate",
+      "version": "0.4.22"
+    },
+    {
+      "checksum": "2532096657941c2fea9c289d370a250971c689d4f143798ff67113ec042024a5",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "matches",
+      "notice_files": [
+        "cargo/matches-0.1.10/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.10"
+    },
+    {
+      "checksum": "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "md-5",
+      "notice_files": [
+        "cargo/md-5-0.10.6/LICENSE-APACHE",
+        "cargo/md-5-0.10.6/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.6"
+    },
+    {
+      "checksum": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "declared_license": "Unlicense OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "memchr",
+      "notice_files": [
+        "cargo/memchr-2.8.4/COPYING",
+        "cargo/memchr-2.8.4/LICENSE-MIT",
+        "cargo/memchr-2.8.4/UNLICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.8.4"
+    },
+    {
+      "checksum": "20521a903f02b0a573cd6840e9d0a5a0cc043d361fe924092cd70f8556cc9c4a",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "mio",
+      "notice_files": [
+        "cargo/mio-1.2.5/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.2.5"
+    },
+    {
+      "checksum": "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "num-bigint",
+      "notice_files": [
+        "cargo/num-bigint-0.4.8/LICENSE-APACHE",
+        "cargo/num-bigint-0.4.8/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.4.8"
+    },
+    {
+      "checksum": "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "num-integer",
+      "notice_files": [
+        "cargo/num-integer-0.1.47/LICENSE-APACHE",
+        "cargo/num-integer-0.1.47/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.47"
+    },
+    {
+      "checksum": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "num-traits",
+      "notice_files": [
+        "cargo/num-traits-0.2.19/LICENSE-APACHE",
+        "cargo/num-traits-0.2.19/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.19"
+    },
+    {
+      "checksum": "2e5a6c098c7a3b6547378093f5cc30bc54fd361ce711e05293a5cc589562739b",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "object",
+      "notice_files": [
+        "cargo/object-0.39.1/LICENSE-APACHE",
+        "cargo/object-0.39.1/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.39.1"
+    },
+    {
+      "checksum": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "once_cell",
+      "notice_files": [
+        "cargo/once_cell-1.21.4/LICENSE-APACHE",
+        "cargo/once_cell-1.21.4/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.21.4"
+    },
+    {
+      "checksum": "16a756ddcdeb6c0efc8927bdf0ed112885815a35ba350472a467be5104f01ca1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "ordermap",
+      "notice_files": [
+        "cargo/ordermap-1.2.2/LICENSE-APACHE",
+        "cargo/ordermap-1.2.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.2.2"
+    },
+    {
+      "checksum": "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "paste",
+      "notice_files": [
+        "cargo/paste-1.0.15/LICENSE-APACHE",
+        "cargo/paste-1.0.15/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.15"
+    },
+    {
+      "checksum": "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "percent-encoding",
+      "notice_files": [
+        "cargo/percent-encoding-2.3.2/LICENSE-APACHE",
+        "cargo/percent-encoding-2.3.2/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.3.2"
+    },
+    {
+      "checksum": "1fd6780a80ae0c52cc120a26a1a42c1ae51b247a253e4e06113d23d2c2edd078",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "phf",
+      "notice_files": [
+        "cargo/phf-0.11.3/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.11.3"
+    },
+    {
+      "checksum": "010378780309880b08997fae13be7834dba947d36393bd372f2b1556deb2a2f6",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "phf",
+      "notice_files": [
+        "cargo/phf-0.14.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.14.0"
+    },
+    {
+      "checksum": "aef8048c789fa5e851558d709946d6d79a8ff88c0440c587967f8e94bfb1216a",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "phf_codegen",
+      "notice_files": [
+        "cargo/phf_codegen-0.11.3/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.11.3"
+    },
+    {
+      "checksum": "41b585a510fb76fdebead6897982ef2a03a21d8e6cbcca904999742a4afc6ffe",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "phf_codegen",
+      "notice_files": [
+        "cargo/phf_codegen-0.14.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.14.0"
+    },
+    {
+      "checksum": "3c80231409c20246a13fddb31776fb942c38553c51e871f8cbd687a4cfb5843d",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "phf_generator",
+      "notice_files": [
+        "cargo/phf_generator-0.11.3/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.11.3"
+    },
+    {
+      "checksum": "aeb62e0959d5a1bebc965f4d15d9e2b7cea002b6b0f5ba8cde6cc26738467100",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "phf_generator",
+      "notice_files": [
+        "cargo/phf_generator-0.14.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.14.0"
+    },
+    {
+      "checksum": "67eabc2ef2a60eb7faa00097bd1ffdb5bd28e62bf39990626a582201b7a754e5",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "phf_shared",
+      "notice_files": [
+        "cargo/phf_shared-0.11.3/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.11.3"
+    },
+    {
+      "checksum": "c6fd9027e2d9319be6349febd1db4e8d02aa544921200c9b777720ac34a3aa89",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "phf_shared",
+      "notice_files": [
+        "cargo/phf_shared-0.14.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.14.0"
+    },
+    {
+      "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "pin-project-lite",
+      "notice_files": [
+        "cargo/pin-project-lite-0.2.19/LICENSE-APACHE",
+        "cargo/pin-project-lite-0.2.19/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.19"
+    },
+    {
+      "checksum": "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "pkg-config",
+      "notice_files": [
+        "cargo/pkg-config-0.3.34/LICENSE-APACHE",
+        "cargo/pkg-config-0.3.34/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.3.34"
+    },
+    {
+      "checksum": "d83eb9bc6d8e5cf568e7a1101d60ee05e81ed50ea106026f3d18deeb046d7661",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "potential_utf",
+      "notice_files": [
+        "cargo/potential_utf-0.1.6/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.6"
+    },
+    {
+      "checksum": "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "ppv-lite86",
+      "notice_files": [
+        "cargo/ppv-lite86-0.2.21/LICENSE-APACHE",
+        "cargo/ppv-lite86-0.2.21/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.21"
+    },
+    {
+      "checksum": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "proc-macro2",
+      "notice_files": [
+        "cargo/proc-macro2-1.0.107/LICENSE-APACHE",
+        "cargo/proc-macro2-1.0.107/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.107"
+    },
+    {
+      "checksum": "4dcd034599e63b970727f70d79e02d62390a4a84f7c6b827c27c46d5ac3fa622",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "psm",
+      "notice_files": [
+        "cargo/psm-0.1.32/LICENSE-APACHE",
+        "cargo/psm-0.1.32/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.32"
+    },
+    {
+      "checksum": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "quote",
+      "notice_files": [
+        "cargo/quote-1.0.47/LICENSE-APACHE",
+        "cargo/quote-1.0.47/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.47"
+    },
+    {
+      "checksum": "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4",
+      "declared_license": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "r-efi",
+      "notice_files": [
+        "cargo/r-efi-7.2.0/AUTHORS"
+      ],
+      "registry_crate": "https://static.crates.io/crates/r-efi/r-efi-7.2.0.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "7.2.0"
+    },
+    {
+      "checksum": "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "rand",
+      "notice_files": [
+        "cargo/rand-0.10.5/COPYRIGHT",
+        "cargo/rand-0.10.5/LICENSE-APACHE",
+        "cargo/rand-0.10.5/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.5"
+    },
+    {
+      "checksum": "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "rand",
+      "notice_files": [
+        "cargo/rand-0.8.8/COPYRIGHT",
+        "cargo/rand-0.8.8/LICENSE-APACHE",
+        "cargo/rand-0.8.8/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.8"
+    },
+    {
+      "checksum": "e6c10a63a0fa32252be49d21e7709d4d4baf8d231c2dbce1eaa8141b9b127d88",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "rand_chacha",
+      "notice_files": [
+        "cargo/rand_chacha-0.3.1/COPYRIGHT",
+        "cargo/rand_chacha-0.3.1/LICENSE-APACHE",
+        "cargo/rand_chacha-0.3.1/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.3.1"
+    },
+    {
+      "checksum": "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "rand_core",
+      "notice_files": [
+        "cargo/rand_core-0.10.1/COPYRIGHT",
+        "cargo/rand_core-0.10.1/LICENSE-APACHE",
+        "cargo/rand_core-0.10.1/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.1"
+    },
+    {
+      "checksum": "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "rand_core",
+      "notice_files": [
+        "cargo/rand_core-0.6.4/COPYRIGHT",
+        "cargo/rand_core-0.6.4/LICENSE-APACHE",
+        "cargo/rand_core-0.6.4/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.6.4"
+    },
+    {
+      "checksum": "cab834c73d247e67f4fae452806d17d3c7501756d98c8808d7c9c7aa7d18f973",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "native-engine"
+      ],
+      "name": "regex-lite",
+      "notice_files": [
+        "cargo/regex-lite-0.1.9/LICENSE-APACHE",
+        "cargo/regex-lite-0.1.9/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.9"
+    },
+    {
+      "checksum": "f9d603034f56e387f9a04e6632e8ceb702b5e1e3df759f9db5a04fca4afa7e3a",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "ruff_python_ast",
+      "notice_files": [
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE": "https://raw.githubusercontent.com/astral-sh/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      },
+      "version": "0.0.24"
+    },
+    {
+      "checksum": "98ed286258bfd1c16967148e3dc46a74a0f13b92ebfb1d88e373aca6e39ef92f",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "ruff_python_parser",
+      "notice_files": [
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE": "https://raw.githubusercontent.com/astral-sh/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      },
+      "version": "0.0.24"
+    },
+    {
+      "checksum": "b43ad950e14f9d4641b5b4979ac51889fdabb902b99590fb0370eb24d1f79881",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "ruff_python_trivia",
+      "notice_files": [
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE": "https://raw.githubusercontent.com/astral-sh/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      },
+      "version": "0.0.24"
+    },
+    {
+      "checksum": "023f10efbf5cdb395b0794b14b774c3b75e7ef2b4202c6f9708330e44a1c3c14",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "ruff_source_file",
+      "notice_files": [
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE": "https://raw.githubusercontent.com/astral-sh/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      },
+      "version": "0.0.24"
+    },
+    {
+      "checksum": "303f0698eece273e8758581b4d6153d0e8e71c06d29ded78ec37db8c87a97ceb",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "ruff_text_size",
+      "notice_files": [
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE": "https://raw.githubusercontent.com/astral-sh/ruff/68ee7e86ace3143d849d0b76b1e62da668a8dc91/LICENSE"
+      },
+      "version": "0.0.24"
+    },
+    {
+      "checksum": "11b0759bd5549be38af39efac365b93019282e4bb7a8604312988703c761c483",
+      "declared_license": "(MIT OR Apache-2.0) AND Unicode-DFS-2016",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "ruff_unicode_names2",
+      "notice_files": [
+        "cargo/ruff_unicode_names2-0.0.24/LICENSE-APACHE",
+        "cargo/ruff_unicode_names2-0.0.24/LICENSE-MIT",
+        "cargo/ruff_unicode_names2-0.0.24/data/LICENSE-UNICODE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.0.24"
+    },
+    {
+      "checksum": "e33f9aa49f86a618035fab1624f21b0582f676422d22a417a50108c8e737e707",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "ruff_unicode_names2_generator",
+      "notice_files": [
+        "cargo/ruff_unicode_names2_generator-0.0.24/LICENSE-APACHE",
+        "cargo/ruff_unicode_names2_generator-0.0.24/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.0.24"
+    },
+    {
+      "checksum": "18c59678a9392184cbb205d0b162dd5a96950101ed44679c7afbe676dd6e2cb9",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "rusqlite",
+      "notice_files": [
+        "cargo/rusqlite-0.44.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.44.0"
+    },
+    {
+      "checksum": "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2",
+      "declared_license": "Apache-2.0/MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "rustc-hash",
+      "notice_files": [
+        "cargo/rustc-hash-1.1.0/LICENSE-APACHE",
+        "cargo/rustc-hash-1.1.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.1.0"
+    },
+    {
+      "checksum": "ca420ddf5554e546a707e0ecb8bd311d505ee00b40982a7064b8bdc48aa59336",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "rustc-hash",
+      "notice_files": [
+        "cargo/rustc-hash-2.1.4/LICENSE-APACHE",
+        "cargo/rustc-hash-2.1.4/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.1.4"
+    },
+    {
+      "checksum": "4cdaf8ee5c1473b993b398c174641d3aa9da847af36e8d5eb8291930b72f31a5",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "rustpython-ast",
+      "notice_files": [
+        "upstream/parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE": "https://raw.githubusercontent.com/RustPython/Parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE"
+      },
+      "version": "0.4.0"
+    },
+    {
+      "checksum": "0389039b132ad8e350552d771270ccd03186985696764bcee2239694e7839942",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "rustpython-format",
+      "notice_files": [
+        "cargo/rustpython-format-0.4.0/supplement/RustPython-Parser-0.4.0-LICENSE"
+      ],
+      "status": "archived-source-supplement",
+      "version": "0.4.0"
+    },
+    {
+      "checksum": "a8304be3cae00232a1721a911033e55877ca3810215f66798e964a2d8d22281d",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "rustpython-literal",
+      "notice_files": [
+        "cargo/rustpython-literal-0.4.0/supplement/RustPython-Parser-0.4.0-LICENSE"
+      ],
+      "status": "archived-source-supplement",
+      "version": "0.4.0"
+    },
+    {
+      "checksum": "868f724daac0caf9bd36d38caf45819905193a901e8f1c983345a68e18fb2abb",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "rustpython-parser",
+      "notice_files": [
+        "upstream/parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE": "https://raw.githubusercontent.com/RustPython/Parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE"
+      },
+      "version": "0.4.0"
+    },
+    {
+      "checksum": "b4b6c12fa273825edc7bccd9a734f0ad5ba4b8a2f4da5ff7efe946f066d0f4ad",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "rustpython-parser-core",
+      "notice_files": [
+        "upstream/parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE": "https://raw.githubusercontent.com/RustPython/Parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE"
+      },
+      "version": "0.4.0"
+    },
+    {
+      "checksum": "04fcea49a4630a3a5d940f4d514dc4f575ed63c14c3e3ed07146634aed7f67a6",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "rustpython-parser-vendored",
+      "notice_files": [
+        "cargo/rustpython-parser-vendored-0.4.0/src/source_location/LICENSE",
+        "cargo/rustpython-parser-vendored-0.4.0/src/text_size/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.4.0"
+    },
+    {
+      "checksum": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "rustversion",
+      "notice_files": [
+        "cargo/rustversion-1.0.23/LICENSE-APACHE",
+        "cargo/rustversion-1.0.23/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.23"
+    },
+    {
+      "checksum": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+      "declared_license": "Apache-2.0 OR BSL-1.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "ryu",
+      "notice_files": [
+        "cargo/ryu-1.0.23/LICENSE-APACHE",
+        "cargo/ryu-1.0.23/LICENSE-BOOST"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.23"
+    },
+    {
+      "checksum": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "native-engine"
+      ],
+      "name": "semver",
+      "notice_files": [
+        "cargo/semver-1.0.28/LICENSE-APACHE",
+        "cargo/semver-1.0.28/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.28"
+    },
+    {
+      "checksum": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "serde",
+      "notice_files": [
+        "cargo/serde-1.0.230/LICENSE-APACHE",
+        "cargo/serde-1.0.230/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.230"
+    },
+    {
+      "checksum": "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "serde_core",
+      "notice_files": [
+        "cargo/serde_core-1.0.230/LICENSE-APACHE",
+        "cargo/serde_core-1.0.230/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.230"
+    },
+    {
+      "checksum": "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "serde_derive",
+      "notice_files": [
+        "cargo/serde_derive-1.0.230/LICENSE-APACHE",
+        "cargo/serde_derive-1.0.230/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.230"
+    },
+    {
+      "checksum": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "serde_json",
+      "notice_files": [
+        "cargo/serde_json-1.0.157/LICENSE-APACHE",
+        "cargo/serde_json-1.0.157/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.157"
+    },
+    {
+      "checksum": "e3bf829a2d51ab4a5ddf1352d8470c140cadc8301b2ae1789db023f01cedd6ba",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "sha1",
+      "notice_files": [
+        "cargo/sha1-0.10.6/LICENSE-APACHE",
+        "cargo/sha1-0.10.6/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.6"
+    },
+    {
+      "checksum": "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "sha2",
+      "notice_files": [
+        "cargo/sha2-0.10.9/LICENSE-APACHE",
+        "cargo/sha2-0.10.9/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.9"
+    },
+    {
+      "checksum": "75872d278a8f37ef87fa0ddbda7802605cb18344497949862c0d4dcb291eba60",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "sha3",
+      "notice_files": [
+        "cargo/sha3-0.10.8/LICENSE-APACHE",
+        "cargo/sha3-0.10.8/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.10.8"
+    },
+    {
+      "checksum": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "shlex",
+      "notice_files": [
+        "cargo/shlex-2.0.1/LICENSE-APACHE",
+        "cargo/shlex-2.0.1/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.0.1"
+    },
+    {
+      "checksum": "e8688983a5d291cd2220e0f2823aa7b29a2c221ae7066b5815408ea3a3808a34",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "signal-hook-registry",
+      "notice_files": [
+        "cargo/signal-hook-registry-1.4.9/LICENSE-APACHE",
+        "cargo/signal-hook-registry-1.4.9/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.4.9"
+    },
+    {
+      "checksum": "54b968a05db2b6e4775083dace666558c5ebb5fce602385006c48dfe8d68454e",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "siphasher",
+      "notice_files": [
+        "cargo/siphasher-1.0.5/COPYING",
+        "cargo/siphasher-1.0.5/LICENSE-APACHE",
+        "cargo/siphasher-1.0.5/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.5"
+    },
+    {
+      "checksum": "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "smallvec",
+      "notice_files": [
+        "cargo/smallvec-1.16.6/LICENSE-APACHE",
+        "cargo/smallvec-1.16.6/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.16.6"
+    },
+    {
+      "checksum": "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "socket2",
+      "notice_files": [
+        "cargo/socket2-0.6.5/LICENSE-APACHE",
+        "cargo/socket2-0.6.5/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.6.5"
+    },
+    {
+      "checksum": "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "stable_deref_trait",
+      "notice_files": [
+        "cargo/stable_deref_trait-1.2.1/LICENSE-APACHE",
+        "cargo/stable_deref_trait-1.2.1/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.2.1"
+    },
+    {
+      "checksum": "707f49d46706bacf8a2b00d51dace3f9de527c13eec3778f570c411f89e69967",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "stacker",
+      "notice_files": [
+        "cargo/stacker-0.1.25/LICENSE-APACHE",
+        "cargo/stacker-0.1.25/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.25"
+    },
+    {
+      "checksum": "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "static_assertions",
+      "notice_files": [
+        "cargo/static_assertions-1.1.0/LICENSE-APACHE",
+        "cargo/static_assertions-1.1.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.1.0"
+    },
+    {
+      "checksum": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "syn",
+      "notice_files": [
+        "cargo/syn-2.0.119/LICENSE-APACHE",
+        "cargo/syn-2.0.119/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.0.119"
+    },
+    {
+      "checksum": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "syn",
+      "notice_files": [
+        "cargo/syn-3.0.10/LICENSE-APACHE",
+        "cargo/syn-3.0.10/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "3.0.10"
+    },
+    {
+      "checksum": "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "synstructure",
+      "notice_files": [
+        "cargo/synstructure-0.14.0/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.14.0"
+    },
+    {
+      "checksum": "d6a4b9ba8738cb4a4f399d37e266becfd475e75eb73425b87a05a2f2039ba63e",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "thin-vec",
+      "notice_files": [
+        "cargo/thin-vec-0.2.21/LICENSE-APACHE",
+        "cargo/thin-vec-0.2.21/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.21"
+    },
+    {
+      "checksum": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "thiserror",
+      "notice_files": [
+        "cargo/thiserror-2.0.21/LICENSE-APACHE",
+        "cargo/thiserror-2.0.21/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.0.21"
+    },
+    {
+      "checksum": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "thiserror-impl",
+      "notice_files": [
+        "cargo/thiserror-impl-2.0.21/LICENSE-APACHE",
+        "cargo/thiserror-impl-2.0.21/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.0.21"
+    },
+    {
+      "checksum": "2c9d3793400a45f954c52e73d068316d76b6f4e36977e3fcebb13a2721e80237",
+      "declared_license": "CC0-1.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "tiny-keccak",
+      "notice_files": [
+        "cargo/tiny-keccak-2.0.2/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.0.2"
+    },
+    {
+      "checksum": "abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "tinystr",
+      "notice_files": [
+        "cargo/tinystr-0.8.5/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.5"
+    },
+    {
+      "checksum": "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee",
+      "declared_license": "Zlib OR Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "tinyvec",
+      "notice_files": [
+        "cargo/tinyvec-1.13.3/LICENSE-APACHE.md",
+        "cargo/tinyvec-1.13.3/LICENSE-MIT.md",
+        "cargo/tinyvec-1.13.3/LICENSE-ZLIB.md"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.13.3"
+    },
+    {
+      "checksum": "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "tokio",
+      "notice_files": [
+        "cargo/tokio-1.54.1/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.54.1"
+    },
+    {
+      "checksum": "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "tokio-macros",
+      "notice_files": [
+        "cargo/tokio-macros-2.7.2/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.7.2"
+    },
+    {
+      "checksum": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "typenum",
+      "notice_files": [
+        "cargo/typenum-1.20.1/LICENSE",
+        "cargo/typenum-1.20.1/LICENSE-APACHE",
+        "cargo/typenum-1.20.1/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.20.1"
+    },
+    {
+      "checksum": "a8c57a407d9b6fa02b4795eb81c5b6652060a15a7903ea981f3d723e6c0be221",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unic-char-property",
+      "notice_files": [
+        "cargo/unic-char-property-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-AUTHORS",
+        "cargo/unic-char-property-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-COPYRIGHT.md",
+        "cargo/unic-char-property-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-LICENSE-APACHE",
+        "cargo/unic-char-property-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-LICENSE-MIT"
+      ],
+      "status": "archived-source-supplement",
+      "version": "0.9.0"
+    },
+    {
+      "checksum": "0398022d5f700414f6b899e10b8348231abf9173fa93144cbc1a43b9793c1fbc",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unic-char-range",
+      "notice_files": [
+        "cargo/unic-char-range-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-AUTHORS",
+        "cargo/unic-char-range-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-COPYRIGHT.md",
+        "cargo/unic-char-range-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-LICENSE-APACHE",
+        "cargo/unic-char-range-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-LICENSE-MIT"
+      ],
+      "status": "archived-source-supplement",
+      "version": "0.9.0"
+    },
+    {
+      "checksum": "80d7ff825a6a654ee85a63e80f92f054f904f21e7d12da4e22f9834a4aaa35bc",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unic-common",
+      "notice_files": [
+        "cargo/unic-common-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-AUTHORS",
+        "cargo/unic-common-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-COPYRIGHT.md",
+        "cargo/unic-common-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-LICENSE-APACHE",
+        "cargo/unic-common-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-LICENSE-MIT"
+      ],
+      "status": "archived-source-supplement",
+      "version": "0.9.0"
+    },
+    {
+      "checksum": "0b07221e68897210270a38bde4babb655869637af0f69407f96053a34f76494d",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unic-emoji-char",
+      "notice_files": [
+        "upstream/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-APACHE",
+        "upstream/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-MIT"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-APACHE": "https://raw.githubusercontent.com/open-i18n/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-APACHE",
+        "upstream/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-MIT": "https://raw.githubusercontent.com/open-i18n/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-MIT"
+      },
+      "version": "0.9.0"
+    },
+    {
+      "checksum": "1b8d4591f5fcfe1bd4453baaf803c40e1b1e69ff8455c47620440b46efef91c0",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "unic-ucd-category",
+      "notice_files": [
+        "cargo/unic-ucd-category-0.9.0/supplement/UNIC-8a6ce83063d90b91ae2ce59eddb803edd393fca9-AUTHORS",
+        "cargo/unic-ucd-category-0.9.0/supplement/UNIC-8a6ce83063d90b91ae2ce59eddb803edd393fca9-COPYRIGHT.md",
+        "cargo/unic-ucd-category-0.9.0/supplement/UNIC-8a6ce83063d90b91ae2ce59eddb803edd393fca9-LICENSE-APACHE",
+        "cargo/unic-ucd-category-0.9.0/supplement/UNIC-8a6ce83063d90b91ae2ce59eddb803edd393fca9-LICENSE-MIT"
+      ],
+      "status": "archived-source-supplement",
+      "version": "0.9.0"
+    },
+    {
+      "checksum": "e230a37c0381caa9219d67cf063aa3a375ffed5bf541a452db16e744bdab6987",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unic-ucd-ident",
+      "notice_files": [
+        "upstream/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-APACHE",
+        "upstream/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-MIT"
+      ],
+      "status": "upstream-at-verified-crate-commit",
+      "upstream_notice_sources": {
+        "upstream/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-APACHE": "https://raw.githubusercontent.com/open-i18n/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-APACHE",
+        "upstream/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-MIT": "https://raw.githubusercontent.com/open-i18n/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-MIT"
+      },
+      "version": "0.9.0"
+    },
+    {
+      "checksum": "96bd2f2237fe450fcd0a1d2f5f4e91711124f7857ba2e964247776ebeeb7b0c4",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unic-ucd-version",
+      "notice_files": [
+        "cargo/unic-ucd-version-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-AUTHORS",
+        "cargo/unic-ucd-version-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-COPYRIGHT.md",
+        "cargo/unic-ucd-version-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-LICENSE-APACHE",
+        "cargo/unic-ucd-version-0.9.0/supplement/UNIC-5878605364af97a3358368a6eaef02104af2e016-LICENSE-MIT"
+      ],
+      "status": "archived-source-supplement",
+      "version": "0.9.0"
+    },
+    {
+      "checksum": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "declared_license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unicode-ident",
+      "notice_files": [
+        "cargo/unicode-ident-1.0.27/LICENSE-APACHE",
+        "cargo/unicode-ident-1.0.27/LICENSE-MIT",
+        "cargo/unicode-ident-1.0.27/LICENSE-UNICODE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.27"
+    },
+    {
+      "checksum": "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d",
+      "declared_license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "unicode-normalization",
+      "notice_files": [
+        "cargo/unicode-normalization-0.1.26/COPYRIGHT",
+        "cargo/unicode-normalization-0.1.26/LICENSE-APACHE",
+        "cargo/unicode-normalization-0.1.26/LICENSE-MIT",
+        "cargo/unicode-normalization-0.1.26/LICENSE-UNICODE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.26"
+    },
+    {
+      "checksum": "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unicode-width",
+      "notice_files": [
+        "cargo/unicode-width-0.2.3/COPYRIGHT",
+        "cargo/unicode-width-0.2.3/LICENSE-APACHE",
+        "cargo/unicode-width-0.2.3/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.3"
+    },
+    {
+      "checksum": "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unicode-xid",
+      "notice_files": [
+        "cargo/unicode-xid-0.2.6/COPYRIGHT",
+        "cargo/unicode-xid-0.2.6/LICENSE-APACHE",
+        "cargo/unicode-xid-0.2.6/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.6"
+    },
+    {
+      "checksum": "d1673eca9782c84de5f81b82e4109dcfb3611c8ba0d52930ec4a9478f547b2dd",
+      "declared_license": "(MIT OR Apache-2.0) AND Unicode-DFS-2016",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unicode_names2",
+      "notice_files": [
+        "cargo/unicode_names2-1.3.0/LICENSE-APACHE",
+        "cargo/unicode_names2-1.3.0/LICENSE-MIT",
+        "cargo/unicode_names2-1.3.0/data/LICENSE-UNICODE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.3.0"
+    },
+    {
+      "checksum": "b91e5b84611016120197efd7dc93ef76774f4e084cd73c9fb3ea4a86c570c56e",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "unicode_names2_generator",
+      "notice_files": [
+        "cargo/unicode_names2_generator-1.3.0/LICENSE-APACHE",
+        "cargo/unicode_names2_generator-1.3.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.3.0"
+    },
+    {
+      "checksum": "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "url",
+      "notice_files": [
+        "cargo/url-2.5.8/LICENSE-APACHE",
+        "cargo/url-2.5.8/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "2.5.8"
+    },
+    {
+      "checksum": "af3bd9d3e571c26fcce9d033b87ea5ab061b8d2ffe9b7a5675d810d68f03edf0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "utf8_iter",
+      "notice_files": [
+        "cargo/utf8_iter-1.1.0/COPYRIGHT",
+        "cargo/utf8_iter-1.1.0/LICENSE-APACHE",
+        "cargo/utf8_iter-1.1.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.1.0"
+    },
+    {
+      "checksum": "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6",
+      "declared_license": "Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "utf_types",
+      "notice_files": [
+        "cargo/utf_types-1.0.0/COPYRIGHT",
+        "cargo/utf_types-1.0.0/LICENSE-APACHE",
+        "cargo/utf_types-1.0.0/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.0"
+    },
+    {
+      "checksum": "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "vcpkg",
+      "notice_files": [
+        "cargo/vcpkg-0.2.15/LICENSE-APACHE",
+        "cargo/vcpkg-0.2.15/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.15"
+    },
+    {
+      "checksum": "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a",
+      "declared_license": "MIT/Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "version_check",
+      "notice_files": [
+        "cargo/version_check-0.9.5/LICENSE-APACHE",
+        "cargo/version_check-0.9.5/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.9.5"
+    },
+    {
+      "checksum": "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b",
+      "declared_license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "wasi",
+      "notice_files": [
+        "cargo/wasi-0.11.1+wasi-snapshot-preview1/LICENSE-APACHE",
+        "cargo/wasi-0.11.1+wasi-snapshot-preview1/LICENSE-Apache-2.0_WITH_LLVM-exception",
+        "cargo/wasi-0.11.1+wasi-snapshot-preview1/LICENSE-MIT"
+      ],
+      "registry_crate": "https://static.crates.io/crates/wasi/wasi-0.11.1+wasi-snapshot-preview1.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.11.1+wasi-snapshot-preview1"
+    },
+    {
+      "checksum": "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "wasm-bindgen",
+      "notice_files": [
+        "cargo/wasm-bindgen-0.2.130/LICENSE-APACHE",
+        "cargo/wasm-bindgen-0.2.130/LICENSE-MIT"
+      ],
+      "registry_crate": "https://static.crates.io/crates/wasm-bindgen/wasm-bindgen-0.2.130.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.2.130"
+    },
+    {
+      "checksum": "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "wasm-bindgen-macro",
+      "notice_files": [
+        "cargo/wasm-bindgen-macro-0.2.130/LICENSE-APACHE",
+        "cargo/wasm-bindgen-macro-0.2.130/LICENSE-MIT"
+      ],
+      "registry_crate": "https://static.crates.io/crates/wasm-bindgen-macro/wasm-bindgen-macro-0.2.130.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.2.130"
+    },
+    {
+      "checksum": "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "wasm-bindgen-macro-support",
+      "notice_files": [
+        "cargo/wasm-bindgen-macro-support-0.2.130/LICENSE-APACHE",
+        "cargo/wasm-bindgen-macro-support-0.2.130/LICENSE-MIT"
+      ],
+      "registry_crate": "https://static.crates.io/crates/wasm-bindgen-macro-support/wasm-bindgen-macro-support-0.2.130.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.2.130"
+    },
+    {
+      "checksum": "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "wasm-bindgen-shared",
+      "notice_files": [
+        "cargo/wasm-bindgen-shared-0.2.130/LICENSE-APACHE",
+        "cargo/wasm-bindgen-shared-0.2.130/LICENSE-MIT"
+      ],
+      "registry_crate": "https://static.crates.io/crates/wasm-bindgen-shared/wasm-bindgen-shared-0.2.130.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.2.130"
+    },
+    {
+      "checksum": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "windows-link",
+      "notice_files": [
+        "cargo/windows-link-0.2.1/license-apache-2.0",
+        "cargo/windows-link-0.2.1/license-mit"
+      ],
+      "registry_crate": "https://static.crates.io/crates/windows-link/windows-link-0.2.1.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.2.1"
+    },
+    {
+      "checksum": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc",
+      "declared_license": "MIT OR Apache-2.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "windows-sys",
+      "notice_files": [
+        "cargo/windows-sys-0.61.2/license-apache-2.0",
+        "cargo/windows-sys-0.61.2/license-mit"
+      ],
+      "registry_crate": "https://static.crates.io/crates/windows-sys/windows-sys-0.61.2.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.61.2"
+    },
+    {
+      "checksum": "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "writeable",
+      "notice_files": [
+        "cargo/writeable-0.6.4/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.6.4"
+    },
+    {
+      "checksum": "417ef3fcf6c300b7dbd25c85531a746931c02ad536f3cf4786ed1e88223340b3",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "yoke",
+      "notice_files": [
+        "cargo/yoke-0.8.4/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.4"
+    },
+    {
+      "checksum": "ec8ebde2db3681e8c9980cc27822030e68752690ddfa9473e739aeb4dbde6d71",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "yoke-derive",
+      "notice_files": [
+        "cargo/yoke-derive-0.8.4/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.4"
+    },
+    {
+      "checksum": "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a",
+      "declared_license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "zerocopy",
+      "notice_files": [
+        "cargo/zerocopy-0.8.66/LICENSE-APACHE",
+        "cargo/zerocopy-0.8.66/LICENSE-BSD",
+        "cargo/zerocopy-0.8.66/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.8.66"
+    },
+    {
+      "checksum": "f89bca3b96ceb3cfcb4572790402f977442270d252b9a8504ebc258760c55f94",
+      "declared_license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "zerocopy-derive",
+      "notice_files": [
+        "cargo/zerocopy-derive-0.8.66/LICENSE-APACHE",
+        "cargo/zerocopy-derive-0.8.66/LICENSE-BSD",
+        "cargo/zerocopy-derive-0.8.66/LICENSE-MIT"
+      ],
+      "registry_crate": "https://static.crates.io/crates/zerocopy-derive/zerocopy-derive-0.8.66.crate",
+      "status": "registry-crate-matched-lock-outside-cache",
+      "version": "0.8.66"
+    },
+    {
+      "checksum": "0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "zerofrom",
+      "notice_files": [
+        "cargo/zerofrom-0.1.8/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.8"
+    },
+    {
+      "checksum": "f75b4683f6c7f45248d4d64056a24298c6281e0993356d7d1b4a1a962ef10d4a",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "zerofrom-derive",
+      "notice_files": [
+        "cargo/zerofrom-derive-0.1.8/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.1.8"
+    },
+    {
+      "checksum": "4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "zerotrie",
+      "notice_files": [
+        "cargo/zerotrie-0.2.5/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.2.5"
+    },
+    {
+      "checksum": "f58a2799cfe9a1670c7ea8edbd52ef8edb93cb37a7f83bf31ba9e35d9dae6a40",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "zerovec",
+      "notice_files": [
+        "cargo/zerovec-0.11.9/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.11.9"
+    },
+    {
+      "checksum": "c3743ddbf47738d929cd1ae2e199d40d0162979dfe31aef8ae646d2bf00bf97a",
+      "declared_license": "Unicode-3.0",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace"
+      ],
+      "name": "zerovec-derive",
+      "notice_files": [
+        "cargo/zerovec-derive-0.11.7/LICENSE"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "0.11.7"
+    },
+    {
+      "checksum": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+      "declared_license": "MIT",
+      "declared_license_file": null,
+      "locked_scopes": [
+        "hybrid-workspace",
+        "transport-host-workspace",
+        "native-engine"
+      ],
+      "name": "zmij",
+      "notice_files": [
+        "cargo/zmij-1.0.23/LICENSE-MIT"
+      ],
+      "status": "files-from-verified-frozen-crate",
+      "version": "1.0.23"
+    }
+  ],
+  "cargo_counts": {
+    "archived-source-supplement": 8,
+    "files-from-verified-frozen-crate": 171,
+    "registry-crate-matched-lock-outside-cache": 11,
+    "upstream-at-verified-crate-commit": 16
+  },
+  "cargo_scope": "Frozen Cargo.lock entries and cached crate license evidence. Some lock entries may be platform or build-only.",
+  "llvm19": {
+    "binary_matches_both_profiles": true,
+    "debian_copyright": "llvm19/Debian-libllvm19-copyright",
+    "debian_package": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-19/libllvm19_19.1.7-3~deb12u1_amd64.deb",
+    "present": true,
+    "upstream_license": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/llvm/LICENSE.TXT"
+  },
+  "rust_nightly": {
+    "commit": "064405c5f7fbc7d41aa30b45da1e45a85777bd58",
+    "component_manifest": "https://static.rust-lang.org/dist/2026-12-03/channel-rust-nightly.toml",
+    "components": {
+      "llvm-tools-preview": {
+        "matching_installed_files": [
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llc",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llubi",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-ar",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-as",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-cov",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-dis",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-link",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-nm",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objdump",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-profdata",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-readobj",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-size",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-strip",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/opt",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libLLVM-23-rust-1.102.0-nightly.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libLLVM.so.23.1-rust-1.102.0-nightly"
+        ],
+        "notice_files": [
+          "rust-nightly/llvm-tools-preview/LICENSE.TXT"
+        ],
+        "sha256": "a3ae485798af697817f2b595d76b890d3bd25f9b20c5ae7bd8b237dd326a5ac8",
+        "url": "https://static.rust-lang.org/dist/2026-12-03/llvm-tools-nightly-x86_64-unknown-linux-gnu.tar.xz"
+      },
+      "rust-std": {
+        "matching_installed_files": [
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libaddr2line-9b2c7b5edbe60564.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libaddr2line-9b2c7b5edbe60564.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libadler2-6572efb30ec109f6.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libadler2-6572efb30ec109f6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liballoc-fc767d8b6ef6e70e.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liballoc-fc767d8b6ef6e70e.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcfg_if-74cf4b8a764d1a89.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcfg_if-74cf4b8a764d1a89.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcompiler_builtins-5d94434f79eb1f43.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcompiler_builtins-5d94434f79eb1f43.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore-1ac0b083f5bb8cd0.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore-1ac0b083f5bb8cd0.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libgetopts-b648cae10259feb6.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libgetopts-b648cae10259feb6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libgimli-4dac2013004c61d3.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libgimli-4dac2013004c61d3.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libhashbrown-6911bf763639317c.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libhashbrown-6911bf763639317c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liblibc-bc1f38b7b085ea5a.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liblibc-bc1f38b7b085ea5a.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libmemchr-b304a67c13ea6643.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libmemchr-b304a67c13ea6643.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libminiz_oxide-f4303264787e06ff.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libminiz_oxide-f4303264787e06ff.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libobject-f94bb5541aab7253.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libobject-f94bb5541aab7253.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpanic_abort-fd494f1310136f58.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpanic_abort-fd494f1310136f58.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpanic_unwind-1650b34fcecc98c4.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpanic_unwind-1650b34fcecc98c4.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libproc_macro-6bdd2e4afdf70923.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libproc_macro-6bdd2e4afdf70923.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libprofiler_builtins-0a42286d11423587.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libprofiler_builtins-0a42286d11423587.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc-nightly_rt.asan.a",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc-nightly_rt.dfsan.a",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc-nightly_rt.lsan.a",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc-nightly_rt.msan.a",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc-nightly_rt.rtsan.a",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc-nightly_rt.safestack.a",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc-nightly_rt.tsan.a",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc-nightly_rt.ubsan.a",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc-nightly_rt.ubsan_minimal.a",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_demangle-852fe1517f6f9062.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_demangle-852fe1517f6f9062.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_literal_escaper-d2c781e822180ae3.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_literal_escaper-d2c781e822180ae3.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_alloc-129127512f2901d5.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_alloc-129127512f2901d5.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_core-65c9cc6ba5ab1e94.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_core-65c9cc6ba5ab1e94.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_std-2e39c77ca0da4982.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_std-2e39c77ca0da4982.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-3796978b49f25b51.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-3796978b49f25b51.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-3796978b49f25b51.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd_detect-e488745ccda332a2.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd_detect-e488745ccda332a2.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libsysroot-b83d5c1153c8a107.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libsysroot-b83d5c1153c8a107.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtest-a479087b611395ab.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtest-a479087b611395ab.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunwind-db2f5d5dbb928350.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunwind-db2f5d5dbb928350.rmeta"
+        ],
+        "notice_files": [
+          "rust-nightly/rust-std/COPYRIGHT",
+          "rust-nightly/rust-std/LICENSE-APACHE",
+          "rust-nightly/rust-std/LICENSE-MIT"
+        ],
+        "sha256": "8d356671c3c5a54a3778eed0b22632c3b09a56867f48a04959f2124ec5b8d279",
+        "url": "https://static.rust-lang.org/dist/2026-12-03/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz"
+      },
+      "rustc": {
+        "matching_installed_files": [
+          "hybrid/sysroot/lib/libLLVM-23-rust-1.102.0-nightly.so",
+          "hybrid/sysroot/lib/libLLVM.so.23.1-rust-1.102.0-nightly",
+          "hybrid/sysroot/lib/librustc_driver-5083417678cd2ba5.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld.lld",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld64.lld",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/lld-link",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/wasm-ld",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/wasm-component-ld"
+        ],
+        "notice_files": [
+          "rust-nightly/rustc/COPYRIGHT",
+          "rust-nightly/rustc/LICENSE-APACHE",
+          "rust-nightly/rustc/LICENSE-MIT",
+          "rust-nightly/rustc/rustc/share/doc/rust/COPYRIGHT-library.html"
+        ],
+        "sha256": "9328ddb8d8b0437cad04d43f56d705f3da4f210240ee0e0b7cd077690ea12f0c",
+        "url": "https://static.rust-lang.org/dist/2026-12-03/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz"
+      },
+      "rustc-dev": {
+        "matching_installed_files": [
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libadler2-537e71391e7c550e.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libaho_corasick-37c5b5b331d70576.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liballocator_api2-250c543b21ba4bb8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libannotate_snippets-991b7426d38c08e7.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libanstream-72b29b07c05f2bac.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libanstyle-4c716925de1daf99.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libanstyle_parse-43d5820dfd752c3f.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libanstyle_query-33275968dd87480c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libar_archive_writer-f7a3acd5d46bef60.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libarrayref-682cc9c1fbd2dde9.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libarrayvec-314b6e53c6d6041b.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libbitflags-97d385ab56813ad9.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libblake3-933967ae4f66264f.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libblock_buffer-fd03eafc0b987beb.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libbstr-0027a0e9e98fdebc.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcfg_if-91a68676ac5b4e5f.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcolorchoice-7a5dce5817f28a3b.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libconstant_time_eq-db8da44bcfd767db.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcpufeatures-5a9943a48d1fb75a.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcrc32fast-8901b1bbb19afb29.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcrossbeam_deque-b2d2515f95543014.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcrossbeam_epoch-23e06d88c691337f.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcrossbeam_utils-b2a3c05ff76755a1.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcrypto_common-bab42e9e2337cf94.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libctrlc-473d843f3e66e93d.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libdarling_macro-25823e83c4454b82.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libdatafrog-029764d3ac6951bc.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libderive_setters-a110b79ed9db87aa.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libderive_where-82614fdf5375119f.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libdigest-ce803c21ea1a1dd5.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libdisplaydoc-c1bae69998eb49d0.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libdyn_clone-5644647d371588ae.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libeither-2dbb90297ef0f314.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libelsa-9706d7ba95c8d8b7.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libena-dda5d0598cc857a7.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libequivalent-f6d96245c32d36c0.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libfastrand-e01d3e47b6c5b2af.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libfind_msvc_tools-0f8e6866646bcc92.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libflate2-d805545fd74951a6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libfluent_bundle-4337413937cdf0d9.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libfluent_langneg-31bfc643a40a4986.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libfluent_syntax-7d87d0b55bd341e8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libfnv-b8acbce311fa8f68.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libfoldhash-972128289fb36763.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libgeneric_array-32f9f4ff22807893.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libgetopts-d851d4425cd7cfb5.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libgetrandom-fcab617ac2cbd849.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libgimli-89d9490652746836.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libgsgdt-5b365b89cd2d493c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libhashbrown-964dee0da645a0d1.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libindexmap-8e86987779c9d2d5.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libintl_memoizer-a65bb0b0ad3fd0eb.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libintl_pluralrules-f62b786e92d90b5a.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libis_terminal_polyfill-0554a3ebdd822eee.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libitertools-2a5ee1ed26e0c40d.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libitoa-3a91291856ecd1ec.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libjiff-abd1bc365dfacfe6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libjobserver-cf212e82cd1a6a07.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liblazy_static-f01cb76ebc897bb8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libleb128fmt-85170cac31834e67.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liblibc-88072bb5bfb486bf.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liblibloading-110d1bd20c80ce2f.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liblinux_raw_sys-5eadfbc800eec371.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liblock_api-d3f9ba0cf173cc8d.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/liblog-9e09206f359ea285.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libmatchers-589e9355026d9dd2.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libmd5-d6a8ac10c8528e0c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libmeasureme-346e9656f89ddf86.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libmemchr-6d805f5615662bcf.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libmemmap2-37d3c32ead0bc1a7.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libminiz_oxide-84d1c29e865ad4fb.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libnix-8c9273bbfdab7124.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libnu_ansi_term-24bbb057d6cbff29.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libobject-d3c5cb7c4e13f829.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libodht-1cf0593b408eb1ee.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libonce_cell-d1455b5545cd8ca1.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libparking_lot-b1405dab83b8b3e8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libparking_lot_core-ba1554bbf8739ce8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpathdiff-5a5c02363624629c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libperf_event_open_sys-963bba732e1fc20f.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpin_project_lite-68b4d9b33553b161.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpolonius_engine-51c50a90000b32ea.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libppv_lite86-32f5c78ec48eabe3.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libproc_macro_hack-aae310afc7e820f0.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpulldown_cmark-75f851c76e3dbf66.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpulldown_cmark_escape-efc6eb68eb424558.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libpunycode-fdba85b686f72605.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librand-b00ee8ad354940ab.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librand_chacha-2e4a5c27588a782b.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librand_core-06488af82330c21a.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librand_xoshiro-6dc9f5cad9e2bb01.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libref_cast-178f0345e760e288.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libref_cast_impl-57782e3f7a7deba0.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libregex-7a218d1258ee75e7.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libregex_automata-6bf90778388169ae.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libregex_syntax-00f28a3e83ac63bd.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_abi-b9c17617ffbe8460.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_apfloat-6243b45e6c35ccf8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_arena-8e5847c1d12a16d6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_ast-7720cffd6eb138b8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_ast_ir-f71b201b232d96ef.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_ast_lowering-d40ac33870a0ecbb.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_ast_passes-0e82155d947a8367.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_ast_pretty-3091809a05d4314c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_attr_ir-72ee77490fe4beaa.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_attr_parsing-868424e30b361d70.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_borrowck-881a8afb83c9ad4e.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_builtin_macros-03c7d58403a06fd5.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_codegen_llvm-67ad2a28e66abdad.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_codegen_ssa-cfc8c6e6c214d175.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_const_eval-7867ab10f1166380.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_crate_store-5c05452b6d645ac7.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_data_structures-b2d0f3d7f0eb4e66.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_demangle-ba70e6ea176e8293.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_driver-5083417678cd2ba5.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_driver-5083417678cd2ba5.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_driver_impl-981b09aed4f5ef4c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_error_codes-e3a49407f69b0401.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_error_messages-7b1943dad9370095.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_errors-3dfeec95594d03bd.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_expand-408f8ab77b0e2091.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_expand_queries-6929cb00ce8faaef.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_feature-234180bb91590676.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_fs_util-d7bd23468999f031.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_graphviz-bb586d3cd455c2e3.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_hash-65282fc7c624c33a.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_hash-f4148a769ad4a7f8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_hashes-9c9200479e5979e9.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_hir-37b17c38b70c45db.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_hir_analysis-0880a7dd0a686300.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_hir_id-1d54d1a346cade5c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_hir_pretty-c2c33596718ca9a0.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_hir_typeck-2dac949fcdfab755.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_incremental-ba0b02dd8fdee5ec.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_index-58e9562f48a8d3e4.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_index_macros-8b304762f8c9b5be.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_infer-dcf3c0e565e0f581.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_interface-b50344faa2b8390c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_lexer-e0143329b871e50f.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_lint-4e315ac7692cafb2.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_lint_defs-953882bf129f0427.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_literal_escaper-6f4cdf89b0f68cfb.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_llvm-2a90c669aa648b57.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_log-e96f455e7f77b19d.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_macros-f43c2042c3466a5c.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_metadata-3abff513eb9bdcda.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_middle-e2de0a1bdc1afdc3.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_mir_build-e6e7e341d36c2014.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_mir_dataflow-2e88bdcdee2030ed.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_mir_transform-117633bf69b9e66d.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_monomorphize-6621dbaffb43d801.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_next_trait_solver-5449101e7e5ac1da.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_parse-566b0f3077991c1e.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_parse_format-fbc3a1a58b44b204.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_passes-a9826d6e5902898b.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_pattern_analysis-452291886dba29a0.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_privacy-27772b51401d6f49.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_proc_macro-e24801ad4a38f567.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_public-4bad3edb8b0db430.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_public-4bad3edb8b0db430.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_public_bridge-c30fce37b17ff4d2.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_public_bridge-c30fce37b17ff4d2.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_query_impl-32dc0b718a2c8c30.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_resolve-5c6cd040b77d43e0.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_sanitizers-32d682628e4b2c17.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_serialize-4e5fea1b55e00eb4.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_session-8540fdcffb971dc6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_span-c07980c899b88c4e.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_stable_hash-cf66b93a8de86cc0.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_structures-931a1998149e4aa9.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_symbol_mangling-d747dab29a9606f4.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_target-3707c6a72b916efc.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_thread_pool-5c4aad799230b9c7.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_trait_selection-89afdbc190c6bd54.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_traits-fdc1776c8f7219bf.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_transmute-29874d482512a86e.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_ty_utils-4530b88f80189d87.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_ty_walk-ea023881aa30bbc5.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_type_ir-686cd451670a60b3.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_type_ir_macros-d0bb0cadfc99735c.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_unicode-9aca6d8bfad89601.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustix-c4ceca49786284a3.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libruzstd-a7b82bfe1f05cc8b.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libryu-26189201bb7cdac6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libschemars-8aa4b78b87da5fe0.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libschemars_derive-22c466597dfa5529.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libscoped_tls-7360070e9a439b1c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libscopeguard-fe63f3bbbca24253.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libself_cell-09eb5ff96bbd4364.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libserde-e7f4782e451b9f2c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libserde_core-54cd3412bbdc48a6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libserde_derive-c30f838a8ee1e2db.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libserde_json-e1e7551602c5603b.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libserde_path_to_error-00581dbe75ee7018.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libsha1-0a1b928585626b4f.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libsha2-3294236eb170a1d6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libsharded_slab-9dd7c4343be9491c.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libshlex-317c69a5531c5afc.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libsimd_adler32-dfbc4539b15a82e6.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libsmallvec-32edc84e3d7ca8aa.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstable_deref_trait-a0f7306327b8d5db.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstatic_assertions-8197ffc52d255bfa.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtempfile-a4cb2bfcbf171117.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtermize-b34ec43b06489090.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libthin_vec-58ea25fea5c92b9b.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libthiserror-54e065a11f2d77d4.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libthiserror_impl-94c8156652ca99d9.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libthorin-1c7ee8f58bcd8c10.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libthread_local-dcb4b46b5be816b8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtikv_jemalloc_sys-e2b7e1c5e86561cc.rlib",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtikv_jemalloc_sys-e2b7e1c5e86561cc.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtinystr-824bfd227d34a6bf.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtinyvec-7809d177cfe2900d.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtracing-430fd7691ca3954d.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtracing_attributes-6b39e184f3eb74d9.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtracing_core-46e1db61b324cfc4.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtracing_log-f0fbcf55114ea2e7.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtracing_serde-16791ff8103525d8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtracing_subscriber-8e45102fa85beed8.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtracing_tree-ff27f4508ae31c18.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtwox_hash-5a80b2f4a776d351.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtwox_hash-861cf9b01aff64be.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtype_map-f3576a3f6a711d29.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libtypenum-ea06ca4505cd0373.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunic_langid-43a0b37b6a543a16.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunic_langid_impl-dc4a6a566cea25d0.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunic_langid_macros-86c84695d77d0c36.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunic_langid_macros_impl-b860a656ac242854.so",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunicase-d2b61b7dce4943b2.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunicode_ident-e9a17d5f7600442e.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunicode_normalization-07c73b60934432e0.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunicode_properties-df12409addc1aaeb.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunicode_script-7dcaaad0fb17c1de.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunicode_security-f815dfa2ef7ad80a.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunicode_width-7e9e8fc14e6e9771.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libutf8parse-36769c94cf340e86.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libwasm_encoder-ff262d53d09b28fc.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libwasmparser-57fc2e8b555360c5.rmeta",
+          "hybrid/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib/libzerocopy-0c15bae6e7974c06.rmeta"
+        ],
+        "notice_files": [
+          "rust-nightly/rustc-dev/COPYRIGHT",
+          "rust-nightly/rustc-dev/LICENSE-APACHE",
+          "rust-nightly/rustc-dev/LICENSE-MIT"
+        ],
+        "sha256": "363dc9356b4324fb99fc3fd1ff77342a7647ae91710180aec1e1c9781a06a176",
+        "url": "https://static.rust-lang.org/dist/2026-12-03/rustc-dev-nightly-x86_64-unknown-linux-gnu.tar.xz"
+      }
+    },
+    "date": "2026-12-03",
+    "exact_matches": 330,
+    "installed_sysroot_files": 330,
+    "without_direct_component_byte_match": []
+  }
+}

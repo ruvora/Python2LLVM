@@ -1,0 +1,3492 @@
+{
+  "python": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "version": 5,
+  "cases": [
+    {
+      "version": 0,
+      "value": [
+        "none",
+        null
+      ],
+      "cp_hex": "4e",
+      "native_plan_hex": "4e",
+      "decoded": [
+        "none",
+        null
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "bool",
+        false
+      ],
+      "cp_hex": "46",
+      "native_plan_hex": "46",
+      "decoded": [
+        "bool",
+        false
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "bool",
+        true
+      ],
+      "cp_hex": "54",
+      "native_plan_hex": "54",
+      "decoded": [
+        "bool",
+        true
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "int",
+        "0"
+      ],
+      "cp_hex": "6900000000",
+      "native_plan_hex": "6900000000",
+      "decoded": [
+        "int",
+        "0"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "int",
+        "-1"
+      ],
+      "cp_hex": "69ffffffff",
+      "native_plan_hex": "69ffffffff",
+      "decoded": [
+        "int",
+        "-1"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "int",
+        "1"
+      ],
+      "cp_hex": "6901000000",
+      "native_plan_hex": "6901000000",
+      "decoded": [
+        "int",
+        "1"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "int",
+        "-2147483648"
+      ],
+      "cp_hex": "6900000080",
+      "native_plan_hex": "6900000080",
+      "decoded": [
+        "int",
+        "-2147483648"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "int",
+        "2147483647"
+      ],
+      "cp_hex": "69ffffff7f",
+      "native_plan_hex": "69ffffff7f",
+      "decoded": [
+        "int",
+        "2147483647"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "int",
+        "2147483648"
+      ],
+      "cp_hex": "6c03000000000000000200",
+      "native_plan_hex": "6c03000000000000000200",
+      "decoded": [
+        "int",
+        "2147483648"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "int",
+        "-9223372036854775808"
+      ],
+      "cp_hex": "6cfbffffff00000000000000000800",
+      "native_plan_hex": "6cfbffffff00000000000000000800",
+      "decoded": [
+        "int",
+        "-9223372036854775808"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "int",
+        "1267650600228229401496703205499"
+      ],
+      "cp_hex": "6c070000007b00000000000000000000000004",
+      "native_plan_hex": "6c070000007b00000000000000000000000004",
+      "decoded": [
+        "int",
+        "1267650600228229401496703205499"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ],
+      "cp_hex": "6ceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "native_plan_hex": "6ceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "decoded": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "float",
+        "0000000000000000"
+      ],
+      "cp_hex": "660130",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "0000000000000000"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "float",
+        "0000000000000080"
+      ],
+      "cp_hex": "66022d30",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "0000000000000080"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "float",
+        "0100000000000000"
+      ],
+      "cp_hex": "6617342e39343036353634353834313234363534652d333234",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "0100000000000000"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "float",
+        "000000000000f03f"
+      ],
+      "cp_hex": "660131",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f03f"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "float",
+        "000000000000f8bf"
+      ],
+      "cp_hex": "66042d312e35",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f8bf"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "float",
+        "ffffffffffffef7f"
+      ],
+      "cp_hex": "6617312e37393736393331333438363233313537652b333038",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "ffffffffffffef7f"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "float",
+        "000000000000f07f"
+      ],
+      "cp_hex": "6603696e66",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f07f"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "float",
+        "000000000000f0ff"
+      ],
+      "cp_hex": "66042d696e66",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f0ff"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "float",
+        "010000000000f87f"
+      ],
+      "cp_hex": "66036e616e",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f87f"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "str",
+        ""
+      ],
+      "cp_hex": "7500000000",
+      "native_plan_hex": "7500000000",
+      "decoded": [
+        "str",
+        ""
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "str",
+        "ascii"
+      ],
+      "cp_hex": "75050000006173636969",
+      "native_plan_hex": "75050000006173636969",
+      "decoded": [
+        "str",
+        "ascii"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "str",
+        "\u0000"
+      ],
+      "cp_hex": "750100000000",
+      "native_plan_hex": "750100000000",
+      "decoded": [
+        "str",
+        "\u0000"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ],
+      "cp_hex": "7509000000c3a9e6bca2f09f9982",
+      "native_plan_hex": "7509000000c3a9e6bca2f09f9982",
+      "decoded": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "cp_hex": "75040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "native_plan_hex": "75040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "decoded": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "bytes",
+        ""
+      ],
+      "cp_hex": "7300000000",
+      "native_plan_hex": "7300000000",
+      "decoded": [
+        "bytes",
+        ""
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "bytes",
+        "00ff01"
+      ],
+      "cp_hex": "730300000000ff01",
+      "native_plan_hex": "730300000000ff01",
+      "decoded": [
+        "bytes",
+        "00ff01"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "bytes",
+        "616263"
+      ],
+      "cp_hex": "7303000000616263",
+      "native_plan_hex": "7303000000616263",
+      "decoded": [
+        "bytes",
+        "616263"
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "tuple",
+        []
+      ],
+      "cp_hex": "2800000000",
+      "native_plan_hex": "2800000000",
+      "decoded": [
+        "tuple",
+        []
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "list",
+        []
+      ],
+      "cp_hex": "5b00000000",
+      "native_plan_hex": "5b00000000",
+      "decoded": [
+        "list",
+        []
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "dict",
+        []
+      ],
+      "cp_hex": "7b30",
+      "native_plan_hex": "7b30",
+      "decoded": [
+        "dict",
+        []
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ],
+      "cp_hex": "28030000004e691100000075070000007061796c6f6164",
+      "native_plan_hex": "28030000004e691100000075070000007061796c6f6164",
+      "decoded": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ],
+      "cp_hex": "5b020000002801000000547302000000abcd",
+      "native_plan_hex": "5b020000002801000000547302000000abcd",
+      "decoded": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 0,
+      "value": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "cp_hex": "7b7501000000615b010000006904000000690700000028010000004e30",
+      "native_plan_hex": "7b7501000000615b010000006904000000690700000028010000004e30",
+      "decoded": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "none",
+        null
+      ],
+      "cp_hex": "4e",
+      "native_plan_hex": "4e",
+      "decoded": [
+        "none",
+        null
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "bool",
+        false
+      ],
+      "cp_hex": "46",
+      "native_plan_hex": "46",
+      "decoded": [
+        "bool",
+        false
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "bool",
+        true
+      ],
+      "cp_hex": "54",
+      "native_plan_hex": "54",
+      "decoded": [
+        "bool",
+        true
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "int",
+        "0"
+      ],
+      "cp_hex": "6900000000",
+      "native_plan_hex": "6900000000",
+      "decoded": [
+        "int",
+        "0"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "int",
+        "-1"
+      ],
+      "cp_hex": "69ffffffff",
+      "native_plan_hex": "69ffffffff",
+      "decoded": [
+        "int",
+        "-1"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "int",
+        "1"
+      ],
+      "cp_hex": "6901000000",
+      "native_plan_hex": "6901000000",
+      "decoded": [
+        "int",
+        "1"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "int",
+        "-2147483648"
+      ],
+      "cp_hex": "6900000080",
+      "native_plan_hex": "6900000080",
+      "decoded": [
+        "int",
+        "-2147483648"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "int",
+        "2147483647"
+      ],
+      "cp_hex": "69ffffff7f",
+      "native_plan_hex": "69ffffff7f",
+      "decoded": [
+        "int",
+        "2147483647"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "int",
+        "2147483648"
+      ],
+      "cp_hex": "6c03000000000000000200",
+      "native_plan_hex": "6c03000000000000000200",
+      "decoded": [
+        "int",
+        "2147483648"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "int",
+        "-9223372036854775808"
+      ],
+      "cp_hex": "6cfbffffff00000000000000000800",
+      "native_plan_hex": "6cfbffffff00000000000000000800",
+      "decoded": [
+        "int",
+        "-9223372036854775808"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "int",
+        "1267650600228229401496703205499"
+      ],
+      "cp_hex": "6c070000007b00000000000000000000000004",
+      "native_plan_hex": "6c070000007b00000000000000000000000004",
+      "decoded": [
+        "int",
+        "1267650600228229401496703205499"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ],
+      "cp_hex": "6ceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "native_plan_hex": "6ceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "decoded": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "float",
+        "0000000000000000"
+      ],
+      "cp_hex": "660130",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "0000000000000000"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "float",
+        "0000000000000080"
+      ],
+      "cp_hex": "66022d30",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "0000000000000080"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "float",
+        "0100000000000000"
+      ],
+      "cp_hex": "6617342e39343036353634353834313234363534652d333234",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "0100000000000000"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "float",
+        "000000000000f03f"
+      ],
+      "cp_hex": "660131",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f03f"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "float",
+        "000000000000f8bf"
+      ],
+      "cp_hex": "66042d312e35",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f8bf"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "float",
+        "ffffffffffffef7f"
+      ],
+      "cp_hex": "6617312e37393736393331333438363233313537652b333038",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "ffffffffffffef7f"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "float",
+        "000000000000f07f"
+      ],
+      "cp_hex": "6603696e66",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f07f"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "float",
+        "000000000000f0ff"
+      ],
+      "cp_hex": "66042d696e66",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f0ff"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "float",
+        "010000000000f87f"
+      ],
+      "cp_hex": "66036e616e",
+      "native_plan_hex": null,
+      "decoded": [
+        "float",
+        "000000000000f87f"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "str",
+        ""
+      ],
+      "cp_hex": "7500000000",
+      "native_plan_hex": "7500000000",
+      "decoded": [
+        "str",
+        ""
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "str",
+        "ascii"
+      ],
+      "cp_hex": "75050000006173636969",
+      "native_plan_hex": "75050000006173636969",
+      "decoded": [
+        "str",
+        "ascii"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "str",
+        "\u0000"
+      ],
+      "cp_hex": "750100000000",
+      "native_plan_hex": "750100000000",
+      "decoded": [
+        "str",
+        "\u0000"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ],
+      "cp_hex": "7509000000c3a9e6bca2f09f9982",
+      "native_plan_hex": "7509000000c3a9e6bca2f09f9982",
+      "decoded": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "cp_hex": "75040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "native_plan_hex": "75040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "decoded": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "bytes",
+        ""
+      ],
+      "cp_hex": "7300000000",
+      "native_plan_hex": "7300000000",
+      "decoded": [
+        "bytes",
+        ""
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "bytes",
+        "00ff01"
+      ],
+      "cp_hex": "730300000000ff01",
+      "native_plan_hex": "730300000000ff01",
+      "decoded": [
+        "bytes",
+        "00ff01"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "bytes",
+        "616263"
+      ],
+      "cp_hex": "7303000000616263",
+      "native_plan_hex": "7303000000616263",
+      "decoded": [
+        "bytes",
+        "616263"
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "tuple",
+        []
+      ],
+      "cp_hex": "2800000000",
+      "native_plan_hex": "2800000000",
+      "decoded": [
+        "tuple",
+        []
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "list",
+        []
+      ],
+      "cp_hex": "5b00000000",
+      "native_plan_hex": "5b00000000",
+      "decoded": [
+        "list",
+        []
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "dict",
+        []
+      ],
+      "cp_hex": "7b30",
+      "native_plan_hex": "7b30",
+      "decoded": [
+        "dict",
+        []
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ],
+      "cp_hex": "28030000004e691100000075070000007061796c6f6164",
+      "native_plan_hex": "28030000004e691100000075070000007061796c6f6164",
+      "decoded": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ],
+      "cp_hex": "5b020000002801000000547302000000abcd",
+      "native_plan_hex": "5b020000002801000000547302000000abcd",
+      "decoded": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 1,
+      "value": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "cp_hex": "7b7501000000615b010000006904000000690700000028010000004e30",
+      "native_plan_hex": "7b7501000000615b010000006904000000690700000028010000004e30",
+      "decoded": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "none",
+        null
+      ],
+      "cp_hex": "4e",
+      "native_plan_hex": "4e",
+      "decoded": [
+        "none",
+        null
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "bool",
+        false
+      ],
+      "cp_hex": "46",
+      "native_plan_hex": "46",
+      "decoded": [
+        "bool",
+        false
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "bool",
+        true
+      ],
+      "cp_hex": "54",
+      "native_plan_hex": "54",
+      "decoded": [
+        "bool",
+        true
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "int",
+        "0"
+      ],
+      "cp_hex": "6900000000",
+      "native_plan_hex": "6900000000",
+      "decoded": [
+        "int",
+        "0"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "int",
+        "-1"
+      ],
+      "cp_hex": "69ffffffff",
+      "native_plan_hex": "69ffffffff",
+      "decoded": [
+        "int",
+        "-1"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "int",
+        "1"
+      ],
+      "cp_hex": "6901000000",
+      "native_plan_hex": "6901000000",
+      "decoded": [
+        "int",
+        "1"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "int",
+        "-2147483648"
+      ],
+      "cp_hex": "6900000080",
+      "native_plan_hex": "6900000080",
+      "decoded": [
+        "int",
+        "-2147483648"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "int",
+        "2147483647"
+      ],
+      "cp_hex": "69ffffff7f",
+      "native_plan_hex": "69ffffff7f",
+      "decoded": [
+        "int",
+        "2147483647"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "int",
+        "2147483648"
+      ],
+      "cp_hex": "6c03000000000000000200",
+      "native_plan_hex": "6c03000000000000000200",
+      "decoded": [
+        "int",
+        "2147483648"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "int",
+        "-9223372036854775808"
+      ],
+      "cp_hex": "6cfbffffff00000000000000000800",
+      "native_plan_hex": "6cfbffffff00000000000000000800",
+      "decoded": [
+        "int",
+        "-9223372036854775808"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "int",
+        "1267650600228229401496703205499"
+      ],
+      "cp_hex": "6c070000007b00000000000000000000000004",
+      "native_plan_hex": "6c070000007b00000000000000000000000004",
+      "decoded": [
+        "int",
+        "1267650600228229401496703205499"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ],
+      "cp_hex": "6ceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "native_plan_hex": "6ceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "decoded": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "float",
+        "0000000000000000"
+      ],
+      "cp_hex": "670000000000000000",
+      "native_plan_hex": "670000000000000000",
+      "decoded": [
+        "float",
+        "0000000000000000"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "float",
+        "0000000000000080"
+      ],
+      "cp_hex": "670000000000000080",
+      "native_plan_hex": "670000000000000080",
+      "decoded": [
+        "float",
+        "0000000000000080"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "float",
+        "0100000000000000"
+      ],
+      "cp_hex": "670100000000000000",
+      "native_plan_hex": "670100000000000000",
+      "decoded": [
+        "float",
+        "0100000000000000"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "float",
+        "000000000000f03f"
+      ],
+      "cp_hex": "67000000000000f03f",
+      "native_plan_hex": "67000000000000f03f",
+      "decoded": [
+        "float",
+        "000000000000f03f"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "float",
+        "000000000000f8bf"
+      ],
+      "cp_hex": "67000000000000f8bf",
+      "native_plan_hex": "67000000000000f8bf",
+      "decoded": [
+        "float",
+        "000000000000f8bf"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "float",
+        "ffffffffffffef7f"
+      ],
+      "cp_hex": "67ffffffffffffef7f",
+      "native_plan_hex": "67ffffffffffffef7f",
+      "decoded": [
+        "float",
+        "ffffffffffffef7f"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "float",
+        "000000000000f07f"
+      ],
+      "cp_hex": "67000000000000f07f",
+      "native_plan_hex": "67000000000000f07f",
+      "decoded": [
+        "float",
+        "000000000000f07f"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "float",
+        "000000000000f0ff"
+      ],
+      "cp_hex": "67000000000000f0ff",
+      "native_plan_hex": "67000000000000f0ff",
+      "decoded": [
+        "float",
+        "000000000000f0ff"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "float",
+        "010000000000f87f"
+      ],
+      "cp_hex": "67010000000000f87f",
+      "native_plan_hex": "67010000000000f87f",
+      "decoded": [
+        "float",
+        "010000000000f87f"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "str",
+        ""
+      ],
+      "cp_hex": "7500000000",
+      "native_plan_hex": "7500000000",
+      "decoded": [
+        "str",
+        ""
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "str",
+        "ascii"
+      ],
+      "cp_hex": "75050000006173636969",
+      "native_plan_hex": "75050000006173636969",
+      "decoded": [
+        "str",
+        "ascii"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "str",
+        "\u0000"
+      ],
+      "cp_hex": "750100000000",
+      "native_plan_hex": "750100000000",
+      "decoded": [
+        "str",
+        "\u0000"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ],
+      "cp_hex": "7509000000c3a9e6bca2f09f9982",
+      "native_plan_hex": "7509000000c3a9e6bca2f09f9982",
+      "decoded": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "cp_hex": "75040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "native_plan_hex": "75040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "decoded": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "bytes",
+        ""
+      ],
+      "cp_hex": "7300000000",
+      "native_plan_hex": "7300000000",
+      "decoded": [
+        "bytes",
+        ""
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "bytes",
+        "00ff01"
+      ],
+      "cp_hex": "730300000000ff01",
+      "native_plan_hex": "730300000000ff01",
+      "decoded": [
+        "bytes",
+        "00ff01"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "bytes",
+        "616263"
+      ],
+      "cp_hex": "7303000000616263",
+      "native_plan_hex": "7303000000616263",
+      "decoded": [
+        "bytes",
+        "616263"
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "tuple",
+        []
+      ],
+      "cp_hex": "2800000000",
+      "native_plan_hex": "2800000000",
+      "decoded": [
+        "tuple",
+        []
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "list",
+        []
+      ],
+      "cp_hex": "5b00000000",
+      "native_plan_hex": "5b00000000",
+      "decoded": [
+        "list",
+        []
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "dict",
+        []
+      ],
+      "cp_hex": "7b30",
+      "native_plan_hex": "7b30",
+      "decoded": [
+        "dict",
+        []
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ],
+      "cp_hex": "28030000004e691100000075070000007061796c6f6164",
+      "native_plan_hex": "28030000004e691100000075070000007061796c6f6164",
+      "decoded": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ],
+      "cp_hex": "5b020000002801000000547302000000abcd",
+      "native_plan_hex": "5b020000002801000000547302000000abcd",
+      "decoded": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 2,
+      "value": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "cp_hex": "7b7501000000615b010000006904000000690700000028010000004e30",
+      "native_plan_hex": "7b7501000000615b010000006904000000690700000028010000004e30",
+      "decoded": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "none",
+        null
+      ],
+      "cp_hex": "4e",
+      "native_plan_hex": "4e",
+      "decoded": [
+        "none",
+        null
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "bool",
+        false
+      ],
+      "cp_hex": "46",
+      "native_plan_hex": "46",
+      "decoded": [
+        "bool",
+        false
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "bool",
+        true
+      ],
+      "cp_hex": "54",
+      "native_plan_hex": "54",
+      "decoded": [
+        "bool",
+        true
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "int",
+        "0"
+      ],
+      "cp_hex": "e900000000",
+      "native_plan_hex": "6900000000",
+      "decoded": [
+        "int",
+        "0"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "int",
+        "-1"
+      ],
+      "cp_hex": "e9ffffffff",
+      "native_plan_hex": "69ffffffff",
+      "decoded": [
+        "int",
+        "-1"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "int",
+        "1"
+      ],
+      "cp_hex": "e901000000",
+      "native_plan_hex": "6901000000",
+      "decoded": [
+        "int",
+        "1"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "int",
+        "-2147483648"
+      ],
+      "cp_hex": "e900000080",
+      "native_plan_hex": "6900000080",
+      "decoded": [
+        "int",
+        "-2147483648"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "int",
+        "2147483647"
+      ],
+      "cp_hex": "e9ffffff7f",
+      "native_plan_hex": "69ffffff7f",
+      "decoded": [
+        "int",
+        "2147483647"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "int",
+        "2147483648"
+      ],
+      "cp_hex": "ec03000000000000000200",
+      "native_plan_hex": "6c03000000000000000200",
+      "decoded": [
+        "int",
+        "2147483648"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "int",
+        "-9223372036854775808"
+      ],
+      "cp_hex": "ecfbffffff00000000000000000800",
+      "native_plan_hex": "6cfbffffff00000000000000000800",
+      "decoded": [
+        "int",
+        "-9223372036854775808"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "int",
+        "1267650600228229401496703205499"
+      ],
+      "cp_hex": "ec070000007b00000000000000000000000004",
+      "native_plan_hex": "6c070000007b00000000000000000000000004",
+      "decoded": [
+        "int",
+        "1267650600228229401496703205499"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ],
+      "cp_hex": "eceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "native_plan_hex": "6ceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "decoded": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "float",
+        "0000000000000000"
+      ],
+      "cp_hex": "e70000000000000000",
+      "native_plan_hex": "670000000000000000",
+      "decoded": [
+        "float",
+        "0000000000000000"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "float",
+        "0000000000000080"
+      ],
+      "cp_hex": "e70000000000000080",
+      "native_plan_hex": "670000000000000080",
+      "decoded": [
+        "float",
+        "0000000000000080"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "float",
+        "0100000000000000"
+      ],
+      "cp_hex": "e70100000000000000",
+      "native_plan_hex": "670100000000000000",
+      "decoded": [
+        "float",
+        "0100000000000000"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "float",
+        "000000000000f03f"
+      ],
+      "cp_hex": "e7000000000000f03f",
+      "native_plan_hex": "67000000000000f03f",
+      "decoded": [
+        "float",
+        "000000000000f03f"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "float",
+        "000000000000f8bf"
+      ],
+      "cp_hex": "e7000000000000f8bf",
+      "native_plan_hex": "67000000000000f8bf",
+      "decoded": [
+        "float",
+        "000000000000f8bf"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "float",
+        "ffffffffffffef7f"
+      ],
+      "cp_hex": "e7ffffffffffffef7f",
+      "native_plan_hex": "67ffffffffffffef7f",
+      "decoded": [
+        "float",
+        "ffffffffffffef7f"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "float",
+        "000000000000f07f"
+      ],
+      "cp_hex": "e7000000000000f07f",
+      "native_plan_hex": "67000000000000f07f",
+      "decoded": [
+        "float",
+        "000000000000f07f"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "float",
+        "000000000000f0ff"
+      ],
+      "cp_hex": "e7000000000000f0ff",
+      "native_plan_hex": "67000000000000f0ff",
+      "decoded": [
+        "float",
+        "000000000000f0ff"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "float",
+        "010000000000f87f"
+      ],
+      "cp_hex": "e7010000000000f87f",
+      "native_plan_hex": "67010000000000f87f",
+      "decoded": [
+        "float",
+        "010000000000f87f"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "str",
+        ""
+      ],
+      "cp_hex": "f400000000",
+      "native_plan_hex": "f500000000",
+      "decoded": [
+        "str",
+        ""
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "str",
+        "ascii"
+      ],
+      "cp_hex": "f4050000006173636969",
+      "native_plan_hex": "f5050000006173636969",
+      "decoded": [
+        "str",
+        "ascii"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "str",
+        "\u0000"
+      ],
+      "cp_hex": "f40100000000",
+      "native_plan_hex": "f50100000000",
+      "decoded": [
+        "str",
+        "\u0000"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ],
+      "cp_hex": "f509000000c3a9e6bca2f09f9982",
+      "native_plan_hex": "f509000000c3a9e6bca2f09f9982",
+      "decoded": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "cp_hex": "f4040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "native_plan_hex": "f5040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "decoded": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "bytes",
+        ""
+      ],
+      "cp_hex": "f300000000",
+      "native_plan_hex": "f300000000",
+      "decoded": [
+        "bytes",
+        ""
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "bytes",
+        "00ff01"
+      ],
+      "cp_hex": "f30300000000ff01",
+      "native_plan_hex": "f30300000000ff01",
+      "decoded": [
+        "bytes",
+        "00ff01"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "bytes",
+        "616263"
+      ],
+      "cp_hex": "f303000000616263",
+      "native_plan_hex": "f303000000616263",
+      "decoded": [
+        "bytes",
+        "616263"
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "tuple",
+        []
+      ],
+      "cp_hex": "a800000000",
+      "native_plan_hex": "a800000000",
+      "decoded": [
+        "tuple",
+        []
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "list",
+        []
+      ],
+      "cp_hex": "db00000000",
+      "native_plan_hex": "db00000000",
+      "decoded": [
+        "list",
+        []
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "dict",
+        []
+      ],
+      "cp_hex": "fb30",
+      "native_plan_hex": "fb30",
+      "decoded": [
+        "dict",
+        []
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ],
+      "cp_hex": "a8030000004ee911000000f4070000007061796c6f6164",
+      "native_plan_hex": "a8030000004e6911000000f5070000007061796c6f6164",
+      "decoded": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ],
+      "cp_hex": "db020000002801000000547302000000abcd",
+      "native_plan_hex": "db02000000a80100000054f302000000abcd",
+      "decoded": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 3,
+      "value": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "cp_hex": "fbf401000000615b01000000e904000000e90700000028010000004e30",
+      "native_plan_hex": "fbf50100000061db0100000069040000006907000000a8010000004e30",
+      "decoded": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "none",
+        null
+      ],
+      "cp_hex": "4e",
+      "native_plan_hex": "4e",
+      "decoded": [
+        "none",
+        null
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "bool",
+        false
+      ],
+      "cp_hex": "46",
+      "native_plan_hex": "46",
+      "decoded": [
+        "bool",
+        false
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "bool",
+        true
+      ],
+      "cp_hex": "54",
+      "native_plan_hex": "54",
+      "decoded": [
+        "bool",
+        true
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "int",
+        "0"
+      ],
+      "cp_hex": "e900000000",
+      "native_plan_hex": "6900000000",
+      "decoded": [
+        "int",
+        "0"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "int",
+        "-1"
+      ],
+      "cp_hex": "e9ffffffff",
+      "native_plan_hex": "69ffffffff",
+      "decoded": [
+        "int",
+        "-1"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "int",
+        "1"
+      ],
+      "cp_hex": "e901000000",
+      "native_plan_hex": "6901000000",
+      "decoded": [
+        "int",
+        "1"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "int",
+        "-2147483648"
+      ],
+      "cp_hex": "e900000080",
+      "native_plan_hex": "6900000080",
+      "decoded": [
+        "int",
+        "-2147483648"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "int",
+        "2147483647"
+      ],
+      "cp_hex": "e9ffffff7f",
+      "native_plan_hex": "69ffffff7f",
+      "decoded": [
+        "int",
+        "2147483647"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "int",
+        "2147483648"
+      ],
+      "cp_hex": "ec03000000000000000200",
+      "native_plan_hex": "6c03000000000000000200",
+      "decoded": [
+        "int",
+        "2147483648"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "int",
+        "-9223372036854775808"
+      ],
+      "cp_hex": "ecfbffffff00000000000000000800",
+      "native_plan_hex": "6cfbffffff00000000000000000800",
+      "decoded": [
+        "int",
+        "-9223372036854775808"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "int",
+        "1267650600228229401496703205499"
+      ],
+      "cp_hex": "ec070000007b00000000000000000000000004",
+      "native_plan_hex": "6c070000007b00000000000000000000000004",
+      "decoded": [
+        "int",
+        "1267650600228229401496703205499"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ],
+      "cp_hex": "eceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "native_plan_hex": "6ceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "decoded": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "float",
+        "0000000000000000"
+      ],
+      "cp_hex": "e70000000000000000",
+      "native_plan_hex": "670000000000000000",
+      "decoded": [
+        "float",
+        "0000000000000000"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "float",
+        "0000000000000080"
+      ],
+      "cp_hex": "e70000000000000080",
+      "native_plan_hex": "670000000000000080",
+      "decoded": [
+        "float",
+        "0000000000000080"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "float",
+        "0100000000000000"
+      ],
+      "cp_hex": "e70100000000000000",
+      "native_plan_hex": "670100000000000000",
+      "decoded": [
+        "float",
+        "0100000000000000"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "float",
+        "000000000000f03f"
+      ],
+      "cp_hex": "e7000000000000f03f",
+      "native_plan_hex": "67000000000000f03f",
+      "decoded": [
+        "float",
+        "000000000000f03f"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "float",
+        "000000000000f8bf"
+      ],
+      "cp_hex": "e7000000000000f8bf",
+      "native_plan_hex": "67000000000000f8bf",
+      "decoded": [
+        "float",
+        "000000000000f8bf"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "float",
+        "ffffffffffffef7f"
+      ],
+      "cp_hex": "e7ffffffffffffef7f",
+      "native_plan_hex": "67ffffffffffffef7f",
+      "decoded": [
+        "float",
+        "ffffffffffffef7f"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "float",
+        "000000000000f07f"
+      ],
+      "cp_hex": "e7000000000000f07f",
+      "native_plan_hex": "67000000000000f07f",
+      "decoded": [
+        "float",
+        "000000000000f07f"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "float",
+        "000000000000f0ff"
+      ],
+      "cp_hex": "e7000000000000f0ff",
+      "native_plan_hex": "67000000000000f0ff",
+      "decoded": [
+        "float",
+        "000000000000f0ff"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "float",
+        "010000000000f87f"
+      ],
+      "cp_hex": "e7010000000000f87f",
+      "native_plan_hex": "67010000000000f87f",
+      "decoded": [
+        "float",
+        "010000000000f87f"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "str",
+        ""
+      ],
+      "cp_hex": "da00",
+      "native_plan_hex": "f500000000",
+      "decoded": [
+        "str",
+        ""
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "str",
+        "ascii"
+      ],
+      "cp_hex": "da056173636969",
+      "native_plan_hex": "f5050000006173636969",
+      "decoded": [
+        "str",
+        "ascii"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "str",
+        "\u0000"
+      ],
+      "cp_hex": "da0100",
+      "native_plan_hex": "f50100000000",
+      "decoded": [
+        "str",
+        "\u0000"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ],
+      "cp_hex": "f509000000c3a9e6bca2f09f9982",
+      "native_plan_hex": "f509000000c3a9e6bca2f09f9982",
+      "decoded": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "cp_hex": "c1040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "native_plan_hex": "f5040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "decoded": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "bytes",
+        ""
+      ],
+      "cp_hex": "f300000000",
+      "native_plan_hex": "f300000000",
+      "decoded": [
+        "bytes",
+        ""
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "bytes",
+        "00ff01"
+      ],
+      "cp_hex": "f30300000000ff01",
+      "native_plan_hex": "f30300000000ff01",
+      "decoded": [
+        "bytes",
+        "00ff01"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "bytes",
+        "616263"
+      ],
+      "cp_hex": "f303000000616263",
+      "native_plan_hex": "f303000000616263",
+      "decoded": [
+        "bytes",
+        "616263"
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "tuple",
+        []
+      ],
+      "cp_hex": "a900",
+      "native_plan_hex": "a800000000",
+      "decoded": [
+        "tuple",
+        []
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "list",
+        []
+      ],
+      "cp_hex": "db00000000",
+      "native_plan_hex": "db00000000",
+      "decoded": [
+        "list",
+        []
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "dict",
+        []
+      ],
+      "cp_hex": "fb30",
+      "native_plan_hex": "fb30",
+      "decoded": [
+        "dict",
+        []
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ],
+      "cp_hex": "a9034ee911000000da077061796c6f6164",
+      "native_plan_hex": "a8030000004e6911000000f5070000007061796c6f6164",
+      "decoded": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ],
+      "cp_hex": "db020000002901547302000000abcd",
+      "native_plan_hex": "db02000000a80100000054f302000000abcd",
+      "decoded": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 4,
+      "value": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "cp_hex": "fbda01615b01000000e904000000e90700000029014e30",
+      "native_plan_hex": "fbf50100000061db0100000069040000006907000000a8010000004e30",
+      "decoded": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "none",
+        null
+      ],
+      "cp_hex": "4e",
+      "native_plan_hex": "4e",
+      "decoded": [
+        "none",
+        null
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "bool",
+        false
+      ],
+      "cp_hex": "46",
+      "native_plan_hex": "46",
+      "decoded": [
+        "bool",
+        false
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "bool",
+        true
+      ],
+      "cp_hex": "54",
+      "native_plan_hex": "54",
+      "decoded": [
+        "bool",
+        true
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "int",
+        "0"
+      ],
+      "cp_hex": "e900000000",
+      "native_plan_hex": "6900000000",
+      "decoded": [
+        "int",
+        "0"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "int",
+        "-1"
+      ],
+      "cp_hex": "e9ffffffff",
+      "native_plan_hex": "69ffffffff",
+      "decoded": [
+        "int",
+        "-1"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "int",
+        "1"
+      ],
+      "cp_hex": "e901000000",
+      "native_plan_hex": "6901000000",
+      "decoded": [
+        "int",
+        "1"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "int",
+        "-2147483648"
+      ],
+      "cp_hex": "e900000080",
+      "native_plan_hex": "6900000080",
+      "decoded": [
+        "int",
+        "-2147483648"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "int",
+        "2147483647"
+      ],
+      "cp_hex": "e9ffffff7f",
+      "native_plan_hex": "69ffffff7f",
+      "decoded": [
+        "int",
+        "2147483647"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "int",
+        "2147483648"
+      ],
+      "cp_hex": "ec03000000000000000200",
+      "native_plan_hex": "6c03000000000000000200",
+      "decoded": [
+        "int",
+        "2147483648"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "int",
+        "-9223372036854775808"
+      ],
+      "cp_hex": "ecfbffffff00000000000000000800",
+      "native_plan_hex": "6cfbffffff00000000000000000800",
+      "decoded": [
+        "int",
+        "-9223372036854775808"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "int",
+        "1267650600228229401496703205499"
+      ],
+      "cp_hex": "ec070000007b00000000000000000000000004",
+      "native_plan_hex": "6c070000007b00000000000000000000000004",
+      "decoded": [
+        "int",
+        "1267650600228229401496703205499"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ],
+      "cp_hex": "eceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "native_plan_hex": "6ceeffffff000000000000000000000000000000000000000000000000000000000000000000000200",
+      "decoded": [
+        "int",
+        "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "float",
+        "0000000000000000"
+      ],
+      "cp_hex": "e70000000000000000",
+      "native_plan_hex": "670000000000000000",
+      "decoded": [
+        "float",
+        "0000000000000000"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "float",
+        "0000000000000080"
+      ],
+      "cp_hex": "e70000000000000080",
+      "native_plan_hex": "670000000000000080",
+      "decoded": [
+        "float",
+        "0000000000000080"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "float",
+        "0100000000000000"
+      ],
+      "cp_hex": "e70100000000000000",
+      "native_plan_hex": "670100000000000000",
+      "decoded": [
+        "float",
+        "0100000000000000"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "float",
+        "000000000000f03f"
+      ],
+      "cp_hex": "e7000000000000f03f",
+      "native_plan_hex": "67000000000000f03f",
+      "decoded": [
+        "float",
+        "000000000000f03f"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "float",
+        "000000000000f8bf"
+      ],
+      "cp_hex": "e7000000000000f8bf",
+      "native_plan_hex": "67000000000000f8bf",
+      "decoded": [
+        "float",
+        "000000000000f8bf"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "float",
+        "ffffffffffffef7f"
+      ],
+      "cp_hex": "e7ffffffffffffef7f",
+      "native_plan_hex": "67ffffffffffffef7f",
+      "decoded": [
+        "float",
+        "ffffffffffffef7f"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "float",
+        "000000000000f07f"
+      ],
+      "cp_hex": "e7000000000000f07f",
+      "native_plan_hex": "67000000000000f07f",
+      "decoded": [
+        "float",
+        "000000000000f07f"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "float",
+        "000000000000f0ff"
+      ],
+      "cp_hex": "e7000000000000f0ff",
+      "native_plan_hex": "67000000000000f0ff",
+      "decoded": [
+        "float",
+        "000000000000f0ff"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "float",
+        "010000000000f87f"
+      ],
+      "cp_hex": "e7010000000000f87f",
+      "native_plan_hex": "67010000000000f87f",
+      "decoded": [
+        "float",
+        "010000000000f87f"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "str",
+        ""
+      ],
+      "cp_hex": "da00",
+      "native_plan_hex": "f500000000",
+      "decoded": [
+        "str",
+        ""
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "str",
+        "ascii"
+      ],
+      "cp_hex": "da056173636969",
+      "native_plan_hex": "f5050000006173636969",
+      "decoded": [
+        "str",
+        "ascii"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "str",
+        "\u0000"
+      ],
+      "cp_hex": "da0100",
+      "native_plan_hex": "f50100000000",
+      "decoded": [
+        "str",
+        "\u0000"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ],
+      "cp_hex": "f509000000c3a9e6bca2f09f9982",
+      "native_plan_hex": "f509000000c3a9e6bca2f09f9982",
+      "decoded": [
+        "str",
+        "\u00e9\u6f22\ud83d\ude42"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "cp_hex": "c1040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "native_plan_hex": "f5040100007878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "decoded": [
+        "str",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "bytes",
+        ""
+      ],
+      "cp_hex": "f300000000",
+      "native_plan_hex": "f300000000",
+      "decoded": [
+        "bytes",
+        ""
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "bytes",
+        "00ff01"
+      ],
+      "cp_hex": "f30300000000ff01",
+      "native_plan_hex": "f30300000000ff01",
+      "decoded": [
+        "bytes",
+        "00ff01"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "bytes",
+        "616263"
+      ],
+      "cp_hex": "f303000000616263",
+      "native_plan_hex": "f303000000616263",
+      "decoded": [
+        "bytes",
+        "616263"
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "tuple",
+        []
+      ],
+      "cp_hex": "a900",
+      "native_plan_hex": "a800000000",
+      "decoded": [
+        "tuple",
+        []
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "list",
+        []
+      ],
+      "cp_hex": "db00000000",
+      "native_plan_hex": "db00000000",
+      "decoded": [
+        "list",
+        []
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "dict",
+        []
+      ],
+      "cp_hex": "fb30",
+      "native_plan_hex": "fb30",
+      "decoded": [
+        "dict",
+        []
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ],
+      "cp_hex": "a9034ee911000000da077061796c6f6164",
+      "native_plan_hex": "a8030000004e6911000000f5070000007061796c6f6164",
+      "decoded": [
+        "tuple",
+        [
+          [
+            "none",
+            null
+          ],
+          [
+            "int",
+            "17"
+          ],
+          [
+            "str",
+            "payload"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ],
+      "cp_hex": "db020000002901547302000000abcd",
+      "native_plan_hex": "db02000000a80100000054f302000000abcd",
+      "decoded": [
+        "list",
+        [
+          [
+            "tuple",
+            [
+              [
+                "bool",
+                true
+              ]
+            ]
+          ],
+          [
+            "bytes",
+            "abcd"
+          ]
+        ]
+      ]
+    },
+    {
+      "version": 5,
+      "value": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "cp_hex": "fbda01615b01000000e904000000e90700000029014e30",
+      "native_plan_hex": "fbf50100000061db0100000069040000006907000000a8010000004e30",
+      "decoded": [
+        "dict",
+        [
+          [
+            [
+              "str",
+              "a"
+            ],
+            [
+              "list",
+              [
+                [
+                  "int",
+                  "4"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "int",
+              "7"
+            ],
+            [
+              "tuple",
+              [
+                [
+                  "none",
+                  null
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "hex": "",
+      "type": "EOFError",
+      "message": "EOF read where object expected"
+    },
+    {
+      "hex": "69",
+      "type": "EOFError",
+      "message": "marshal data too short"
+    },
+    {
+      "hex": "3f",
+      "type": "ValueError",
+      "message": "bad marshal data (unknown type code)"
+    },
+    {
+      "hex": "30",
+      "type": "TypeError",
+      "message": "NULL object in marshal data for object"
+    },
+    {
+      "hex": "7200000000",
+      "type": "ValueError",
+      "message": "bad marshal data (invalid reference)"
+    },
+    {
+      "hex": "290130",
+      "type": "TypeError",
+      "message": "NULL object in marshal data for tuple"
+    },
+    {
+      "hex": "5b0100000030",
+      "type": "TypeError",
+      "message": "NULL object in marshal data for list"
+    },
+    {
+      "hex": "28ffffffff",
+      "type": "ValueError",
+      "message": "bad marshal data (tuple size out of range)"
+    },
+    {
+      "hex": "6c010000000000",
+      "type": "ValueError",
+      "message": "bad marshal data (unnormalized long data)"
+    }
+  ],
+  "aliases": [
+    {
+      "hex": "2902db02000000e901000000e9020000007200000000",
+      "same": true
+    }
+  ],
+  "mutable_buffer_callback": {
+    "value": 29,
+    "events": [
+      "resize_locked"
+    ]
+  },
+  "wire_plan_verified_by": "actual CPython marshal.loads; Rust source still unbuilt"
+}

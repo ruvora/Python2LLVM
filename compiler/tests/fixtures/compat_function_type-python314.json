@@ -1,0 +1,29 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "basic",
+      "file": "basic.py",
+      "source_sha256": "44fbfc1388468efbe85092c8018a1e315b075860d87580049d805831b186ad46",
+      "stdout": "(9, 13, 'new') renamed original source doc 17\nTrue True True True True\nTrue True {} None ()\n(9, 15, 'changed')\n5 True\n6\nTypeError 'NoneType' object is not subscriptable\n"
+    },
+    {
+      "name": "closures",
+      "file": "closures.py",
+      "source_sha256": "debb73697ce68a5916c4d8cb3f44fc5ef6179c20904acea08a00eacec23825a4",
+      "stdout": "(['replacement'], 3, 'new global') True True new name make.<locals>.nested nested doc\n(['changed cell'], 3, 'new global')\nTrue new global\n12 True\nTrue\n22\n"
+    },
+    {
+      "name": "errors",
+      "file": "errors.py",
+      "source_sha256": "cfe9edac073d24dd77ed276031479089043e9500896ed117988f9235aa965bc1",
+      "stdout": "missing TypeError function() missing required argument 'code' (pos 1)\nmissing globals TypeError function() missing required argument 'globals' (pos 2)\nunknown missing TypeError function() missing required argument 'code' (pos 1)\nduplicate missing TypeError function() missing required argument 'globals' (pos 2)\ncode type TypeError function() argument 'code' must be code, not int\nglobals type TypeError function() argument 'globals' must be dict, not list\nname type TypeError arg 3 (name) must be None or string\ndefaults type TypeError arg 4 (defaults) must be None or tuple\nclosure type TypeError arg 5 (closure) must be None or tuple\nclosure required TypeError arg 5 (closure) must be tuple\nclosure size ValueError inner requires closure of length 1, not 0\nclosure element TypeError arg 5 (closure) expected cell, found int\nkwdefaults type TypeError arg 6 (kwdefaults) must be None or dict\nunknown TypeError function() got an unexpected keyword argument 'defaults'. Did you mean 'kwdefaults'?\nduplicate TypeError argument for function() given by name ('code') and position (1)\ntoo many TypeError function() takes at most 6 arguments (7 given)\nkeywords ok copy plain None {'key': 17}\n"
+    },
+    {
+      "name": "globals",
+      "file": "globals.py",
+      "source_sha256": "595f41832ccb5f8c106dce5dfae86fdad7d399e3f7521cb7c0cac5c2185e58e8",
+      "stdout": "[] None True\n41 [('missing', 'token')]\n17 [('missing', 'token'), ('missing', 'len')]\nNameError absent [('missing', 'token'), ('missing', 'len'), ('missing', 'absent')]\nValueError identity [('missing', 'token'), ('missing', 'len'), ('missing', 'absent'), ('missing', 'explode')]\nexplicit [('missing', 'token'), ('missing', 'len'), ('missing', 'absent'), ('missing', 'explode')]\n99 [('missing', 'token'), ('missing', 'len'), ('missing', 'absent'), ('missing', 'explode'), ('getitem', 'token')]\n"
+    }
+  ]
+}

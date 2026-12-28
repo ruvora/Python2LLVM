@@ -1,0 +1,24 @@
+{
+  "result": "PASS",
+  "candidate": "V180-r1",
+  "archive_digest": "2605f2352a4153ca88a44d574b432264d2c14b4c18c1132aef1069971f14258a",
+  "verified_payload_files": 7127,
+  "source_from_archive_only": true,
+  "network": "loopback only",
+  "native_compiler_byte_identical": true,
+  "native_unit_pass": 92,
+  "native_hosts_byte_identical": 2,
+  "hybrid_payload_files_byte_identical": 721,
+  "rebuilt_elfs_byte_identical": 5,
+  "restored_tcp": 2,
+  "cpython_free_archive_deployments": 3,
+  "app_pass": 36,
+  "common_approved_elfs": 197,
+  "official_baseline": "V179-r1",
+  "logs": {
+    "archive-deployment.log": "11a29965ebd13b0b653513526c28fd341dd7fe65283029a8b0c0d2404098318f",
+    "restore-apps.log": "fb3756d5c429dd4f3927eb2e69100c6fb5846a5ba4409c15db75474b9bd33c28",
+    "restore-native.log": "51bb0fd0c7884bec9554a55b4286fb3ce8f187579fe21a9360cbbe99d0f010ed",
+    "restore-web.log": "d75ec3a91152ffae79dd8450fbebbebbd096efe832776112ae8cb34273adcf12"
+  }
+}

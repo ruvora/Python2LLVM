@@ -1,0 +1,19 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "aliases",
+      "sources_sha256": {
+        "main.py": "9fd42a42121f823ce51da4cbac72bf2fc4af6d8bf532477d0536671ca79d7eee"
+      },
+      "stdout": "True True\nTrue True\nUnion typing\nlist[int] dict[str, int] tuple[int, ...] type[int]\nNone[int]\nTrue True True\nTrue True\nTrue True int | None\nTrue True False\nTrue True True\ngeneric_alias_iterator *list[int] True True\nclassmethod_descriptor True\nForwardRef('X') | int\nisinstance() argument 2 cannot be a parameterized generic\nattribute '__parameters__' of 'types.GenericAlias' objects is not writable None False\n"
+    },
+    {
+      "name": "parameters",
+      "sources_sha256": {
+        "main.py": "60b69276248c184d199e566f1addbf0cd91ca72aca1643d691ad9944c588861f"
+      },
+      "stdout": "True True\nTrue True\nTrue\nTrue\nTrue\nTrue True\n"
+    }
+  ]
+}

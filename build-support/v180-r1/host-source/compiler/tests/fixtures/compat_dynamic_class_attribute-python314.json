@@ -1,0 +1,19 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "basic",
+      "sources_sha256": {
+        "main.py": "eced3811d35e1edd2eb649f769e2621d3b7d274903f4ab89d5a721df45a6c0df"
+      },
+      "stdout": "DynamicClassAttribute types True\ntypes True\n207 217\nTrue True False\nTrue True\ngetter documentation True replacement documentation True\nTrue True True\ngetter documentation False getter documentation False\nTrue True True\nmanual False manual False\nTrue True True\n7 class-value [('set', 7), 'get', ('virtual', 'value')]\n-1 ['delete', 'get']\nTrue shadow\nNone None\nTrue\nFalse True\nFalse\nTrue True\n"
+    },
+    {
+      "name": "subclasses",
+      "sources_sha256": {
+        "main.py": "57b70b3bd31b36efbc45f735f7759f0f68cf059f94c5b389d32def55d992a43a"
+      },
+      "stdout": "[('init', 1, 0), ('name', 'Owner', 'value')]\nTrue second documentation True [('init', 4, 0)]\nFalse True\n1 2\n2 assigned\nTrue\nclass  ()\nget unreadable attribute ('unreadable attribute',)\nset can't set attribute (\"can't set attribute\",)\ndelete can't delete attribute (\"can't delete attribute\",)\nnoncallable 'int' object is not callable\ndocumentation callback get-doc\nexplicit\n"
+    }
+  ]
+}

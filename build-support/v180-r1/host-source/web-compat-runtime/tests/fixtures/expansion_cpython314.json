@@ -1,0 +1,328 @@
+{
+  "single": {
+    "result": [
+      [
+        1,
+        2
+      ],
+      {
+        "tail": 9
+      }
+    ],
+    "trace": [
+      "keyword",
+      "star.iter",
+      "next:0",
+      "next:1",
+      "stop",
+      "call"
+    ]
+  },
+  "mixed": {
+    "result": [
+      [
+        0,
+        1,
+        2
+      ],
+      {
+        "tail": 9
+      }
+    ],
+    "trace": [
+      "star.iter",
+      "star.len",
+      "next:0",
+      "next:1",
+      "stop",
+      "keyword",
+      "call"
+    ]
+  },
+  "mapping_order": {
+    "result": [
+      [
+        1,
+        2
+      ],
+      {
+        "b": "b!",
+        "a": "a!",
+        "tail": 9
+      }
+    ],
+    "trace": [
+      "keys",
+      "get:b",
+      "get:a",
+      "keyword",
+      "star.iter",
+      "next:0",
+      "next:1",
+      "stop",
+      "call"
+    ]
+  },
+  "keys_collect": {
+    "error": [
+      "TypeError",
+      "keywords must be strings"
+    ],
+    "trace": [
+      "keys",
+      "star.iter",
+      "iterator.iter",
+      "iterator.hint",
+      "next:0",
+      "next:1",
+      "stop",
+      "get:1",
+      "get:2",
+      "keyword"
+    ]
+  },
+  "nonstr_late": {
+    "error": [
+      "TypeError",
+      "keywords must be strings"
+    ],
+    "trace": [
+      "keyword"
+    ]
+  },
+  "duplicate": {
+    "error": [
+      "TypeError",
+      "__main__.f() got multiple values for keyword argument 'a'"
+    ],
+    "trace": [
+      "keys",
+      "get:a"
+    ]
+  },
+  "explicit_duplicate": {
+    "error": [
+      "TypeError",
+      "__main__.f() got multiple values for keyword argument 'a'"
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "keys_live_replace": {
+    "result": [
+      [],
+      {
+        "a": "a!",
+        "c": "c!"
+      }
+    ],
+    "trace": [
+      "keys",
+      "get:a",
+      "get:c",
+      "call"
+    ]
+  },
+  "keys_live_append": {
+    "result": [
+      [],
+      {
+        "a": "a!",
+        "b": "b!",
+        "c": "c!"
+      }
+    ],
+    "trace": [
+      "keys",
+      "get:a",
+      "get:b",
+      "get:c",
+      "call"
+    ]
+  },
+  "keys_live_remove": {
+    "result": [
+      [],
+      {
+        "a": "a!"
+      }
+    ],
+    "trace": [
+      "keys",
+      "get:a",
+      "call"
+    ]
+  },
+  "primitive_mapping": {
+    "error": [
+      "TypeError",
+      "__main__.f() argument after ** must be a mapping, not NoneType"
+    ],
+    "trace": []
+  },
+  "bad_keys_attribute": {
+    "error": [
+      "TypeError",
+      "'int' object is not callable"
+    ],
+    "trace": []
+  },
+  "bad_keys_result": {
+    "error": [
+      "TypeError",
+      "Mapping.keys() returned a non-iterable (type int)"
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "keys_AttributeError_1": {
+    "error": [
+      "TypeError",
+      "__main__.f() argument after ** must be a mapping, not Mapping"
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "keys_KeyError_1": {
+    "error": [
+      "TypeError",
+      "__main__.f() got multiple values for keyword argument 'body'"
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "keys_KeyError_0": {
+    "error": [
+      "KeyError",
+      ""
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "keys_KeyError_2": {
+    "error": [
+      "KeyError",
+      "('one', 'two')"
+    ],
+    "trace": [
+      "keys"
+    ]
+  },
+  "getitem_AttributeError_1": {
+    "error": [
+      "TypeError",
+      "__main__.f() argument after ** must be a mapping, not Mapping"
+    ],
+    "trace": [
+      "keys",
+      "get:x"
+    ]
+  },
+  "getitem_KeyError_1": {
+    "error": [
+      "TypeError",
+      "__main__.f() got multiple values for keyword argument 'body'"
+    ],
+    "trace": [
+      "keys",
+      "get:x"
+    ]
+  },
+  "getitem_KeyError_0": {
+    "error": [
+      "KeyError",
+      ""
+    ],
+    "trace": [
+      "keys",
+      "get:x"
+    ]
+  },
+  "getitem_KeyError_2": {
+    "error": [
+      "KeyError",
+      "('one', 'two')"
+    ],
+    "trace": [
+      "keys",
+      "get:x"
+    ]
+  },
+  "single_noiter": {
+    "error": [
+      "TypeError",
+      "__main__.f() argument after * must be an iterable, not int"
+    ],
+    "trace": [
+      "keyword"
+    ]
+  },
+  "mixed_noiter": {
+    "error": [
+      "TypeError",
+      "Value after * must be an iterable, not int"
+    ],
+    "trace": []
+  },
+  "single_itererror": {
+    "error": [
+      "TypeError",
+      "user iter error"
+    ],
+    "trace": [
+      "keyword",
+      "broken.iter"
+    ]
+  },
+  "mixed_itererror": {
+    "error": [
+      "TypeError",
+      "user iter error"
+    ],
+    "trace": [
+      "broken.iter"
+    ]
+  },
+  "single_blockediter": {
+    "error": [
+      "TypeError",
+      "'BlockedIterable' object is not iterable"
+    ],
+    "trace": [
+      "keyword"
+    ]
+  },
+  "module_42": {
+    "error": [
+      "TypeError",
+      "42.f() got multiple values for keyword argument 'a'"
+    ],
+    "trace": []
+  },
+  "module_None": {
+    "error": [
+      "TypeError",
+      "f() got multiple values for keyword argument 'a'"
+    ],
+    "trace": []
+  },
+  "module_": {
+    "error": [
+      "TypeError",
+      ".f() got multiple values for keyword argument 'a'"
+    ],
+    "trace": []
+  },
+  "module_builtins": {
+    "error": [
+      "TypeError",
+      "f() got multiple values for keyword argument 'a'"
+    ],
+    "trace": []
+  }
+}

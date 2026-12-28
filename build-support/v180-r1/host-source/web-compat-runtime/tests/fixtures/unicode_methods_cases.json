@@ -1,0 +1,9471 @@
+[
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a",
+      1,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a",
+      9,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a",
+      -99,
+      99
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a",
+      -2,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a",
+      2,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a",
+      null,
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "áb",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      {
+        "int": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "startswith",
+    "args": [
+      {
+        "tuple": []
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "startswith",
+    "args": [
+      {
+        "tuple": [
+          "a",
+          1
+        ]
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "startswith",
+    "args": [
+      {
+        "tuple": [
+          "x",
+          1
+        ]
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "startswith",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "startswith",
+    "args": [
+      "a",
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      []
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "startswith",
+    "args": [],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "startswith",
+    "args": [
+      "a",
+      0,
+      1,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "endswith",
+    "args": [
+      {
+        "tuple": []
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "endswith",
+    "args": [
+      {
+        "tuple": [
+          "a",
+          1
+        ]
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "endswith",
+    "args": [
+      {
+        "tuple": [
+          "x",
+          1
+        ]
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "endswith",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "endswith",
+    "args": [
+      "a",
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      []
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "endswith",
+    "args": [],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "endswith",
+    "args": [
+      "a",
+      0,
+      1,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "find",
+    "args": [],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "find",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "find",
+    "args": [
+      "a",
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      []
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "find",
+    "args": [
+      "a",
+      0,
+      1,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rfind",
+    "args": [],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rfind",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rfind",
+    "args": [
+      "a",
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      []
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rfind",
+    "args": [
+      "a",
+      0,
+      1,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "index",
+    "args": [],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "index",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "index",
+    "args": [
+      "a",
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      []
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "index",
+    "args": [
+      "a",
+      0,
+      1,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rindex",
+    "args": [],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rindex",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rindex",
+    "args": [
+      "a",
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      []
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rindex",
+    "args": [
+      "a",
+      0,
+      1,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "count",
+    "args": [],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "count",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "count",
+    "args": [
+      "a",
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      []
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "count",
+    "args": [
+      "a",
+      0,
+      1,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "replace",
+    "args": [
+      "a",
+      "x",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "replace",
+    "args": [
+      "한",
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "a",
+      "x",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "한",
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "replace",
+    "args": [
+      "",
+      "-",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "replace",
+    "args": [
+      "a",
+      "x",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "replace",
+    "args": [
+      "한",
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "a",
+      "x"
+    ],
+    "kwargs": {
+      "count": 1
+    }
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "a",
+      "x",
+      1
+    ],
+    "kwargs": {
+      "count": 1
+    }
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      1,
+      "x"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "a",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "a",
+      "x",
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "a",
+      "x",
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "a"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "replace",
+    "args": [
+      "a",
+      "x"
+    ],
+    "kwargs": {
+      "bad": 1
+    }
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "split",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rsplit",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "split",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rsplit",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "split",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rsplit",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "split",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a::b::::",
+    "method": "rsplit",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "split",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      null,
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      null,
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      null,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      null,
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "::",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "::",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "::",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "::",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "🙂",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "",
+      -1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "",
+      0
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "",
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [
+      "",
+      2
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rsplit",
+    "args": [],
+    "kwargs": {
+      "sep": null,
+      "maxsplit": 0
+    }
+  },
+  {
+    "text": "a b",
+    "method": "split",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a b",
+    "method": "split",
+    "args": [
+      null,
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a b",
+    "method": "split",
+    "args": [
+      null,
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a b",
+    "method": "split",
+    "args": [
+      "x"
+    ],
+    "kwargs": {
+      "sep": "x"
+    }
+  },
+  {
+    "text": "a b",
+    "method": "split",
+    "args": [],
+    "kwargs": {
+      "bad": 1
+    }
+  },
+  {
+    "text": "a b",
+    "method": "split",
+    "args": [
+      null,
+      0,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a b",
+    "method": "rsplit",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a b",
+    "method": "rsplit",
+    "args": [
+      null,
+      "bad"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a b",
+    "method": "rsplit",
+    "args": [
+      null,
+      {
+        "int": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "a b",
+    "method": "rsplit",
+    "args": [
+      "x"
+    ],
+    "kwargs": {
+      "sep": "x"
+    }
+  },
+  {
+    "text": "a b",
+    "method": "rsplit",
+    "args": [],
+    "kwargs": {
+      "bad": 1
+    }
+  },
+  {
+    "text": "a b",
+    "method": "rsplit",
+    "args": [
+      null,
+      0,
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "strip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "strip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "strip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "strip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "lstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "lstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "lstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "lstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "strip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "strip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "strip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "strip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "lstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "lstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "lstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "lstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "  a b  ",
+    "method": "rstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "strip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "strip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "strip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "strip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "lstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "lstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "lstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "lstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "\u001c한🙂　",
+    "method": "rstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "strip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "strip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "strip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "strip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "lstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "lstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "lstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "lstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "rstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "rstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "rstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abba",
+    "method": "rstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "strip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "strip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "strip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "strip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "lstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "lstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "lstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "lstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rstrip",
+    "args": [
+      null
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rstrip",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rstrip",
+    "args": [
+      "ab"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rstrip",
+    "args": [
+      "한"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "strip",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "strip",
+    "args": [
+      "x",
+      "y"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "strip",
+    "args": [],
+    "kwargs": {
+      "chars": "a"
+    }
+  },
+  {
+    "text": "abc",
+    "method": "lstrip",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "lstrip",
+    "args": [
+      "x",
+      "y"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "lstrip",
+    "args": [],
+    "kwargs": {
+      "chars": "a"
+    }
+  },
+  {
+    "text": "abc",
+    "method": "rstrip",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rstrip",
+    "args": [
+      "x",
+      "y"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "abc",
+    "method": "rstrip",
+    "args": [],
+    "kwargs": {
+      "chars": "a"
+    }
+  },
+  {
+    "text": "",
+    "method": "partition",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "partition",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "partition",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "partition",
+    "args": [
+      "x"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "partition",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rpartition",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rpartition",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rpartition",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rpartition",
+    "args": [
+      "x"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "",
+    "method": "rpartition",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "partition",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "partition",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "partition",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "partition",
+    "args": [
+      "x"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "partition",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rpartition",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rpartition",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rpartition",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rpartition",
+    "args": [
+      "x"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "ababa",
+    "method": "rpartition",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "partition",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "partition",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "partition",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "partition",
+    "args": [
+      "x"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "partition",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rpartition",
+    "args": [
+      ""
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rpartition",
+    "args": [
+      "aba"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rpartition",
+    "args": [
+      "🙂"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rpartition",
+    "args": [
+      "x"
+    ],
+    "kwargs": {}
+  },
+  {
+    "text": "한🙂한",
+    "method": "rpartition",
+    "args": [
+      1
+    ],
+    "kwargs": {}
+  }
+]

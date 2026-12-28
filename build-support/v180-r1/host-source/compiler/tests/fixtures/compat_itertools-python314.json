@@ -1,0 +1,10 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "native_api",
+      "source_sha256": "99831c9e6838a0123309dccaa8474adbf174b39ffee09aef9be8930a20aad5b8",
+      "stdout": "provider built-in True\ntypes count itertools method-wrapper True\ncounter 1 2 3 count(4)\nnumbers [2, 5, 8, 11]\nfloat [1.25, 1.75, 2.25]\nbool int bool\nhuge [1000000000000000000000000000000, 1000000000000000000000000000002, 1000000000000000000000000000004]\nrepeat True True 1 repeat([7], 1)\nlast [7] 0\nnegative [] repeat('x', 0)\nchain-lazy []\nchain-first 1 ['first']\nchain-rest [2, 3] ['first', 'second']\nouter-eager ['outer']\nflatten [1, 2, 3]\nslice [3, 5, 7] 8\nreverse-bounds [] 5\nindex-order [1, 4, 2, 'iter'] [1, 3]\ninner-errors 1 error 2 3 stop\nouter-errors 1 error stop stop\nbad-first 1\nbad-iterable 'int' object is not iterable stop\nslice-errors 1 error stop stop\ninvalid-stop Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize. True\ninvalid-stop Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize. True\ninvalid-stop Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize. True\ninvalid-step Step for islice() must be a positive integer or None.\nnot-numeric a number is required\nnot-index 'NoneType' object cannot be interpreted as an integer\nidentity True True True\n"
+    }
+  ]
+}

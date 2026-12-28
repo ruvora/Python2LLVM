@@ -1,0 +1,28 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "runtime_python_dependency": false,
+  "native_execution_verified": false,
+  "cases": [
+    {
+      "name": "core",
+      "sources_sha256": {
+        "main.py": "8a1140cd0d273b0e1cd77ad67ad23e29d60986be5f0639eab7e3490d4bc65b86"
+      },
+      "stdout": "missing string default fallback\nmissing string payload 'str' object has no attribute 'real' real True\nconstruct S str  '' 0 0\nconstruct S str None 'None' 4 4\nconstruct S str 한글🙂 '한글🙂' 3 3\nconstruct S str 17 '17' 2 2\nconstruct S str b'bytes' \"b'bytes'\" 8 8\nbefore init loaded 42 kept True\nreinit None loaded 42 True\nnew identity False S\nexact conversion str False\ncompare True True False False\ncompare True True False False\ncompare False False True True\ncompare False False True True\norder True True True True\nascii lower str _strict_abc123!\nexact result str l\nexact result str loaded\nexact result str loaded\nexact result str lOaded\nexact result str loaded\nexact result str 'loaded'\nexact result str   loaded\nsearch 1 True 2\nbound receiver True True True\njoin str a|한|b\nunsafe object new object.__new__(S) is not safe, use S.__new__()\nwrong class str.__new__(int): int is not a subtype of str\n"
+    },
+    {
+      "name": "callbacks",
+      "sources_sha256": {
+        "main.py": "f939cd66e2a3c848c31e52d7fc6e1122467f2d1a7a10e032b0e0e34575d99ff7"
+      },
+      "stdout": "construction order [('new', 'payload'), ('init', 'payload', 'payload')] Constructed payload new field init field\nbase reinit error object.__init__() takes exactly one argument (the instance to initialize) payload []\noverrides custom-string custom-repr 99 custom-format:>8 ['str', 'repr', 'len', ('format', '>8')]\nbase bypass payload 'payload' 7   payload []\nnative methods 3 True 2 apayloadb []\nconstructor conversion custom-string ['str']\nfstring conversion   custom-string custom-repr ['str', 'repr']\ndescriptor stored 19 stored [('set', 19), ('get', 'Observed')]\nmethod override 123 [('custom find', 'load')]\ninstance method shadow instance method:load []\nconversion error True same conversion exception ['raise']\nresult str Result ASCII True False ['carrier str']\nresult repr Result ASCII True False ['carrier repr']\nresult ascii Result ASCII True False ['carrier repr']\nresult format Result ASCII True False [('carrier format', 'str', False)]\nresult spec identity Result ASCII True False [('carrier format', 'Spec', True)]\nsingle result field Result ASCII True False [('carrier format', 'str', False)]\nmultiple result fields str ASCII False False [('carrier format', 'str', False)]\nprefixed result field str prefix:ASCII False False [('carrier format', 'str', False)]\nnested spec identity Result ASCII True False ['spec factory', ('carrier format', 'Spec', True)]\nconverted result field str ASCII False False ['carrier str']\nrepr result field str ASCII False False ['carrier repr']\nascii result field str ASCII False False ['carrier repr']\nrepr-only str Result ASCII True False ['repr only']\nrepr-only base str Result ASCII True False ['repr only']\nrepr-only format Result ASCII True False ['repr only']\nrepr-only base format Result ASCII True False ['repr only']\nrepr-only result field Result ASCII True False ['repr only']\nconverted custom format Result formatted False True ['carrier str', ('returned format', '')]\nconverted explicit spec Result formatted False True ['carrier str', ('returned format', '')]\nconverted custom width Result formatted False True ['carrier str', ('returned format', '>9')]\nconverted custom nested Result formatted False True ['carrier repr', 'spec factory', ('returned format', '>9')]\nconverted custom prefixed str prefix:formatted False False ['carrier str', ('returned format', '')]\nsingle raw field Trap raw payload True False [('carrier format', 'str', False)]\nmultiple raw fields str raw payload False False [('carrier format', 'str', False)]\nprefixed raw field str prefix:raw payload False False [('carrier format', 'str', False)]\nescaped result ascii str \\xe9 False False ['carrier repr']\nescaped result field str \\xe9 False False ['carrier repr']\n"
+    },
+    {
+      "name": "layout",
+      "sources_sha256": {
+        "main.py": "27023d26f33129ec1ccfbb980508d4e1b8e2ab7a0dc2f79c6518ef6a521d3245"
+      },
+      "stdout": "layout Plain 한🙂 True True\nfield 42\ndeleted field False\nweakref True\nlayout Empty 한🙂 False False\nfield error 'Empty' object has no attribute 'field' and no __dict__ for setting new attributes True True\nweakref error cannot create weak reference to 'Empty' object\nlayout Named 한🙂 False False\nfield 42\ndeleted field False\nweakref error cannot create weak reference to 'Named' object\nlayout DictSlot 한🙂 True False\nfield 42\ndeleted field False\nweakref error cannot create weak reference to 'DictSlot' object\nlayout WeakSlot 한🙂 False True\nfield error 'WeakSlot' object has no attribute 'field' and no __dict__ for setting new attributes True True\nweakref True\nlayout Both 한🙂 True True\nfield 42\ndeleted field False\nweakref True\nslot precedence slot data True dictionary shadow dict data\ndictionary replace slot data 5 False separate storage\nmixed layout True True mixed 7\nlayout conflict multiple bases have instance lay-out conflict\nclass changed Other retained 31 True\nimmutable class rejected __class__ assignment only supported for mutable types or ModuleType subclasses Other retained\nsubtype slot name ScalarSlot 19 str False []\nsubtype slot name TupleSlot 19 str False []\n"
+    }
+  ]
+}

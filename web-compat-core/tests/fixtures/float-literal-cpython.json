@@ -1,0 +1,1651 @@
+[
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": 2,
+    "strict": null,
+    "result": 2.0
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": true,
+    "strict": null,
+    "result": 1.0
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": -0.0,
+    "strict": null,
+    "result": -0.0
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": "  +1.25 ",
+    "strict": null,
+    "result": 1.25
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": ".5",
+    "strict": null,
+    "result": 0.5
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": "1_2.3",
+    "strict": null,
+    "result": 12.3
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": "1_e3",
+    "strict": null,
+    "result": 1000.0
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": "1__2",
+    "strict": null,
+    "errors": [
+      {
+        "type": "float_parsing",
+        "loc": [],
+        "msg": "Input should be a valid number, unable to parse string as a number",
+        "input": "1__2"
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": " 1_2 ",
+    "strict": null,
+    "errors": [
+      {
+        "type": "float_parsing",
+        "loc": [],
+        "msg": "Input should be a valid number, unable to parse string as a number",
+        "input": " 1_2 "
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": "\uff11\uff12",
+    "strict": null,
+    "errors": [
+      {
+        "type": "float_parsing",
+        "loc": [],
+        "msg": "Input should be a valid number, unable to parse string as a number",
+        "input": "\uff11\uff12"
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": null,
+    "strict": null,
+    "errors": [
+      {
+        "type": "float_type",
+        "loc": [],
+        "msg": "Input should be a valid number",
+        "input": null
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": {},
+    "strict": null,
+    "errors": [
+      {
+        "type": "float_type",
+        "loc": [],
+        "msg": "Input should be a valid number",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "strict": true
+    },
+    "input": 2,
+    "strict": null,
+    "result": 2.0
+  },
+  {
+    "schema": {
+      "type": "float",
+      "strict": true
+    },
+    "input": 1.5,
+    "strict": null,
+    "result": 1.5
+  },
+  {
+    "schema": {
+      "type": "float",
+      "strict": true
+    },
+    "input": false,
+    "strict": null,
+    "errors": [
+      {
+        "type": "float_type",
+        "loc": [],
+        "msg": "Input should be a valid number",
+        "input": false
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "strict": true
+    },
+    "input": "2.0",
+    "strict": null,
+    "errors": [
+      {
+        "type": "float_type",
+        "loc": [],
+        "msg": "Input should be a valid number",
+        "input": "2.0"
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "strict": true
+    },
+    "input": false,
+    "strict": false,
+    "result": 0.0
+  },
+  {
+    "schema": {
+      "type": "float",
+      "strict": true
+    },
+    "input": "2.0",
+    "strict": false,
+    "result": 2.0
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": false,
+    "strict": true,
+    "errors": [
+      {
+        "type": "float_type",
+        "loc": [],
+        "msg": "Input should be a valid number",
+        "input": false
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float"
+    },
+    "input": "2.0",
+    "strict": true,
+    "errors": [
+      {
+        "type": "float_type",
+        "loc": [],
+        "msg": "Input should be a valid number",
+        "input": "2.0"
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "gt": 0
+    },
+    "input": 1,
+    "strict": null,
+    "result": 1.0
+  },
+  {
+    "schema": {
+      "type": "float",
+      "gt": 0
+    },
+    "input": "1.25",
+    "strict": null,
+    "result": 1.25
+  },
+  {
+    "schema": {
+      "type": "float",
+      "gt": 0
+    },
+    "input": 0,
+    "strict": null,
+    "errors": [
+      {
+        "type": "greater_than",
+        "loc": [],
+        "msg": "Input should be greater than 0",
+        "input": 0,
+        "ctx": {
+          "gt": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "gt": 0
+    },
+    "input": -1.5,
+    "strict": null,
+    "errors": [
+      {
+        "type": "greater_than",
+        "loc": [],
+        "msg": "Input should be greater than 0",
+        "input": -1.5,
+        "ctx": {
+          "gt": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "gt": 0
+    },
+    "input": false,
+    "strict": null,
+    "errors": [
+      {
+        "type": "greater_than",
+        "loc": [],
+        "msg": "Input should be greater than 0",
+        "input": false,
+        "ctx": {
+          "gt": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "gt": 0.375
+    },
+    "input": 0.375,
+    "strict": null,
+    "errors": [
+      {
+        "type": "greater_than",
+        "loc": [],
+        "msg": "Input should be greater than 0.375",
+        "input": 0.375,
+        "ctx": {
+          "gt": 0.375
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "gt": 0.375
+    },
+    "input": 0.5,
+    "strict": null,
+    "result": 0.5
+  },
+  {
+    "schema": {
+      "type": "float",
+      "allow_inf_nan": false
+    },
+    "input": "inf",
+    "strict": null,
+    "errors": [
+      {
+        "type": "finite_number",
+        "loc": [],
+        "msg": "Input should be a finite number",
+        "input": "inf"
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "allow_inf_nan": false
+    },
+    "input": "NaN",
+    "strict": null,
+    "errors": [
+      {
+        "type": "finite_number",
+        "loc": [],
+        "msg": "Input should be a finite number",
+        "input": "NaN"
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "allow_inf_nan": false
+    },
+    "input": "1e309",
+    "strict": null,
+    "errors": [
+      {
+        "type": "finite_number",
+        "loc": [],
+        "msg": "Input should be a finite number",
+        "input": "1e309"
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "float",
+      "allow_inf_nan": false
+    },
+    "input": 0,
+    "strict": null,
+    "result": 0.0
+  },
+  {
+    "schema": {
+      "type": "list",
+      "items_schema": {
+        "type": "float",
+        "gt": 0
+      }
+    },
+    "input": [
+      1,
+      0,
+      "wrong"
+    ],
+    "strict": null,
+    "errors": [
+      {
+        "type": "greater_than",
+        "loc": [
+          1
+        ],
+        "msg": "Input should be greater than 0",
+        "input": 0,
+        "ctx": {
+          "gt": 0.0
+        }
+      },
+      {
+        "type": "float_parsing",
+        "loc": [
+          2
+        ],
+        "msg": "Input should be a valid number, unable to parse string as a number",
+        "input": "wrong"
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "array",
+        "boolean",
+        "integer",
+        "null",
+        "number",
+        "object",
+        "string"
+      ]
+    },
+    "input": "array",
+    "strict": null,
+    "result": "array"
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "array",
+        "boolean",
+        "integer",
+        "null",
+        "number",
+        "object",
+        "string"
+      ]
+    },
+    "input": "object",
+    "strict": null,
+    "result": "object"
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "array",
+        "boolean",
+        "integer",
+        "null",
+        "number",
+        "object",
+        "string"
+      ]
+    },
+    "input": "Array",
+    "strict": null,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 'array', 'boolean', 'integer', 'null', 'number', 'object' or 'string'",
+        "input": "Array",
+        "ctx": {
+          "expected": "'array', 'boolean', 'integer', 'null', 'number', 'object' or 'string'"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "array",
+        "boolean",
+        "integer",
+        "null",
+        "number",
+        "object",
+        "string"
+      ]
+    },
+    "input": null,
+    "strict": null,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 'array', 'boolean', 'integer', 'null', 'number', 'object' or 'string'",
+        "input": null,
+        "ctx": {
+          "expected": "'array', 'boolean', 'integer', 'null', 'number', 'object' or 'string'"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "array",
+        "boolean",
+        "integer",
+        "null",
+        "number",
+        "object",
+        "string"
+      ]
+    },
+    "input": 1,
+    "strict": null,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 'array', 'boolean', 'integer', 'null', 'number', 'object' or 'string'",
+        "input": 1,
+        "ctx": {
+          "expected": "'array', 'boolean', 'integer', 'null', 'number', 'object' or 'string'"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "bearer"
+      ]
+    },
+    "input": "bearer",
+    "strict": null,
+    "result": "bearer"
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "bearer"
+      ]
+    },
+    "input": "Bearer",
+    "strict": null,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 'bearer'",
+        "input": "Bearer",
+        "ctx": {
+          "expected": "'bearer'"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "bearer"
+      ]
+    },
+    "input": true,
+    "strict": null,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 'bearer'",
+        "input": true,
+        "ctx": {
+          "expected": "'bearer'"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1,
+        true
+      ]
+    },
+    "input": true,
+    "strict": true,
+    "result": true
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1,
+        true
+      ]
+    },
+    "input": false,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1 or True",
+        "input": false,
+        "ctx": {
+          "expected": "1 or True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1,
+        true
+      ]
+    },
+    "input": 1,
+    "strict": true,
+    "result": 1
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1,
+        true
+      ]
+    },
+    "input": 0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1 or True",
+        "input": 0,
+        "ctx": {
+          "expected": "1 or True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1,
+        true
+      ]
+    },
+    "input": 1.0,
+    "strict": true,
+    "result": true
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1,
+        true
+      ]
+    },
+    "input": 0.0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1 or True",
+        "input": 0.0,
+        "ctx": {
+          "expected": "1 or True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1,
+        true
+      ]
+    },
+    "input": "1",
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1 or True",
+        "input": "1",
+        "ctx": {
+          "expected": "1 or True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1,
+        true
+      ]
+    },
+    "input": null,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1 or True",
+        "input": null,
+        "ctx": {
+          "expected": "1 or True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    "input": true,
+    "strict": true,
+    "result": true
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    "input": false,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True or 1",
+        "input": false,
+        "ctx": {
+          "expected": "True or 1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    "input": 1,
+    "strict": true,
+    "result": 1
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    "input": 0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True or 1",
+        "input": 0,
+        "ctx": {
+          "expected": "True or 1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    "input": 1.0,
+    "strict": true,
+    "result": true
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    "input": 0.0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True or 1",
+        "input": 0.0,
+        "ctx": {
+          "expected": "True or 1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    "input": "1",
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True or 1",
+        "input": "1",
+        "ctx": {
+          "expected": "True or 1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    "input": null,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True or 1",
+        "input": null,
+        "ctx": {
+          "expected": "True or 1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        0,
+        false
+      ]
+    },
+    "input": true,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 0 or False",
+        "input": true,
+        "ctx": {
+          "expected": "0 or False"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        0,
+        false
+      ]
+    },
+    "input": false,
+    "strict": true,
+    "result": false
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        0,
+        false
+      ]
+    },
+    "input": 1,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 0 or False",
+        "input": 1,
+        "ctx": {
+          "expected": "0 or False"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        0,
+        false
+      ]
+    },
+    "input": 0,
+    "strict": true,
+    "result": 0
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        0,
+        false
+      ]
+    },
+    "input": 1.0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 0 or False",
+        "input": 1.0,
+        "ctx": {
+          "expected": "0 or False"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        0,
+        false
+      ]
+    },
+    "input": 0.0,
+    "strict": true,
+    "result": false
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        0,
+        false
+      ]
+    },
+    "input": "1",
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 0 or False",
+        "input": "1",
+        "ctx": {
+          "expected": "0 or False"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        0,
+        false
+      ]
+    },
+    "input": null,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 0 or False",
+        "input": null,
+        "ctx": {
+          "expected": "0 or False"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        false,
+        0
+      ]
+    },
+    "input": true,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be False or 0",
+        "input": true,
+        "ctx": {
+          "expected": "False or 0"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        false,
+        0
+      ]
+    },
+    "input": false,
+    "strict": true,
+    "result": false
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        false,
+        0
+      ]
+    },
+    "input": 1,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be False or 0",
+        "input": 1,
+        "ctx": {
+          "expected": "False or 0"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        false,
+        0
+      ]
+    },
+    "input": 0,
+    "strict": true,
+    "result": 0
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        false,
+        0
+      ]
+    },
+    "input": 1.0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be False or 0",
+        "input": 1.0,
+        "ctx": {
+          "expected": "False or 0"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        false,
+        0
+      ]
+    },
+    "input": 0.0,
+    "strict": true,
+    "result": false
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        false,
+        0
+      ]
+    },
+    "input": "1",
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be False or 0",
+        "input": "1",
+        "ctx": {
+          "expected": "False or 0"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        false,
+        0
+      ]
+    },
+    "input": null,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be False or 0",
+        "input": null,
+        "ctx": {
+          "expected": "False or 0"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1
+      ]
+    },
+    "input": true,
+    "strict": true,
+    "result": 1
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1
+      ]
+    },
+    "input": false,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1",
+        "input": false,
+        "ctx": {
+          "expected": "1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1
+      ]
+    },
+    "input": 1,
+    "strict": true,
+    "result": 1
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1
+      ]
+    },
+    "input": 0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1",
+        "input": 0,
+        "ctx": {
+          "expected": "1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1
+      ]
+    },
+    "input": 1.0,
+    "strict": true,
+    "result": 1
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1
+      ]
+    },
+    "input": 0.0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1",
+        "input": 0.0,
+        "ctx": {
+          "expected": "1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1
+      ]
+    },
+    "input": "1",
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1",
+        "input": "1",
+        "ctx": {
+          "expected": "1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        1
+      ]
+    },
+    "input": null,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be 1",
+        "input": null,
+        "ctx": {
+          "expected": "1"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true
+      ]
+    },
+    "input": true,
+    "strict": true,
+    "result": true
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true
+      ]
+    },
+    "input": false,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True",
+        "input": false,
+        "ctx": {
+          "expected": "True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true
+      ]
+    },
+    "input": 1,
+    "strict": true,
+    "result": true
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true
+      ]
+    },
+    "input": 0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True",
+        "input": 0,
+        "ctx": {
+          "expected": "True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true
+      ]
+    },
+    "input": 1.0,
+    "strict": true,
+    "result": true
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true
+      ]
+    },
+    "input": 0.0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True",
+        "input": 0.0,
+        "ctx": {
+          "expected": "True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true
+      ]
+    },
+    "input": "1",
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True",
+        "input": "1",
+        "ctx": {
+          "expected": "True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        true
+      ]
+    },
+    "input": null,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be True",
+        "input": null,
+        "ctx": {
+          "expected": "True"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        null
+      ]
+    },
+    "input": true,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be None",
+        "input": true,
+        "ctx": {
+          "expected": "None"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        null
+      ]
+    },
+    "input": false,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be None",
+        "input": false,
+        "ctx": {
+          "expected": "None"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        null
+      ]
+    },
+    "input": 1,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be None",
+        "input": 1,
+        "ctx": {
+          "expected": "None"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        null
+      ]
+    },
+    "input": 0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be None",
+        "input": 0,
+        "ctx": {
+          "expected": "None"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        null
+      ]
+    },
+    "input": 1.0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be None",
+        "input": 1.0,
+        "ctx": {
+          "expected": "None"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        null
+      ]
+    },
+    "input": 0.0,
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be None",
+        "input": 0.0,
+        "ctx": {
+          "expected": "None"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        null
+      ]
+    },
+    "input": "1",
+    "strict": true,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be None",
+        "input": "1",
+        "ctx": {
+          "expected": "None"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        null
+      ]
+    },
+    "input": null,
+    "strict": true,
+    "result": null
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "a'b",
+        "b\"y",
+        "state\t",
+        "\u007f"
+      ]
+    },
+    "input": "bad",
+    "strict": null,
+    "errors": [
+      {
+        "type": "literal_error",
+        "loc": [],
+        "msg": "Input should be \"a'b\", 'b\"y', 'state\\t' or '\\x7f'",
+        "input": "bad",
+        "ctx": {
+          "expected": "\"a'b\", 'b\"y', 'state\\t' or '\\x7f'"
+        }
+      }
+    ]
+  },
+  {
+    "schema": {
+      "type": "literal",
+      "expected": [
+        "a'b",
+        "b\"y",
+        "state\t",
+        "\u007f"
+      ]
+    },
+    "input": "state\t",
+    "strict": null,
+    "result": "state\t"
+  }
+]

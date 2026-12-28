@@ -1,0 +1,21 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "runtime_python_dependency": false,
+  "cases": [
+    {
+      "name": "core",
+      "sources_sha256": {
+        "main.py": "cd546ca92a23bdf09fdc4ddc7cb49ecc90ff3e90163643dd0256a3a3f2c8988f",
+        "module_helper.py": "133b0096d4e1209fbb65680da51a929771ffd63f16f5e397eb6394295c265670"
+      },
+      "stdout": "candidate Meta __main__ 17 False\nevents [('new', 'Meta', 'Candidate', True, {'token': 7}), ('set-name', '__main__', 'field', 17), ('subclass', 'Candidate', {'token': 7}), ('init', 'Candidate', True, {'token': 7})]\ncopy 17 99\ninherited True __main__\nsentinel True ['return-new']\ndirect-type True ['callable-new', 'callable-init']\nthrough-meta True ['meta-call', 'callable-new', 'callable-init']\nraw 42 __main__ False\nforeign module_helper __main__ module_helper\nchanged changed.helper\nmodule-value 17 17\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "39aeda2bee67f3bd7b3000d311b10795ed733b487e1bca699c50845f5f07f5ee"
+      },
+      "stdout": "zero TypeError type() takes 1 or 3 arguments\none-keyword TypeError type() takes no keyword arguments\ntwo TypeError type() takes 1 or 3 arguments\nfour TypeError type() takes 1 or 3 arguments\nall-keywords TypeError type() takes 1 or 3 arguments\nbad-name TypeError type.__new__() argument 1 must be str, not int\nnull-name ValueError type name must not contain null characters\nbad-bases TypeError type.__new__() argument 2 must be tuple, not list\nbad-namespace TypeError type.__new__() argument 3 must be dict, not list\nbad-base-int TypeError metaclass conflict: the metaclass of a derived class must be a (non-strict) subclass of the metaclasses of all its bases\nbad-base-object TypeError bases must be types\nkeyword TypeError C.__init_subclass__() takes no keyword arguments\nnew-zero TypeError type.__new__(): not enough arguments\nnew-one TypeError type.__new__() takes exactly 3 arguments (0 given)\nnew-bad-meta TypeError type.__new__(X): X is not a type object (int)\nnew-bad-type TypeError type.__new__(object): object is not a subtype of type\nnew-five TypeError type.__new__() takes exactly 3 arguments (4 given)\nbad-init TypeError __init__() should return None, not 'int'\nconflict TypeError metaclass conflict: the metaclass of a derived class must be a (non-strict) subclass of the metaclasses of all its bases\nmro-entries TypeError type() doesn't support MRO entry resolution; use types.new_class()\nmro-before-conflict TypeError type() doesn't support MRO entry resolution; use types.new_class()\n"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "source": "registered pinned django/utils/regex_helper.py",
+  "source_sha256": "82de3dc4fedd08472330eb6a81b5c996f7b14c1bdcc961db9988cc6ca71cf693",
+  "source_byte_range": [
+    722,
+    993
+  ],
+  "extracted_sha256": "9db977ddf6a83dfc15635b809ad5529abb863f54d45bb81e6a97cddfe1e398c3",
+  "classes": [
+    "Choice",
+    "Group",
+    "NonCapture"
+  ],
+  "scope": "Unchanged original class definitions only; not full Django module or routing startup",
+  "runtime_python_dependency": false
+}

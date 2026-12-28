@@ -1,0 +1,374 @@
+{
+  "list_ops": {
+    "result": {
+      "list": [
+        null,
+        {
+          "list": [
+            1,
+            2,
+            3
+          ]
+        },
+        null,
+        {
+          "list": [
+            1,
+            2,
+            3,
+            1,
+            2,
+            3
+          ]
+        },
+        null,
+        {
+          "list": [
+            0,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3
+          ]
+        },
+        3,
+        1,
+        {
+          "list": [
+            0,
+            1,
+            2,
+            3,
+            2
+          ]
+        },
+        null,
+        {
+          "list": [
+            0,
+            2,
+            3,
+            2
+          ]
+        },
+        null,
+        {
+          "list": [
+            2,
+            3,
+            2,
+            0
+          ]
+        },
+        2,
+        0,
+        2,
+        null,
+        {
+          "list": []
+        }
+      ]
+    }
+  },
+  "dict_ops": {
+    "result": {
+      "list": [
+        null,
+        null,
+        9,
+        null,
+        null,
+        3,
+        {
+          "dict": [
+            [
+              "a",
+              null
+            ],
+            [
+              "b",
+              null
+            ],
+            [
+              "c",
+              3
+            ]
+          ]
+        },
+        null,
+        null,
+        {
+          "tuple": [
+            "c",
+            3
+          ]
+        },
+        {
+          "dict": [
+            [
+              "b",
+              null
+            ]
+          ]
+        },
+        null,
+        {
+          "dict": [
+            [
+              "b",
+              null
+            ],
+            [
+              "c",
+              7
+            ],
+            [
+              "d",
+              5
+            ],
+            [
+              "e",
+              8
+            ]
+          ]
+        },
+        null,
+        {
+          "dict": [
+            [
+              "b",
+              2
+            ],
+            [
+              "c",
+              7
+            ],
+            [
+              "d",
+              5
+            ],
+            [
+              "e",
+              8
+            ],
+            [
+              "x",
+              1
+            ]
+          ]
+        },
+        null,
+        {
+          "dict": []
+        }
+      ]
+    }
+  },
+  "tuple_ops": {
+    "result": {
+      "tuple": [
+        2,
+        0,
+        2,
+        2
+      ]
+    }
+  },
+  "introspection": {
+    "result": {
+      "list": [
+        true,
+        "method_descriptor",
+        true,
+        true,
+        null,
+        "append",
+        "list.append",
+        "Append object to the end of the list.",
+        "Append object to the end of the list."
+      ]
+    }
+  },
+  "unbound_noargs": {
+    "error": [
+      "TypeError",
+      "unbound method list.append() needs an argument"
+    ]
+  },
+  "unbound_wrongreceiver": {
+    "error": [
+      "TypeError",
+      "descriptor 'append' for 'list' objects doesn't apply to a 'int' object"
+    ]
+  },
+  "append_missing": {
+    "error": [
+      "TypeError",
+      "list.append() takes exactly one argument (0 given)"
+    ]
+  },
+  "append_many": {
+    "error": [
+      "TypeError",
+      "list.append() takes exactly one argument (2 given)"
+    ]
+  },
+  "append_kw": {
+    "error": [
+      "TypeError",
+      "list.append() takes no keyword arguments"
+    ]
+  },
+  "insert_missing": {
+    "error": [
+      "TypeError",
+      "insert expected 2 arguments, got 1"
+    ]
+  },
+  "pop_many": {
+    "error": [
+      "TypeError",
+      "pop expected at most 1 argument, got 2"
+    ]
+  },
+  "pop_empty": {
+    "error": [
+      "IndexError",
+      "pop from empty list"
+    ]
+  },
+  "pop_range": {
+    "error": [
+      "IndexError",
+      "pop index out of range"
+    ]
+  },
+  "pop_type": {
+    "error": [
+      "TypeError",
+      "'str' object cannot be interpreted as an integer"
+    ]
+  },
+  "pop_huge": {
+    "error": [
+      "OverflowError",
+      "Python int too large to convert to C ssize_t"
+    ]
+  },
+  "index_missing_value": {
+    "error": [
+      "ValueError",
+      "list.index(x): x not in list"
+    ]
+  },
+  "remove_missing_value": {
+    "error": [
+      "ValueError",
+      "list.remove(x): x not in list"
+    ]
+  },
+  "clear_many": {
+    "error": [
+      "TypeError",
+      "list.clear() takes no arguments (1 given)"
+    ]
+  },
+  "copy_kw": {
+    "error": [
+      "TypeError",
+      "list.copy() takes no keyword arguments"
+    ]
+  },
+  "count_missing": {
+    "error": [
+      "TypeError",
+      "list.count() takes exactly one argument (0 given)"
+    ]
+  },
+  "get_missing": {
+    "error": [
+      "TypeError",
+      "get expected at least 1 argument, got 0"
+    ]
+  },
+  "get_many": {
+    "error": [
+      "TypeError",
+      "get expected at most 2 arguments, got 3"
+    ]
+  },
+  "get_kw": {
+    "error": [
+      "TypeError",
+      "dict.get() takes no keyword arguments"
+    ]
+  },
+  "setdefault_missing": {
+    "error": [
+      "TypeError",
+      "setdefault expected at least 1 argument, got 0"
+    ]
+  },
+  "dict_pop_missing": {
+    "error": [
+      "KeyError",
+      "'missing'"
+    ]
+  },
+  "popitem_empty": {
+    "error": [
+      "KeyError",
+      "'popitem(): dictionary is empty'"
+    ]
+  },
+  "dict_clear_many": {
+    "error": [
+      "TypeError",
+      "dict.clear() takes no arguments (1 given)"
+    ]
+  },
+  "update_many": {
+    "error": [
+      "TypeError",
+      "update expected at most 1 argument, got 2"
+    ]
+  },
+  "update_noiter": {
+    "error": [
+      "TypeError",
+      "'int' object is not iterable"
+    ]
+  },
+  "update_bad_element": {
+    "error": [
+      "TypeError",
+      "object is not iterable"
+    ]
+  },
+  "update_bad_pair": {
+    "error": [
+      "ValueError",
+      "dictionary update sequence element #0 has length 1; 2 is required"
+    ]
+  },
+  "tuple_index_missing": {
+    "error": [
+      "ValueError",
+      "tuple.index(x): x not in tuple"
+    ]
+  },
+  "tuple_count_many": {
+    "error": [
+      "TypeError",
+      "tuple.count() takes exactly one argument (2 given)"
+    ]
+  },
+  "extend_noiter": {
+    "error": [
+      "TypeError",
+      "'int' object is not iterable"
+    ]
+  }
+}

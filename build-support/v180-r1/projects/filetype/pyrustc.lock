@@ -1,0 +1,4 @@
+schema_version=1
+[inventory]
+path="sources.json"
+sha256="ad447678689e7858a39506ea6c8eb17292956c212a2dffe445ce425aa9a686f1"

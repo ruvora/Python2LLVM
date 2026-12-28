@@ -1,0 +1,30 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "assignment_order",
+      "source_sha256": "86a82ab483c15235871c3f0381709e8432b800de10908108f652e335e929f581",
+      "stdout": "RHS\nLHS\nLHS\n9 9\n5\n"
+    },
+    {
+      "name": "bindings",
+      "source_sha256": "80c832e7cf56288a815f49081abbcb8d8ec3e30d2ebc585f87a3b7972480f6ac",
+      "stdout": "5 26 19 11 7\n23 15 base doc None Base.total\n41\n40\n41 42 40\n"
+    },
+    {
+      "name": "decorators",
+      "source_sha256": "cf9fbee40acfe59322e69601bdaf01dc90a177686119d092f2c2c1163dfcfec4",
+      "stdout": "first eval\nsecond eval\ndefault\nsecond apply work\nfirst apply work\n5 work\nclass first eval\nclass second eval\nbase eval\nclass body\nfield\nmethod eval\nmethod default\nfirst apply method\nsecond apply Decorated\nfirst apply Decorated\n8 8 Decorated.method\n4\n"
+    },
+    {
+      "name": "descriptors",
+      "source_sha256": "d7bfac5d6d577ef0b2086f34ae2b3bacb080c81fd76d5eee069f4fc4510a3469",
+      "stdout": "set_name Owner field\n80\nset field 5\n15 5\nset field 7\n17\n"
+    },
+    {
+      "name": "private_names",
+      "source_sha256": "6d493b6dcced1e778ec9177c8c9fa08ba10eba5137171630bd1bbfbd35d86a32",
+      "stdout": "9 6 6\n9 __Vault.__Inner.name\n4 4\n"
+    }
+  ]
+}

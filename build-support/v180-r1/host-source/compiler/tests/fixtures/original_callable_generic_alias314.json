@@ -1,0 +1,16 @@
+{
+  "source": "unchanged CPython3.14.8 _collections_abc.py",
+  "source_sha256": "324cf48dd9086aa4d020684fdcddbe624a765be2328f32813da7d3a0da8216a3",
+  "source_byte_range": [
+    12675,
+    15320
+  ],
+  "source_line_range": [
+    461,
+    526
+  ],
+  "extract_sha256": "1e41110982b3de4c317fbc48d92032911abb1b10e0f44f179f03fb15b84b00e5",
+  "fixture_sha256": "e3a6079b2553280c3e90862138bdc2ead11b9f1e27c92ca93a70323a57faa378",
+  "prefix": "real types.GenericAlias import only",
+  "scope": "Original _CallableGenericAlias class and _is_param_expr helper; full collections startup tracked separately"
+}

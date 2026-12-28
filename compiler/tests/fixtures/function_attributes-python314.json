@@ -1,0 +1,35 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "annotations",
+      "source_sha256": "116ac809c4364075e16a5991763e174236136587225e3a50978b0da29256b96e",
+      "stdout": "True {'x': 42, 1: 'numeric key'}\n{} False\nTrue\n{'return': None, 'x': 7}\n"
+    },
+    {
+      "name": "bound_methods",
+      "source_sha256": "02f326e8003906109f344a9a546372b73c6e8724dd0b969bbd41170890bdd7c2",
+      "stdout": "42 True True\nTrue True method method docs 3\n4\nTrue builtin_function_or_method None\n"
+    },
+    {
+      "name": "defaults",
+      "source_sha256": "37eec3dc7051930d4ac8455ff6c86ce17356f27057094ec9ddf39b7a2891dda0",
+      "stdout": "(1, 2, 3) (2,) {'c': 3}\n(20, 30, 3) (10, 20, 30)\n(20, 30, 9) True {'c': 9, 'unused': 100}\n(4, 5, 11) {'c': 11, 'ignored': 99}\n"
+    },
+    {
+      "name": "globals",
+      "source_sha256": "0b7d7f00deabf8109abefbb18f34757381d4b89e728aba38938837719773aea1",
+      "stdout": "None None True\nTrue None 4\n9 9\n"
+    },
+    {
+      "name": "metadata",
+      "source_sha256": "0cdbd1af35c8db1e95435efe602c1c7862381eaca71add2a678768e31ac4cce3",
+      "stdout": "decorator doc function docs\n42 ok original original __main__\noriginal dictionary shadow\nrenamed Other.renamed 42 99 2\n"
+    },
+    {
+      "name": "wrapped",
+      "source_sha256": "4593bbd045e84a6f5db070fcf5dbb0f5d6e1d6b9b33acd2f174edffbce94e596",
+      "stdout": "42 7 True\nFalse 3\nNone None\n"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+import argparse
+import json
+from pathlib import Path
+import shutil
+
+from product import ENGINE, HYBRID_ENGINE, TARGET, VERSION, digest
+from service_bundle import install_service_tools
+
+
+def hybrid_files(compiler, sysroot):
+    yield HYBRID_ENGINE, compiler, 0o755
+    profile = compiler.parent
+    libraries = sorted(path for directory in ("deps", "build")
+                       for path in (profile / directory).rglob("*")
+                       if path.is_file() and path.suffix in {".rlib", ".rmeta", ".so", ".a"})
+    if not any(path.match("libpyrustc_web_compat_runtime-*.rlib") for path in libraries):
+        raise ValueError("Hybrid compiler requires its prebuilt compatibility runtime")
+    for library in libraries:
+        yield f"hybrid/deps/{library.relative_to(profile).as_posix()}", library, 0o644
+    host = sysroot / "lib/rustlib" / TARGET
+    if not any((host / "lib").glob("libstd-*.rlib")):
+        raise ValueError("Hybrid sysroot requires a prebuilt Linux standard library")
+    for library in sorted((sysroot / "lib").glob("*.so*")):
+        if library.is_file():
+            yield f"hybrid/sysroot/lib/{library.name}", library, 0o644
+    for library in sorted(host.rglob("*")):
+        if library.is_file():
+            relative = library.relative_to(sysroot).as_posix()
+            mode = 0o755 if library.stat().st_mode & 0o111 else 0o644
+            yield f"hybrid/sysroot/{relative}", library, mode
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--engine", type=Path, required=True)
+    parser.add_argument("--llvm", type=Path, required=True)
+    parser.add_argument("--version", default="v180-a1-preview")
+    parser.add_argument("--hybrid-compiler", type=Path)
+    parser.add_argument("--hybrid-sysroot", type=Path)
+    parser.add_argument("--service-workspace", type=Path)
+    parser.add_argument("--service-hosts", type=Path)
+    args = parser.parse_args()
+    if not VERSION.fullmatch(args.version):
+        parser.error("invalid product version")
+    if bool(args.hybrid_compiler) != bool(args.hybrid_sysroot):
+        parser.error("Hybrid compiler and sysroot must be provided together")
+    if bool(args.service_workspace) != bool(args.service_hosts):
+        parser.error("service workspace and prebuilt service hosts must be provided together")
+    here = Path(__file__).resolve().parent
+    args.out.mkdir()
+    payload = args.out / "payload"
+    payload.mkdir()
+    files = {}
+    inputs = [
+        ("pyrustc", here / "pyrustc", 0o755),
+        ("cli.py", here / "cli.py", 0o644),
+        ("lockfile.py", here / "lockfile.py", 0o644),
+        ("build_cache.py", here / "build_cache.py", 0o644),
+        ("product.py", here / "product.py", 0o644),
+        ("service.py", here / "service.py", 0o644),
+        ("service_contract.py", here / "service_contract.py", 0o644),
+        (ENGINE, args.engine, 0o755),
+        ("lib/libLLVM.so.19.1", args.llvm, 0o644),
+    ]
+    if args.hybrid_compiler:
+        inputs.extend(hybrid_files(args.hybrid_compiler, args.hybrid_sysroot))
+    for name, source, mode in inputs:
+        destination = payload / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+        destination.chmod(mode)
+        files[name] = digest(destination)
+    if args.service_workspace:
+        for path in install_service_tools(payload, args.service_workspace, args.service_hosts, here / "service-entry.c"):
+            files[path.relative_to(payload).as_posix()] = digest(path)
+    (payload / "release.json").write_text(
+        json.dumps({"version": args.version, "target": TARGET, "files": files}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    for name in ("install.sh", "install.py", "product.py"):
+        shutil.copyfile(here / name, args.out / name)
+    (args.out / "install.sh").chmod(0o755)
+
+
+if __name__ == "__main__":
+    main()

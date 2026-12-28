@@ -1,0 +1,10 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "native_api",
+      "source_sha256": "9291b3a84794ede9fe6098dfeba8ab8b6348853ff14caad0a1646fea4ba63e6e",
+      "stdout": "starmap True True method-wrapper\n['source.iter']\n3 ['source.iter', ('call', 1, 2)]\n7 ['source.iter', ('call', 1, 2), ('call', 3, 4)]\n11 ['source.iter', ('call', 1, 2), ('call', 3, 4), 'arguments.iter', ('call', 5, 6)]\n19 ['source.iter', ('call', 1, 2), ('call', 3, 4), 'arguments.iter', ('call', 5, 6), 'tuple-subtype.iter', ('call', 9, 10)]\nstopped\n(42, 7)\n(3, 7, 7)\nfunction-error True\n7 stopped\n11\nsource-error True\nargument-error 'int' object is not iterable\n22\nsource-stop True actual-source-stop\n33 stopped\nreentry 102 3 stopped\nempty-noncallable stopped\nTypeError 'int' object is not iterable\nTypeError 'int' object is not callable\nTypeError 'int' object is not callable\nTypeError starmap expected 2 arguments, got 1\nTypeError starmap expected 2 arguments, got 3\nTypeError starmap() takes no keyword arguments\nstarmap-ok\n"
+    }
+  ]
+}

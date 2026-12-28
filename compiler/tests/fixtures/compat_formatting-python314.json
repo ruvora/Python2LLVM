@@ -1,0 +1,402 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "basics",
+      "source_sha256": "721d2e1396d617af28ec753853b0d8c8dc777cfcef7f0e2f7e9d294cbdaebfdd",
+      "stdout": "plain {braces} None True 17 -0.0\né🙂한|'é🙂한'|'\\xe9\\U0001f642\\ud55c'\n🦀🦀🦀🦀🦀é🙂|é🙂한00|   é    \n1,234,567|-0x0000011|0001\n1.25|-0000.00|1e-08|1e+20\n   1.23\ntext='é🙂한' width = 0007\n['é🙂한', b'\\xff', (1,)] '\\xe9\\U0001f642\\ud55c'   1  \n"
+    },
+    {
+      "name": "errors",
+      "source_sha256": "6bdba879fe50fb316110a7d96dec399dba8a8890e87d50c8447eeee8b57d2559",
+      "stdout": "__format__ must return a str, not int\n__str__ returned non-string (type int)\n__repr__ returned non-string (type int)\nSign not allowed in string format specifier\nunsupported format string passed to list.__format__\nPrecision not allowed in integer format specifier\n"
+    },
+    {
+      "name": "order",
+      "source_sha256": "d82a337c722a06f2c2fffa496fbf3ca6065d454555d0669e3cd644a19c4e073c",
+      "stdout": "value\nrepr\nspec\na  repr-valueb\nvalue\nstr\nspec\na   str-valueb\nvalue\nspec\nformat >12\nacustom:>12b\nvalue\nrepr\nrepr-value\n[leaf, 'updated']\nleaf\n"
+    },
+    {
+      "name": "pep701",
+      "source_sha256": "c50989d1ff4ed802312e99fbb5884e372e1a64beaa40cafe9fd82383f5ba695c",
+      "stdout": "한🙂\n[한🙂]\n'line\\nnext'\n3\n"
+    },
+    {
+      "name": "templates",
+      "source_sha256": "22703945a52fbb29b518f717b272b9cef0be27e5b81e22a2cb0e0a08e876206a",
+      "stdout": "string.templatelib Template\n('hello ', ' / value + 1=', '') ('한', 18)\nname r >7\nvalue + 1 r \n('',) () ()\n('ab',)\nTemplate\nTrue\n(5,)\n' (value \\n + 1) '\n"
+    },
+    {
+      "name": "template_order",
+      "source_sha256": "a70137b22e118a1514c85bc4e613eb6a3809d45542d5c6b95cd2778713f66432",
+      "stdout": "take\nspecification\nconstructed\ntake(value) r .2f\nTrue True\nrepr-called\nrender Template(strings=('', ''), interpolations=(Interpolation(value-repr, 'take(value)', 'r', '.2f'),))\n"
+    },
+    {
+      "name": "join",
+      "source_sha256": "e0c40b5d605a02120c89e062577b8f33bf31a70c85197cb01de3a4a15b12c786",
+      "stdout": "join str.join None True\n한|🙂|tail\nab 한-🙂\niter\niter\nlen\nhint\nnext 0\nnext 1\nnext 2\n1,2\niteration wins before item validation\nsequence item 0: expected str instance, int found\ncan only join an iterable\nstr.join() takes no keyword arguments\n"
+    },
+    {
+      "name": "generator_errors",
+      "source_sha256": "4a108de8ff89796f19b903c5d0e84470095662f61b008a0126875089d355286f",
+      "stdout": "can't send non-None value to a just-started generator\n1\n2\n() None\nTrue\n1\nlazy failure <genexpr>\nTrue closed\ngenerator raised StopIteration True True True\nTrue\ninjected\nTrue closed\n"
+    },
+    {
+      "name": "generator_frames",
+      "source_sha256": "146740d0efc2d673dc7a5350c803c94a4580a1c9d608816451b4faa4d94cbba4",
+      "stdout": "<genexpr> captured.<locals>.<genexpr>\nFalse False None\nTrue True\n<genexpr> 1 0\n('.0', 'value') ('prefix',)\nFalse 7\n8 True False True\n1 True\nTrue False\n1 7\nTrue True True\n3 True\ndone True\n"
+    },
+    {
+      "name": "generator_scope",
+      "source_sha256": "3143bace94596cc9391eb0e678ece8f8ecd0b2f6d16c6caa947b7fe51301b85e",
+      "stdout": "global a! global b! global\n[21, 22]\n1\n2 2\n3 3\n3 3\n['q1'] ['q2']\nNone\nglobal\n"
+    },
+    {
+      "name": "generators",
+      "source_sha256": "9ac81be10419673d635a17479a0b2bf1137a5ec43c344bee493a44df66d9da9c",
+      "stdout": "outer\ncreated generator True\nfilter 1\nfilter 2\nitem 2\n20\nbetween\nfilter 3\nfilter 4\nitem 4\n40\nend\nagain\n7|8|9\n\neager iter\ncreation failed\n"
+    },
+    {
+      "name": "assertions",
+      "source_sha256": "e53e931d4ed5eb767e24ab0063cb50b456853d7d7643599aacc9f6bce9cc6c5f",
+      "stdout": "message evaluated\nAssertionError ('details',) details\n() True\nbool once\ncleanup\nTrue\nmessage converted\nobject message\nAssertionError canonical\nTrue\n"
+    },
+    {
+      "name": "call_expansion",
+      "source_sha256": "81426242384f169dc5737152d084615975256ab4789e3262db9a3e182ce22b31",
+      "stdout": "single\nstar value\nkeyword\nstar iter\n(1, 2) {'key': 4}\nmixed\nfirst\nstar value\nstar iter\nstar len\nkeyword\n(0, 1, 2) {'key': 4}\nmultiple\nstar iter\nstar len\nstar iter\nstar len\nkeyword\n(1, 2, 1, 2) {'key': 4}\ntext order differs from evaluation order\nstar value\nkeyword\nstar iter\n(1, 2) {'key': 4}\nstar value\nmapping keys\nmapping get b\nmapping get a\ntail\nstar iter\n(1, 2) {'b': 'b!', 'a': 'a!', 'tail': 9}\n() {'a': 1, 'b': 2, 'c': 3}\n(2, 4, 6) {'result': True}\nmethod (1, 2) {'key': 3}\nclosure (1,) {'two': 2}\n"
+    },
+    {
+      "name": "call_expansion_errors",
+      "source_sha256": "c284ff643fd031bcc3779e25bc2bc07c58de5bd2ded44c422b7738f5b1f5e04a",
+      "stdout": "later expression\n__main__.f() argument after * must be an iterable, not int\nValue after * must be an iterable, not int\nlater expression\nuser iter error\nuser iter error\n__main__.f() argument after ** must be a mapping, not int\nlater expression\nkeywords must be strings\n__main__.f() got multiple values for keyword argument '1'\nkeyword run a\nkeyword run b\n__main__.f() got multiple values for keyword argument 'a'\nkeys\nget a\n__main__.f() got multiple values for keyword argument 'a'\nkeys\n__main__.f() got multiple values for keyword argument 'a'\n__main__.f() argument after ** must be a mapping, not Missing\nBadKeys.keys() returned a non-iterable (type int)\n__main__.f() got multiple values for keyword argument 'body'\n__main__.f() argument after ** must be a mapping, not AttributeFailure\n"
+    },
+    {
+      "name": "sets",
+      "source_sha256": "728e594e508ac0d0b4059bd37c67e56ef8a7871c79155c0a19f03398537bf0aa",
+      "stdout": "set frozenset 2 2 True False\nTrue True True True False\nTrue True True True True\nset() frozenset() {1} frozenset({1})\n3 True True True set\nTrue True True\nfrozenset set\nTrue 3 True\nTrue True\nTrue True\nTrue True\nfrozenset 3 2 False\nTrue\n3 True True True\n0 3 True False\nTrue True\nSet changed size during iteration\n(99,)\n"
+    },
+    {
+      "name": "named_expressions",
+      "source_sha256": "50dc84c3413900d8a97982dbd99d8aefce6525c4750203d9bde97bf7c88c8da1",
+      "stdout": "evaluated 3\n3 3\nevaluated 4\ncondition 4\n4\nUnboundLocalError None\nTrue\nTrue [3]\n[3]\n7 7\n5 5\nfallback\n"
+    },
+    {
+      "name": "deletion",
+      "source_sha256": "dac8f0b1ae6c70126d6113bc1cd808c5cc02c7d3eadd1648261208c7d8b74952",
+      "stdout": "NameError value\nlen\nNameError value\nUnboundLocalError None\nrestored\n[1, 2]\n[1, 2]\nlist assignment index out of range\nlist indices must be integers or slices, not float\n{'y': 2}\n(7,)\nproperty deletion 4\nNone\nFalse\ncustom deletion key\nabsent\nfirst\n"
+    },
+    {
+      "name": "dictionary_unpacking",
+      "source_sha256": "6c30bcc3fce676d093010865c223b8ea53fa3cf8a9298b6e8522328b789edaf1",
+      "stdout": "{'a': 3, 'b': 2, 'c': 4}\n{True: 'third'}\n{1: 2, 'key': 3}\nsame run evaluated\nunhashable key\nunhashable key before mapping\nbefore value\nkeys\nget a\nget c\nafter value\n{'before': 0, 'a': 'a!', 'c': 'c!', 'after': 9}\nbad mapping\n'int' object is not a mapping\n'Missing' object is not a mapping\n('original',)\n'AttributeFailure' object is not a mapping\n"
+    },
+    {
+      "name": "eager_comprehensions",
+      "source_sha256": "87f5c6ccebee3d61b05d7d44f0749cfcba84be49a552b6381e4e91535f163ed2",
+      "stdout": "[2, 6] global\n{1: 10, 2: 20}\nTrue\n[[11, 12], [21, 22]]\n[3, 7]\ninner iterable 10\nfilter 1\nfilter 2\ninner iterable 20\nfilter 1\nfilter 2\n[12, 22]\nkey 1\nvalue 1\nkey 2\nvalue 2\n{1: 2, 2: 4}\n[3, 4] saved\n[5, 6] saved\n[]\nNameError other\n[7, 8] global\n[11, 12] global\nitem failure restored failure_scope\nrestored\n"
+    },
+    {
+      "name": "comprehension_frames",
+      "source_sha256": "dce016132c7e9aaa10526c2de2ca73371e73103c7d484c2b63a72a14aaf04b98",
+      "stdout": "module <module> FrameLocalsProxy 1\nouter visible False False False\nglobal False False False\nprevious proxy during another comprehension 8\nprevious proxy restored False\nfunction fn FrameLocalsProxy 2\nouter visible True False False\nrestored saved saved 7\n('outer', 'item', 'proxies') ()\nsaved\nclass Owner FrameLocalsProxy 3\nouter visible False False False\nclass False False\n('item', 'result') ()\n"
+    },
+    {
+      "name": "attribute_builtins",
+      "source_sha256": "3ef23213b5302ec04c72f11f16dd79c2b5b09c3181a29ec6420417d8a73f08a9",
+      "stdout": "True 3\nfallback value\nFalse\nfallback dynamic\nfallback dynamic\nTrue 7\nfallback missing\nFalse\npreserved\nattribute name must be string, not 'int'\nattribute name must be string, not 'int'\n"
+    },
+    {
+      "name": "frame_builtins",
+      "source_sha256": "dbc4c4c9390ac7ada8a803bcaec60942a696ab8ffa21495344adb51eeab75c6a",
+      "stdout": "True True\n1 2 False\n2\n3 4 False\nTrue\n{'item': 5} {'item': 6} False\nTrue 7\n{'item': 8} True False\nglobals() takes no arguments (1 given)\nlocals() takes no keyword arguments\n"
+    },
+    {
+      "name": "starred_displays",
+      "source_sha256": "9d1cfd6a5e0bfe7df924e613fb255a6109f780114d92448f7b0f32770977691b",
+      "stdout": "iter\nlen\n[0, 1, 2, 3]\niter\nlen\n(1, 2, 4)\niter\nTrue\n['a', 'b', '한', '🙂']\n[2, 4]\n() True\nValue after * must be an iterable, not int\n'int' object is not iterable\nset prefix group evaluated\nprefix unhashable\nlater unhashable\noriginal iterator error\n"
+    },
+    {
+      "name": "coroutines",
+      "source_sha256": "58a39a5c454895438f74e6127ef6e4d3f5bbeeafe9d71466276207edf52e859b",
+      "stdout": "decorated result True\ncreated coroutine False False None\nTrue True\n7 True\ncan't send non-None value to a just-started coroutine\nbody 7 True True\nreturned 8 (8,)\nTrue False False\ncannot reuse already awaited coroutine\nNone None\ncaptured make.<locals>.captured ('value',)\ncoroutine_wrapper True\n22\nTrue\nNone True\nempty body\n() None\n8\n15\n"
+    },
+    {
+      "name": "coroutine_errors",
+      "source_sha256": "c697859ce4310557e6d0649ebbbcaa69add42fd8d3a2882856d1b8e3df7c0131",
+      "stdout": "'coroutine' object is not iterable\n'coroutine' object is not an iterator\nclosed without entering\nentered\ncleanup\nresult\ncoroutine raised StopIteration True True True\nTrue\nTrue injected\nTrue\nbody failure failure\nTrue\n"
+    },
+    {
+      "name": "awaits",
+      "source_sha256": "f39ae60368c1e78c73d1f474cd56627553502c39821019ef1c22908709bb7c33",
+      "stdout": "outer True True\nleaf 2\nfirst 3\nleaf 4\nleaf 5\n[5, 6]\nleaf 7\nleaf 8\n8 9\nleaf 3\nresult 4\nTrue\nawait protocol\nawait next\nidentity True\nnested failure caught\nawait cleanup\nrecovered\n[1, 2]\n"
+    },
+    {
+      "name": "async_protocols",
+      "source_sha256": "f1f6944f615e78403d5d548d56539755b692c51f4e0c7a3a5506bf3526220f31",
+      "stdout": "aiter\nanext\nanext\nanext\nanext\nloop else [1, 3]\naiter\nanext\nbreak 1\naenter outer\naenter inner\nbody outer inner\naexit inner None\naexit outer None\naenter suppressed\naexit suppressed ValueError\nafter suppression\naenter propagated\naexit propagated ValueError\nvisible\naiter\nanext\naenter loop scope\naexit loop scope None\nanext\naenter loop scope\naexit loop scope None\naenter return scope\naexit return scope None\nreturned 9\nsynchronous StopAsyncIteration ends loop\nfinished\n"
+    },
+    {
+      "name": "async_protocol_errors",
+      "source_sha256": "485e1a447d16b64147448194184e3a35a36f3ef84f3d9bc1a309b62af4d5b4ca",
+      "stdout": "'async for' received an invalid object from __anext__: int\ncause TypeError (\"'int' object can't be awaited\",)\n'async for' received an invalid object from __anext__: BadAwait\ncause ValueError ('await acquisition',)\noriginal await drive\n'async with' received an object from __aenter__ that does not implement __await__: int\n__await__() returned non-iterator of type 'list'\n'async with' received an object from __aexit__ that does not implement __await__: int\n"
+    },
+    {
+      "name": "ellipsis",
+      "source_sha256": "77fed30d9eb43104db7989812de1929dfa720a1d312832850a30f4d9f7725ef8",
+      "stdout": "Ellipsis Ellipsis Ellipsis\nTrue True True\nellipsis builtins\nTrue no arguments\nFalse\nnative True\nTrue rebound\nEllipsisType takes no arguments\n'ellipsis' object has no attribute 'value' and no __dict__ for setting new attributes\n"
+    },
+    {
+      "name": "slice_mutation",
+      "source_sha256": "37f032209cf3bae460cfc0aef45fb021b240e4bccfb591a9ef789043fd37d0a1",
+      "stdout": "[0, 8, 9, 10, 3, 4, 5] True\n[0, 8, 9, 10, 3, 7, 4, 5]\n[0, 24, 9, 23, 3, 22, 4, 21]\n[0, 24, 9, 23, 3, 22, 4, 21]\n[21, 4, 22, 3, 23, 9, 24, 0]\n[21, 22, 23, 24, 0]\n[22, 24]\n[22, 24, '한', '🙂']\n[]\n['rhs', 'receiver', 'lower', 'upper', 'stride', 'step', 'start', 'stop', 'iter', 'iter', 'hint', 'next', 'next', 'next']\n[1, 2, 3, 8, 9]\n['step', 'start', 'stop'] [1, 2, 3, 8]\nTrue True [None, None]\noriginal failure [1, 2, 3, 3]\nmust assign iterable to extended slice\nmust assign iterable to extended slice\nattempt to assign sequence of size 3 to extended slice of size 2 [1, 2, 3, 3]\nslice step cannot be zero\nslice indices must be integers or None or have an __index__ method\nNone None None [8, 9]\n[]\nNone None -3 [0, 9, 2, 3, 8]\n[0, 2, 3]\nNone None -1 attempt to assign sequence of size 2 to extended slice of size 5 [0, 1, 2, 3, 4]\n[]\nNone None 1 [8, 9]\n[]\nNone None 2 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[1, 3]\nNone None 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\nNone -20 None [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone -20 -3 [0, 9, 2, 3, 8]\n[0, 2, 3]\nNone -20 -1 attempt to assign sequence of size 2 to extended slice of size 5 [0, 1, 2, 3, 4]\n[]\nNone -20 1 [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone -20 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone -20 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone -2 None [8, 9, 3, 4]\n[3, 4]\nNone -2 -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 2, 3]\nNone -2 -1 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 2, 3]\nNone -2 1 [8, 9, 3, 4]\n[3, 4]\nNone -2 2 [8, 1, 9, 3, 4]\n[1, 3, 4]\nNone -2 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\nNone 0 None [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone 0 -3 [0, 9, 2, 3, 8]\n[0, 2, 3]\nNone 0 -1 attempt to assign sequence of size 2 to extended slice of size 4 [0, 1, 2, 3, 4]\n[0]\nNone 0 1 [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone 0 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone 0 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone 3 None [8, 9, 3, 4]\n[3, 4]\nNone 3 -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 2, 3]\nNone 3 -1 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 2, 3]\nNone 3 1 [8, 9, 3, 4]\n[3, 4]\nNone 3 2 [8, 1, 9, 3, 4]\n[1, 3, 4]\nNone 3 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\nNone 20 None [8, 9]\n[]\nNone 20 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone 20 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\nNone 20 1 [8, 9]\n[]\nNone 20 2 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[1, 3]\nNone 20 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n-20 None None [8, 9]\n[]\n-20 None -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 None -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 None 1 [8, 9]\n[]\n-20 None 2 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[1, 3]\n-20 None 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n-20 -20 None [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 -20 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 -20 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 -20 1 [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 -20 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 -20 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 -2 None [8, 9, 3, 4]\n[3, 4]\n-20 -2 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 -2 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 -2 1 [8, 9, 3, 4]\n[3, 4]\n-20 -2 2 [8, 1, 9, 3, 4]\n[1, 3, 4]\n-20 -2 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n-20 0 None [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 0 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 0 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 0 1 [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 0 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 0 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 3 None [8, 9, 3, 4]\n[3, 4]\n-20 3 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 3 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 3 1 [8, 9, 3, 4]\n[3, 4]\n-20 3 2 [8, 1, 9, 3, 4]\n[1, 3, 4]\n-20 3 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n-20 20 None [8, 9]\n[]\n-20 20 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 20 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-20 20 1 [8, 9]\n[]\n-20 20 2 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[1, 3]\n-20 20 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n-3 None None [0, 1, 8, 9]\n[0, 1]\n-3 None -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n-3 None -1 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[3, 4]\n-3 None 1 [0, 1, 8, 9]\n[0, 1]\n-3 None 2 [0, 1, 8, 3, 9]\n[0, 1, 3]\n-3 None 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n-3 -20 None [0, 1, 8, 9, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 -20 -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n-3 -20 -1 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[3, 4]\n-3 -20 1 [0, 1, 8, 9, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 -20 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 -20 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 -2 None [0, 1, 8, 9, 3, 4]\n[0, 1, 3, 4]\n-3 -2 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 -2 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 -2 1 [0, 1, 8, 9, 3, 4]\n[0, 1, 3, 4]\n-3 -2 2 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n-3 -2 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n-3 0 None [0, 1, 8, 9, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 0 -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n-3 0 -1 [0, 9, 8, 3, 4]\n[0, 3, 4]\n-3 0 1 [0, 1, 8, 9, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 0 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 0 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 3 None [0, 1, 8, 9, 3, 4]\n[0, 1, 3, 4]\n-3 3 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 3 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 3 1 [0, 1, 8, 9, 3, 4]\n[0, 1, 3, 4]\n-3 3 2 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n-3 3 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n-3 20 None [0, 1, 8, 9]\n[0, 1]\n-3 20 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 20 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n-3 20 1 [0, 1, 8, 9]\n[0, 1]\n-3 20 2 [0, 1, 8, 3, 9]\n[0, 1, 3]\n-3 20 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n0 None None [8, 9]\n[]\n0 None -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n0 None -1 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n0 None 1 [8, 9]\n[]\n0 None 2 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[1, 3]\n0 None 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n0 -20 None [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 -20 -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n0 -20 -1 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n0 -20 1 [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 -20 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 -20 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 -2 None [8, 9, 3, 4]\n[3, 4]\n0 -2 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 -2 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 -2 1 [8, 9, 3, 4]\n[3, 4]\n0 -2 2 [8, 1, 9, 3, 4]\n[1, 3, 4]\n0 -2 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n0 0 None [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 0 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 0 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 0 1 [8, 9, 0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 0 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 0 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 3 None [8, 9, 3, 4]\n[3, 4]\n0 3 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 3 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 3 1 [8, 9, 3, 4]\n[3, 4]\n0 3 2 [8, 1, 9, 3, 4]\n[1, 3, 4]\n0 3 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n0 20 None [8, 9]\n[]\n0 20 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 20 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n0 20 1 [8, 9]\n[]\n0 20 2 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[1, 3]\n0 20 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n2 None None [0, 1, 8, 9]\n[0, 1]\n2 None -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n2 None -1 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[3, 4]\n2 None 1 [0, 1, 8, 9]\n[0, 1]\n2 None 2 [0, 1, 8, 3, 9]\n[0, 1, 3]\n2 None 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n2 -20 None [0, 1, 8, 9, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 -20 -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n2 -20 -1 attempt to assign sequence of size 2 to extended slice of size 3 [0, 1, 2, 3, 4]\n[3, 4]\n2 -20 1 [0, 1, 8, 9, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 -20 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 -20 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 -2 None [0, 1, 8, 9, 3, 4]\n[0, 1, 3, 4]\n2 -2 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 -2 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 -2 1 [0, 1, 8, 9, 3, 4]\n[0, 1, 3, 4]\n2 -2 2 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n2 -2 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n2 0 None [0, 1, 8, 9, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 0 -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n2 0 -1 [0, 9, 8, 3, 4]\n[0, 3, 4]\n2 0 1 [0, 1, 8, 9, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 0 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 0 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 3 None [0, 1, 8, 9, 3, 4]\n[0, 1, 3, 4]\n2 3 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 3 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 3 1 [0, 1, 8, 9, 3, 4]\n[0, 1, 3, 4]\n2 3 2 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n2 3 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n2 20 None [0, 1, 8, 9]\n[0, 1]\n2 20 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 20 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n2 20 1 [0, 1, 8, 9]\n[0, 1]\n2 20 2 [0, 1, 8, 3, 9]\n[0, 1, 3]\n2 20 20 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 3, 4]\n20 None None [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 None -3 [0, 9, 2, 3, 8]\n[0, 2, 3]\n20 None -1 attempt to assign sequence of size 2 to extended slice of size 5 [0, 1, 2, 3, 4]\n[]\n20 None 1 [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 None 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 None 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 -20 None [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 -20 -3 [0, 9, 2, 3, 8]\n[0, 2, 3]\n20 -20 -1 attempt to assign sequence of size 2 to extended slice of size 5 [0, 1, 2, 3, 4]\n[]\n20 -20 1 [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 -20 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 -20 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 -2 None [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 -2 -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 2, 3]\n20 -2 -1 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 2, 3]\n20 -2 1 [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 -2 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 -2 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 0 None [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 0 -3 [0, 9, 2, 3, 8]\n[0, 2, 3]\n20 0 -1 attempt to assign sequence of size 2 to extended slice of size 4 [0, 1, 2, 3, 4]\n[0]\n20 0 1 [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 0 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 0 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 3 None [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 3 -3 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 2, 3]\n20 3 -1 attempt to assign sequence of size 2 to extended slice of size 1 [0, 1, 2, 3, 4]\n[0, 1, 2, 3]\n20 3 1 [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 3 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 3 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 20 None [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 20 -3 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 20 -1 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 20 1 [0, 1, 2, 3, 4, 8, 9]\n[0, 1, 2, 3, 4]\n20 20 2 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n20 20 20 attempt to assign sequence of size 2 to extended slice of size 0 [0, 1, 2, 3, 4]\n[0, 1, 2, 3, 4]\n__index__ returned non-int (type str)\n'tuple' object does not support item assignment\nmust assign iterable to extended slice\n"
+    },
+    {
+      "name": "percent",
+      "source_sha256": "15f11bff670b0585b2d4b72b64ef2a6c02896d1d7dc2b2f8ed8a5121bc887706",
+      "stdout": "한🙂é\n'한🙂é'\n'\\ud55c\\U0001f642\\xe9'\n     한🙂é\n한🙂      \n-123\n-0000123\n-0x000007b\n-0o000173   \n-123\n-123\n1.250000\n1.\n+001.250e+00\n1.25           \n1.25\n     abc\nx       \n\nA/🙂\n% ok 0007\nkey\nno placeholder\né 'é' '\\xe9'\n7 41 1.250000 A\n['str', 'repr', 'repr', 'int', 'index', 'float', 'index']\né 'é'\n['get:x', 'str', 'get:y', 'repr']\n"
+    },
+    {
+      "name": "percent_errors",
+      "source_sha256": "bb70368483e30740a7ae80ee56e9d2b2a4eaed1bde19474573d1c4d3a1fbc6d1",
+      "stdout": "ValueError incomplete format\nValueError unsupported format character 'q' (0x71) at index 1\nValueError unsupported format character '?' (0xe9) at index 1\nTypeError not enough arguments for format string\nTypeError not all arguments converted during string formatting\nTypeError not enough arguments for format string\nTypeError format requires a mapping\nTypeError list indices must be integers or slices, not str\nTypeError byte indices must be integers or slices, not str\nKeyError 'missing'\nTypeError %d format: a real number is required, not str\nTypeError %x format: an integer is required, not float\nTypeError %c requires an int or a unicode character, not a string of length 2\nOverflowError %c arg not in range(0x110000)\nTypeError * wants int\nok a\nValueError width too big\nValueError precision too big\n* wants int\n['str']\n%d format: a real number is required, not FailedInt\nTrue original\n"
+    },
+    {
+      "name": "generator_functions",
+      "source_sha256": "5b7fce379d20c9ae395073142181fbcdfdb4e8981b024af27d551412a477b952",
+      "stdout": "generator True False\nTrue True\n3 True\nstart 3\nfirst True\nreceived native\n1\nfor else\n3 11\nreturned True\nTrue False\n0 1 1 [2, 3] 3\nlambda\nlambda return 42\nfinally 1\n1\nfinally 2\nenter\nexit True\natomic return 9\n"
+    },
+    {
+      "name": "generator_function_errors",
+      "source_sha256": "9394694401013512f1938e42d462c714c13a32bf7aba702813aed03c846ab94c",
+      "stdout": "can't send non-None value to a just-started generator []\n1 ['started']\nTrue ('original',)\nTrue ['started']\nNone\nNone True ['started']\nTrue True ['started']\n1 None True ['started', 'started']\nready\ngenerator raised StopIteration StopIteration ('explicit stop',)\ngenerator already executing True\nunpack\nnot enough values to unpack (expected 2, got 1) True\n"
+    },
+    {
+      "name": "await_suspension",
+      "source_sha256": "59ca2d1fba95af0a59c5c4c33f4d96193ff3ab14ca24e1983a26450d9a9c5f5a",
+      "stdout": "[] False False None\nchild pause\ncoroutine generator\nTrue False True True\n['parent start', 'child start', 'await child pause']\nTrue\nTrue None False ['parent start', 'child start', 'await child pause', 'resumed child pause', 'child end', 'parent end']\nTrue None\na\nb\n[11, 22]\nacquire direct\nnext direct\ndirect pause DirectIterator\nsend direct True\nTrue\n"
+    },
+    {
+      "name": "await_suspension_errors",
+      "source_sha256": "803db2ddaed212389feeb56e1a8335e1dba5b7f6df3debdea3179287d60588d7",
+      "stdout": "ready\nthrow True True\nrecovered True\nno throw\nTrue True\nclose ready\ndelegate close\nafter close 7\n8 True\nonce\ncoroutine raised StopIteration StopIteration ('explicit stop',)\ncannot reuse already awaited coroutine\n"
+    },
+    {
+      "name": "generator_delegation",
+      "source_sha256": "1edab485ba10a29d3e8f2e641f9344458bcacd644c568cccd958b97ea1ed60f9",
+      "stdout": "None\nchild begins\nchild pause\ngenerator True\nchild resumed True\nouter resumed True\nTrue None\ndone True True\ndelegate return None\ndelegate return None\ndelegate return None\n[1, 2, '한', '🙂']\nchild begins\nchild pause\nchild resumed True\nlambda result True\n"
+    },
+    {
+      "name": "generator_delegation_errors",
+      "source_sha256": "4f83391ebdf2a61ada2d45185fbd5b7151cc284b1bb86d98a8f9b09557e0e64e",
+      "stdout": "iter\nready Delegate\nthrow True\ncontinued recovered\ndone True\niter\nready\nclose\ncontinued close value\ndone True\n1\nTrue True\ncannot 'yield from' a coroutine object in a non-coroutine generator\n"
+    },
+    {
+      "name": "resumable_finally",
+      "source_sha256": "41095974c09ef7d6f2465fe3361c82d3857371dba160d51af8257610251d71cb",
+      "stdout": "normal body\nnormal cleanup\nnormal after\nnormal return None\nreturn body\nreturn cleanup\nreturn return kept\nnested inner body\nnested inner cleanup\nnested outer cleanup\nnested return outer return\ninner break after inner break\ninner break return outer kept\ninner continue after inner continue\ninner continue return outer kept\nreplace body\nreplace cleanup\nreplace return new\nbreak 1\nbreak -1\nbreak after break\nbreak return None\ncontinue 1\ncontinue -1\ncontinue 2\ncontinue -2\ncontinue loop else\ncontinue return None\nsuspended inner break inner cleanup suspended\nsuspended inner break outer cleanup finishes\nsuspended inner break return outer return survives\n",
+      "reference_warning_filter": "ignore::SyntaxWarning"
+    },
+    {
+      "name": "resumable_finally_errors",
+      "source_sha256": "f53a76601279d10507a9be495282ec2388695bfb6b852d3af5d9c7cf7463c145",
+      "stdout": "active before True\ncleanup\nactive after True\noriginal True True\ncaller restored True\nactive before True\ncleanup\nreplacement True True\ncaller restored True\nbefore bare raise\nbare original True True\nbody\ngenerator ignored GeneratorExit\nstill suspended True True\nsecond close None True\nbody\nclose value close result\ncleanup before override\nsuppressed return 42\n",
+      "reference_warning_filter": "ignore::SyntaxWarning"
+    },
+    {
+      "name": "resumable_with",
+      "source_sha256": "3c6efb54dcb40f7c2ddb0867e42010d714ae573991872744c0ee3eba0dcdac10",
+      "stdout": "outerinner\n['enter outer', 'enter inner']\nexit args inner True True True\nexit args outer True True True\nfinished\n['enter outer', 'enter inner', 'exit inner', 'exit outer']\nentered\nexit args saved True True True\nsaved result 7\nbody\nexit args close False False False\ngenerator ignored GeneratorExit\nframe retained True\nfinal close None\n"
+    },
+    {
+      "name": "resumable_with_errors",
+      "source_sha256": "05802b6fa898d481e55180c6f3f55291cb8ff10e961a1815121707a4612e7be9",
+      "stdout": "body\nexit original True True True\nexit active True\nexit replacement True True\ncaller restored True\nbefore throw\nsuppressed True True True\nafter suppression\nclose None\nfailed enter enter\n"
+    },
+    {
+      "name": "resumable_except",
+      "source_sha256": "162d25810ce584f7efea0b426cdcc9f6a6274579a65fd43abfa70c5fa8e45dfd",
+      "stdout": "caught True True\nbody handler True\nresumed active True\nfinally True\nalias gone True\ncaught\nafter done True\n['body', 'else', 'finally', 'after']\nouter ready inner ready ('inner', True)\n('outer restored', True) done\n[1, (1,), 2, (2,), 'after loop']\n"
+    },
+    {
+      "name": "resumable_except_errors",
+      "source_sha256": "3bdd02492ca3481202cc0405316eccb17b7d11c0b3073497cad2ac89c5c15906",
+      "stdout": "selector active True\nready True done\nready (True, True) done\nno match\nunmatched True True\nbefore caught caught\nreraise True True\ncaller restored True\nbody\ngenerator ignored GeneratorExit True\nNone True\n"
+    },
+    {
+      "name": "starred_assignment",
+      "source_sha256": "693d2f6a276c330d4fc10680026e9bb5da9ed7a670385f822f69a07391f7ff9b",
+      "stdout": "('app', 'first') [('app', 'second')]\n1 [2, 3] 4\n['한', '🙂'] list\n1 [2, 3] [4, 5]\n1 [2]\n3 []\n['iter', 'next', 'iter', 'hint', 'next', 'next', 'next', 'next'] 1 [2, 3] 4\n1 [8] 9\nnot enough values to unpack (expected at least 2, got 0)\nnot enough values to unpack (expected at least 2, got 1)\ncannot unpack non-iterable int object\noriginal iterator error\n"
+    },
+    {
+      "name": "async_builtins",
+      "source_sha256": "b0ee4d352485c7ab9b554208feb51331d6b492c769cd8a66aaf0c466903b3981",
+      "stdout": "async_generator\nfirst None\nsecond False 7\ndefault identity True fallback\nconsumed\nanext_awaitable True True\n99 99 7\nthrow args 0\n8 9\n['anext', 'await', 'next', 'await', 'next', 'await', 'send', 'await', 'throw', 'await', 'close']\n"
+    },
+    {
+      "name": "async_builtins_errors",
+      "source_sha256": "81f9d5e7f219223a7abc8e2ecbd375fc0df0682a462837ea36eff13770c0bf1b",
+      "stdout": "'int' object is not an async iterable\n'int' object is not an async iterator\n'NoneType' object is not an async iterable\n'NoneType' object is not an async iterator\n'list' object is not an async iterable\n'list' object is not an async iterator\naiter() returned not an async iterator of type 'int'\nraw 3\n'int' object can't be awaited\nsync stop synchronous\nacquire stop acquisition\nnext default True\nsend default True\nthrow default True\nclose default True\naiter() takes exactly one argument (0 given)\naiter() takes exactly one argument (2 given)\naiter() takes no keyword arguments\nanext expected at least 1 argument, got 0\nanext expected at most 2 arguments, got 3\nanext() takes no keyword arguments\n"
+    },
+    {
+      "name": "generator_multiple",
+      "source_sha256": "ebcf9c501d8bee473415a1a69370ba21123ec5a9c97dd1fea540377fa5fbbf4c",
+      "stdout": "['outer iter']\n1 0 ('.0', 'left', 'right')\n(1, 2) True True\n[(1, 3), (2, 3)] ['outer iter', 'outer next', 'inner 1', 'outer next', 'inner 2', 'outer next']\n[] ['outer iter', 'outer next', 'inner 1', 'outer next', 'inner 2', 'outer next', 'outer iter', 'inner 3']\n[(2, 4), (2, 4), (2, 4), (2, 4)]\n[(1, [2, 3], 4), (1, [2, 3], 5)]\n[[1, 2], [1, 2]]\n"
+    },
+    {
+      "name": "generator_multiple_errors",
+      "source_sha256": "b67b57fe0bf651949a268af26352600fa794087dae9597d030adc226bcc12512",
+      "stdout": "inner acquisition True\n<module> 10\n<genexpr> 7\n__iter__ 3\ngenerator raised StopIteration True True\n"
+    },
+    {
+      "name": "truth_reductions",
+      "source_sha256": "887354bcfce0a71feb5be4b581e2fdb8c10a3d11a345728fd7f87dca551bf491",
+      "stdout": "True False True False\nFalse ['iter', 'next', ('bool', False)]\nTrue ['start', ('bool', True)]\nFalse ['start', ('bool', True), 'later']\n['start', ('bool', True), 'later', 'close']\nTrue [('get', 0), ('get', 1), ('get', 2)]\nTrue\nsame error True\ntruth stop truth error\nall all() takes exactly one argument (0 given)\nall all() takes exactly one argument (2 given)\nall all() takes no keyword arguments\nall 'NoIteration' object is not iterable\nall 'DisabledIteration' object is not iterable\nall iter() returned non-iterator of type 'int'\nany any() takes exactly one argument (0 given)\nany any() takes exactly one argument (2 given)\nany any() takes no keyword arguments\nany 'NoIteration' object is not iterable\nany 'DisabledIteration' object is not iterable\nany iter() returned non-iterator of type 'int'\n"
+    },
+    {
+      "name": "class_base_resolution",
+      "source_sha256": "1172abc2f3efc3c717f3fb38fed3ac80419f0abcc07921aed2c0223f53e01d64",
+      "stdout": "[('entries', True), ('prepare', 'Child', ('Base', 'Other')), ('body', False), ('new', 'Child', True)]\nTrue True\n[('prepare', 'NativeChild', ('Base',)), ('new', 'NativeChild', True)] True True\nTrue True\n__mro_entries__ must return a tuple\nsame True\n"
+    },
+    {
+      "name": "match_values",
+      "source_sha256": "f047d40760bd6e2c03fb181eba96eecf2051b3d4a509d50d4a12017bd6ff75df",
+      "stdout": "True True [('equal', 10), 'bool', 'guard', ('equal', 20), 'bool']\ntrue\n('capture', 1)\nfalse\n('capture', 0)\nnone\nvalue\nvalue\n2 unset\n(8, 8)\ntwo\n3 4\n['selected'] True 1\nsame error True\n"
+    },
+    {
+      "name": "match_classes",
+      "source_sha256": "09776fc54983415b5ebc0521f315d3c61dd65d02dbd39ff7d19a8b048f98380d",
+      "stdout": "1 2 3 True ['left', 'right', 'left', 'right', 'left', 'right']\n1 True ['left', 'right', 'right', 'left', 'right']\n('int', 12)\n('int', True)\n('str', 'text')\n('bytes', b'bytes')\n('list', [1])\n('tuple', (2,))\n('dict', {3: 4})\n('set', True)\nexact []\ncustom ['instancecheck']\nmissing handled\n['field'] __match_args__ elements must be strings (got int)\nC() got multiple sub-patterns for attribute 'left'\nint() accepts 1 positional sub-pattern (2 given)\nInvalid.__match_args__ must be a tuple (got list)\ncalled match pattern must be a class\nsame error True\n"
+    },
+    {
+      "name": "subclass_checks",
+      "source_sha256": "eb230158915b306fab30e304cb85625eeb3b6bb9abe0eb32b27acf8bf7ed7000",
+      "stdout": "True\nFalse\nTrue\nTrue\nFalse\nTrue\nFalse\nTrue True [True, False]\nFalse\nsame error True\nissubclass expected 2 arguments, got 0\nissubclass expected 2 arguments, got 1\nissubclass expected 2 arguments, got 3\nissubclass() takes no keyword arguments\nissubclass() arg 1 must be a class\nissubclass() arg 1 must be a class\nissubclass() arg 2 must be a class, a tuple of classes, or a union\nissubclass() argument 2 cannot be a parameterized generic\nalias bases False True\nissubclass() arg 1 must be a class\nalias subtype True\nclass proxies True True False\n"
+    },
+    {
+      "name": "await_operands",
+      "source_sha256": "dda4215f53c6934201d2ecbade72639bcd1064c1d96de941234f89e4b8bc6717",
+      "stdout": "((1, 2, 3), {'a': 4, 'b': 5}) ['middle', 'keyword b'] ['callee', 'first', ('await', 'middle'), ('resume', 'middle', 'sent'), 'third', 'keyword a', ('await', 'keyword b'), ('resume', 'keyword b', 'sent'), 'call'] True True\n[2, 4, 6] [1, 2, 3] [('await', 1), ('resume', 1, 'sent'), ('await', 2), ('resume', 2, 'sent'), ('await', 3), ('resume', 3, 'sent')] True True\n23 ['inner', 'outer'] [('await', 'inner'), ('resume', 'inner', 'sent'), ('await', 'outer'), ('resume', 'outer', 'sent')] True True\n((4,), {}) ['function'] [('await', 'function'), ('resume', 'function', 'sent'), 'argument', 'call'] True True\n(17, 20, 7, -5, (6, 7), [8, 9], 11, 11) ['object', 'index', 'right', 'negative', 'tuple second', 'list first', 'assignment'] [('await', 'object'), ('resume', 'object', 'sent'), 'sequence', ('await', 'index'), ('resume', 'index', 'sent'), 'left', ('await', 'right'), ('resume', 'right', 'sent'), ('await', 'negative'), ('resume', 'negative', 'sent'), 'tuple first', ('await', 'tuple second'), ('resume', 'tuple second', 'sent'), ('await', 'list first'), ('resume', 'list first', 'sent'), 'list second', ('await', 'assignment'), ('resume', 'assignment', 'sent')] True True\n(True, True, True, True, 5, 8) ['c await', 'd await', 'then', 'condition'] ['a', ('bool', 'no'), 'b', ('bool', 'yes'), 'c', ('bool', 'yes'), ('await', 'c await'), ('resume', 'c await', 'sent'), ('bool', 'no'), 'd', ('bool', 'no'), ('await', 'd await'), ('resume', 'd await', 'sent'), ('bool', 'yes'), 'test', ('bool', 'yes'), ('await', 'then'), ('resume', 'then', 'sent'), ('await', 'condition'), ('resume', 'condition', 'sent'), ('bool', 'no'), 'else'] True True\nTrue ['before failure'] ['before failure', ('await', 'before failure'), ('resume', 'before failure', 'sent'), 'argument fails', 'failure finally'] True True\nthrow here handler ['before throw', ('await', 'throw here'), ('await', 'handler')]\nTrue ['before throw', ('await', 'throw here'), ('await', 'handler'), ('resume', 'handler', 'sent'), 'throw finally'] True True\nthrow here None ['before throw', ('await', 'throw here'), 'throw finally'] True True\n2 [('while', 0), ('continue', 1), ('while', 1), ('continue', 2), ('break', 2)] [('await', ('while', 0)), ('resume', ('while', 0), 'sent'), ('await', ('continue', 1)), ('resume', ('continue', 1), 'sent'), ('await', ('while', 1)), ('resume', ('while', 1), 'sent'), ('await', ('continue', 2)), ('resume', ('continue', 2), 'sent'), ('await', ('break', 2)), ('resume', ('break', 2), 'sent')] True True\n(17,) ['passed test', 'failed test', 'failure message', 'message only'] [('await', 'passed test'), ('resume', 'passed test', 'sent'), ('await', 'failed test'), ('resume', 'failed test', 'sent'), ('await', 'failure message'), ('resume', 'failure message', 'sent'), 'why', ('await', 'message only'), ('resume', 'message only', 'sent')] True True\n(True, True) ['middle value', 'right value', 'condition middle', 'value middle'] ['left', ('await', 'middle value'), ('resume', 'middle value', 'sent'), ('compare', 'start', 'middle'), ('bool', 'yes'), ('await', 'right value'), ('resume', 'right value', 'sent'), ('compare', 'middle', 'end'), ('await', 'condition middle'), ('resume', 'condition middle', 'sent'), ('compare', 'no start', 'middle'), ('bool', 'no'), ('await', 'value middle'), ('resume', 'value middle', 'sent'), ('compare', 'no start', 'middle'), ('bool', 'no')] True True\nyield operand [('await', 'yield operand')]\n41 [('await', 'yield operand'), ('resume', 'yield operand', None)]\nyield operand [('await', 'yield operand'), ('resume', 'yield operand', None), ('asend', 7), ('await', 'yield operand')]\n41 [('await', 'yield operand'), ('resume', 'yield operand', None), ('asend', 7), ('await', 'yield operand'), ('resume', 'yield operand', None)]\nclosed [('await', 'yield operand'), ('resume', 'yield operand', None), ('asend', 7), ('await', 'yield operand'), ('resume', 'yield operand', None), ('injected', True), 'async generator finally'] True\n1 ['yield argument']\n14 True\n"
+    },
+    {
+      "name": "async_comprehensions",
+      "source_sha256": "44f5a164813934a19902bde02bda3d435278d90fbe07b50ccae97240245e7a25",
+      "stdout": "([2, 4, 6], [], 'outside') [('list', 1), ('list', 2), ('list', 3)] [('aiter', 'list'), ('anext', 'list', 0), ('pause', ('list', 1)), ('anext', 'list', 1), ('pause', ('list', 2)), ('anext', 'list', 2), ('pause', ('list', 3)), ('anext', 'list', 3), ('aiter', 'empty'), ('anext', 'empty', 0)] True True\n([(1, 4, 5), (2, 3, 5), (2, 4, 6)], 'outer i', 'outer j', 6) [('mixed', 1), ('filter', 1, 3), ('filter', 1, 4), ('mixed', 2), ('filter', 2, 3), ('filter', 2, 4)] [('aiter', 'mixed'), ('anext', 'mixed', 0), ('pause', ('mixed', 1)), ('pause', ('filter', 1, 3)), ('pause', ('filter', 1, 4)), ('anext', 'mixed', 1), ('pause', ('mixed', 2)), ('pause', ('filter', 2, 3)), ('pause', ('filter', 2, 4)), ('anext', 'mixed', 2)] True True\n([(2, 'outer'), (2, 'outer')], 'outer', 'outer') [('closures', 1), ('closures', 2)] [('aiter', 'closures'), ('anext', 'closures', 0), ('pause', ('closures', 1)), ('anext', 'closures', 1), ('pause', ('closures', 2)), ('anext', 'closures', 2)] True True\n([[11, 21], [12, 22]], 'outer i', 'outer j') [('outer', 1), (1, 1), (1, 2), ('outer', 2), (2, 1), (2, 2)] [('aiter', 'outer'), ('anext', 'outer', 0), ('pause', ('outer', 1)), ('aiter', 1), ('anext', 1, 0), ('pause', (1, 1)), ('anext', 1, 1), ('pause', (1, 2)), ('anext', 1, 2), ('anext', 'outer', 1), ('pause', ('outer', 2)), ('aiter', 2), ('anext', 2, 0), ('pause', (2, 1)), ('anext', 2, 1), ('pause', (2, 2)), ('anext', 2, 2), ('anext', 'outer', 2)] True True\n({1: 3, 2: 6}, 2, True, True) [('dict', 1), ('value', 1), ('dict', 2), ('value', 2), ('set', 1), ('set', 2), ('set', 3)] [('aiter', 'dict'), ('anext', 'dict', 0), ('pause', ('dict', 1)), ('key', 1), ('pause', ('value', 1)), ('anext', 'dict', 1), ('pause', ('dict', 2)), ('key', 2), ('pause', ('value', 2)), ('anext', 'dict', 2), ('aiter', 'set'), ('anext', 'set', 0), ('pause', ('set', 1)), ('anext', 'set', 1), ('pause', ('set', 2)), ('anext', 'set', 2), ('pause', ('set', 3)), ('anext', 'set', 3)] True True\n{'a': 3, 'b': 2} [('form', 'a'), ('form', 'b'), ('form', 'a')] [('pause', ('form', 'a')), ('pause', ('form', 'b')), ('pause', ('form', 'a'))] True True\n['frame_name'] [('frame', 1)] [('aiter', 'frame'), ('anext', 'frame', 0), ('pause', ('frame', 1)), ('anext', 'frame', 1)] True True\n('failure', 1) item\n('before', True) [('aiter', 'failure'), ('anext', 'failure', 0), ('pause', ('failure', 1)), ('pause', 'item'), ('finally', 'before')] True\n('failure', 1) None [('aiter', 'failure'), ('anext', 'failure', 0), ('pause', ('failure', 1)), ('finally', 'before')] True\n('a', 1) ('b', 1)\n('a', [1], 'a')\n('b', [1], 'b')\n[('aiter', 'a'), ('anext', 'a', 0), ('pause', ('a', 1)), ('aiter', 'b'), ('anext', 'b', 0), ('pause', ('b', 1)), ('anext', 'a', 1), ('anext', 'b', 1)]\n"
+    },
+    {
+      "name": "sys_flags",
+      "source_sha256": "a984704a5fc7e627d8b30541dcd1c292d202efc1bbe349b24ae7685a492c3476",
+      "stdout": "flags sys True 18\n21 18 0\nbool bool\nTrue True True\nTrue\nTrue True\ndebug int_max_str_digits\nAttributeError readonly attribute\nAttributeError readonly attribute\nTypeError cannot create 'sys.flags' instances\nTypeError type 'sys.flags' is not an acceptable base type\nflags\n"
+    },
+    {
+      "name": "ranges",
+      "source_sha256": "20e9af0582f43ca27d95db56dbdbd4900e482cf639107bc99fa328fe1149598b",
+      "stdout": "range(0, 5) range(1, 5) range(8, -3, -2)\n0 0 1 0 False [] []\nrange range_iterator True\n0 -3 1 0 False [] []\nrange range_iterator True\n1 8 2 4 True [1, 3, 5, 7] [7, 5, 3, 1]\nrange range_iterator True\n8 -1 -2 5 True [8, 6, 4, 2, 0] [0, 2, 4, 6, 8]\nrange range_iterator True\n8 1 2 0 False [] []\nrange range_iterator True\n0 6 -1 0 False [] []\nrange range_iterator True\nitem 0 -8\nitem 1 -5\nitem -1 7\nitem -5 -5\nitem 5 7\nTypeError range indices must be integers or slices, not float\nrange(-5, 7, 3) range(7, -11, -3) range(-8, 10, 6) range(4, -8, -6) range(-1, -1, -1)\nfind -8 True 1\nindex 0\nfind -7 False 0\nrange.index(x): x not in range\nfind 1 True 1\nindex 3\nfind True True 1\nindex 3\nfind 1.0 True 1\nindex 3\nfind 1 False 0\nsequence.index(x): x not in sequence\nfind None False 0\nsequence.index(x): x not in sequence\nTrue True True\nFalse True\n[100000000000000000000, 100000000000000000002, 100000000000000000004, 100000000000000000006, 100000000000000000008] 100000000000000000008 [100000000000000000008, 100000000000000000006, 100000000000000000004, 100000000000000000002, 100000000000000000000] [100000000000000000008, 100000000000000000006, 100000000000000000004, 100000000000000000002, 100000000000000000000]\nTrue 99999999999999999999 True\nOverflowError Python int too large to convert to C ssize_t\n[1, 3, 5, 7]\n2\nrange(1, 9, 3)\n[1, 8, 2, 2, 3, 1, 9]\n4 0 True\n[0, 1, 2, 3, 0, 0]\nTypeError range expected at least 1 argument, got 0\nTypeError range expected at most 3 arguments, got 4\nValueError range() arg 3 must not be zero\nTypeError 'float' object cannot be interpreted as an integer\nTypeError range() takes no keyword arguments\nAttributeError readonly attribute\nTypeError type 'range' is not an acceptable base type\n"
+    },
+    {
+      "name": "native_time",
+      "source_sha256": "d120f38974433394bd45e0aa6cbe5c198ca73a58f7b4208d5279022a8282bbd8",
+      "stdout": "True True\nTrue True\nfloat int\nfloat int\nfloat int\nTrue True\nNone\nTrue\nNone None None\nNone ['index']\nNone\nValueError sleep length must be non-negative\nValueError Invalid value NaN (not a number)\nOverflowError timestamp out of range for C PyTime_t\nTypeError 'str' object cannot be interpreted as an integer or float\nOverflowError timestamp out of range for C PyTime_t\nOverflowError timestamp out of range for C PyTime_t\nTypeError 'FloatOnly' object cannot be interpreted as an integer or float\ntime.sleep() takes exactly one argument (0 given)\ntime.sleep() takes exactly one argument (2 given)\ntime.sleep() takes no keyword arguments\ntime.time() takes no arguments (1 given)\n"
+    },
+    {
+      "name": "interned_strings",
+      "source_sha256": "d12e503722c305290c5590f1e177f3a98a0d596e46a8b60ad2b1f1786d689b89",
+      "stdout": "True True True\nTrue True\nTrue\nTrue\nTrue True\nsys.intern() takes exactly one argument (0 given)\nintern() argument must be str, not int\nsys.intern() takes exactly one argument (2 given)\nsys.intern() takes no keyword arguments\n"
+    },
+    {
+      "name": "native_calendar",
+      "source_sha256": "b6b81ac90eee8ca2391a845d7fd3c766d20bc99f33ce0d738f6c650c58a635bd",
+      "stdout": "time.struct_time(tm_year=1970, tm_mon=1, tm_mday=1, tm_hour=0, tm_min=0, tm_sec=0, tm_wday=3, tm_yday=1, tm_isdst=0)\n(1970, 1, 1, 0, 0, 0, 3, 1, 0) True 0\nTrue True 9\n1970 0 (1, 1, 0) True\ntime.struct_time(tm_year=1970, tm_mon=1, tm_mday=1, tm_hour=0, tm_min=0, tm_sec=1, tm_wday=3, tm_yday=1, tm_isdst=0)\n(1970, 1, 1, 0, 0, 1, 3, 1, 0) True 0\nTrue True 9\n1970 0 (1, 1, 0) True\ntime.struct_time(tm_year=1970, tm_mon=1, tm_mday=2, tm_hour=0, tm_min=0, tm_sec=0, tm_wday=4, tm_yday=2, tm_isdst=0)\n(1970, 1, 2, 0, 0, 0, 4, 2, 0) True 0\nTrue True 9\n1970 0 (1, 2, 0) True\ntime.struct_time(tm_year=2000, tm_mon=2, tm_mday=29, tm_hour=0, tm_min=0, tm_sec=0, tm_wday=1, tm_yday=60, tm_isdst=0)\n(2000, 2, 29, 0, 0, 0, 1, 60, 0) True 0\nTrue True 9\n2000 0 (2, 29, 0) True\ntime.struct_time(tm_year=2023, tm_mon=11, tm_mday=14, tm_hour=22, tm_min=13, tm_sec=20, tm_wday=1, tm_yday=318, tm_isdst=0)\n(2023, 11, 14, 22, 13, 20, 1, 318, 0) True 0\nTrue True 9\n2023 0 (11, 14, 22) True\ntime.struct_time(tm_year=2050, tm_mon=4, tm_mday=19, tm_hour=23, tm_min=16, tm_sec=47, tm_wday=1, tm_yday=109, tm_isdst=0)\n(2050, 4, 19, 23, 16, 47, 1, 109, 0) True 0\nTrue True 9\n2050 0 (4, 19, 23) True\ntime.struct_time(tm_year=1970, tm_mon=1, tm_mday=1, tm_hour=0, tm_min=0, tm_sec=1, tm_wday=3, tm_yday=1, tm_isdst=0)\n(1970, 1, 1, 0, 0, 1, 3, 1, 0) True 0\nTrue True 9\n1970 0 (1, 1, 0) True\ntime.struct_time(tm_year=0, tm_mon=1, tm_mday=2, tm_hour=3, tm_min=4, tm_sec=5, tm_wday=6, tm_yday=7, tm_isdst=8) None None\n11 9 0\ntime.struct_time(tm_year=0, tm_mon=1, tm_mday=2, tm_hour=3, tm_min=4, tm_sec=5, tm_wday=6, tm_yday=7, tm_isdst=8) 9 None\n11 9 0\ntime.struct_time(tm_year=0, tm_mon=1, tm_mday=2, tm_hour=3, tm_min=4, tm_sec=5, tm_wday=6, tm_yday=7, tm_isdst=8) 9 10\n11 9 0\nUTC 0 True\n42\nTrue\nvalue\n1 8 9\n2 True\nTypeError structseq() missing required argument 'sequence' (pos 1)\nTypeError time.struct_time() takes an at least 9-sequence (8-sequence given)\nTypeError time.struct_time() takes an at most 11-sequence (12-sequence given)\nTypeError time.struct_time() takes a dict as second arg, if any\nTypeError time.struct_time() takes a dict as second arg, if any\nTypeError structseq() takes at most 2 arguments (3 given)\nTypeError structseq() got an unexpected keyword argument 'x'\nTypeError argument for structseq() given by name ('sequence') and position (1)\nTypeError time.struct_time() got duplicate or unexpected field name(s)\nTypeError time.struct_time() got duplicate or unexpected field name(s)\nTypeError 'str' object cannot be interpreted as an integer\nValueError Invalid value NaN (not a number)\nOverflowError timestamp out of range for platform time_t\nOverflowError timestamp out of range for platform time_t\nTypeError gmtime() takes at most 1 argument (2 given)\nTypeError gmtime() takes no keyword arguments\nAttributeError readonly attribute\nAttributeError readonly attribute\nTypeError type 'time.struct_time' is not an acceptable base type\nTrue\nTrue True True\nTrue True\nTrue True\n"
+    },
+    {
+      "name": "native_divmod",
+      "source_sha256": "aa94d7174691b58d3931ccd64c00e9eb75d8a8fd82f4cf5e65721492ac02b21e",
+      "stdout": "(0, 0)\n(0, 0)\n(0, 0)\n(0, 0)\n(0, 0)\n(1, 0)\n(-1, 0)\n(0, 1)\n(-1, -2)\n(0, 1)\n(-1, 0)\n(1, 0)\n(-1, 2)\n(0, -1)\n(-1, 1208925819614629174706175)\n(7, 0)\n(-7, 0)\n(2, 1)\n(-3, -2)\n(0, 7)\n(-7, 0)\n(7, 0)\n(-3, 2)\n(2, -1)\n(-1, 1208925819614629174706169)\n(1461501637330902918203684832716283019655932542993, 0)\n(-1461501637330902918203684832716283019655932542993, 0)\n(487167212443634306067894944238761006551977514331, 0)\n(-487167212443634306067894944238761006551977514331, 0)\n(1208925819614629174706176, 17)\n(-1461501637330902918203684832716283019655932542993, 0)\n(1461501637330902918203684832716283019655932542993, 0)\n(-487167212443634306067894944238761006551977514331, 0)\n(487167212443634306067894944238761006551977514331, 0)\n(-1208925819614629174706177, 1208925819614629174706159)\n(0.0, 0.0)\n(-0.0, 0.0)\n(-0.0, -0.0)\n(2.0, 1.0)\n(-3.0, 2.0)\n(9.0, 0.09999999999999995)\n(0.0, 1.0)\n(0, 1)\n(nan, nan)\n(0.0, 2.0)\n(-1.0, -inf)\n(nan, nan)\n['B result'] ['B.reflected']\nA result ['A.reflected']\nTypeError unsupported operand type(s) for divmod(): 'A' and 'A' ['A.forward']\n(5, 2) (5, 2)\nTrue\nTypeError divmod expected 2 arguments, got 0\nTypeError divmod expected 2 arguments, got 1\nTypeError divmod expected 2 arguments, got 3\nTypeError divmod() takes no keyword arguments\nZeroDivisionError division by zero\nZeroDivisionError division by zero\nTypeError unsupported operand type(s) for divmod(): 'str' and 'int'\nOverflowError int too large to convert to float\n"
+    },
+    {
+      "name": "native_round",
+      "source_sha256": "5f46686919a8b8540a00db5a36d55631f0cd8a0f3fd87cd5510b8d9e469ff682",
+      "stdout": "0 0 0 0 0\n1 1 1 1 0\n15 15 15 15 20\n25 25 25 25 20\n-15 -15 -15 -15 -20\n-25 -25 -25 -25 -20\n1267650600228229401496703205376 1267650600228229401496703205376 1267650600228229401496703205376 1267650600228229401496703205376 1267650600228229401496703205380\n0 0 0.0 0.0 0.0\n0 0 -0.0 -0.0 -0.0\n0 0 0.0 0.5 0.0\n2 2 2.0 1.5 0.0\n2 2 2.0 2.5 0.0\n3 3 3.0 2.67 0.0\n1 1 1.0 1.0 0.0\n[] [] ['unconverted']\n('subtype', ()) ('subtype', (2,))\ndigits.index\n1.0\n20\nTypeError round() missing required argument 'number' (pos 1)\nTypeError round() takes at most 2 arguments (3 given)\nTypeError round() got an unexpected keyword argument 'foo'\nTypeError round() takes at most 2 arguments (3 given)\nTypeError argument for round() given by name ('number') and position (1)\nTypeError type NoneType doesn't define __round__ method\nValueError cannot convert float NaN to integer\nOverflowError cannot convert float infinity to integer\nTypeError 'float' object cannot be interpreted as an integer\nOverflowError rounded value too large to represent\ninf nan -0.0\n"
+    },
+    {
+      "name": "native_bytearray",
+      "source_sha256": "48aa5ffe8396d4b05068d994bb8ed8d535ec33315f56cb50b62942aa91d9ea67",
+      "stdout": "bytearray(b'') bytearray 0 False\nbytearray(b'abc\\xff') b'abc\\xff' 97 255 bytearray(b'\\xffcba')\nb'aBc\\xff' bytearray(b'A\\x00\\xff') bytearray(b'\\x00\\x00\\x00')\n1 3 0 -1 1\nbytearray_iterator True 97\n[66, 99, 255, 90]\nb'aBc\\xffZaBc\\xffZ'\nValueError interrupted b'aBc\\xffZaBc\\xffZ'\nValueError byte must be in range(0, 256)\nIndexError bytearray index out of range\nValueError negative count\nTypeError string argument without an encoding\nbytearray(b'') 0 False\nb'abaca' bytearray b'x' bytearray(b'aaca')\nTrue b'abacaxy'\nb'abacaxy!' 10 -73\nValueError translation table must be 256 characters long\nBufferError memoryview: underlying buffer is not C-contiguous\nTypeError can't concat list to bytearray\nTypeError can't concat memoryview to bytearray\nBufferError Existing exports of data: object cannot be re-sized\nValueError invalid literal for int() with base 10: b'\\xc3\\xa9'\n"
+    },
+    {
+      "name": "native_stdlib_builtins",
+      "source_sha256": "5a84a3a8493a7a421bb2cca23a2e9affab09a41a4ceee02323dae79d385eb7cd",
+      "stdout": "97 54620 128512 255 122\n가 😀 True\nZ\n[True, True, True, False, False, False, True]\nTrue isidentifier\nb ['aa', 'b', 'c']\nbc ['a', 'bc', 'de']\nempty -1 8\nTrue ['b', 'a'] ['init', 'b', 'a', 'b']\nTrue True\n{3: None, 2: None} {1: 2}\nTypeError ord() expected a character, but string of length 2 found\nTypeError ord() expected string of length 1, but int found\nValueError chr() arg not in range(0x110000)\nTypeError ord() takes no keyword arguments\nTypeError chr() takes exactly one argument (0 given)\nTypeError min expected at least 1 argument, got 0\nValueError max() iterable argument is empty\nTypeError Cannot specify a default for min() with multiple positional arguments\nTypeError 'int' object is not callable\nTypeError fromkeys expected at least 1 argument, got 0\nTypeError fromkeys expected at most 2 arguments, got 3\n"
+    },
+    {
+      "name": "native_slice_objects",
+      "source_sha256": "9bb016df3081f367a7b53fb62652ffd806f4c9e667c4a2950fee9d8cf4dc7236",
+      "stdout": "slice(1, 7, 2) 1 7 2 True\n(4, -1, -1) (1, 7, 2)\n[1, 3] (1, 3) bd b'bd'\nTrue True\n(True, 1, None, 3) (True, 1, 7, 2)\nset slice(None, 4, None) [1, 2]\ndelete slice(None, None, 2)\n('get', [2, 4]) ('get', [4, 3, 2, 1]) [2, 4]\nlist set slice(None, 2, None)\nlist delete slice(1, 2, None)\n[10, 3, 4]\n[slice(None, [...], None)]\nTypeError slice expected at least 1 argument, got 0\nTypeError slice() takes no keyword arguments\nValueError length should not be negative\nValueError slice step cannot be zero\nTypeError slice.indices() takes exactly one argument (0 given)\nAttributeError readonly attribute\n"
+    },
+    {
+      "name": "native_memory_views",
+      "source_sha256": "507033a967eb59323e90a366800979e797085677e9fe8d85b64ddeff48919b5e",
+      "stdout": "memoryview True getset_descriptor\n6 True B 1 1 6\n(6,) (1,) True True True\n[102, 100, 98] b'fdb' 98 (-2,) False\nb'bdf' b'' False\nmemory_iterator True 97 [98, 99, 100, 101, 102]\nTypeError cannot modify read-only memory\nIndexError index out of bounds on dimension 1\nTypeError memoryview: casts are restricted to C-contiguous views\nTypeError memoryview: length is not a multiple of itemsize\nTrue True True True\nI (2,) (4,) 8 [16843009, 33686018]\n[16843009, 50529027] b'\\x01\\x01\\x01\\x01\\x03\\x03\\x03\\x03'\n9 b'\\t\\x01\\x01\\x01\\x03\\x03\\x03\\x03'\nTypeError cannot modify read-only memory\nBufferError Existing exports of data: object cannot be re-sized\nBufferError Existing exports of data: object cannot be re-sized\nBufferError Existing exports of data: object cannot be re-sized\n50529027\nNone\nValueError operation forbidden on released memoryview object\nValueError operation forbidden on released memoryview object\nValueError operation forbidden on released memoryview object\n9\nTrue\nValueError operation forbidden on released memoryview object\nb''\ntype 'memoryview' is not an acceptable base type\n"
+    },
+    {
+      "name": "native_sum",
+      "source_sha256": "314336462c23490f4739c8bd169582199f5362e3dddffe82213b97c9926048e0",
+      "stdout": "0 True -0.0\n1267649391302409786867528499218\n5\nTrue True True False\n1.0 0.0\n3.0\nnan inf\n[1, 2, 3]\nadd 2\n13\nTypeError sum() takes at least 1 positional argument (0 given)\nTypeError sum() takes at least 1 positional argument (0 given)\nTypeError sum() takes at most 2 arguments (3 given)\nTypeError sum() got an unexpected keyword argument 'bad'\niter\nValueError iteration failed first\nTypeError sum() can't sum strings [use ''.join(seq) instead]\nTypeError sum() can't sum bytes [use b''.join(seq) instead]\nTypeError sum() can't sum bytearray [use b''.join(seq) instead]\nOverflowError int too large to convert to float\n"
+    },
+    {
+      "name": "native_deque",
+      "source_sha256": "108a443abb8494722a2b047e96e4252cc2c09492fdf0874e77caadeee4cf18d0",
+      "stdout": "collections deque getset_descriptor\ndeque([1, 2, 3], maxlen=3) 3 3 True True\nTrue [3, 2, 1]\ndeque([1, 2, 4], maxlen=3) 1 4\n5 1 deque([8], maxlen=3)\ndeque([7, 6, 8], maxlen=3)\ndeque([6, 8, 7], maxlen=3)\ndeque([7, 8, 6], maxlen=3) 3 False\ndeque([8, 6], maxlen=3)\n2 8\n1\nRuntimeError deque mutated during iteration\n0\nRuntimeError deque mutated during iteration\n13\n[6, 13]\n1 done\nproduce\nempty deque([], maxlen=0)\nRuntimeError deque mutated during iteration\nIndexError pop from an empty deque\nIndexError deque already at its maximum size\nValueError maxlen must be non-negative\nOverflowError Python int too large to convert to C ssize_t\nTypeError an integer is required\nTypeError sequence index must be integer, not 'slice'\nValueError deque.remove(x): x not in deque\ndeque([[...]])\ndeque([]) False\n"
+    },
+    {
+      "name": "native_sqlite_dbapi",
+      "source_sha256": "883475320ad6f42ede2aa003f85f2b0006dd6f9f25d5cb0adfa28e4fc1149081",
+      "stdout": "True False\n-1 True False\n(0,)\n1 1 True\n1 2 3\nFalse\n(('id', None, None, None, None, None, None), ('name', None, None, None, None, None, None), ('enabled', None, None, None, None, None, None), ('activated', None, None, None, None, None, None))\n[(1, 'x', True, True), (2, 'y', False, False)] (3, 'z', True, True) None\nSQLITE_CONSTRAINT_UNIQUE 2067\nYou can only execute one statement at a time.\nBinding 1 has no name, but you supplied a dictionary (which has only names).\n(12,)\n(None,)\n(None, 2.5, '한글', b'\\x00\\xff', 9223372036854775807)\n('한글',)\nUTF-8 ÿ ab\n['Name', 'enabled'] y False ['y', False]\n(b'\\xed\\x95\\x9c\\xea\\xb8\\x80',)\nFalse None\nTrue\nFalse\nCannot operate on a closed cursor.\nCannot operate on a closed database.\n"
+    },
+    {
+      "name": "native_file_descriptors",
+      "source_sha256": "51213fd82c0eaacded5239272ea193b1cd29b3c8a193ec9352313d47c1fa8a5f",
+      "stdout": "FileNotFoundError 2\nint 7\n6\n0 b'first\\x00\\xff'\nb'\\r\\n' b'last' b''\n9 b'last'\n13 13\nFileExistsError 17\nOSError 9\n0 1\n14\nutf-8\n"
+    },
+    {
+      "name": "native_text_codecs",
+      "source_sha256": "69e6a397a7e2c91c662d14d8ad700f8876586f3a44da2032e2330d2d8edb1ffa",
+      "stdout": "b'\\xed\\x95\\x9c\\xea\\xb8\\x80 caf\\xc3\\xa9 \\xf0\\x9f\\x98\\x80'\nTrue\n한글 café 😀\nTrue\nTrue\nTrue\nb'\\xef\\xbb\\xbf'\nb'caf\\xc3\\xa9'\n한글 café 😀\ncafé\n�x�\nx\na�x ax\nTypeError encode() argument 'errors' must be str, not None\nTypeError decode() argument 'encoding' must be str, not int\nTypeError argument for decode() given by name ('encoding') and position (1)\nTypeError encode() takes at most 2 arguments (3 given)\nTypeError encode() got an unexpected keyword argument 'unknown'\nValueError embedded null character\n"
+    },
+    {
+      "name": "native_callable",
+      "source_sha256": "8b18e4e500ab9d71efc7fa1f212df86d92d77c07e45119ae1880b84980dd1d62",
+      "stdout": "False False False True\nTrue True True\nTrue True\nTrue True True\nFalse True True\ncallable() takes exactly one argument (0 given)\ncallable() takes exactly one argument (2 given)\ncallable() takes no keyword arguments\n"
+    },
+    {
+      "name": "native_int_hex",
+      "source_sha256": "c6c65f9f5de4e94364e6791aa447d9754d49c75c61289e1e209d7b05e340196f",
+      "stdout": "0x0 -0x11 0x1 0x40000000000000000000000000000000f\nindex called\n-0x2000000000000000000000000000000000141\nhex() takes exactly one argument (0 given)\nhex() takes exactly one argument (2 given)\nhex() takes no keyword arguments\n'IntOnly' object cannot be interpreted as an integer\n"
+    },
+    {
+      "name": "native_primitive_descriptors",
+      "source_sha256": "26fb61ca481058954f0e0b043ab6eeed6db05aeb8bc2077b0f08406927ff5bf9",
+      "stdout": "int False False False missing\nbool False False False missing\nfloat False False False missing\nbytes False False False missing\nNoneType False False False missing\nNotImplementedType False False False missing\nstr False False False missing\n'int' object has no attribute '__get__'\nTrue real descriptor\n"
+    },
+    {
+      "name": "native_int_bit_length",
+      "source_sha256": "f8528240a30afc3cd879e0358e8ed3f1c025868b923a643cf5f412e52c2612a2",
+      "stdout": "0 1 8\n1 0 8\n260 331\n(23, 1) -17\n"
+    },
+    {
+      "name": "native_dict_len",
+      "source_sha256": "ca88a401318936da7f5ecb24b11db044722e573aa077454bf89e98bc24cc2cc3",
+      "stdout": "wrapper_descriptor method-wrapper 0\n1 1 1\n0\n71 3\n"
+    },
+    {
+      "name": "native_io_memory",
+      "source_sha256": "383244751f5260fd096115259c516addd6022091df5133433773de61255513e3",
+      "stdout": "True True True\nb'on' 2 [b'e\\n', b'two\\x00\\xff']\n12 1 b'one\\ntwo\\x00\\xff\\x00\\x00\\x00!'\n4 13 b'one\\n'\nTrue\nValueError\n'α\\n🐍\\n끝' α\n 2\n🐍 \n 끝\n5 4 'α\\n🐍\\n끝한\\n글'\nDerived b'O'\nFalse False False False\nTrue True\nTrue\n"
+    },
+    {
+      "name": "native_io_layers",
+      "source_sha256": "6a42565971f6ed7a97fe3cdb5d142a0d2e584279f546bc59c9b1ceb224eb0aa3",
+      "stdout": "b'ab' 2 3 b'def'\nTrue\n2 2 b''\nb'ab'\nutf-8 strict '가\\n' '🐍' '\\n끝'\n'가\\n🐍\\n끝'\nTrue\n'a' '\\nb\\n' ('\\r', '\\r\\n')\nNone\n3\nb'\\xed\\x95\\x9c\\xea\\xb8\\x80\\n'\n"
+    }
+  ]
+}

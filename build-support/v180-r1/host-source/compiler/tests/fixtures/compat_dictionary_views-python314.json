@@ -1,0 +1,26 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "algebra",
+      "sources_sha256": {
+        "main.py": "603b793b014e3fee5cb4c834e8bd81eaca424ea0d3186709797b17c005251251"
+      },
+      "stdout": "True True True False\nTrue True True True\nTrue True\nTrue True\nTrue True\nTrue True\nTrue False False True\nTrue True\nTrue\nTrue\nTrue\nTrue True\nTrue\nTrue\neq 10\neq 10\nTrue True\nTrue True\niter\nagain\nTrue\niter\nFalse\ncallback mutation dictionary changed size during iteration\nTrue ['a']\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "d9384e322c81113c50c93b0155d69833db20ad9b7a855cac1b604fc78dfad904"
+      },
+      "stdout": "dict_keys new cannot create 'dict_keys' instances\ndict_keys subclass type 'dict_keys' is not an acceptable base type\ndict_keys mapping attribute 'mapping' of 'dict_keys' objects is not writable None False\ndict_keys del mapping attribute 'mapping' of 'dict_keys' objects is not writable None False\ndict_keys __len__ 'dict_keys' object attribute '__len__' is read-only None False\ndict_keys del __len__ 'dict_keys' object attribute '__len__' is read-only None False\ndict_keys other 'dict_keys' object has no attribute 'other' and no __dict__ for setting new attributes other True\ndict_keys del other 'dict_keys' object has no attribute 'other' and no __dict__ for setting new attributes other True\ndict_keys index 'dict_keys' object is not subscriptable\ndict_keys first a\ndict_keys size dictionary changed size during iteration\ndict_keys sticky dictionary changed size during iteration\ndict_keys empty\n0\ndict_values new cannot create 'dict_values' instances\ndict_values subclass type 'dict_values' is not an acceptable base type\ndict_values mapping attribute 'mapping' of 'dict_values' objects is not writable None False\ndict_values del mapping attribute 'mapping' of 'dict_values' objects is not writable None False\ndict_values __len__ 'dict_values' object attribute '__len__' is read-only None False\ndict_values del __len__ 'dict_values' object attribute '__len__' is read-only None False\ndict_values other 'dict_values' object has no attribute 'other' and no __dict__ for setting new attributes other True\ndict_values del other 'dict_values' object has no attribute 'other' and no __dict__ for setting new attributes other True\ndict_values index 'dict_values' object is not subscriptable\ndict_values first 1\ndict_values size dictionary changed size during iteration\ndict_values sticky dictionary changed size during iteration\ndict_values empty\n0\ndict_items new cannot create 'dict_items' instances\ndict_items subclass type 'dict_items' is not an acceptable base type\ndict_items mapping attribute 'mapping' of 'dict_items' objects is not writable None False\ndict_items del mapping attribute 'mapping' of 'dict_items' objects is not writable None False\ndict_items __len__ 'dict_items' object attribute '__len__' is read-only None False\ndict_items del __len__ 'dict_items' object attribute '__len__' is read-only None False\ndict_items other 'dict_items' object has no attribute 'other' and no __dict__ for setting new attributes other True\ndict_items del other 'dict_items' object has no attribute 'other' and no __dict__ for setting new attributes other True\ndict_items index 'dict_items' object is not subscriptable\ndict_items first ('a', 1)\ndict_items size dictionary changed size during iteration\ndict_items sticky dictionary changed size during iteration\ndict_items empty\n0\ndict.keys() takes no arguments (1 given)\ndict.keys() takes no keyword arguments\ndict.items() takes no arguments (1 given)\ndict.items() takes no keyword arguments\ndict.values() takes no arguments (1 given)\ndict.values() takes no keyword arguments\ndict_keys hash cannot use 'dict_keys' as a dict key (unhashable type: 'dict_keys')\ndict_items hash cannot use 'dict_items' as a dict key (unhashable type: 'dict_items')\n1 False\n"
+    },
+    {
+      "name": "live",
+      "sources_sha256": {
+        "main.py": "372df41b785c48d6407054b71d758fb531bf410447bca230ff0f002d798f3257"
+      },
+      "stdout": "dict_keys dict_values dict_items\nFalse False False\n2 True True False True\n['a', 'b', 'c'] [11, 2, 3] [('a', 11), ('b', 2), ('c', 3)]\nTrue True True False False\ndict_valueiterator dict_itemiterator dict_keyiterator\n11 ('a', 11)\n22 ('b', 22) [3] [('c', 3)]\n['c', 'b', 'a'] [3, 22, 11] [('c', 3), ('b', 22), ('a', 11)]\ndict_reversekeyiterator dict_reversevalueiterator dict_reverseitemiterator\nwrapper_descriptor method_descriptor method_descriptor\nmappingproxy False 11\n31 3\n['a', 'b', 'c'] [31, 22, 3] [('a', 31), ('b', 22), ('c', 3)]\nTrue None mappingproxy.keys\nTypeError 'mappingproxy' object does not support item assignment\n['a', 'c'] [31, 3] [('a', 31), ('c', 3)] 2\ndict_keys(['a', 'c']) dict_values([31, 3]) dict_items([('a', 31), ('c', 3)])\nTrue True\n['a'] [7] [('a', 7)] 1\n[8]\n['custom keys']\ndict_values([...])\npopitem keys ['d', 'b', 'a']\ndelete keys ['b', 'a']\npopitem values [4, 2, 1]\ndelete values [2, 1]\npopitem items [('d', 4), ('b', 2), ('a', 1)]\ndelete items [('b', 2), ('a', 1)]\n"
+    }
+  ]
+}

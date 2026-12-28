@@ -1,0 +1,10 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "native_api",
+      "source_sha256": "66c9db2845ff7b2d0aa6cf5c3c67d1ce272451f0c098119cd0f63b7e39e86917",
+      "stdout": "list_reverseiterator True 3 [3, 2, 1] 0\nreversed True 2 [5, 4] 0\nreversed True 2 [98, 97] 0\nreversed True 2 ['😀', 'é'] 0\nrange_iterator True 4 [3, 2, 1, 0] 0\ndict_reversekeyiterator True 2 ['b', 'a'] 0\nTrue method_descriptor\n[7, 6]\n3\n99 [1]\n0 done\nstill-done\n[20, 10]\n42\nTypeError 'Disabled' object is not reversible\nreversed [12, 11, 10] ['len', 'len', 2, 1, 0]\ninner 2\nouter 2 1 0\nTrue\nafter-error\nTypeError reversed expected 1 argument, got 0\nTypeError reversed expected 1 argument, got 2\nTypeError reversed() takes no keyword arguments\nreversed-ok\n"
+    }
+  ]
+}

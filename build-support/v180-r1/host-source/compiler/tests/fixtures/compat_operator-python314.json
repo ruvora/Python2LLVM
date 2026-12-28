@@ -1,0 +1,16 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "native_api",
+      "source_sha256": "56721aa643726e80e2ef7bf0b74effdf2a8026d0cc0b3aea1328a71d2f93ad06",
+      "stdout": "_operator built-in True\nbuiltin_function_or_method _operator 1 int\n1234567890123456789012345678901234567890\n9\n5\n14\n3.5\n3\n1\n49\n28\n1\n2\n7\n5\n17 17 -17 -8 -8\nFalse False True True\nTrue True True True True True\nTrue True\n\uae00 255\nNone [1, 7, 1]\nNone [1, 1]\nTrue 2 0\nTrue [1, 1, 3, 4]\nTrue [1, 1, 3, 4, 1, 1, 3, 4]\n3 3 7 7\n32 12 3\n3.5 -4 1\n9 ['index']\n41 ['index', 'left.add', 'right.radd']\nDecision\n2 ['index', 'left.add', 'right.radd', 'compared.eq', 'compared.eq', 'decision.bool', 'compared.eq', 'decision.bool']\n1 ['index', 'left.add', 'right.radd', 'compared.eq', 'compared.eq', 'decision.bool', 'compared.eq', 'decision.bool']\n12 None None True\n['index', 'left.add', 'right.radd', 'compared.eq', 'compared.eq', 'decision.bool', 'compared.eq', 'decision.bool', ('get', 2), ('set', 3, 4), ('del', 5), ('contains', 6), 'decision.bool']\n4 ['index', 'left.add', 'right.radd', 'compared.eq', 'compared.eq', 'decision.bool', 'compared.eq', 'decision.bool', ('get', 2), ('set', 3, 4), ('del', 5), ('contains', 6), 'decision.bool', 'index', 'len', 'hint']\n8 -4\n9 8\n42\nTypeError 'float' object cannot be interpreted as an integer\nTypeError __index__ returned non-int (type str)\nTypeError _operator.index() takes exactly one argument (0 given)\nTypeError _operator.index() takes exactly one argument (2 given)\nTypeError add expected 2 arguments, got 1\nTypeError _operator.add() takes no keyword arguments\nTypeError length_hint expected at least 1 argument, got 0\nTypeError length_hint expected at most 2 arguments, got 3\nValueError sequence.index(x): x not in sequence\nTypeError call expected at least 1 argument, got 0\noperator-ok\n"
+    },
+    {
+      "name": "original_module",
+      "source_sha256": "370756162224151f4c198d890dcdc0f023c3799d6937408c3cd5ced620bc0075",
+      "module_sha256": "eb4bd627ac1a6ecd480cdaa7521322095506dc0cbad4106e0a272a5195b04e10",
+      "stdout": "operator True\nTrue True\n1 123456789012345678901234567890\n42 3\nitemgetter methodcaller attrgetter\n42\nNone [7]\n123456789012345678901234567890 1 0.0\nactual-custom-abs actual-custom-abs\nTrue\noriginal-operator-ok\n"
+    }
+  ]
+}

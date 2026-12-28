@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "developer_only": true,
+  "runtime_python_dependency": false,
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "version": "3.14.8",
+  "origin": "selected-interpreter-installed-stdlib",
+  "upstream_archive_verified": false,
+  "source_url": "https://github.com/python/cpython/blob/v3.14.8/Lib/types.py",
+  "builtin_docs_source_url": "https://github.com/python/cpython/tree/v3.14.8/Objects",
+  "license_url": "https://docs.python.org/3.14/license.html",
+  "license": "Python-2.0",
+  "files": {
+    "source": {
+      "path": "compiler/src/compat_stdlib/types_3_14_8.py",
+      "sha256": "adb19a9a4ad62df98fc5a687428fcc4c812a2eb7ade78eaf8173cb4c4600dba9",
+      "lf_sha256": "8c54d3d5ffc1d1204237e6c69b25c27c7b05b483128f185eeed9ba7ef2229ac2"
+    },
+    "generator": {
+      "path": "compiler/src/compat_stdlib/generate_reference.py",
+      "sha256": "56389465da13b3455433018c0d7d579fdb7527794a6eaf8a89526441c962725c",
+      "lf_sha256": "56389465da13b3455433018c0d7d579fdb7527794a6eaf8a89526441c962725c"
+    },
+    "builtin_docs": {
+      "path": "web-compat-runtime/src/builtin_docs.rs",
+      "sha256": "c9529073d3d76538998a9d67465ff4d23b0693ce6f22398fcaf04e9df131e444",
+      "lf_sha256": "c9529073d3d76538998a9d67465ff4d23b0693ce6f22398fcaf04e9df131e444"
+    },
+    "license": {
+      "path": "compiler/src/compat_stdlib/LICENSE.txt",
+      "sha256": "935cf13e19f8c31b497d20b05d73623431a226b230c3599bc30fa3348979bc68",
+      "lf_sha256": "939d8e9fa591cbaff0d51e777edb4c1002045d2600ce43a1ae28530cecfc5b88"
+    }
+  },
+  "selection": {
+    "class": "DynamicClassAttribute",
+    "line": 189,
+    "end_line": 250,
+    "text_lf_sha256": "85d47879fb32267dd661f19d50c63ab838d6d211cbd6063b74a115041698dc58"
+  },
+  "builtin_doc_types": [
+    "NoneType",
+    "NotImplementedType",
+    "Bool",
+    "Int",
+    "Float",
+    "Str",
+    "Bytes",
+    "Tuple",
+    "FrozenSet"
+  ],
+  "builtin_docs_values_sha256": "4ed3270dd80fe615d7f4fbbbe8449f666c15d3d3f25993f8241f1e35da794fae"
+}

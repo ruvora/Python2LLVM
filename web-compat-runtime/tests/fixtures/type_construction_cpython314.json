@@ -1,0 +1,96 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "runtime_python_dependency": false,
+  "cases": [
+    {
+      "name": "type.0",
+      "error": "TypeError",
+      "message": "type() takes 1 or 3 arguments"
+    },
+    {
+      "name": "type.1kw",
+      "error": "TypeError",
+      "message": "type() takes no keyword arguments"
+    },
+    {
+      "name": "type.2",
+      "error": "TypeError",
+      "message": "type() takes 1 or 3 arguments"
+    },
+    {
+      "name": "type.4",
+      "error": "TypeError",
+      "message": "type() takes 1 or 3 arguments"
+    },
+    {
+      "name": "type.allkw",
+      "error": "TypeError",
+      "message": "type() takes 1 or 3 arguments"
+    },
+    {
+      "name": "type.badname",
+      "error": "TypeError",
+      "message": "type.__new__() argument 1 must be str, not int"
+    },
+    {
+      "name": "type.nul",
+      "error": "ValueError",
+      "message": "type name must not contain null characters"
+    },
+    {
+      "name": "type.badbases",
+      "error": "TypeError",
+      "message": "type.__new__() argument 2 must be tuple, not list"
+    },
+    {
+      "name": "type.baddict",
+      "error": "TypeError",
+      "message": "type.__new__() argument 3 must be dict, not list"
+    },
+    {
+      "name": "type.badbase.int",
+      "error": "TypeError",
+      "message": "metaclass conflict: the metaclass of a derived class must be a (non-strict) subclass of the metaclasses of all its bases"
+    },
+    {
+      "name": "type.badbase.object",
+      "error": "TypeError",
+      "message": "bases must be types"
+    },
+    {
+      "name": "type.kw",
+      "error": "TypeError",
+      "message": "C.__init_subclass__() takes no keyword arguments"
+    },
+    {
+      "name": "new.0",
+      "error": "TypeError",
+      "message": "type.__new__(): not enough arguments"
+    },
+    {
+      "name": "new.1",
+      "error": "TypeError",
+      "message": "type.__new__() takes exactly 3 arguments (0 given)"
+    },
+    {
+      "name": "new.badmeta",
+      "error": "TypeError",
+      "message": "type.__new__(X): X is not a type object (int)"
+    },
+    {
+      "name": "new.badmetaclass",
+      "error": "TypeError",
+      "message": "type.__new__(object): object is not a subtype of type"
+    },
+    {
+      "name": "new.5",
+      "error": "TypeError",
+      "message": "type.__new__() takes exactly 3 arguments (4 given)"
+    },
+    {
+      "name": "new.badname",
+      "error": "TypeError",
+      "message": "type.__new__() argument 1 must be str, not int"
+    }
+  ]
+}

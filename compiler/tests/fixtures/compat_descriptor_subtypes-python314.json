@@ -1,0 +1,19 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "property",
+      "sources_sha256": {
+        "main.py": "ea35ad4dc4e5b59d53053f08bd90e96009a62f640c971007df7084a313644875"
+      },
+      "stdout": "True True\nfirst doc second doc manual\n{'__doc__': 'first doc', 'tag': 'retain'} {'__doc__': 'second doc'} False\nsecond field [('new', 1, 0), ('init', 1, 0), ('new', 4, 0), ('init', 4, 0), ('set_name', 'Holder', 'field')]\nTrue {'__doc__': 'second doc', 'tag': 'retain'} second True\nclass override\nAttributeError property '__doc__' of 'DocOverride' object has no setter\n"
+    },
+    {
+      "name": "wrappers",
+      "sources_sha256": {
+        "main.py": "c9a9e73f12f81db6a3a6fd71976238ce0877b0cbef3ffd01fe532d1c49e1b682"
+      },
+      "stdout": "True True True\nTrue True True True\n('Holder', 7) 8 ('Holder', 8) 9\nHolder Holder [('set_name', 'Holder', 'tracked'), ('get', True, 'Holder'), ('get', False, 'Holder')]\n{'__module__': '__main__', '__name__': 'tracked', '__qualname__': 'Holder.tracked', '__doc__': None, 'tag': 'tracked'} True\nTrue True\n11\n"
+    }
+  ]
+}

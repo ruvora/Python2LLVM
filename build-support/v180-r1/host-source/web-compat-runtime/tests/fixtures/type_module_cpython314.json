@@ -1,0 +1,111 @@
+{
+  "identities": {
+    "GenericAlias": [
+      "GenericAlias",
+      "types"
+    ],
+    "UnionType": [
+      "Union",
+      "typing"
+    ],
+    "FunctionType": [
+      "function",
+      "builtins"
+    ],
+    "LambdaType": [
+      "function",
+      "builtins"
+    ],
+    "ClassMethodDescriptorType": [
+      "classmethod_descriptor",
+      "builtins"
+    ],
+    "ModuleType": [
+      "module",
+      "builtins"
+    ],
+    "CodeType": [
+      "code",
+      "builtins"
+    ],
+    "NoneType": [
+      "NoneType",
+      "builtins"
+    ],
+    "AsyncGeneratorType": [
+      "async_generator",
+      "builtins"
+    ],
+    "MappingProxyType": [
+      "mappingproxy",
+      "builtins"
+    ],
+    "MethodWrapperType": [
+      "method-wrapper",
+      "builtins"
+    ]
+  },
+  "aliases": [
+    true,
+    true
+  ],
+  "all": [
+    "AsyncGeneratorType",
+    "BuiltinFunctionType",
+    "BuiltinMethodType",
+    "CapsuleType",
+    "CellType",
+    "ClassMethodDescriptorType",
+    "CodeType",
+    "CoroutineType",
+    "EllipsisType",
+    "FrameType",
+    "FunctionType",
+    "GeneratorType",
+    "GenericAlias",
+    "GetSetDescriptorType",
+    "LambdaType",
+    "MappingProxyType",
+    "MemberDescriptorType",
+    "MethodDescriptorType",
+    "MethodType",
+    "MethodWrapperType",
+    "ModuleType",
+    "NoneType",
+    "NotImplementedType",
+    "SimpleNamespace",
+    "TracebackType",
+    "UnionType",
+    "WrapperDescriptorType",
+    "new_class",
+    "resolve_bases",
+    "prepare_class",
+    "get_original_bases",
+    "DynamicClassAttribute",
+    "coroutine"
+  ],
+  "unchanged": [
+    true,
+    true
+  ],
+  "resolved": [
+    "list",
+    "int"
+  ],
+  "original_bases": [
+    true,
+    true
+  ],
+  "mutation": [
+    [
+      "list",
+      "int"
+    ],
+    [
+      "get",
+      "get",
+      "call"
+    ],
+    true
+  ]
+}

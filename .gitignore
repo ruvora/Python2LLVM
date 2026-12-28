@@ -1,0 +1,21 @@
+/target/
+/dist/
+*.pdb
+*.exe
+__pycache__/
+*.py[cod]
+
+# Historical raw experiment output contains machine-local paths.
+/benchmarks/baseline-results.json
+/benchmarks/latest-results.json
+/benchmarks/definition-flag-*.json
+/benchmarks/comparison-before-optimization.json
+/benchmarks/*-latest.json
+/benchmarks/*-times.csv
+/benchmarks/diagnostics/call-variants-results.json
+/benchmarks/diagnostics/call-variants/manifest.json
+/benchmarks/diagnostics/summary.json
+/benchmarks/round1/optimization-latest.json
+/benchmarks/round1/optimization-times.csv
+/compat/web/pydantic-port/probe-result.json
+

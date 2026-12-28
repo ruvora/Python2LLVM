@@ -1,0 +1,1335 @@
+{
+  "SchemaVersion": 1,
+  "Package": "pydantic-core",
+  "Version": "2.50.5",
+  "SourceArchiveSha256": "1e740886083ff95530d694e6a3f09ed914bcf92a496d16acd307c6c3484fc36d",
+  "Registry": "https://pypi.org/pypi/pydantic-core/2.50.5/json",
+  "CargoTomlSha256": "e0230e0a0df2a413d7f7e53e467f0df31e3ef9db23df534403eb58be40c28098",
+  "PyO3Dependency": {
+    "version": "0.30.1",
+    "features": [
+      "num-bigint",
+      "py-clone",
+      "smallvec"
+    ]
+  },
+  "CrateTypes": [
+    "cdylib",
+    "rlib"
+  ],
+  "License": {
+    "Identifier": "MIT",
+    "Path": "compat/web/pydantic-port/UPSTREAM-LICENSE",
+    "Sha256": "2afdd30d54b4d62b6f488a6bcc1546e84ec5061f13f4209c03d012348783795a"
+  },
+  "SourceFiles": [
+    {
+      "Path": "src/argument_markers.rs",
+      "Sha256": "8a4b8613e84bb99c6e7109de92c3fbc0d9800d26a1407e5d05019553918baeb0",
+      "Lines": 91,
+      "PyO3Tokens": 8,
+      "PyAnyTokens": 1,
+      "PythonTokens": 6,
+      "PyClassAttributes": 2
+    },
+    {
+      "Path": "src/build_tools.rs",
+      "Sha256": "8a3ea6ea3ede71df1c9ecda8196da33476d6f4035e1b6c224cc86886291de770",
+      "Lines": 221,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 0,
+      "PythonTokens": 6,
+      "PyClassAttributes": 1
+    },
+    {
+      "Path": "src/common/counter.rs",
+      "Sha256": "af1e90eb60f8bfc3a0d5a94b4bd2219c8011709ad926745a6420cbffd96ebbc7",
+      "Lines": 10,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 0,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/common/deque.rs",
+      "Sha256": "cb7a7e58ec5a4ca74150b8b7d4ba2d1af1bb0bae8a0c630c03c9875b58c62863",
+      "Lines": 30,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 2,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/common/frozendict.rs",
+      "Sha256": "3ed89d6420a5907b785d81a8408409ce60e720ee57d6f5e94921f1b16af2e7e2",
+      "Lines": 73,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 9,
+      "PythonTokens": 6,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/common/missing_sentinel.rs",
+      "Sha256": "bd455ac2f3f491971bfac047f292db5db11457ac87dcf36855830a9c3b7fb9ca",
+      "Lines": 8,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 2,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/common/mod.rs",
+      "Sha256": "adbd2fdff6551193e9b9292ffa0855fcdeccb046acd222f6a36cb100bc7beac6",
+      "Lines": 7,
+      "PyO3Tokens": 0,
+      "PyAnyTokens": 0,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/common/ordered_dict.rs",
+      "Sha256": "d32a363a08948260c5fcd438eb99e91125f0ee8f6407746d20c556d74e0157d8",
+      "Lines": 10,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 0,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/common/prebuilt.rs",
+      "Sha256": "22d8a5a58d857f8f06ca81f12121b9a91465a218f00318fe63eb95e5db2933bc",
+      "Lines": 44,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 3,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/common/union.rs",
+      "Sha256": "947f2a0e7fb1d140c9273e1acf18234b5e4e8e0a293028f45588d48b7b2d12bc",
+      "Lines": 44,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 2,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/definitions.rs",
+      "Sha256": "42a0f7a3122d61cecf58cd9e3e6c5bd5d07d82f14d30f9b5c6ac9127dbcc2ebd",
+      "Lines": 267,
+      "PyO3Tokens": 1,
+      "PyAnyTokens": 0,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/errors/line_error.rs",
+      "Sha256": "1cb6c976f51d9412d4ba07d5e2c3804dae3dd7844c6f5fdbc3709c5956a15e9d",
+      "Lines": 171,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/errors/location.rs",
+      "Sha256": "de2e0209150de025d65f64bf0095ab92fb2d5629a98baa5a6e08f94366dd9d86",
+      "Lines": 194,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 2,
+      "PythonTokens": 3,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/errors/mod.rs",
+      "Sha256": "a6ee2fe64e6324142a80f3012125e2132305d4e6926d284c60c8257e4e29b95b",
+      "Lines": 32,
+      "PyO3Tokens": 1,
+      "PyAnyTokens": 0,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/errors/types.rs",
+      "Sha256": "1118c499baac379fdc7e4334f33ca95477f9dcfca2c188aeafd4526076a67fb6",
+      "Lines": 896,
+      "PyO3Tokens": 7,
+      "PyAnyTokens": 3,
+      "PythonTokens": 9,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/errors/validation_exception.rs",
+      "Sha256": "34f149ab2ce0d05cdc9c4f88fe72a278ea471c817f3627d28e0ad7ae73b80609",
+      "Lines": 686,
+      "PyO3Tokens": 15,
+      "PyAnyTokens": 12,
+      "PythonTokens": 19,
+      "PyClassAttributes": 2
+    },
+    {
+      "Path": "src/errors/value_exception.rs",
+      "Sha256": "24e2bbdf47edca2acf169ec820b9f679689d43d8ee96fb24c7b9a2947c55e0bc",
+      "Lines": 222,
+      "PyO3Tokens": 7,
+      "PyAnyTokens": 0,
+      "PythonTokens": 10,
+      "PyClassAttributes": 4
+    },
+    {
+      "Path": "src/input/datetime.rs",
+      "Sha256": "b07472c6a98d8881c0bf48dbdcf56939fbab54b1e64a8a4a27e7f2ae33c28e89",
+      "Lines": 845,
+      "PyO3Tokens": 12,
+      "PyAnyTokens": 19,
+      "PythonTokens": 10,
+      "PyClassAttributes": 1
+    },
+    {
+      "Path": "src/input/input_abstract.rs",
+      "Sha256": "d801b7cefb5341e80e883df65f81310f7ecfeaf57d39d894ea41e7e28e8be9af",
+      "Lines": 429,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 12,
+      "PythonTokens": 9,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/input/input_json.rs",
+      "Sha256": "750ef75316af4f49f421104c86e83502334c30ba9cff477097fd9c0e3fd662bc",
+      "Lines": 769,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 8,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/input/input_python.rs",
+      "Sha256": "8c7f39055f7a53d370829c1190e9918a3dd4bf4190e650792ee6e3942855ab5d",
+      "Lines": 1111,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 31,
+      "PythonTokens": 9,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/input/input_string.rs",
+      "Sha256": "e3dcae5260af4fb3a3b614c90977c883a9212fba3c8dc6b2c0eb16c267b1ce86",
+      "Lines": 381,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 5,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/input/mod.rs",
+      "Sha256": "aa0bf85d415f76e2918c5f24c4dad1d6d6251b8c3d963d55f9dc12b6781d6118",
+      "Lines": 32,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 0,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/input/return_enums.rs",
+      "Sha256": "c24454b90e372ffcdfee77ad3904b3a2cdd62199f8e37f3bf373194c958469fe",
+      "Lines": 738,
+      "PyO3Tokens": 9,
+      "PyAnyTokens": 18,
+      "PythonTokens": 14,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/input/shared.rs",
+      "Sha256": "0bf3915b381099d04184e1e0c5533b65f83d0e0f2642d37bcf72a3d54f0f5bb6",
+      "Lines": 237,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 9,
+      "PythonTokens": 3,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/lib.rs",
+      "Sha256": "d068528edb8d1805d39b4df2c95d8e27ee764c5c27fb8c654243c3ce5971a325",
+      "Lines": 138,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 2,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/lookup_key.rs",
+      "Sha256": "a0adb470f50d4452df7442b800f131180ec8a5905b0f53c6e020a0b5fc971a13",
+      "Lines": 456,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 18,
+      "PythonTokens": 4,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/py_gc.rs",
+      "Sha256": "973cc0109f66db5911a48a7b6657f8882c783dd11be4a438172cf01dcca91751",
+      "Lines": 100,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 0,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/recursion_guard.rs",
+      "Sha256": "a95b604487eb4368c0a0a4058c616fcb8f3363a323554d92cbed6003ca5ec652",
+      "Lines": 218,
+      "PyO3Tokens": 0,
+      "PyAnyTokens": 0,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/schema_gather.rs",
+      "Sha256": "9526ced3734d1f238cf32bafdfb604eaf7022abeeccd703bb530556b2d18551d",
+      "Lines": 423,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 10,
+      "PythonTokens": 2,
+      "PyClassAttributes": 1
+    },
+    {
+      "Path": "src/serializers/computed_fields.rs",
+      "Sha256": "82427c1c56d81437ac44524d4e24314ae4f264359376b1151928271913ca2697",
+      "Lines": 119,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/config.rs",
+      "Sha256": "0cd68f013bb6ff349861fea2e70ad61661c4f0f912b049f030710a45621ae727",
+      "Lines": 357,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 5,
+      "PythonTokens": 6,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/errors.rs",
+      "Sha256": "f9c7d33c0c21b797a75d8fe52c3b497e6fe0b84ce2c62ef3713adbb625fa14c8",
+      "Lines": 304,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 4,
+      "PythonTokens": 5,
+      "PyClassAttributes": 3
+    },
+    {
+      "Path": "src/serializers/extra.rs",
+      "Sha256": "626085466e566745770cd5ff471fe05749e06ca9a68d20718f8d388edabec204",
+      "Lines": 606,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 26,
+      "PythonTokens": 12,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/fields.rs",
+      "Sha256": "b161565b40750000a4adcf42144a5a94e7b333053cad6f8d125534775996814e",
+      "Lines": 470,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 30,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/filter.rs",
+      "Sha256": "8385a4e27db39f222c15c2bf6e48c7fc3bc3754cf1a6245a8f6a656e9ad935bf",
+      "Lines": 461,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 19,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/infer.rs",
+      "Sha256": "f5175fba6cbd6b9a484e29f90d075d8a4043c87f7c56eb59437977ed086f8411",
+      "Lines": 826,
+      "PyO3Tokens": 8,
+      "PyAnyTokens": 33,
+      "PythonTokens": 3,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/mod.rs",
+      "Sha256": "cd31167637512f3f7905fc42e83ae0070513762ebc1693e66475167955eb0279",
+      "Lines": 313,
+      "PyO3Tokens": 8,
+      "PyAnyTokens": 24,
+      "PythonTokens": 5,
+      "PyClassAttributes": 1
+    },
+    {
+      "Path": "src/serializers/ob_type.rs",
+      "Sha256": "efe994e14f02ba9e1056bf1bbe146bcf84074a98c52c777210939c482dee17e0",
+      "Lines": 533,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 23,
+      "PythonTokens": 4,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/polymorphism_trampoline.rs",
+      "Sha256": "51c007280c7d3ca4ea12555fcefa17abac8e42a8bc3f7c1d5f42efe286df2963",
+      "Lines": 94,
+      "PyO3Tokens": 1,
+      "PyAnyTokens": 6,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/prebuilt.rs",
+      "Sha256": "c5f05e125ee0b1171599bbaf768b56ede87e162551065595f9d30662ad04ee45",
+      "Lines": 78,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/ser.rs",
+      "Sha256": "220b1631af315f294e1d9e6c66588abd90b098a7422de3d92b9e2dbc5735e620",
+      "Lines": 1346,
+      "PyO3Tokens": 0,
+      "PyAnyTokens": 0,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/shared.rs",
+      "Sha256": "0397a1825333954c29419f2d008125c473cadac3b8f63fa933b64ef1a75a38a6",
+      "Lines": 847,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 38,
+      "PythonTokens": 3,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/any.rs",
+      "Sha256": "e94cfe294326589e1e41b64f4ad30c3e01c145b69d67bde06bb82c38b91cbe03",
+      "Lines": 64,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/bytes.rs",
+      "Sha256": "8273359d6080b8cdfccb1348e8522e68098c449ec5fd791d3942c71ee641a4b7",
+      "Lines": 116,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/complex.rs",
+      "Sha256": "f02343c04e06d1529fe38c5166aeb791ea0c5003b0ee6b198ae39b71f38231d5",
+      "Lines": 91,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/counter.rs",
+      "Sha256": "be3836c2aaecd2dba110de1413d732be28fcf91c830c5a966320294dea7ed752",
+      "Lines": 164,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 5,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/dataclass.rs",
+      "Sha256": "110655bdac9bd339f4e93429a4cbaeb21ed1f6e296e299d628ffbc901951a949",
+      "Lines": 221,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 11,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/datetime_etc.rs",
+      "Sha256": "978374440561fa0a1b9e752b3477ffd7f636b5f698ab4e5b6032c88bba935478",
+      "Lines": 166,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 5,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/decimal.rs",
+      "Sha256": "62dd9748a4c72408bec23905bdba38865ee574ef553a83f92c3f997baf3c1b7e",
+      "Lines": 77,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/definitions.rs",
+      "Sha256": "76bdb0676d324231383f6ac902e35d3c832067b3467b1e929717226818c92c8e",
+      "Lines": 119,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/deque.rs",
+      "Sha256": "ac76420740b88bb8c9c41d33d30e8d43ef2d82e2f6040585ab8c2379952bcbb3",
+      "Lines": 140,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 5,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/dict.rs",
+      "Sha256": "880465cc4194b2fbbdd0d5f0c65b8fa2f24e0e3cbd353d1c90f00a8588960621",
+      "Lines": 149,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/ellipsis.rs",
+      "Sha256": "b1cd88d42c8e362c93808291b26ec1f2d592a1d37803c91c6aab82fdb9aedd3a",
+      "Lines": 74,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/enum_.rs",
+      "Sha256": "c8c7889629edf5dc5d7b687cac13ec49abba88aa85cae9f76255cc5c47f0b923",
+      "Lines": 123,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/float.rs",
+      "Sha256": "a848944150e9a8a5f50df1128d1fa97adc4c1bb6501050ed1eef13f14409a6cc",
+      "Lines": 142,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/format.rs",
+      "Sha256": "b66a74ddd2a1a11e78c9271081f03a7524050b44407df17df47bd8a2b185d21e",
+      "Lines": 227,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 14,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/fraction.rs",
+      "Sha256": "b301c2f0c98a4e9f1194088ebf6a9a40eb9a2146aa99cd45b488e218cbaa36d9",
+      "Lines": 78,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/frozendict.rs",
+      "Sha256": "9880d4606cbb4de775abe00309eaa1497f0b7cb1dbbb7e7851a2db5e99a6301b",
+      "Lines": 160,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 8,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/function.rs",
+      "Sha256": "5479ba2ab53d48669910eeecfee5ff57bd6766b411f0a1d25a47710ec5ab004c",
+      "Lines": 673,
+      "PyO3Tokens": 20,
+      "PyAnyTokens": 17,
+      "PythonTokens": 6,
+      "PyClassAttributes": 2
+    },
+    {
+      "Path": "src/serializers/type_serializers/generator.rs",
+      "Sha256": "70907eb8bfc6500702403645312631a98569c7440c6d315f2cb91c2c64508c8a",
+      "Lines": 245,
+      "PyO3Tokens": 7,
+      "PyAnyTokens": 7,
+      "PythonTokens": 3,
+      "PyClassAttributes": 1
+    },
+    {
+      "Path": "src/serializers/type_serializers/json.rs",
+      "Sha256": "f17b6b00fbecb5a67112e7ada39cd1d8197dffb5e8964d93470f79afd0b134dd",
+      "Lines": 93,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/json_or_python.rs",
+      "Sha256": "d041f9d503e4f8b0fb015305e6fb0e3bfcbf93143f3cc66fdbc079479424dc3c",
+      "Lines": 72,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/list.rs",
+      "Sha256": "efe1d904f893b173250a2aa361a0a5d9a1891efce0d7ce0174e563e9a142a821",
+      "Lines": 124,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/literal.rs",
+      "Sha256": "ecac65008d58f48e4283f180b6d976849f0cb47f9ebabeb652f058fa5d969c78",
+      "Lines": 172,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 5,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/missing_sentinel.rs",
+      "Sha256": "49e6f2d35c1e3516645f42099f82e8541bcbb83cbd2ad4fd556b6e46b012f7f6",
+      "Lines": 102,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/mod.rs",
+      "Sha256": "d82d886438fe813b93ca92ec854acc5193be2b2116a22ac30d412b80bb4efe84",
+      "Lines": 48,
+      "PyO3Tokens": 0,
+      "PyAnyTokens": 0,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/model.rs",
+      "Sha256": "79bfac5970675310d7791f86096e7d1a5918d3ba9c157576a150ae7d3e6d35a3",
+      "Lines": 315,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 12,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/named_tuple.rs",
+      "Sha256": "bb6db7cbe35500d0f815d263fa50b91b960e7cfa5d16f4ae78cbe755852f8cb0",
+      "Lines": 236,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 6,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/nullable.rs",
+      "Sha256": "6c894bf074b30ef8eb2d6e4580213b9c4e129249f63ea96525ed3d7c4ca6cb00",
+      "Lines": 78,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/ordered_dict.rs",
+      "Sha256": "a53291d0ce915b2b524b062a99c7ec972813c4cf7e0b12f41abcf93bc5617a53",
+      "Lines": 168,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 9,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/other.rs",
+      "Sha256": "4166c085c0a12d4c235e6dd01e155e002c8bc8c4898ba517390092c3e5a5493b",
+      "Lines": 115,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 0,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/set_frozenset.rs",
+      "Sha256": "0cedb57ad8798758d4a41b393fb8e37f0a3682d724f3caac7a820ed418edbb4b",
+      "Lines": 120,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/simple.rs",
+      "Sha256": "5a9a21660833c1b2069a002346ebc19d1db38918ee43eee1753a3ba06f05b683",
+      "Lines": 190,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 10,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/string.rs",
+      "Sha256": "2dfe46013129167b650b2ac4c0c6e36a1bbc584405c1df442d34745a5251c857",
+      "Lines": 91,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/timedelta.rs",
+      "Sha256": "982195fb604528a64237c1fd32619a57a2719dd071efcb07f465c091ef29005b",
+      "Lines": 82,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/tuple.rs",
+      "Sha256": "255597a88633ea7b87381cbe2873bbcb6f5d0b1e12d30319d4918062279cef25",
+      "Lines": 274,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 5,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/typed_dict.rs",
+      "Sha256": "81582558ea11f181dd9a3f622c034259ebb0fb3ef486b6e313d68dddaeb39c0a",
+      "Lines": 133,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 5,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/union.rs",
+      "Sha256": "9348dc3e926284afddb822e707b7b93e614807865e217ae1ca829a12090c70d6",
+      "Lines": 441,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 12,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/url.rs",
+      "Sha256": "7e23544b092f986567a0c67d14111cc0de38e315d052210bb47374a347aab63e",
+      "Lines": 92,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 4,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/uuid.rs",
+      "Sha256": "47a715b49d17923ca9aac9779402f57efc2cd7c47d1aa44b5526e84fe2fc1b37",
+      "Lines": 96,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 5,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/serializers/type_serializers/with_default.rs",
+      "Sha256": "80c4f9835290796c85598f925e9b34a78edf41df148db1784f158d878e7f4d65",
+      "Lines": 82,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 5,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/tools.rs",
+      "Sha256": "fe639c1a967a7c89fbe67bb1e9e3b9ac34841df59f1c7878d017375a08c6e81a",
+      "Lines": 315,
+      "PyO3Tokens": 7,
+      "PyAnyTokens": 11,
+      "PythonTokens": 10,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/url.rs",
+      "Sha256": "5cce104880f3b8243448e1cbff2aba0a37d31255f82d5f7d2cd10a2b8cdae3e0",
+      "Lines": 737,
+      "PyO3Tokens": 10,
+      "PyAnyTokens": 12,
+      "PythonTokens": 23,
+      "PyClassAttributes": 2
+    },
+    {
+      "Path": "src/validators/any.rs",
+      "Sha256": "c904ed14aa88b3cf22aab0d9869901044c443252572c53369e28dc3690e81274",
+      "Lines": 48,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/arguments.rs",
+      "Sha256": "19f054a48a26a14240069a6728e8ef26593ec13e556d54908d3cfb3f7b0abf21",
+      "Lines": 402,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 2,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/arguments_v3.rs",
+      "Sha256": "e3ba1d40c06a876f4aa7da979026d253e9ba3465c8ade972125d85e8bfc02a79",
+      "Lines": 766,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 5,
+      "PythonTokens": 3,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/bool.rs",
+      "Sha256": "cb20d2a77d518668505608b90c4deff9de18704f24fdf91416ddafce254303ba",
+      "Lines": 58,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/bytes.rs",
+      "Sha256": "2eb783d94ebdcae08d14698a6c2b6fcb6be2bbe775846b5411757267af00ad0a",
+      "Lines": 128,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 2,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/call.rs",
+      "Sha256": "eaeb48e29408479503a4610fe50276d15616bdcb1bd1d8cb054058838755afdc",
+      "Lines": 109,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 3,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/callable.rs",
+      "Sha256": "01c5de9e904e7c09dcd30ab76258853bfda1e2c53c600d1e463b7341b97ddb39",
+      "Lines": 50,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/chain.rs",
+      "Sha256": "442749ff6a3f2aba31dcffdf9d1b708fdbee9b11779ed3418129af3b60a053bb",
+      "Lines": 91,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 2,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/complex.rs",
+      "Sha256": "77d319e6590eee62df57672607b707b09e082d47b332aaec52b4c8fa7961ab4f",
+      "Lines": 84,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 1,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/config.rs",
+      "Sha256": "a6720c71ce16d1fa6bac8d01e0cf1081ff4619e37105b4dba0f844fc96033e3a",
+      "Lines": 113,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 0,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/counter.rs",
+      "Sha256": "2d05b81257b00a8c506b02cca483205b75665a6e4082cc07f3f1b70766b9bcb2",
+      "Lines": 183,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 3,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/custom_error.rs",
+      "Sha256": "afd39d2664cd2dc8d981e30e3b9aef14114057c1f58837eb6bbdb83919505cce",
+      "Lines": 107,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/dataclass.rs",
+      "Sha256": "1077d6b43f14162aec53cc3d7e2de874ca05b8c76b66f7fec11eb87411927eef",
+      "Lines": 689,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 18,
+      "PythonTokens": 7,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/date.rs",
+      "Sha256": "0473916583d6c8b563c74298e13a2991f2171fc508d2a3f7e444bfea58fb73d3",
+      "Lines": 196,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/datetime.rs",
+      "Sha256": "9f9c3746341030aefe680db1ff4758595d897f234f098fac65e1f3f927c52942",
+      "Lines": 338,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 2,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/decimal.rs",
+      "Sha256": "ae7b63357d3fa60467efb8a451af6e95d58fc529e8889f7d53a4de028dd416ad",
+      "Lines": 355,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 12,
+      "PythonTokens": 6,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/definitions.rs",
+      "Sha256": "e08d11ea5760f776132edddb69aa1a38d64f896ceb9328e1808f7a18ad434201",
+      "Lines": 139,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 6,
+      "PythonTokens": 4,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/deque.rs",
+      "Sha256": "309aff6fdf9be5596b2f9c35f0eeddd91ad8fbbfb79b1f8e60fd40f79ad6d38d",
+      "Lines": 100,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/dict.rs",
+      "Sha256": "84301e2aac7bb43aa5e508efc948cbdf4aee8e959f30c8a92fe674df7b4ac59c",
+      "Lines": 180,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 3,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/ellipsis.rs",
+      "Sha256": "c6cde3e66b022a4350bbc7330051803b62e038bf65014b816e45b661f0dd5836",
+      "Lines": 48,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/enum_.rs",
+      "Sha256": "ea6367506b0259d7655896328ec1782cff3e008001c00b5547df390d5ecbe007",
+      "Lines": 225,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 14,
+      "PythonTokens": 7,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/float.rs",
+      "Sha256": "027f2973c98ad2f7767d7a9a7457eaa134bbaa34d69880b7963991fea3ab417a",
+      "Lines": 206,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 2,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/fraction.rs",
+      "Sha256": "58543d9544ad3f243833739159ea02d7e054f2e908fe925f2449981e85755be9",
+      "Lines": 225,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 9,
+      "PythonTokens": 4,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/frozendict.rs",
+      "Sha256": "c90c2cd6d644722dad14cb3075c8ca50aa27e0ef0902c98e43d8644c49c1e09e",
+      "Lines": 184,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 3,
+      "PythonTokens": 3,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/frozenset.rs",
+      "Sha256": "78e491a2baf2b3df073428f82c95034a1214c24b4c2dad2f786ad4017016004b",
+      "Lines": 88,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 1,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/function.rs",
+      "Sha256": "5c42bd199d231c247b09386d585e8851de9b74f5dd52d292434715a7979563ad",
+      "Lines": 584,
+      "PyO3Tokens": 8,
+      "PyAnyTokens": 41,
+      "PythonTokens": 15,
+      "PyClassAttributes": 3
+    },
+    {
+      "Path": "src/validators/generator.rs",
+      "Sha256": "51cceecaf963f1c2002ca1a7e63ea5f656518dff5cb9d59284149de89c631901",
+      "Lines": 373,
+      "PyO3Tokens": 7,
+      "PyAnyTokens": 8,
+      "PythonTokens": 8,
+      "PyClassAttributes": 1
+    },
+    {
+      "Path": "src/validators/int.rs",
+      "Sha256": "13d9f3336b9129511e9fc8058abc92497356f67b88e109297112a9efb4563ec7",
+      "Lines": 195,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 2,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/is_instance.rs",
+      "Sha256": "cd29f160436f0283ef27f1ec1e21244b7fb51ae29296bf7009956dda41724f88",
+      "Lines": 94,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 3,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/is_subclass.rs",
+      "Sha256": "4956dd42053796807761bcee64992cdf20c40105dfba54219a092d02ed6b15d5",
+      "Lines": 79,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/json.rs",
+      "Sha256": "cc7e1f8e1f6d478ff4f89886536739cabc09840f23eb314b83d816ffd7788d2b",
+      "Lines": 121,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/json_or_python.rs",
+      "Sha256": "f6654a763425d0dc7cb16cb2e7493a7109824a853733ed82651d415e931ea600",
+      "Lines": 64,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 1,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/lax_or_strict.rs",
+      "Sha256": "52b266478f149aaa0e24810089f31a4f3c55e5c9ecea9dcfb5de054fc460ebba",
+      "Lines": 86,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/list.rs",
+      "Sha256": "e76ef7bfe7ec713c86aa62ac77d35275c816911d91a51568fe23a7bafee82e90",
+      "Lines": 255,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 5,
+      "PythonTokens": 3,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/literal.rs",
+      "Sha256": "78fb908d1e693077ebc90648b9ef218605e7d1980a452f41e3c8ece997ecfc18",
+      "Lines": 375,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 4,
+      "PythonTokens": 7,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/missing_sentinel.rs",
+      "Sha256": "4aa51d5825c14f5dd9da3a27edf8416f9a6244469e34cb4a707681838e550b49",
+      "Lines": 69,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/mod.rs",
+      "Sha256": "4bfdbb6acbff42983b96ee68e332dd3879f4c1229454d12bbcd7b707614f23a6",
+      "Lines": 956,
+      "PyO3Tokens": 15,
+      "PyAnyTokens": 49,
+      "PythonTokens": 27,
+      "PyClassAttributes": 2
+    },
+    {
+      "Path": "src/validators/model.rs",
+      "Sha256": "ad0250125e964d5e4f2325adee804f825ab5d92dc728e7a3a14a631ce9bc4c47",
+      "Lines": 412,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 23,
+      "PythonTokens": 8,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/model_fields.rs",
+      "Sha256": "3124299a006a1a98001a628ffc36d73bc9854dabc2a5829a9a31dfc17ee059d4",
+      "Lines": 769,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 6,
+      "PythonTokens": 12,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/named_tuple.rs",
+      "Sha256": "bceebf5d02cf81475c0a5ca8ca35a02fbb96b86f7424367362aa4a76fac9391b",
+      "Lines": 385,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 9,
+      "PythonTokens": 5,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/none.rs",
+      "Sha256": "0c72572fb52c1af29f322efaf80d1d94f4776372faeea1fecda476244174d718",
+      "Lines": 46,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/nullable.rs",
+      "Sha256": "efc8f04bdc5111d01e9dc0bdc6367f501716ff444bf34973ecc6470a120d7223",
+      "Lines": 53,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/ordered_dict.rs",
+      "Sha256": "38575ad41c0edd6b3b593433cf90eb55ef6845b1c355838e238b2e0d89c6b883",
+      "Lines": 183,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 3,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/prebuilt.rs",
+      "Sha256": "d833334eb8ef7bfaf9e6e2c308c2ac7b9186c6a18984fa6bf128b8ec248315e9",
+      "Lines": 58,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/set.rs",
+      "Sha256": "cced380b5984b9d3b0e7a2e1b4cd13476fa72411eccc5d42859e8d699b447891",
+      "Lines": 117,
+      "PyO3Tokens": 6,
+      "PyAnyTokens": 1,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/shared/lookup_tree.rs",
+      "Sha256": "3a2aab4c2db873e9ec4b29fe47aac438dcaa8073e0f3a3258b0faf86aa7bcb0d",
+      "Lines": 385,
+      "PyO3Tokens": 0,
+      "PyAnyTokens": 0,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/shared/mod.rs",
+      "Sha256": "c50081de36462b6e71b0827acd8bc3f1b78336397fd402d018cf23271f59b169",
+      "Lines": 1,
+      "PyO3Tokens": 0,
+      "PyAnyTokens": 0,
+      "PythonTokens": 0,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/string.rs",
+      "Sha256": "680f5cebba933d66c242c0178b61a658fde8ef72bc6310731fe0d6208bf48264",
+      "Lines": 340,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 5,
+      "PythonTokens": 3,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/time.rs",
+      "Sha256": "937fd6b1ab9f241b161695ed429ad68830d26087f5a4b1e2cf0da6e740704455",
+      "Lines": 128,
+      "PyO3Tokens": 5,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/timedelta.rs",
+      "Sha256": "e6a6d23bf2bfa5604061b5624d10050b7e569209f698fb06190df2bd1a08c816",
+      "Lines": 181,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 1,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/tuple.rs",
+      "Sha256": "522af3d6e59b322608e4ea9c8a382a2a4bc515b96c8499ae194417a2f22e572e",
+      "Lines": 406,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 7,
+      "PythonTokens": 4,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/typed_dict.rs",
+      "Sha256": "319fe01c3e721160ae636aa84177a02e6488d98fa8f760e524b8b9c68f4659b7",
+      "Lines": 402,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 1,
+      "PythonTokens": 2,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/union.rs",
+      "Sha256": "c1d53a6ba5750315b2be8781ab672f2ae6f1d46decdf09efddf1a3f3de56effe",
+      "Lines": 431,
+      "PyO3Tokens": 3,
+      "PyAnyTokens": 8,
+      "PythonTokens": 5,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/url.rs",
+      "Sha256": "80dfcbd3a373c77b1a133ec58479a9cee825072b18560e000bed577bc933f411",
+      "Lines": 853,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 2,
+      "PythonTokens": 6,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/uuid.rs",
+      "Sha256": "d6cf1043252a3845ca2e810f6f024f2ab8e9f787f63beb321f3f4e0dcfea6a79",
+      "Lines": 238,
+      "PyO3Tokens": 4,
+      "PyAnyTokens": 3,
+      "PythonTokens": 8,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/validation_state.rs",
+      "Sha256": "10ef1951c93ba0da8c0290b1c55a5ac0a78a8e099e618f2895004785d4ab7b4c",
+      "Lines": 306,
+      "PyO3Tokens": 2,
+      "PyAnyTokens": 4,
+      "PythonTokens": 1,
+      "PyClassAttributes": 0
+    },
+    {
+      "Path": "src/validators/with_default.rs",
+      "Sha256": "4ea2d96b5690afac6441dd519ebd3ddae538a78d7a8fdae2e0b68dd90ed20f99",
+      "Lines": 234,
+      "PyO3Tokens": 7,
+      "PyAnyTokens": 8,
+      "PythonTokens": 3,
+      "PyClassAttributes": 0
+    }
+  ],
+  "CouplingSummary": {
+    "RustFiles": 141,
+    "FilesWithPyO3": 135,
+    "FilesWithPyAny": 125,
+    "Meaning": "Static source occurrences, not dependency coverage, execution counts, or percentage ported"
+  },
+  "Findings": [
+    "SchemaValidator stores Py<PyAny> schema/title and PyDict config; validate_python takes Python and Bound<PyAny> and returns Py<PyAny>.",
+    "SchemaSerializer.to_json accepts Python objects/context/include/exclude/callbacks and returns a Python object.",
+    "The rlib retains PyO3/Python object dependencies; direct linking does not remove CPython ABI requirements.",
+    "The native PoC adapts only constrained integer rule ordering and selected JSON-domain schema behavior; it is not an upstream-core replacement."
+  ],
+  "AdaptedReferences": [
+    {
+      "Path": "src/validators/int.rs",
+      "StartLine": 133,
+      "EndLine": 197,
+      "Purpose": "Preserve multiple_of, le, lt, ge, gt first-error ordering using native BigInt instead of Python-bound Int/Input/PyAny"
+    },
+    {
+      "Path": "src/validators/typed_dict.rs",
+      "StartLine": 1,
+      "EndLine": 125,
+      "Purpose": "Reference for explicit field order/required/default/extra validation semantics; Python class/alias support remains blocked"
+    }
+  ],
+  "BlockedFeatures": [
+    "CPython/PyO3 object and exception ABI",
+    "Python BaseModel/metaclass/descriptor/GC integration",
+    "arbitrary Python callbacks or dynamic classes",
+    "lax/coercing Python input types and custom mappings/attributes",
+    "unions/recursive definitions/models/generics",
+    "aliases/computed fields/custom core-schema generation",
+    "datetime/decimal/UUID/URL/regex and other schema variants",
+    "full serializer include/exclude/context/round-trip/options",
+    "default factories and info callbacks",
+    "FastAPI or Django original source native execution",
+    "PEP 649/749 runtime annotations and arbitrary eval/exec"
+  ]
+}

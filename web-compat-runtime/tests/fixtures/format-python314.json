@@ -1,0 +1,1743 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "scope": "format mini-language differential; native unsupported features are excluded explicitly",
+  "cases": [
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "",
+      "output": ""
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "s",
+      "output": ""
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "8",
+      "output": "        "
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "08",
+      "output": "00000000"
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "<8",
+      "output": "        "
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": ">8",
+      "output": "        "
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "^9",
+      "output": "         "
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "*^9.2s",
+      "output": "*********"
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "🦀>7.1",
+      "output": "🦀🦀🦀🦀🦀🦀🦀"
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": ".0",
+      "output": ""
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": ".2",
+      "output": ""
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "05s",
+      "output": "00000"
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "x",
+      "error": "ValueError",
+      "message": "Unknown format code 'x' for object of type 'str'"
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "+s",
+      "error": "ValueError",
+      "message": "Sign not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "=s",
+      "error": "ValueError",
+      "message": "'=' alignment not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "zs",
+      "error": "ValueError",
+      "message": "Negative zero coercion (z) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "#s",
+      "error": "ValueError",
+      "message": "Alternate form (#) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": "_",
+      "error": "ValueError",
+      "message": "Cannot specify '_' with 's'."
+    },
+    {
+      "kind": "str",
+      "value": "",
+      "spec": ".s",
+      "error": "ValueError",
+      "message": "Format specifier missing precision"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "",
+      "output": "abc"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "s",
+      "output": "abc"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "8",
+      "output": "abc     "
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "08",
+      "output": "abc00000"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "<8",
+      "output": "abc     "
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": ">8",
+      "output": "     abc"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "^9",
+      "output": "   abc   "
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "*^9.2s",
+      "output": "***ab****"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "🦀>7.1",
+      "output": "🦀🦀🦀🦀🦀🦀a"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": ".0",
+      "output": ""
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": ".2",
+      "output": "ab"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "05s",
+      "output": "abc00"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "x",
+      "error": "ValueError",
+      "message": "Unknown format code 'x' for object of type 'str'"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "+s",
+      "error": "ValueError",
+      "message": "Sign not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "=s",
+      "error": "ValueError",
+      "message": "'=' alignment not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "zs",
+      "error": "ValueError",
+      "message": "Negative zero coercion (z) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "#s",
+      "error": "ValueError",
+      "message": "Alternate form (#) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": "_",
+      "error": "ValueError",
+      "message": "Cannot specify '_' with 's'."
+    },
+    {
+      "kind": "str",
+      "value": "abc",
+      "spec": ".s",
+      "error": "ValueError",
+      "message": "Format specifier missing precision"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "",
+      "output": "é🙂한"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "s",
+      "output": "é🙂한"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "8",
+      "output": "é🙂한     "
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "08",
+      "output": "é🙂한00000"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "<8",
+      "output": "é🙂한     "
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": ">8",
+      "output": "     é🙂한"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "^9",
+      "output": "   é🙂한   "
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "*^9.2s",
+      "output": "***é🙂****"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "🦀>7.1",
+      "output": "🦀🦀🦀🦀🦀🦀é"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": ".0",
+      "output": ""
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": ".2",
+      "output": "é🙂"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "05s",
+      "output": "é🙂한00"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "x",
+      "error": "ValueError",
+      "message": "Unknown format code 'x' for object of type 'str'"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "+s",
+      "error": "ValueError",
+      "message": "Sign not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "=s",
+      "error": "ValueError",
+      "message": "'=' alignment not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "zs",
+      "error": "ValueError",
+      "message": "Negative zero coercion (z) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "#s",
+      "error": "ValueError",
+      "message": "Alternate form (#) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": "_",
+      "error": "ValueError",
+      "message": "Cannot specify '_' with 's'."
+    },
+    {
+      "kind": "str",
+      "value": "é🙂한",
+      "spec": ".s",
+      "error": "ValueError",
+      "message": "Format specifier missing precision"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "",
+      "output": "a\n'\\"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "s",
+      "output": "a\n'\\"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "8",
+      "output": "a\n'\\    "
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "08",
+      "output": "a\n'\\0000"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "<8",
+      "output": "a\n'\\    "
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": ">8",
+      "output": "    a\n'\\"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "^9",
+      "output": "  a\n'\\   "
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "*^9.2s",
+      "output": "***a\n****"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "🦀>7.1",
+      "output": "🦀🦀🦀🦀🦀🦀a"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": ".0",
+      "output": ""
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": ".2",
+      "output": "a\n"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "05s",
+      "output": "a\n'\\0"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "x",
+      "error": "ValueError",
+      "message": "Unknown format code 'x' for object of type 'str'"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "+s",
+      "error": "ValueError",
+      "message": "Sign not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "=s",
+      "error": "ValueError",
+      "message": "'=' alignment not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "zs",
+      "error": "ValueError",
+      "message": "Negative zero coercion (z) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "#s",
+      "error": "ValueError",
+      "message": "Alternate form (#) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": "_",
+      "error": "ValueError",
+      "message": "Cannot specify '_' with 's'."
+    },
+    {
+      "kind": "str",
+      "value": "a\n'\\",
+      "spec": ".s",
+      "error": "ValueError",
+      "message": "Format specifier missing precision"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "",
+      "output": "𝄞é"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "s",
+      "output": "𝄞é"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "8",
+      "output": "𝄞é     "
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "08",
+      "output": "𝄞é00000"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "<8",
+      "output": "𝄞é     "
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": ">8",
+      "output": "     𝄞é"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "^9",
+      "output": "   𝄞é   "
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "*^9.2s",
+      "output": "***𝄞e****"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "🦀>7.1",
+      "output": "🦀🦀🦀🦀🦀🦀𝄞"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": ".0",
+      "output": ""
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": ".2",
+      "output": "𝄞e"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "05s",
+      "output": "𝄞é00"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "x",
+      "error": "ValueError",
+      "message": "Unknown format code 'x' for object of type 'str'"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "+s",
+      "error": "ValueError",
+      "message": "Sign not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "=s",
+      "error": "ValueError",
+      "message": "'=' alignment not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "zs",
+      "error": "ValueError",
+      "message": "Negative zero coercion (z) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "#s",
+      "error": "ValueError",
+      "message": "Alternate form (#) not allowed in string format specifier"
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": "_",
+      "error": "ValueError",
+      "message": "Cannot specify '_' with 's'."
+    },
+    {
+      "kind": "str",
+      "value": "𝄞é",
+      "spec": ".s",
+      "error": "ValueError",
+      "message": "Format specifier missing precision"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "",
+      "output": "0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "d",
+      "output": "0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "8",
+      "output": "       0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "08",
+      "output": "00000000"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "+08",
+      "output": "+0000000"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "#012x",
+      "output": "0x0000000000"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "#X",
+      "output": "0X0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "b",
+      "output": "0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "#_b",
+      "output": "0b0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "o",
+      "output": "0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "_",
+      "output": "0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": ",",
+      "output": "0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "=+12",
+      "output": "+          0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "^16",
+      "output": "       0        "
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": ".2f",
+      "output": "0.00"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": ".3e",
+      "output": "0.000e+00"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": ".2g",
+      "output": "0"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": "s",
+      "error": "ValueError",
+      "message": "Unknown format code 's' for object of type 'int'"
+    },
+    {
+      "kind": "int",
+      "value": "0",
+      "spec": ".2d",
+      "error": "ValueError",
+      "message": "Precision not allowed in integer format specifier"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "",
+      "output": "1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "d",
+      "output": "1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "8",
+      "output": "       1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "08",
+      "output": "00000001"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "+08",
+      "output": "+0000001"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "#012x",
+      "output": "0x0000000001"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "#X",
+      "output": "0X1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "b",
+      "output": "1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "#_b",
+      "output": "0b1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "o",
+      "output": "1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "_",
+      "output": "1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": ",",
+      "output": "1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "=+12",
+      "output": "+          1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "^16",
+      "output": "       1        "
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": ".2f",
+      "output": "1.00"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": ".3e",
+      "output": "1.000e+00"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": ".2g",
+      "output": "1"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": "s",
+      "error": "ValueError",
+      "message": "Unknown format code 's' for object of type 'int'"
+    },
+    {
+      "kind": "int",
+      "value": "1",
+      "spec": ".2d",
+      "error": "ValueError",
+      "message": "Precision not allowed in integer format specifier"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "",
+      "output": "-17"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "d",
+      "output": "-17"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "8",
+      "output": "     -17"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "08",
+      "output": "-0000017"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "+08",
+      "output": "-0000017"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "#012x",
+      "output": "-0x000000011"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "#X",
+      "output": "-0X11"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "b",
+      "output": "-10001"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "#_b",
+      "output": "-0b1_0001"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "o",
+      "output": "-21"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "_",
+      "output": "-17"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": ",",
+      "output": "-17"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "=+12",
+      "output": "-         17"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "^16",
+      "output": "      -17       "
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": ".2f",
+      "output": "-17.00"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": ".3e",
+      "output": "-1.700e+01"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": ".2g",
+      "output": "-17"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": "s",
+      "error": "ValueError",
+      "message": "Unknown format code 's' for object of type 'int'"
+    },
+    {
+      "kind": "int",
+      "value": "-17",
+      "spec": ".2d",
+      "error": "ValueError",
+      "message": "Precision not allowed in integer format specifier"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "",
+      "output": "123456789012345678901234567890"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "d",
+      "output": "123456789012345678901234567890"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "8",
+      "output": "123456789012345678901234567890"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "08",
+      "output": "123456789012345678901234567890"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "+08",
+      "output": "+123456789012345678901234567890"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "#012x",
+      "output": "0x18ee90ff6c373e0ee4e3f0ad2"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "#X",
+      "output": "0X18EE90FF6C373E0EE4E3F0AD2"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "b",
+      "output": "1100011101110100100001111111101101100001101110011111000001110111001001110001111110000101011010010"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "#_b",
+      "output": "0b1_1000_1110_1110_1001_0000_1111_1111_0110_1100_0011_0111_0011_1110_0000_1110_1110_0100_1110_0011_1111_0000_1010_1101_0010"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "o",
+      "output": "143564417755415637016711617605322"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "_",
+      "output": "123_456_789_012_345_678_901_234_567_890"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": ",",
+      "output": "123,456,789,012,345,678,901,234,567,890"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "=+12",
+      "output": "+123456789012345678901234567890"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "^16",
+      "output": "123456789012345678901234567890"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": ".2f",
+      "output": "123456789012345677877719597056.00"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": ".3e",
+      "output": "1.235e+29"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": ".2g",
+      "output": "1.2e+29"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": "s",
+      "error": "ValueError",
+      "message": "Unknown format code 's' for object of type 'int'"
+    },
+    {
+      "kind": "int",
+      "value": "123456789012345678901234567890",
+      "spec": ".2d",
+      "error": "ValueError",
+      "message": "Precision not allowed in integer format specifier"
+    },
+    {
+      "kind": "bool",
+      "value": "False",
+      "spec": "",
+      "output": "False"
+    },
+    {
+      "kind": "bool",
+      "value": "False",
+      "spec": "8",
+      "output": "       0"
+    },
+    {
+      "kind": "bool",
+      "value": "False",
+      "spec": "08",
+      "output": "00000000"
+    },
+    {
+      "kind": "bool",
+      "value": "False",
+      "spec": "+",
+      "output": "+0"
+    },
+    {
+      "kind": "bool",
+      "value": "False",
+      "spec": "^5",
+      "output": "  0  "
+    },
+    {
+      "kind": "bool",
+      "value": "False",
+      "spec": "b",
+      "output": "0"
+    },
+    {
+      "kind": "bool",
+      "value": "False",
+      "spec": ".2f",
+      "output": "0.00"
+    },
+    {
+      "kind": "bool",
+      "value": "True",
+      "spec": "",
+      "output": "True"
+    },
+    {
+      "kind": "bool",
+      "value": "True",
+      "spec": "8",
+      "output": "       1"
+    },
+    {
+      "kind": "bool",
+      "value": "True",
+      "spec": "08",
+      "output": "00000001"
+    },
+    {
+      "kind": "bool",
+      "value": "True",
+      "spec": "+",
+      "output": "+1"
+    },
+    {
+      "kind": "bool",
+      "value": "True",
+      "spec": "^5",
+      "output": "  1  "
+    },
+    {
+      "kind": "bool",
+      "value": "True",
+      "spec": "b",
+      "output": "1"
+    },
+    {
+      "kind": "bool",
+      "value": "True",
+      "spec": ".2f",
+      "output": "1.00"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": "",
+      "output": "0.0"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": "f",
+      "output": "0.000000"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": ".2f",
+      "output": "0.00"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": "+012.2f",
+      "output": "+00000000.00"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": "E",
+      "output": "0.000000E+00"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": ".3g",
+      "output": "0"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": "#g",
+      "output": "0.00000"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": ".0%",
+      "output": "0%"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": "_",
+      "output": "0.0"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": ",.2f",
+      "output": "0.00"
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": "^16.2e",
+      "output": "    0.00e+00    "
+    },
+    {
+      "kind": "float",
+      "value": "0.0",
+      "spec": "d",
+      "error": "ValueError",
+      "message": "Unknown format code 'd' for object of type 'float'"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": "",
+      "output": "-0.0"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": "f",
+      "output": "-0.000000"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": ".2f",
+      "output": "-0.00"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": "+012.2f",
+      "output": "-00000000.00"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": "E",
+      "output": "-0.000000E+00"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": ".3g",
+      "output": "-0"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": "#g",
+      "output": "-0.00000"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": ".0%",
+      "output": "-0%"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": "_",
+      "output": "-0.0"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": ",.2f",
+      "output": "-0.00"
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": "^16.2e",
+      "output": "   -0.00e+00    "
+    },
+    {
+      "kind": "float",
+      "value": "-0.0",
+      "spec": "d",
+      "error": "ValueError",
+      "message": "Unknown format code 'd' for object of type 'float'"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": "",
+      "output": "1.25"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": "f",
+      "output": "1.250000"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": ".2f",
+      "output": "1.25"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": "+012.2f",
+      "output": "+00000001.25"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": "E",
+      "output": "1.250000E+00"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": ".3g",
+      "output": "1.25"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": "#g",
+      "output": "1.25000"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": ".0%",
+      "output": "125%"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": "_",
+      "output": "1.25"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": ",.2f",
+      "output": "1.25"
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": "^16.2e",
+      "output": "    1.25e+00    "
+    },
+    {
+      "kind": "float",
+      "value": "1.25",
+      "spec": "d",
+      "error": "ValueError",
+      "message": "Unknown format code 'd' for object of type 'float'"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": "",
+      "output": "-12345.75"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": "f",
+      "output": "-12345.750000"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": ".2f",
+      "output": "-12345.75"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": "+012.2f",
+      "output": "-00012345.75"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": "E",
+      "output": "-1.234575E+04"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": ".3g",
+      "output": "-1.23e+04"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": "#g",
+      "output": "-12345.8"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": ".0%",
+      "output": "-1234575%"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": "_",
+      "output": "-12_345.75"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": ",.2f",
+      "output": "-12,345.75"
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": "^16.2e",
+      "output": "   -1.23e+04    "
+    },
+    {
+      "kind": "float",
+      "value": "-12345.75",
+      "spec": "d",
+      "error": "ValueError",
+      "message": "Unknown format code 'd' for object of type 'float'"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": "",
+      "output": "1e-08"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": "f",
+      "output": "0.000000"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": ".2f",
+      "output": "0.00"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": "+012.2f",
+      "output": "+00000000.00"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": "E",
+      "output": "1.000000E-08"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": ".3g",
+      "output": "1e-08"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": "#g",
+      "output": "1.00000e-08"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": ".0%",
+      "output": "0%"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": "_",
+      "output": "1e-08"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": ",.2f",
+      "output": "0.00"
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": "^16.2e",
+      "output": "    1.00e-08    "
+    },
+    {
+      "kind": "float",
+      "value": "1e-08",
+      "spec": "d",
+      "error": "ValueError",
+      "message": "Unknown format code 'd' for object of type 'float'"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": "",
+      "output": "1e+20"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": "f",
+      "output": "100000000000000000000.000000"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": ".2f",
+      "output": "100000000000000000000.00"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": "+012.2f",
+      "output": "+100000000000000000000.00"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": "E",
+      "output": "1.000000E+20"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": ".3g",
+      "output": "1e+20"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": "#g",
+      "output": "1.00000e+20"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": ".0%",
+      "output": "10000000000000000000000%"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": "_",
+      "output": "1e+20"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": ",.2f",
+      "output": "100,000,000,000,000,000,000.00"
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": "^16.2e",
+      "output": "    1.00e+20    "
+    },
+    {
+      "kind": "float",
+      "value": "1e+20",
+      "spec": "d",
+      "error": "ValueError",
+      "message": "Unknown format code 'd' for object of type 'float'"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": "",
+      "output": "inf"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": "f",
+      "output": "inf"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": ".2f",
+      "output": "inf"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": "+012.2f",
+      "output": "+00000000inf"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": "E",
+      "output": "INF"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": ".3g",
+      "output": "inf"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": "#g",
+      "output": "inf"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": ".0%",
+      "output": "inf%"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": "_",
+      "output": "inf"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": ",.2f",
+      "output": "inf"
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": "^16.2e",
+      "output": "      inf       "
+    },
+    {
+      "kind": "float",
+      "value": "inf",
+      "spec": "d",
+      "error": "ValueError",
+      "message": "Unknown format code 'd' for object of type 'float'"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": "",
+      "output": "nan"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": "f",
+      "output": "nan"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": ".2f",
+      "output": "nan"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": "+012.2f",
+      "output": "+00000000nan"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": "E",
+      "output": "NAN"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": ".3g",
+      "output": "nan"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": "#g",
+      "output": "nan"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": ".0%",
+      "output": "nan%"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": "_",
+      "output": "nan"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": ",.2f",
+      "output": "nan"
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": "^16.2e",
+      "output": "      nan       "
+    },
+    {
+      "kind": "float",
+      "value": "nan",
+      "spec": "d",
+      "error": "ValueError",
+      "message": "Unknown format code 'd' for object of type 'float'"
+    }
+  ]
+}

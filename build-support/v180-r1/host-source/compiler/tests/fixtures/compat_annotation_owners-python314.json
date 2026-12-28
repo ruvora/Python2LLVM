@@ -1,0 +1,52 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "reference_implementation": "cpython",
+  "cases": [
+    {
+      "name": "basic",
+      "sources_sha256": {
+        "main.py": "02b02aff94002465ddd2a18f6ec1fdd3548f4f7a2a0bc0e676e44dfcd914fa96"
+      },
+      "stdout": "defined []\nbefore False\nfirst ['a'] True True ['a']\nsecond True ['a'] ['a']\ndirect ['a', 'b'] True ['a', 'a', 'b']\n2 True True\nclass defined ['a', 'a', 'b']\n['a'] True True\n('__classdict__', '__conditional_annotations__')\nTrue True\nTrue True\nTrue\n"
+    },
+    {
+      "name": "class_conditional",
+      "sources_sha256": {
+        "main.py": "09bd23fdc565937e62de528c3aae9f869802ff0ab1172dc6a63af087253e6f18"
+      },
+      "stdout": "('__classdict__',)\n('__classdict__', '__conditional_annotations__')\n1 True False\n['a', 'b']\n['a']\n['a', 'b']\nTrue 0\nTrue True\nTrue\n"
+    },
+    {
+      "name": "cycle",
+      "sources_sha256": {
+        "first.py": "d06a209aa6aa7a2d08f9fd49490c7f9b8101334c41442a22afedc97e8e1e665a",
+        "main.py": "ae8834cfeec9124c00b5a81e7e9476b4f5e60db29cab15bd0d6ff38e7a6ad97a",
+        "second.py": "d0accc92468e20b53f3df795792f6b25824ebc9d6a574c1b258a36bced2b0156"
+      },
+      "stdout": "partial ['before'] False False\nfinished ['before', 'after'] True\nTrue True\n"
+    },
+    {
+      "name": "future",
+      "sources_sha256": {
+        "future_child.py": "3c7a7522f235c0117c9f7a5c95cf02059ad13536eb068c5d70d41f15b1276edd",
+        "main.py": "9bcbde013fa1bfb1343cf412f1ac0d96a1fd9765c8bc58c1812482a8b79629f6",
+        "regular.py": "8161626542595284933f7f2b4e58538093dcd23d0f176bbd22891d11be62d00d"
+      },
+      "stdout": "True\n16777216 (3, 7, 0, 'beta', 1) None\n_Feature _Feature((3, 7, 0, 'beta', 1), None, 16777216)\nTrue False\n{'missing': 'Undefined'} 0\n{'x': 'list[Missing | int]', 'items': \"'Quoted'\", 'enabled': 'tuple[str, ...]', 'options': 'local', 'return': 'None'}\n() None 16777216\nTrue\ndirect string rejected\nclass setup True\n{'_C__private': 'list[Unknown]'} None\n{'x': '__private', 'return': \"'C'\"} None\nTrue 0\n{'x': '(Missing + 1) * 3', 'y': 'lambda a=1: a + 2', 'return': 'dict[str, tuple[int, ...]]'}\n{'a': '1e309', 'b': '-0.0', 'c': \"t'prefix{  value+1   !r:{width}}'\", 'd': 't\"{mapping[\\'key\\']}\"', 'e': '1 + 2j', 'f': '[x for x in values]', 'g': \"f'{value!r:>4}'\"}\n"
+    },
+    {
+      "name": "annotationlib_basic",
+      "sources_sha256": {
+        "main.py": "2eced549b72d1621afbbbe183afd297f8293741e22021cc6cf325697e7fbc21e"
+      },
+      "stdout": "Format annotationlib True\nTrue True {<Format.VALUE: 1>: 'second'}\n{'value': 'Missing', 'known': 'int', 'return': 'Later'}\nForwardRef True Missing\nTrue True\nNameError Missing\nTrue True True\nFalse False\nTrue\n41 True\nKnown\n41\n42\nTrue\nNameError Unresolved\n"
+    },
+    {
+      "name": "annotationlib_closure",
+      "sources_sha256": {
+        "main.py": "ac2f9c163e3d68ba9677fa2b9f2d38d04000702971523052102da9dead976454"
+      },
+      "stdout": "{'value': 'Present', 'later': 'Later'}\nTrue ForwardRef Later\nTrue\nTrue\nTrue True\n{'value': 'present', 'absent': 'Unknown'}\nTrue ForwardRef\nTrue\n{'value': 'Unknown'}\nForwardRef Unknown\n"
+    }
+  ]
+}

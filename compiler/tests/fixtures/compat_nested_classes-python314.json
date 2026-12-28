@@ -1,0 +1,26 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "reference_implementation": "cpython",
+  "cases": [
+    {
+      "name": "cells",
+      "source_sha256": "ad5ce5d9ec0f604dcd3d7fef49aec02b96cf73e2bb45a43e72cf2bdd2f7efb22",
+      "stdout": "class body outer class\ndecorated outer.<locals>.C\n('class', 'outer') True class\nclass\nouter True outer.<locals>.C.D.read\nTrue\nclass first 11\nTrue outer\n5 ['child']\n"
+    },
+    {
+      "name": "comprehensions",
+      "source_sha256": "a982eb9e7e43ad7186dc82de2623d2175dcf8fa84053a00d2fc7f2613005685e",
+      "stdout": "body global\n['outer'] [('global class', 'global dict', 'global conditional')]\n1 outer True False\nTrue\n['global']\n"
+    },
+    {
+      "name": "errors",
+      "source_sha256": "31baf8c37f71fb6c58905b23a80b0f7942caccb00c38b86a2415312a798c7b24",
+      "stdout": "NameError missing\nValueError\nNameError value\nUnboundLocalError None\n"
+    },
+    {
+      "name": "lookup",
+      "source_sha256": "a4065619ebe54ad604b4441784c0b5ece6fb4b32f3ce4639783431f7ccaa4403",
+      "stdout": "plain outer\nlocal before global\nglobal global\nprepared before prepared\nprepared after prepared\nwritten written written written written\nouter.<locals>.Plain outer.<locals>.Prepared.read\n('token',) 16\n('token',) ('__classdict__',)\nwritten\nTrue False True\n()\n"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "reference_implementation": "cpython",
+  "cases": [
+    {
+      "name": "cell_api",
+      "source_sha256": "347b1b5036ecb29f7f5fdaebd7416f4ba8250962d516a0b2375c82f656867bbc",
+      "stdout": "True True True True True False\nNone\nTypeError cannot use 'cell' as a dict key (unhashable type: 'cell')\nTypeError type 'cell' is not an acceptable base type\nTypeError cell expected at most 1 argument, got 2\nTypeError cell() takes no keyword arguments\n"
+    },
+    {
+      "name": "class_cell",
+      "source_sha256": "30cb671b56c044acbf753b1743abfc374a56468c8841e33378862ebdb774f848",
+      "stdout": "NameError cannot access free variable '__class__' where it is not associated with a value in enclosing scope\nTrue True\nTrue True\nTrue\n('__class__',) ('__class__',)\nabsent\nset_name True\nnew True True\nTrue True\n"
+    },
+    {
+      "name": "class_cell_errors",
+      "source_sha256": "7a30eca04bcc9bd2d8f16db81fdac84d60c68c7bbe0e60d04409870f17b0574b",
+      "stdout": "TypeError __classcell__ must be a nonlocal cell, not <class 'NoneType'>\nRuntimeError __class__ not set defining 'MissingCell' as <class '__main__.MissingCell'>. Was __classcell__ propagated to type.__new__?\nTypeError __class__ set to <class '__main__.DifferentCell'> defining 'DifferentCell' as <class '__main__.Other'>\n42\n"
+    },
+    {
+      "name": "cleanup",
+      "source_sha256": "b3be89c5284963cf7fa3d31fcea15e4eb0f0576b871e7ef274ae2d4db50ada8d",
+      "stdout": "temporary\nNameError cannot access free variable 'error' where it is not associated with a value in enclosing scope\nCell is empty\n42\n"
+    },
+    {
+      "name": "frames",
+      "source_sha256": "def529da53e14d50d8187cca2b8078d7d630d09fd25f77905574be72b67be1ca",
+      "stdout": "(3, 4, 9) True\n('z', 'a', 'ordinary', 'read', 'frame') ('z', 'a', 'b') ()\n9 FrameLocalsProxy False\n(3, 4, 99) 99\n() ('a', 'b', 'z') 19\nchanged read factory.<locals>.read\n('b', 'a', 'd', 'c', 'e', 'f', 'g', 'h', 'dictionary')\n('decorator', 'default', 'made')\n"
+    },
+    {
+      "name": "lambda",
+      "source_sha256": "dd94b7827ba617fbaf754a9ce365aaae71e3f4e77947bfa71cb0f2dfab848b57",
+      "stdout": "57 <lambda> factory.<locals>.<lambda> factory.<locals>.<lambda>.<locals>.<lambda>\n(7,) {'scale': 2}\n3 3 3\nTrue\n42 45 6\n"
+    },
+    {
+      "name": "name_errors",
+      "source_sha256": "8e9d872efea0ae2b3182e9c7707c59222cc53bfe3f3bb1fa526f375bb601e9f5",
+      "stdout": "NameError missing_global name 'missing_global' is not defined\nNameError another_missing_global name 'another_missing_global' is not defined\nNameError missing_free cannot access free variable 'missing_free' where it is not associated with a value in enclosing scope\n1\nUnboundLocalError None cannot access local variable 'local' where it is not associated with a value\n"
+    },
+    {
+      "name": "private",
+      "source_sha256": "cb953f5eb8661f81b8d9d6584d9878ef7f48749d6bf011464d430d34aa973ac2",
+      "stdout": "12 17 Example.method.<locals>.read\n('_Example__value',) ('_Example__value',)\n17\n55\n9 ('_Aliased__value',)\n"
+    },
+    {
+      "name": "scopes",
+      "source_sha256": "99ce7c840e8ec4b19a4889308e1bea16819b19e66601c3fcaf0dd4b220fd909b",
+      "stdout": "101 101 None\n7 9 ('captured',) ('captured',)\nUnboundLocalError cannot access local variable 'local' where it is not associated with a value\nNameError cannot access free variable 'missing' where it is not associated with a value in enclosing scope\n1\n"
+    },
+    {
+      "name": "shared",
+      "source_sha256": "916b7c24f6341ab717dd05ab1340703a70d001554272ede24eeff5eb4636c7e6",
+      "stdout": "10 11 15 15 90 91\nTrue\ncell\n501 501 91\n720 True\n"
+    },
+    {
+      "name": "super",
+      "source_sha256": "e2dd98b89a5124767a80b32932d9027a34d0daac2951a48b7c79445ce07a883f",
+      "stdout": "1111 111 101\nLeaf:Leaf Leaf:Leaf 4 6\nsuper True True True\nTrue None None\n111 True\ndescriptor False True\ndescriptor True True\n7 7\nTrue True\nclassmethod True True\n"
+    },
+    {
+      "name": "super_errors",
+      "source_sha256": "8e6ba8921c5310b4eccb4488a579eb7cd404c92f7846e367fe25cd55c6a0b072",
+      "stdout": "RuntimeError super(): no arguments\nRuntimeError super(): __class__ cell not found\nRuntimeError super(): __class__ cell not found\nRuntimeError super(): arg[0] deleted\nRuntimeError super(): no arguments\nTypeError super() argument 1 must be a type, not int\nTypeError super(type, obj): obj (instance of Base) is not an instance or subtype of type (Child).\n"
+    },
+    {
+      "name": "visitor_aux",
+      "source_sha256": "24f83c5d02ad966fa0eec37c8e9f072127e0175ace6225aae96d1a30ee1c92a6",
+      "stdout": "3 ('captured',)\n42\n42 ('manager',) ('value',)\n('local', 'result')\n"
+    }
+  ]
+}

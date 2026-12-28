@@ -1,0 +1,9380 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "upstream_url": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Objects/unicodeobject.c",
+  "upstream_sha256": "2dcb11737621227d7f9d75384f45d99b408cfb0eaf940ec8cfa9e22d34c04f66",
+  "runtime_python_dependency": false,
+  "cases": [
+    {
+      "case": "translate-0",
+      "operation": "translate",
+      "text": "",
+      "table": [],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-1",
+      "operation": "translate",
+      "text": "",
+      "table": [],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-2",
+      "operation": "translate",
+      "text": "",
+      "table": [],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-3",
+      "operation": "translate",
+      "text": "",
+      "table": [],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-4",
+      "operation": "translate",
+      "text": "",
+      "table": [],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-5",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-6",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-7",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-8",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-9",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-10",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-11",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-12",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-13",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-14",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-15",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-16",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-17",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-18",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-19",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-20",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-21",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-22",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-23",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-24",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-25",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-26",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-27",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-28",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-29",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-30",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-31",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-32",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-33",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-34",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-35",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-36",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-37",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-38",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-39",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-40",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-41",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-42",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-43",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-44",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-45",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-46",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-47",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-48",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-49",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-50",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-51",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-52",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-53",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-54",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-55",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-56",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-57",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-58",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-59",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-60",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-61",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-62",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-63",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-64",
+      "operation": "translate",
+      "text": "",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "value": "",
+      "events": []
+    },
+    {
+      "case": "translate-65",
+      "operation": "translate",
+      "text": "aba",
+      "table": [],
+      "missing": "KeyError",
+      "value": "aba",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-66",
+      "operation": "translate",
+      "text": "aba",
+      "table": [],
+      "missing": "IndexError",
+      "value": "aba",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-67",
+      "operation": "translate",
+      "text": "aba",
+      "table": [],
+      "missing": "LookupError",
+      "value": "aba",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-68",
+      "operation": "translate",
+      "text": "aba",
+      "table": [],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-69",
+      "operation": "translate",
+      "text": "aba",
+      "table": [],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-70",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "b",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-71",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "b",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-72",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "b",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-73",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-74",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-75",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "bbb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-76",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "bbb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-77",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "bbb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-78",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-79",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-80",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "ZbZ",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-81",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "ZbZ",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-82",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "ZbZ",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-83",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-84",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-85",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "XYbXY",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-86",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "XYbXY",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-87",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "XYbXY",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-88",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-89",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-90",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "b",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-91",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "b",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-92",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "b",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-93",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-94",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-95",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55cb\ud55c",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-96",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55cb\ud55c",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-97",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55cb\ud55c",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-98",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-99",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-100",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80b\ud83d\ude80",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-101",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80b\ud83d\ude80",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-102",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80b\ud83d\ude80",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-103",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-104",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-105",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\u0001b\u0001",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-106",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\u0001b\u0001",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-107",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\u0001b\u0001",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-108",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-109",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-110",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-111",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-112",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-113",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-114",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-115",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-116",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-117",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-118",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-119",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-120",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-121",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-122",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-123",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-124",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-125",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-126",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-127",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-128",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-129",
+      "operation": "translate",
+      "text": "aba",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-130",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [],
+      "missing": "KeyError",
+      "value": "ababa",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-131",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [],
+      "missing": "IndexError",
+      "value": "ababa",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-132",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [],
+      "missing": "LookupError",
+      "value": "ababa",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-133",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-134",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-135",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "bb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-136",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "bb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-137",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "bb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-138",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-139",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-140",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "bbbbb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-141",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "bbbbb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-142",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "bbbbb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-143",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-144",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-145",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "ZbZbZ",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-146",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "ZbZbZ",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-147",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "ZbZbZ",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-148",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-149",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-150",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "XYbXYbXY",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-151",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "XYbXYbXY",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-152",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "XYbXYbXY",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-153",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-154",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-155",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "bb",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-156",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "bb",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-157",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "bb",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-158",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-159",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-160",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55cb\ud55cb\ud55c",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-161",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55cb\ud55cb\ud55c",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-162",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55cb\ud55cb\ud55c",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-163",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-164",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-165",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80b\ud83d\ude80b\ud83d\ude80",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-166",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80b\ud83d\ude80b\ud83d\ude80",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-167",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80b\ud83d\ude80b\ud83d\ude80",
+      "events": [
+        97,
+        97,
+        98,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "translate-168",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-169",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-170",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\u0001b\u0001b\u0001",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-171",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\u0001b\u0001b\u0001",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-172",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\u0001b\u0001b\u0001",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-173",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-174",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-175",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-176",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-177",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-178",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-179",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-180",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-181",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-182",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-183",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-184",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-185",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-186",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-187",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-188",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-189",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-190",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-191",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-192",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-193",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-194",
+      "operation": "translate",
+      "text": "ababa",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-195",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [],
+      "missing": "KeyError",
+      "value": "aaab",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-196",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [],
+      "missing": "IndexError",
+      "value": "aaab",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-197",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [],
+      "missing": "LookupError",
+      "value": "aaab",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-198",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-199",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-200",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "b",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-201",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "b",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-202",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "b",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-203",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-204",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-205",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "bbbb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-206",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "bbbb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-207",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "bbbb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-208",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-209",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-210",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "ZZZb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-211",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "ZZZb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-212",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "ZZZb",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-213",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-214",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-215",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "XYXYXYb",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-216",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "XYXYXYb",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-217",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "XYXYXYb",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-218",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-219",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-220",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "b",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-221",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "b",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-222",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "b",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-223",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-224",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-225",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55c\ud55c\ud55cb",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-226",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55c\ud55c\ud55cb",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-227",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55c\ud55c\ud55cb",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-228",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-229",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-230",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80\ud83d\ude80\ud83d\ude80b",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-231",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80\ud83d\ude80\ud83d\ude80b",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-232",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80\ud83d\ude80\ud83d\ude80b",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-233",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-234",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        97,
+        97,
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-235",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\u0001\u0001\u0001b",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-236",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\u0001\u0001\u0001b",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-237",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\u0001\u0001\u0001b",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-238",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-239",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        98
+      ]
+    },
+    {
+      "case": "translate-240",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-241",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-242",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-243",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-244",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-245",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-246",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-247",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-248",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-249",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-250",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-251",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-252",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-253",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-254",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-255",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-256",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-257",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-258",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-259",
+      "operation": "translate",
+      "text": "aaab",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-260",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [],
+      "missing": "KeyError",
+      "value": "\ud55ca\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-261",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [],
+      "missing": "IndexError",
+      "value": "\ud55ca\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-262",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [],
+      "missing": "LookupError",
+      "value": "\ud55ca\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-263",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-264",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-265",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55c\ud55c",
+      "events": [
+        54620,
+        97,
+        54620,
+        54620
+      ]
+    },
+    {
+      "case": "translate-266",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55c\ud55c",
+      "events": [
+        54620,
+        97,
+        54620,
+        54620
+      ]
+    },
+    {
+      "case": "translate-267",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55c\ud55c",
+      "events": [
+        54620,
+        97,
+        54620,
+        54620
+      ]
+    },
+    {
+      "case": "translate-268",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-269",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-270",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55cb\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-271",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55cb\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-272",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55cb\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-273",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-274",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-275",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55cZ\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-276",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55cZ\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-277",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55cZ\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-278",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-279",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-280",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55cXY\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-281",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55cXY\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-282",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55cXY\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-283",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-284",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-285",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55c\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-286",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55c\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-287",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55c\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-288",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-289",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-290",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55c\ud55c\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-291",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55c\ud55c\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-292",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55c\ud55c\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-293",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-294",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-295",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55c\ud83d\ude80\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-296",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55c\ud83d\ude80\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-297",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55c\ud83d\ude80\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-298",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-299",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-300",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55c\u0001\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-301",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55c\u0001\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-302",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55c\u0001\ud55c",
+      "events": [
+        54620,
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-303",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-304",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-305",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-306",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-307",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-308",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-309",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-310",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-311",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-312",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-313",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-314",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-315",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-316",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-317",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-318",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-319",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-320",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-321",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-322",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-323",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-324",
+      "operation": "translate",
+      "text": "\ud55ca\ud55c",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        54620
+      ]
+    },
+    {
+      "case": "translate-325",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [],
+      "missing": "KeyError",
+      "value": "a\ud55ca",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-326",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [],
+      "missing": "IndexError",
+      "value": "a\ud55ca",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-327",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [],
+      "missing": "LookupError",
+      "value": "a\ud55ca",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-328",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-329",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-330",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55c",
+      "events": [
+        97,
+        54620,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-331",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55c",
+      "events": [
+        97,
+        54620,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-332",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55c",
+      "events": [
+        97,
+        54620,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-333",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-334",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-335",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "b\ud55cb",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-336",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "b\ud55cb",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-337",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "b\ud55cb",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-338",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-339",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-340",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "Z\ud55cZ",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-341",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "Z\ud55cZ",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-342",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "Z\ud55cZ",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-343",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-344",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-345",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "XY\ud55cXY",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-346",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "XY\ud55cXY",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-347",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "XY\ud55cXY",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-348",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-349",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-350",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55c",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-351",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55c",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-352",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55c",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-353",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-354",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-355",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud55c\ud55c\ud55c",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-356",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud55c\ud55c\ud55c",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-357",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud55c\ud55c\ud55c",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-358",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-359",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-360",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80\ud55c\ud83d\ude80",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-361",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80\ud55c\ud83d\ude80",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-362",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80\ud55c\ud83d\ude80",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-363",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-364",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-365",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\u0001\ud55c\u0001",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-366",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\u0001\ud55c\u0001",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-367",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\u0001\ud55c\u0001",
+      "events": [
+        97,
+        54620,
+        97
+      ]
+    },
+    {
+      "case": "translate-368",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-369",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        97,
+        54620
+      ]
+    },
+    {
+      "case": "translate-370",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-371",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-372",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-373",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-374",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-375",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-376",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-377",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-378",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-379",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-380",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-381",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-382",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-383",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-384",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-385",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-386",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-387",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-388",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-389",
+      "operation": "translate",
+      "text": "a\ud55ca",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        97
+      ]
+    },
+    {
+      "case": "translate-390",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80a\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-391",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80a\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-392",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80a\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-393",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-394",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-395",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640,
+        128640
+      ]
+    },
+    {
+      "case": "translate-396",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640,
+        128640
+      ]
+    },
+    {
+      "case": "translate-397",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640,
+        128640
+      ]
+    },
+    {
+      "case": "translate-398",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-399",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-400",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80b\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-401",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80b\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-402",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80b\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-403",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-404",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-405",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80Z\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-406",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80Z\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-407",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80Z\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-408",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-409",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "Z"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-410",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80XY\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-411",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80XY\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-412",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80XY\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-413",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-414",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "XY"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-415",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-416",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-417",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-418",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-419",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-420",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80\ud55c\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-421",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80\ud55c\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-422",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80\ud55c\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-423",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-424",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "str",
+            "value": "\ud55c"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-425",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80\ud83d\ude80\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-426",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80\ud83d\ude80\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-427",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80\ud83d\ude80\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-428",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-429",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "128640"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-430",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "value": "\ud83d\ude80\u0001\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-431",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "value": "\ud83d\ude80\u0001\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-432",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "value": "\ud83d\ude80\u0001\ud83d\ude80",
+      "events": [
+        128640,
+        97,
+        128640
+      ]
+    },
+    {
+      "case": "translate-433",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-434",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-435",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-436",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-437",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "TypeError",
+      "message": "character mapping must return integer, None or str",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-438",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-439",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "float",
+            "value": 1.5
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-440",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-441",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-442",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-443",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-444",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "-1"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-445",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-446",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-447",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-448",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-449",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "1114112"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-450",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "KeyError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-451",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "IndexError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-452",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "LookupError",
+      "error": "ValueError",
+      "message": "character mapping must be in range(0x110000)",
+      "events": [
+        128640,
+        97
+      ]
+    },
+    {
+      "case": "translate-453",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "AttributeError",
+      "error": "AttributeError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "translate-454",
+      "operation": "translate",
+      "text": "\ud83d\ude80a\ud83d\ude80",
+      "table": [
+        [
+          97,
+          {
+            "kind": "int",
+            "value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      ],
+      "missing": "ValueError",
+      "error": "ValueError",
+      "message": "callback",
+      "events": [
+        128640
+      ]
+    },
+    {
+      "case": "nonmapping-455",
+      "operation": "nonmapping",
+      "table": {
+        "kind": "none"
+      },
+      "error": "TypeError",
+      "message": "'NoneType' object is not subscriptable",
+      "events": []
+    },
+    {
+      "case": "nonmapping-456",
+      "operation": "nonmapping",
+      "table": {
+        "kind": "int",
+        "value": "42"
+      },
+      "error": "TypeError",
+      "message": "'int' object is not subscriptable",
+      "events": []
+    },
+    {
+      "case": "nonmapping-457",
+      "operation": "nonmapping",
+      "table": {
+        "kind": "list",
+        "value": []
+      },
+      "value": "a",
+      "events": []
+    },
+    {
+      "case": "nonmapping-458",
+      "operation": "nonmapping",
+      "table": {
+        "kind": "tuple",
+        "value": []
+      },
+      "value": "a",
+      "events": []
+    },
+    {
+      "case": "nonmapping-459",
+      "operation": "nonmapping",
+      "table": {
+        "kind": "bytes",
+        "value": [
+          97,
+          98,
+          99
+        ]
+      },
+      "value": "a",
+      "events": []
+    },
+    {
+      "case": "nonmapping-460",
+      "operation": "nonmapping",
+      "table": {
+        "kind": "str",
+        "value": "abc"
+      },
+      "value": "a",
+      "events": []
+    },
+    {
+      "case": "changing-ascii-relookup",
+      "operation": "changing",
+      "text": "aba",
+      "value": "ZZZ",
+      "events": [
+        97,
+        97,
+        98,
+        97
+      ]
+    },
+    {
+      "case": "slow-deletion-lookahead",
+      "operation": "delete-lookahead",
+      "text": "\ud55cab",
+      "value": "ZZ",
+      "events": [
+        54620,
+        97,
+        98,
+        98
+      ]
+    },
+    {
+      "case": "maketrans-dict-subclass",
+      "error": "TypeError",
+      "message": "if you give only one argument to maketrans it must be a dict",
+      "events": []
+    },
+    {
+      "case": "maketrans-464",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": []
+      },
+      "error": "TypeError",
+      "message": "maketrans expected at least 1 argument, got 0",
+      "events": []
+    },
+    {
+      "case": "maketrans-465",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "int",
+            "value": "42"
+          }
+        ]
+      },
+      "error": "TypeError",
+      "message": "if you give only one argument to maketrans it must be a dict",
+      "events": []
+    },
+    {
+      "case": "maketrans-466",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "dict",
+            "value": []
+          }
+        ]
+      },
+      "dict_entries": [],
+      "events": []
+    },
+    {
+      "case": "maketrans-467",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "dict",
+            "value": [
+              [
+                {
+                  "kind": "str",
+                  "value": "a"
+                },
+                {
+                  "kind": "none"
+                }
+              ],
+              [
+                {
+                  "kind": "int",
+                  "value": "97"
+                },
+                {
+                  "kind": "str",
+                  "value": "x"
+                }
+              ],
+              [
+                {
+                  "kind": "bool",
+                  "value": true
+                },
+                {
+                  "kind": "str",
+                  "value": "y"
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "dict_entries": [
+        [
+          {
+            "kind": "int",
+            "value": "97"
+          },
+          {
+            "kind": "str",
+            "value": "x"
+          }
+        ],
+        [
+          {
+            "kind": "bool",
+            "value": true
+          },
+          {
+            "kind": "str",
+            "value": "y"
+          }
+        ]
+      ],
+      "events": []
+    },
+    {
+      "case": "maketrans-468",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "dict",
+            "value": [
+              [
+                {
+                  "kind": "str",
+                  "value": "aa"
+                },
+                {
+                  "kind": "int",
+                  "value": "1"
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "error": "ValueError",
+      "message": "string keys in translatetable must be of length 1",
+      "events": []
+    },
+    {
+      "case": "maketrans-469",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "dict",
+            "value": [
+              [
+                {
+                  "kind": "float",
+                  "value": 1.0
+                },
+                {
+                  "kind": "str",
+                  "value": "x"
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "error": "TypeError",
+      "message": "keys in translate table mustbe strings or integers",
+      "events": []
+    },
+    {
+      "case": "maketrans-470",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "str",
+            "value": "a"
+          },
+          {
+            "kind": "str",
+            "value": "b"
+          }
+        ]
+      },
+      "dict_entries": [
+        [
+          {
+            "kind": "int",
+            "value": "97"
+          },
+          {
+            "kind": "int",
+            "value": "98"
+          }
+        ]
+      ],
+      "events": []
+    },
+    {
+      "case": "maketrans-471",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "str",
+            "value": "aa"
+          },
+          {
+            "kind": "str",
+            "value": "bc"
+          },
+          {
+            "kind": "str",
+            "value": "a"
+          }
+        ]
+      },
+      "dict_entries": [
+        [
+          {
+            "kind": "int",
+            "value": "97"
+          },
+          {
+            "kind": "none"
+          }
+        ]
+      ],
+      "events": []
+    },
+    {
+      "case": "maketrans-472",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "str",
+            "value": "a"
+          },
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ]
+      },
+      "error": "ValueError",
+      "message": "the first two maketrans arguments must have equal length",
+      "events": []
+    },
+    {
+      "case": "maketrans-473",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "int",
+            "value": "42"
+          },
+          {
+            "kind": "str",
+            "value": "a"
+          }
+        ]
+      },
+      "error": "TypeError",
+      "message": "first maketrans argument must be a string if there is a second argument",
+      "events": []
+    },
+    {
+      "case": "maketrans-474",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "str",
+            "value": "a"
+          },
+          {
+            "kind": "none"
+          }
+        ]
+      },
+      "error": "TypeError",
+      "message": "maketrans() argument 2 must be str, not None",
+      "events": []
+    },
+    {
+      "case": "maketrans-475",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "str",
+            "value": "a"
+          },
+          {
+            "kind": "str",
+            "value": "b"
+          },
+          {
+            "kind": "none"
+          }
+        ]
+      },
+      "error": "TypeError",
+      "message": "maketrans() argument 3 must be str, not None",
+      "events": []
+    },
+    {
+      "case": "maketrans-476",
+      "operation": "maketrans-reference",
+      "args": {
+        "kind": "tuple",
+        "value": [
+          {
+            "kind": "str",
+            "value": "a"
+          },
+          {
+            "kind": "str",
+            "value": "b"
+          },
+          {
+            "kind": "str",
+            "value": "c"
+          },
+          {
+            "kind": "str",
+            "value": "d"
+          }
+        ]
+      },
+      "error": "TypeError",
+      "message": "maketrans expected at most 3 arguments, got 4",
+      "events": []
+    },
+    {
+      "case": "maketrans-keyword",
+      "error": "TypeError",
+      "message": "str.maketrans() takes no keyword arguments",
+      "events": []
+    },
+    {
+      "case": "translate-keyword",
+      "error": "TypeError",
+      "message": "str.translate() takes no keyword arguments",
+      "events": []
+    },
+    {
+      "case": "static-metadata",
+      "value": [
+        "staticmethod",
+        "builtin_function_or_method",
+        true,
+        null,
+        null,
+        "str.maketrans",
+        "method_descriptor",
+        true
+      ],
+      "events": []
+    }
+  ]
+}

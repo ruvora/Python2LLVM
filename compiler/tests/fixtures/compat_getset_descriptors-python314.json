@@ -1,0 +1,19 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "8051f07893951fcfd84d743ada3a5023ff57c41fcf4df95995172bb5757e0b7d"
+      },
+      "stdout": "TypeError __get__(None, None) is invalid None False\nTypeError __get__(None, None) is invalid None False\nTypeError descriptor 'mapping' for 'dict_keys' objects doesn't apply to a 'dict' object None False\nTypeError descriptor 'mapping' for 'dict_keys' objects doesn't apply to a 'dict_values' object None False\nTypeError descriptor 'mapping' for 'dict_keys' objects doesn't apply to a 'int' object None False\nTypeError descriptor 'mapping' for 'dict_keys' objects doesn't apply to a 'NoneType' object None False\nTypeError descriptor 'mapping' for 'dict_keys' objects doesn't apply to a 'NoneType' object None False\nAttributeError attribute 'mapping' of 'dict_keys' objects is not writable None False\nAttributeError attribute 'mapping' of 'dict_keys' objects is not writable None False\nTypeError cannot create 'getset_descriptor' instances None False\nAttributeError readonly attribute None False\nAttributeError readonly attribute None False\nAttributeError readonly attribute None False\nAttributeError readonly attribute None False\nAttributeError attribute '__doc__' of 'getset_descriptor' objects is not writable None False\nAttributeError attribute '__doc__' of 'getset_descriptor' objects is not writable None False\nAttributeError attribute '__qualname__' of 'getset_descriptor' objects is not writable None False\nAttributeError attribute '__qualname__' of 'getset_descriptor' objects is not writable None False\nAttributeError 'getset_descriptor' object has no attribute 'other' and no __dict__ for setting new attributes other True\nAttributeError 'getset_descriptor' object has no attribute 'other' and no __dict__ for setting new attributes other True\nTypeError __class__ must be set to a class, not 'int' object None False\nTypeError __class__ assignment only supported for mutable types or ModuleType subclasses None False\nTypeError can't delete __class__ attribute None False\nTypeError type 'getset_descriptor' is not an acceptable base type\nTypeError descriptor 'mapping' for 'dict_keys' objects doesn't apply to a 'Misplaced' object None False\nTypeError descriptor 'mapping' for 'dict_keys' objects doesn't apply to a 'Misplaced' object None False\nTypeError descriptor 'mapping' for 'dict_keys' objects doesn't apply to a 'Misplaced' object None False\n"
+    },
+    {
+      "name": "reflection",
+      "sources_sha256": {
+        "main.py": "52a4b45ea6d944b8508868fe1ecd410035eb5d4bd66f0933b31535ec117dc0b6"
+      },
+      "stdout": "getset_descriptor builtins True\nTrue True\nmapping dict_keys.mapping dictionary that this view refers to\n<attribute 'mapping' of 'dict_keys' objects> <attribute 'mapping' of 'dict_keys' objects> <attribute 'mapping' of 'dict_keys' objects>\nTrue True\nmappingproxy False 1 1 1\n2 2\nwrapper_descriptor wrapper_descriptor wrapper_descriptor\ngetset_descriptor builtins True\nTrue True\nmapping dict_values.mapping dictionary that this view refers to\n<attribute 'mapping' of 'dict_values' objects> <attribute 'mapping' of 'dict_values' objects> <attribute 'mapping' of 'dict_values' objects>\nTrue True\nmappingproxy False 2 2 2\n3 3\nwrapper_descriptor wrapper_descriptor wrapper_descriptor\ngetset_descriptor builtins True\nTrue True\nmapping dict_items.mapping dictionary that this view refers to\n<attribute 'mapping' of 'dict_items' objects> <attribute 'mapping' of 'dict_items' objects> <attribute 'mapping' of 'dict_items' objects>\nTrue True\nmappingproxy False 3 3 3\n4 4\nwrapper_descriptor wrapper_descriptor wrapper_descriptor\nTrue\n"
+    }
+  ]
+}

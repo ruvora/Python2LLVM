@@ -1,0 +1,11 @@
+[package]
+name = "pyrustc-web-compat-server"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+pyrustc-runtime = { path = "../runtime" }
+pyrustc-web-runtime = { path = "../web-runtime" }
+pyrustc-web-compat-runtime = { path = "../web-compat-runtime" }
+tokio = { version = "=1.54.1", features = ["rt", "sync", "time", "macros"] }

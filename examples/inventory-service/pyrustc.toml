@@ -1,0 +1,8 @@
+schema_version = 1
+[project]
+name = "stock_reservation"
+kind = "service"
+entry = "app:create_app"
+[build]
+profile = "native"
+target = "x86_64-unknown-linux-gnu"

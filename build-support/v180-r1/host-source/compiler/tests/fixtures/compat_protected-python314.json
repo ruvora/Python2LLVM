@@ -1,0 +1,48 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "scope": "Runtime result/control-flow differential; CPython compile-time SyntaxWarning is recorded separately and filtered in live replay.",
+  "cases": [
+    {
+      "name": "context",
+      "source_sha256": "da7a209b2062a71b013d83c7bd1b8192ebbb5655fd5bd3706a992ea565ed7880",
+      "stdout": "True True True\nTrue ('first',)\nTrue ('cause',) ('outer',)\nNo active exception to reraise\n",
+      "reference_compile_warnings": ""
+    },
+    {
+      "name": "finally",
+      "source_sha256": "9b46264ab25f11cfe4ec1852f69d5b23eba8acb89026aee4209ed49dfb9c6b79",
+      "stdout": "return-clean\n[1, 2] 7 2\ncontinue-over-break 1\ncontinue-over-break 2\nnatural 2\nbefore-break\nbreak-clean\ndone\n",
+      "reference_compile_warnings": "finally.py:11: SyntaxWarning: 'return' in a 'finally' block\r\n  return 7\r\nfinally.py:17: SyntaxWarning: 'return' in a 'finally' block\r\n  return 2\r\nfinally.py:27: SyntaxWarning: 'continue' in a 'finally' block\r\n  continue\r\n"
+    },
+    {
+      "name": "handlers",
+      "source_sha256": "2bf28e628321d99fe774d1b1c6fdc1ed62533b26d788c45421049ba9bbb33568",
+      "stdout": "Custom bad ('bad',)\nfinally\ncleared-local\nIndexError list index out of range\n('missing',) 'missing'\nnormal\nelse\n",
+      "reference_compile_warnings": ""
+    },
+    {
+      "name": "payload",
+      "source_sha256": "028be6efc585e3ab6e00e7db1eb67fde25fb514bea3a722bd2e9f001a0d59bf5",
+      "stdout": "True 1\nTrue 1\n(7, 8) 9\n(3, 4)\nTrue True True\nbool-only\nTrue (3, 4) 9\n",
+      "reference_compile_warnings": ""
+    },
+    {
+      "name": "with_basic",
+      "source_sha256": "17ce37c3e188fae8490bb9ca6dbe61e004331f90ef85b372266426a1cc27df19",
+      "stdout": "enter one\nbody 7 9\nexit one normal True True\nenter outer\nenter inner\nnested\nexit inner normal True True\nexit outer normal True True\nenter suppressed\nexit suppressed ValueError ('body-error',) <module> 20\ncontinued\nenter propagated\nexit propagated TypeError ('unchanged',) <module> 24\ncaught unchanged\nenter target\nexit target ValueError ('too many values to unpack (expected 1, got 2)',) <module> 28\ntarget-error too many values to unpack (expected 1, got 2)\n",
+      "reference_compile_warnings": ""
+    },
+    {
+      "name": "with_flow",
+      "source_sha256": "d1c608f2401e7ca4cbc55b9ff3ee4623eed63b2ce4d32c066cd3ff6832c816ae",
+      "stdout": "enter\nexit True\n['return-value']\nenter\nexit True\nenter\nexit True\nloop-done\n'exit-error' ValueError ('body-error',)\nTrue <module>\n",
+      "reference_compile_warnings": ""
+    },
+    {
+      "name": "with_protocol",
+      "source_sha256": "5aed7861d451965a57ea97649b9acf976b667142dbeb7d349e4ea109139f2b92",
+      "stdout": "get exit\nget enter\ncall enter\nbody 7\ncall exit True\n'Empty' object does not support the context manager protocol (missed __exit__ method)\n'OnlyEnter' object does not support the context manager protocol (missed __exit__ method)\n'OnlyExit' object does not support the context manager protocol (missed __enter__ method)\n",
+      "reference_compile_warnings": ""
+    }
+  ]
+}

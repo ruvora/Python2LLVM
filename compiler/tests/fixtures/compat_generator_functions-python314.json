@@ -1,0 +1,46 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "reference_implementation": "cpython",
+  "cases": [
+    {
+      "name": "lifecycle",
+      "source_sha256": "cab13242a8510d610d6cf826f9aee36e3f576ef738f364ccbfccec88e95a0a33",
+      "stdout": "generator True True []\n10 3\nTrue True\n10 ['started']\n11 ['started', 'one']\n13 ['started', 'one', 'two']\nreturn 16 ['started', 'one', 'two', 'three']\nNone False\nclosed None\nTypeError\n20\nNone None\n"
+    },
+    {
+      "name": "scopes",
+      "source_sha256": "1be71acf3453807a54e24ce3b18c6116e39ee156b46d15e6b5ca66e43c50e863",
+      "stdout": "True\n['decorated'] (5,) True\n5\n('value',)\n3 3\n8 8\nTrue True\n7\n4 True\nlambda return 9\n"
+    },
+    {
+      "name": "async_lifecycle",
+      "source_sha256": "2e878af8671d8e09087bebe4dfc3ea2431c00d6d8a62525fdc4aaedf937a0e9e",
+      "stdout": "async_generator True False\nTrue True False None []\n10 True True\nTypeError\nasync_generator_asend\nvalue 10\nTrue False ['started']\nvalue 11\n11 ['started', 'one']\nfinished\nNone False None ['started', 'one', 'two']\nfinished\nvalue None\nNone ['started', 'one', 'two']\n"
+    },
+    {
+      "name": "async_await",
+      "source_sha256": "1cf3c2c3a296cc542d84b878cec165c1be1465e83e22c97b875b6d539ef5db72",
+      "stdout": "True True\n('current',) build.<locals>.Owner.values 4 []\nfirst generator True True\n['await first'] 4\nTrue\nNone False 5 True\nsecond True ['await first', 'resumed first', 'sent', 'await second']\nTrue\nNone False True\nfinished None False ['await first', 'resumed first', 'sent', 'await second', 'resumed second']\n"
+    },
+    {
+      "name": "async_for",
+      "source_sha256": "c203d9a0bf00e71f52cbb799004a05afe236b17fdabe0151c1529149b799ad15",
+      "stdout": "0 coroutine True True\n1 True\n2\nTrue last\nNone None ['aiter', ('pause', 0), ('cleanup', 0), ('pause', 1), ('cleanup', 1), ('pause', 2), ('cleanup', 2), 'else']\n0\nTrue\n['aiter', ('pause', 0), ('cleanup', 0)]\n[] ['aiter', 'else']\n0 None None ['aiter', ('pause', 0), ('cleanup', 0)]\n0 coroutine True True\nTrue\nTrue True None False\n1\nlast\nfinished None None False ['aiter', ('pause', 0), ('cleanup', 0), ('pause', 1), ('cleanup', 1), 'producer else']\n0 async_generator_asend coroutine\n1\nTrue wrapped last\nNone None ['aiter', ('pause', 0), ('cleanup', 0), ('pause', 1), ('cleanup', 1), 'producer else']\n0\nTrue ['aiter', ('pause', 0), ('cleanup', 0), 'outer finally']\n[1, 2]\n"
+    },
+    {
+      "name": "async_for_errors",
+      "source_sha256": "84ae51944c4620942c61691afbd63732e58b6ada5bf5271d93697c3400606c6a",
+      "stdout": "return else\nTypeError 'async for' received an invalid object from __anext__: int\ncause TypeError (\"'int' object can't be awaited\",)\nTypeError 'async for' received an invalid object from __anext__: BadAwait\ncause ValueError ('acquisition',)\n['anext', 'anext', 'acquire']\nTypeError 'async for' received an invalid object from __anext__: StopDuringAcquire\ncause StopAsyncIteration ('acquisition',)\ndrive pause Driver\nValueError drive failed\nNone None ['anext', 'anext', 'acquire', 'anext', 'anext', 'driver acquire']\ndrive pause\nhandled ('drive failed',) None\nreturn caught\nValueError not enough values to unpack (expected 2, got 1)\n"
+    },
+    {
+      "name": "async_with",
+      "source_sha256": "284bb34441070bc4aa5e344bb2275c3fb1ce9de7ed1726a21b4e7c04497d2153",
+      "stdout": "enter saved coroutine True\nexit saved True True\nTrue\nNone None [('enter', 'saved'), ('pause', 'enter saved'), ('resumed', 'enter saved'), ('body', True), ('exit', 'saved', None), ('pause', 'exit saved'), ('resumed', 'exit saved')]\npending ['enter outer', 'enter inner', 'exit inner', 'exit outer']\nTrue True [('enter', 'outer'), ('pause', 'enter outer'), ('resumed', 'enter outer'), ('enter', 'inner'), ('pause', 'enter inner'), ('resumed', 'enter inner'), ('exit', 'inner', None), ('pause', 'exit inner'), ('resumed', 'exit inner'), ('exit', 'outer', None), ('pause', 'exit outer'), ('resumed', 'exit outer')]\npending ['enter 1', 'exit 1', 'enter 2', 'exit 2']\ncontrolled [('enter', '1'), ('pause', 'enter 1'), ('resumed', 'enter 1'), ('body', 1), ('exit', '1', None), ('pause', 'exit 1'), ('resumed', 'exit 1'), ('enter', '2'), ('pause', 'enter 2'), ('resumed', 'enter 2'), ('body', 2), ('exit', '2', None), ('pause', 'exit 2'), ('resumed', 'exit 2')]\nenter generator coroutine True\nTrue True True\nNone False\nexit generator coroutine True\nclosed None None None False [('enter', 'generator'), ('pause', 'enter generator'), ('resumed', 'enter generator'), ('exit', 'generator', 'GeneratorExit'), ('pause', 'exit generator'), ('resumed', 'exit generator')]\n"
+    },
+    {
+      "name": "async_with_errors",
+      "source_sha256": "32049354874bf4f67d93660d37d9a1f6512e265ede125ea86cd0b13380f1f2da",
+      "stdout": "enter suppress\nexit suppress True\nsuppressed\ncaller restored True\nNone None None [('enter', 'suppress'), ('wait', 'enter suppress'), ('wait done', 'enter suppress'), ('exit', 'suppress', 'ValueError', True, True), ('wait', 'exit suppress'), ('wait done', 'exit suppress'), ('exit resumed', 'suppress', True)]\nenter propagate exit propagate\nTrue None None\nNone [('enter', 'propagate'), ('wait', 'enter propagate'), ('wait done', 'enter propagate'), ('exit', 'propagate', 'ValueError', True, True), ('wait', 'exit propagate'), ('wait done', 'exit propagate'), ('exit resumed', 'propagate', True)]\nenter caller preserved\nexit caller preserved True\nTrue True\nnonsuppress caller restored True\nNone None None [('enter', 'caller preserved'), ('wait', 'enter caller preserved'), ('wait done', 'enter caller preserved'), ('exit', 'caller preserved', 'ValueError', True, True), ('wait', 'exit caller preserved'), ('wait done', 'exit caller preserved'), ('exit resumed', 'caller preserved', True)]\nenter raise exit exit raise exit\n('exit failed',) True\nNone None [('enter', 'raise exit'), ('wait', 'enter raise exit'), ('wait done', 'enter raise exit'), ('exit', 'raise exit', 'ValueError', True, True), ('wait', 'exit raise exit'), ('wait done', 'exit raise exit'), ('exit resumed', 'raise exit', True)]\nenter outer enter failed exit outer\npartial restored [('enter', 'outer'), ('wait', 'enter outer'), ('wait done', 'enter outer'), ('enter', 'failed'), ('wait', 'enter failed'), ('wait done', 'enter failed'), ('exit', 'outer', 'ValueError', True, True), ('wait', 'exit outer'), ('wait done', 'exit outer'), ('exit resumed', 'outer', False)]\nenter cancel enter None None [('enter', 'cancel enter'), ('wait', 'enter cancel enter'), ('wait done', 'enter cancel enter')]\nenter cancel exit exit cancel exit None None [('enter', 'cancel exit'), ('wait', 'enter cancel exit'), ('wait done', 'enter cancel exit'), ('exit', 'cancel exit', None, True, False), ('wait', 'exit cancel exit'), ('wait done', 'exit cancel exit')]\nTypeError 'async with' received an object from __aenter__ that does not implement __await__: int None\nTypeError 'async with' received an object from __aexit__ that does not implement __await__: int None\nTypeError 'NoneType' object is not callable None\n['body', 'none enter', 'body']\n"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "none_attributes": [
+    "__bool__",
+    "__class__",
+    "__delattr__",
+    "__dir__",
+    "__doc__",
+    "__eq__",
+    "__format__",
+    "__ge__",
+    "__getattribute__",
+    "__getstate__",
+    "__gt__",
+    "__hash__",
+    "__init__",
+    "__init_subclass__",
+    "__le__",
+    "__lt__",
+    "__ne__",
+    "__new__",
+    "__reduce__",
+    "__reduce_ex__",
+    "__repr__",
+    "__setattr__",
+    "__sizeof__",
+    "__str__",
+    "__subclasshook__"
+  ],
+  "cases": [
+    {
+      "name": "_boundary_",
+      "message": "'NoneType' object has no attribute '_boundary_'",
+      "args": [
+        "'NoneType' object has no attribute '_boundary_'"
+      ],
+      "error_name": "_boundary_",
+      "obj_is_none": true,
+      "default_identity": true
+    },
+    {
+      "name": "missing",
+      "message": "'NoneType' object has no attribute 'missing'",
+      "args": [
+        "'NoneType' object has no attribute 'missing'"
+      ],
+      "error_name": "missing",
+      "obj_is_none": true,
+      "default_identity": true
+    },
+    {
+      "name": "__dict__",
+      "message": "'NoneType' object has no attribute '__dict__'",
+      "args": [
+        "'NoneType' object has no attribute '__dict__'"
+      ],
+      "error_name": "__dict__",
+      "obj_is_none": true,
+      "default_identity": true
+    },
+    {
+      "name": "__weakref__",
+      "message": "'NoneType' object has no attribute '__weakref__'",
+      "args": [
+        "'NoneType' object has no attribute '__weakref__'"
+      ],
+      "error_name": "__weakref__",
+      "obj_is_none": true,
+      "default_identity": true
+    },
+    {
+      "name": "__annotations__",
+      "message": "'NoneType' object has no attribute '__annotations__'",
+      "args": [
+        "'NoneType' object has no attribute '__annotations__'"
+      ],
+      "error_name": "__annotations__",
+      "obj_is_none": true,
+      "default_identity": true
+    },
+    {
+      "name": "__isabstractmethod__",
+      "message": "'NoneType' object has no attribute '__isabstractmethod__'",
+      "args": [
+        "'NoneType' object has no attribute '__isabstractmethod__'"
+      ],
+      "error_name": "__isabstractmethod__",
+      "obj_is_none": true,
+      "default_identity": true
+    }
+  ]
+}

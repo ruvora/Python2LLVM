@@ -1,0 +1,34 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "address_normalization": "Only the nondeterministic native address suffix is replaced by the source fixture; receiver identity/stability are tested separately.",
+  "cases": [
+    {
+      "name": "core",
+      "sources_sha256": {
+        "main.py": "4927206355179cabcb82845a6b5aa8d2a40f02e96e82e631505b1bf6169feccd"
+      },
+      "stdout": "__repr__ wrapper_descriptor True object.__repr__ True\n__str__ wrapper_descriptor True object.__str__ True\n__format__ method_descriptor True object.__format__ True\nwrapper_descriptor True\nTrue <__main__.C object at ADDRESS>\n<C object at ADDRESS>\n<custom.C object at ADDRESS>\n<C object at ADDRESS>\n<C object at ADDRESS>\n<__main__.Outer.Renamed object at ADDRESS> <class '__main__.Outer.Renamed'> <class '__main__.Outer.Renamed'>\n<__main__.WithMeta object at ADDRESS> []\n<__main__.Custom object at ADDRESS> []\ncustom-repr ['repr']\ncustom-str ['repr', 'str']\n[1, 2] {'x': 3} (4, 5)\n  TypeError() TypeError()\nmessage message TypeError('message') TypeError('message')\n('a', 'b') ('a', 'b') TypeError('a', 'b') TypeError('a', 'b')\n'x' x KeyError('x') KeyError('x')\n[Errno 2] bad: 'x' (2, 'bad') FileNotFoundError(2, 'bad') FileNotFoundError(2, 'bad')\ngroup (1 sub-exception) ('group', [ValueError('v')])\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "fc7d9fd7f053462f7d48b768ceec978eb5d6fc944b818168d6fd889b88291433"
+      },
+      "stdout": "17 ['repr']\nrepr __repr__ returned non-string (type int) ['repr']\nstr __str__ returned non-string (type int) ['str']\nformat-empty __str__ returned non-string (type int) ['str']\nformat-nonempty unsupported format string passed to Bad.__format__ []\nformat-nonstr __format__() argument must be str, not int []\nrepr-missing descriptor '__repr__' of 'object' object needs an argument []\nrepr-extra expected 0 arguments, got 1 []\nstr-keyword wrapper __str__() takes no keyword arguments []\nformat-missing object.__format__() takes exactly one argument (0 given) []\n_boundary_ True 'NoneType' object has no attribute '_boundary_'\nTrue True\n"
+    },
+    {
+      "name": "reduction",
+      "sources_sha256": {
+        "main.py": "b6e19336b237bf82306ef40f79b58209bde946f2d62eb3ff2cd94410b20061c4"
+      },
+      "stdout": "method_descriptor True True\n42 ['instance-__reduce__', 'class-__reduce__', 'reduce']\nproperty-result ['getter']\n42 ['index', 'instance-__reduce__', 'class-__reduce__', 'reduce']\ninvalid-protocol TypeError 'str' object cannot be interpreted as an integer []\nhuge-protocol OverflowError Python int too large to convert to C int []\nnoncallable TypeError 'int' object is not callable []\ngetter ValueError getter failure ['getter']\nmissing TypeError object.__reduce_ex__() takes exactly one argument (0 given) []\nkeyword TypeError object.__reduce_ex__() takes no keyword arguments []\n"
+    },
+    {
+      "name": "ne",
+      "sources_sha256": {
+        "main.py": "bac3281c7c43da4d04a1057ca26ddfcde37883167d36195f5e76d1659b506776"
+      },
+      "stdout": "wrapper_descriptor True True\nFalse True\nFalse ['eq']\nTrue ['eq']\nFalse ['eq']\nTrue ['eq']\nNotImplemented ['eq']\nTrue ['eq', 'eq']\nTrue []\nFalse ['right-eq']\nTrue ['explicit-ne', 'explicit-ne']\nFalse ['dict-eq']\nFalse []\nTrue ['forced-eq']\nmissing expected 1 argument, got 0\nextra expected 1 argument, got 2\nkeyword wrapper __ne__() takes no keyword arguments\n"
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+[
+  {
+    "ok": ""
+  },
+  {
+    "ok": ""
+  },
+  {
+    "ok": ""
+  },
+  {
+    "ok": "literal"
+  },
+  {
+    "ok": "literal"
+  },
+  {
+    "ok": "literal"
+  },
+  {
+    "ok": "{}"
+  },
+  {
+    "ok": "{}"
+  },
+  {
+    "ok": "{}"
+  },
+  {
+    "ok": "7"
+  },
+  {
+    "ok": "🙂"
+  },
+  {
+    "ok": "{'x': (4, 7)}"
+  },
+  {
+    "ok": "7 4"
+  },
+  {
+    "ok": "🙂 4"
+  },
+  {
+    "ok": "{'x': (4, 7)} 4"
+  },
+  {
+    "ok": "4:7"
+  },
+  {
+    "ok": "4:🙂"
+  },
+  {
+    "ok": "4:{'x': (4, 7)}"
+  },
+  {
+    "ok": "한"
+  },
+  {
+    "ok": "1"
+  },
+  {
+    "ok": "value"
+  },
+  {
+    "ok": "🙂"
+  },
+  {
+    "ok": "2"
+  },
+  {
+    "error": "KeyError",
+    "message": "'한'"
+  },
+  {
+    "error": "TypeError",
+    "message": "'int' object is not subscriptable"
+  },
+  {
+    "ok": "🙂"
+  },
+  {
+    "error": "KeyError",
+    "message": "0"
+  },
+  {
+    "error": "TypeError",
+    "message": "'int' object is not subscriptable"
+  },
+  {
+    "error": "TypeError",
+    "message": "string indices must be integers, not 'str'"
+  },
+  {
+    "ok": "(4, 7)"
+  },
+  {
+    "error": "TypeError",
+    "message": "'int' object is not subscriptable"
+  },
+  {
+    "error": "TypeError",
+    "message": "string indices must be integers, not 'str'"
+  },
+  {
+    "ok": "7"
+  },
+  {
+    "ok": "7"
+  },
+  {
+    "error": "AttributeError",
+    "message": "'str' object has no attribute 'real'"
+  },
+  {
+    "error": "AttributeError",
+    "message": "'dict' object has no attribute 'real'"
+  },
+  {
+    "ok": "7"
+  },
+  {
+    "ok": "🙂"
+  },
+  {
+    "ok": "{'x': (4, 7)}"
+  },
+  {
+    "ok": "7"
+  },
+  {
+    "ok": "'🙂'"
+  },
+  {
+    "ok": "{'x': (4, 7)}"
+  },
+  {
+    "ok": "7"
+  },
+  {
+    "ok": "'\\U0001f642'"
+  },
+  {
+    "ok": "{'x': (4, 7)}"
+  },
+  {
+    "ok": "0007"
+  },
+  {
+    "error": "ValueError",
+    "message": "Unknown format code 'd' for object of type 'str'"
+  },
+  {
+    "error": "TypeError",
+    "message": "unsupported format string passed to dict.__format__"
+  },
+  {
+    "ok": "    7"
+  },
+  {
+    "ok": "    🙂"
+  },
+  {
+    "error": "TypeError",
+    "message": "unsupported format string passed to dict.__format__"
+  },
+  {
+    "ok": "***7***"
+  },
+  {
+    "ok": "***🙂***"
+  },
+  {
+    "error": "TypeError",
+    "message": "unsupported format string passed to dict.__format__"
+  },
+  {
+    "ok": "   7"
+  },
+  {
+    "ok": "🙂   "
+  },
+  {
+    "error": "TypeError",
+    "message": "unsupported format string passed to dict.__format__"
+  },
+  {
+    "ok": "    7"
+  },
+  {
+    "ok": "    🙂"
+  },
+  {
+    "error": "TypeError",
+    "message": "unsupported format string passed to dict.__format__"
+  },
+  {
+    "ok": "   7"
+  },
+  {
+    "ok": "🙂   "
+  },
+  {
+    "error": "TypeError",
+    "message": "unsupported format string passed to dict.__format__"
+  },
+  {
+    "ok": "7"
+  },
+  {
+    "ok": "🙂"
+  },
+  {
+    "ok": "{'x': (4, 7)}"
+  },
+  {
+    "ok": "4"
+  },
+  {
+    "ok": "4"
+  },
+  {
+    "ok": "4"
+  },
+  {
+    "ok": "4"
+  },
+  {
+    "ok": "4"
+  },
+  {
+    "ok": "4"
+  },
+  {
+    "error": "ValueError",
+    "message": "Single '{' encountered in format string"
+  },
+  {
+    "error": "ValueError",
+    "message": "Single '}' encountered in format string"
+  },
+  {
+    "error": "ValueError",
+    "message": "expected '}' before end of string"
+  },
+  {
+    "error": "ValueError",
+    "message": "end of string while looking for conversion specifier"
+  },
+  {
+    "error": "ValueError",
+    "message": "unmatched '{' in format spec"
+  },
+  {
+    "error": "ValueError",
+    "message": "expected ':' after conversion specifier"
+  },
+  {
+    "error": "ValueError",
+    "message": "Unknown conversion specifier z"
+  },
+  {
+    "error": "ValueError",
+    "message": "unmatched '{' in format spec"
+  },
+  {
+    "error": "TypeError",
+    "message": "unsupported format string passed to dict.__format__"
+  },
+  {
+    "error": "ValueError",
+    "message": "cannot switch from manual field specification to automatic field numbering"
+  },
+  {
+    "error": "ValueError",
+    "message": "cannot switch from automatic field numbering to manual field specification"
+  },
+  {
+    "ok": "2"
+  },
+  {
+    "error": "ValueError",
+    "message": "Empty attribute in format string"
+  },
+  {
+    "error": "ValueError",
+    "message": "Empty attribute in format string"
+  },
+  {
+    "error": "ValueError",
+    "message": "Empty attribute in format string"
+  },
+  {
+    "error": "ValueError",
+    "message": "Only '.' or '[' may follow ']' in format field specifier"
+  },
+  {
+    "error": "ValueError",
+    "message": "unexpected '{' in field name"
+  },
+  {
+    "error": "ValueError",
+    "message": "expected '}' before end of string"
+  },
+  {
+    "error": "ValueError",
+    "message": "Max string recursion exceeded"
+  },
+  {
+    "error": "ValueError",
+    "message": "Too many decimal digits in format string"
+  },
+  {
+    "error": "ValueError",
+    "message": "Too many decimal digits in format string"
+  },
+  {
+    "error": "ValueError",
+    "message": "Too many decimal digits in format string"
+  },
+  {
+    "error": "KeyError",
+    "message": "'-1'"
+  },
+  {
+    "error": "KeyError",
+    "message": "1"
+  },
+  {
+    "ok": "ok"
+  },
+  {
+    "error": "AttributeError",
+    "message": "'dict' object has no attribute 'x'"
+  }
+]

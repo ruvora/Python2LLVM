@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "toolchain": "nightly-2026-12-03",
+  "crates": [{"name": "pyrustc_web_db", "package": "pyrustc-web-db", "manifest": "Cargo.toml"}],
+  "modules": [{
+    "name": "pyrust_sqlite",
+    "crate": "pyrustc_web_db",
+    "stub": "python/pyrust_sqlite.pyi",
+    "types": [{
+      "name": "Database", "rust": "pyrustc_web_db::Database",
+      "ownership": "rust", "representation": "shared_handle", "clone": "shared", "send": false, "sync": false,
+      "constructor": {"name": "Database", "rust": "pyrustc_web_db::database_open", "parameters": [{"name": "path", "type": "str", "retention": "call"}], "returns": "Database", "errors": "result", "thread": "local"},
+      "methods": [
+        {"name": "execute", "rust": "pyrustc_web_db::database_execute", "parameters": [{"name": "sql", "type": "str", "retention": "call"}, {"name": "parameters", "type": "list[int | float | None | str | bytes]", "retention": "call"}], "returns": "int", "errors": "result", "thread": "local"},
+        {"name": "query", "rust": "pyrustc_web_db::database_query", "parameters": [{"name": "sql", "type": "str", "retention": "call"}, {"name": "parameters", "type": "list[int | float | None | str | bytes]", "retention": "call"}], "returns": "BufferedCursor", "errors": "result", "thread": "local"},
+        {"name": "begin", "rust": "pyrustc_web_db::database_begin", "parameters": [], "returns": "None", "errors": "result", "thread": "local"},
+        {"name": "commit", "rust": "pyrustc_web_db::database_commit", "parameters": [], "returns": "None", "errors": "result", "thread": "local"},
+        {"name": "rollback", "rust": "pyrustc_web_db::database_rollback", "parameters": [], "returns": "None", "errors": "result", "thread": "local"},
+        {"name": "in_transaction", "rust": "pyrustc_web_db::database_in_transaction", "parameters": [], "returns": "bool", "errors": "result", "thread": "local"},
+        {"name": "savepoint", "rust": "pyrustc_web_db::database_savepoint", "parameters": [{"name": "name", "type": "str", "retention": "call"}], "returns": "None", "errors": "result", "thread": "local"},
+        {"name": "rollback_to", "rust": "pyrustc_web_db::database_rollback_to", "parameters": [{"name": "name", "type": "str", "retention": "call"}], "returns": "None", "errors": "result", "thread": "local"},
+        {"name": "release", "rust": "pyrustc_web_db::database_release", "parameters": [{"name": "name", "type": "str", "retention": "call"}], "returns": "None", "errors": "result", "thread": "local"},
+        {"name": "lastrowid", "rust": "pyrustc_web_db::database_lastrowid", "parameters": [], "returns": "int", "errors": "result", "thread": "local"},
+        {"name": "close", "rust": "pyrustc_web_db::database_close", "parameters": [], "returns": "None", "errors": "result", "thread": "local"}
+      ]
+    }, {
+      "name": "BufferedCursor", "rust": "pyrustc_web_db::BufferedCursor",
+      "ownership": "rust", "representation": "shared_handle", "clone": "shared", "send": false, "sync": false,
+      "methods": [
+        {"name": "fetchone", "rust": "pyrustc_web_db::cursor_fetchone", "parameters": [], "returns": "list[int | float | None | str | bytes] | None", "errors": "result", "thread": "local"},
+        {"name": "fetchmany", "rust": "pyrustc_web_db::cursor_fetchmany", "parameters": [{"name": "size", "type": "int", "retention": "call"}], "returns": "list[list[int | float | None | str | bytes]]", "errors": "result", "thread": "local"},
+        {"name": "fetchall", "rust": "pyrustc_web_db::cursor_fetchall", "parameters": [], "returns": "list[list[int | float | None | str | bytes]]", "errors": "result", "thread": "local"},
+        {"name": "columns", "rust": "pyrustc_web_db::cursor_columns", "parameters": [], "returns": "list[str]", "errors": "result", "thread": "local"},
+        {"name": "close", "rust": "pyrustc_web_db::cursor_close", "parameters": [], "returns": "None", "errors": "result", "thread": "local"}
+      ]
+    }],
+    "functions": [{"name": "for_each", "rust": "pyrustc_web_db::cursor_for_each", "parameters": [{"name": "cursor", "type": "BufferedCursor", "retention": "call"}, {"name": "callback", "type": "Callable[[list[int | float | None | str | bytes]], None]", "retention": "call", "callback": "local"}], "returns": "int", "errors": "result", "thread": "local"}]
+  }]
+}

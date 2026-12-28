@@ -1,0 +1,7 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "source": "https://github.com/python/cpython/blob/v3.14.8/Lib/operator.py",
+  "source_sha256": "eb4bd627ac1a6ecd480cdaa7521322095506dc0cbad4106e0a272a5195b04e10",
+  "scope": "Byte-exact original standard library source for native bootstrap testing; not a replacement implementation",
+  "runtime_python_dependency": false
+}

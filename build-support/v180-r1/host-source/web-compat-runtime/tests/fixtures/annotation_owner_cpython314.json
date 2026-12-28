@@ -1,0 +1,1938 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "kind": "module",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations_cache__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations__": null,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations_cache__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations_cache__": null,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations__": 42,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations_cache__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations_cache__": 42,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotate__": "callable:custom"
+      },
+      "get__annotate__": "callable:custom",
+      "get__annotations__": {
+        "dict": {
+          "custom": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "custom": 1
+          }
+        },
+        "__annotate__": "callable:custom"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotate_func__": "callable:custom"
+      },
+      "get__annotate__": "callable:custom",
+      "get__annotations__": {
+        "dict": {
+          "custom": 1
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "custom": 1
+          }
+        },
+        "__annotate_func__": "callable:custom"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotate__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {}
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotate_func__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {}
+        },
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "del_annotations",
+      "before": {
+        "__annotate__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "AttributeError",
+        "__annotations__"
+      ],
+      "after_operation": {
+        "__annotate__": "callable:__annotate__"
+      },
+      "get__annotate__": "callable:__annotate__",
+      "get__annotations__": {
+        "dict": {
+          "x": "callable:int"
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "x": "callable:int"
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "del_annotations",
+      "before": {
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "AttributeError",
+        "__annotations__"
+      ],
+      "after_operation": {
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "get__annotate__": "callable:__annotate__",
+      "get__annotations__": {
+        "dict": {
+          "x": "callable:int"
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "x": "callable:int"
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "del_annotate",
+      "before": {
+        "__annotate__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotate__": "callable:__annotate__"
+      },
+      "get__annotate__": "callable:__annotate__",
+      "get__annotations__": {
+        "dict": {
+          "x": "callable:int"
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "x": "callable:int"
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "generated",
+      "body": "x:int",
+      "operation": "del_annotate",
+      "before": {
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "get__annotate__": "callable:__annotate__",
+      "get__annotations__": {
+        "dict": {
+          "x": "callable:int"
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "x": "callable:int"
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations__": null,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations__": null,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations__": 42,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations__": 42,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotate__": "callable:custom"
+      },
+      "get__annotate__": "callable:custom",
+      "get__annotations__": {
+        "dict": {
+          "custom": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "custom": 1
+          }
+        },
+        "__annotate__": "callable:custom"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:custom"
+      },
+      "get__annotate__": "callable:custom",
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:custom"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "del_annotations",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      },
+      "after_operation": {},
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {}
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "del_annotations",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {},
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {}
+        },
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "del_annotate",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      },
+      "get__annotate__": "callable:__annotate__",
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotations",
+      "body": "x:int\n__annotations__={'raw':1}",
+      "operation": "del_annotate",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "get__annotate__": "callable:__annotate__",
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate_func__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations_cache__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotations__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations__": null,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations_cache__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations_cache__": null,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotations__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations__": 42,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations_cache__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations_cache__": 42,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotate__": "callable:custom"
+      },
+      "get__annotate__": "callable:custom",
+      "get__annotations__": {
+        "dict": {
+          "custom": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "custom": 1
+          }
+        },
+        "__annotate__": "callable:custom"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:custom"
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw_callable": 1
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "raw_callable": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:custom"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotate__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {}
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": null
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw_callable": 1
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "raw_callable": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "del_annotations",
+      "before": {
+        "__annotate__": "callable:<lambda>"
+      },
+      "operation_error": [
+        "AttributeError",
+        "__annotations__"
+      ],
+      "after_operation": {
+        "__annotate__": "callable:<lambda>"
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw_callable": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw_callable": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "del_annotations",
+      "before": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "AttributeError",
+        "__annotations__"
+      ],
+      "after_operation": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw_callable": 1
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "raw_callable": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "del_annotate",
+      "before": {
+        "__annotate__": "callable:<lambda>"
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotate__": "callable:<lambda>"
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw_callable": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw_callable": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_annotate",
+      "body": "x:int\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "del_annotate",
+      "before": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw_callable": 1
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "raw_callable": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotations__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations__": null,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations__": null,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotations__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations__": 42,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations__": 42,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotate__": "callable:custom"
+      },
+      "get__annotate__": "callable:custom",
+      "get__annotations__": {
+        "dict": {
+          "custom": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "custom": 1
+          }
+        },
+        "__annotate__": "callable:custom"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:custom"
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:custom"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": null
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "del_annotations",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      },
+      "after_operation": {},
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {}
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "del_annotations",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {},
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {}
+        },
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "del_annotate",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "both",
+      "body": "x:int\n__annotations__={'raw':1}\n__annotate__=lambda format:{'raw_callable':format}",
+      "operation": "del_annotate",
+      "before": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "get__annotate__": "callable:<lambda>",
+      "get__annotations__": {
+        "dict": {
+          "raw": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "raw": 1
+          }
+        },
+        "__annotate__": "callable:<lambda>",
+        "__annotate_func__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotate__": 42
+      },
+      "after_operation": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotations_dict",
+      "before": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations_cache__": {
+          "dict": {
+            "set": 2
+          }
+        }
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {
+          "set": 2
+        }
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {
+            "set": 2
+          }
+        },
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotate__": 42
+      },
+      "after_operation": {
+        "__annotations__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations__": null,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotations_none",
+      "before": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations_cache__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": null,
+      "after_get": {
+        "__annotations_cache__": null,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotate__": 42
+      },
+      "after_operation": {
+        "__annotations__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations__": 42,
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotations_int",
+      "before": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotations_cache__": 42
+      },
+      "get__annotate__": null,
+      "get__annotations__": 42,
+      "after_get": {
+        "__annotations_cache__": 42,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotate__": 42
+      },
+      "after_operation": {
+        "__annotate__": "callable:custom"
+      },
+      "get__annotate__": "callable:custom",
+      "get__annotations__": {
+        "dict": {
+          "custom": 1
+        }
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {
+            "custom": 1
+          }
+        },
+        "__annotate__": "callable:custom"
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotate_callable",
+      "before": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:custom"
+      },
+      "get__annotate__": 42,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {}
+        },
+        "__annotate__": 42,
+        "__annotate_func__": "callable:custom"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotate__": 42
+      },
+      "after_operation": {
+        "__annotate__": null
+      },
+      "get__annotate__": null,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {}
+        },
+        "__annotate__": null
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "set_annotate_none",
+      "before": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "after_operation": {
+        "__annotate__": 42,
+        "__annotate_func__": null
+      },
+      "get__annotate__": 42,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {}
+        },
+        "__annotate__": 42,
+        "__annotate_func__": null
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "del_annotations",
+      "before": {
+        "__annotate__": 42
+      },
+      "operation_error": [
+        "AttributeError",
+        "__annotations__"
+      ],
+      "after_operation": {
+        "__annotate__": 42
+      },
+      "get__annotate__": 42,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {}
+        },
+        "__annotate__": 42
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "del_annotations",
+      "before": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "AttributeError",
+        "__annotations__"
+      ],
+      "after_operation": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "get__annotate__": 42,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {}
+        },
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      }
+    },
+    {
+      "kind": "module",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "del_annotate",
+      "before": {
+        "__annotate__": 42
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotate__": 42
+      },
+      "get__annotate__": 42,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations__": {
+          "dict": {}
+        },
+        "__annotate__": 42
+      }
+    },
+    {
+      "kind": "class",
+      "source": "raw_invalid",
+      "body": "x:int\n__annotate__=42",
+      "operation": "del_annotate",
+      "before": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "operation_error": [
+        "TypeError",
+        "cannot delete __annotate__ attribute"
+      ],
+      "after_operation": {
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      },
+      "get__annotate__": 42,
+      "get__annotations__": {
+        "dict": {}
+      },
+      "after_get": {
+        "__annotations_cache__": {
+          "dict": {}
+        },
+        "__annotate__": 42,
+        "__annotate_func__": "callable:__annotate__"
+      }
+    }
+  ]
+}

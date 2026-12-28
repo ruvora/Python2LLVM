@@ -1,0 +1,27 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "runtime_python_dependency": false,
+  "cases": [
+    {
+      "name": "core",
+      "sources_sha256": {
+        "main.py": "23c47b442d08eb17bef13b0a661210876be396d9e23caf0bad002323cd845115"
+      },
+      "stdout": "type defaultdict collections True\nfactory True None ['a', 'extra']\nvalues defaultdict(<class 'list'>, {'a': [1, 3], 'extra': 2, 'new': [4]}) True\ncopy True False True True\nunion defaultdict(<class 'list'>, {'a': [1, 3], 'extra': 7, 'new': [4], 'right': 8}) defaultdict(<class 'list'>, {'a': [1, 3], 'first': 1, 'extra': 2, 'new': [4]}) True True\nreduce True True None None [('a', [1, 3]), ('extra', 2), ('new', [4])]\nalias True True\nmember member_descriptor True default_factory <member 'default_factory' of 'collections.defaultdict' objects> Factory for default value called by __missing__().\narbitrary 42\ndelete None\nreinit True 0 3 2\nreset None ['a', 'extra', 'new', 'again', 'zero']\nrecursive defaultdict(None, {'self': defaultdict(None, {...})})\nfactory-cycle defaultdict(defaultdict(..., {...}), {})\nreverse-two defaultdict(<class 'int'>, {'a': 1, 'b': 2}) True\n"
+    },
+    {
+      "name": "subclasses",
+      "sources_sha256": {
+        "main.py": "de17d732b73314142afcc02c6dbdd43e9dc142304279729fd68b751217a095c2"
+      },
+      "stdout": "child 3 3 [('missing', 'x')] True\nattributes {'note': 'actual dict'}\nchild-copy True 3 True\nshadow True True 0\nignore 7 7 1\nrepr-order defaultdict(<class 'int'>, {'entry': entry})\nobject-factory 12 defaultdict(factory, {})\ninsert-during-factory 42 42\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "8c573a4166d35d518c377a44664c7f526f89dc5856b1d8ce0db3d1bcb378bfe6"
+      },
+      "stdout": "invalid TypeError first argument must be callable or None\narity TypeError dict expected at most 1 argument, got 2\nsource TypeError 'int' object is not iterable\nmissing KeyError 'key'\nmissing-arity TypeError defaultdict.__missing__() takes exactly one argument (0 given)\nmissing-keyword TypeError defaultdict.__missing__() takes no keyword arguments\ncopy-arity TypeError defaultdict.copy() takes no arguments (1 given)\ncopy-keyword TypeError defaultdict.copy() takes no keyword arguments\nno-dict AttributeError 'collections.defaultdict' object has no attribute '__dict__'\nimmutable TypeError cannot set 'new' attribute of immutable type 'collections.defaultdict'\npublished-before-error True\ninvalid-preserved True\nlate-noncallable TypeError 'int' object is not callable\nnot-inserted 0\nfactory-error ValueError factory failure\nfactory-no-insert 0\n"
+    }
+  ]
+}

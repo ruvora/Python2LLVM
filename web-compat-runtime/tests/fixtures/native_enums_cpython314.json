@@ -1,0 +1,187 @@
+{
+  "metadata": [
+    "Format",
+    "annotationlib",
+    "EnumType",
+    true,
+    true,
+    [
+      "Format",
+      "IntEnum",
+      "int",
+      "ReprEnum",
+      "Enum",
+      "object"
+    ]
+  ],
+  "members": [
+    [
+      "VALUE",
+      1,
+      "1",
+      "<Format.VALUE: 1>",
+      "0001",
+      "Format"
+    ],
+    [
+      "VALUE_WITH_FAKE_GLOBALS",
+      2,
+      "2",
+      "<Format.VALUE_WITH_FAKE_GLOBALS: 2>",
+      "0002",
+      "Format"
+    ],
+    [
+      "FORWARDREF",
+      3,
+      "3",
+      "<Format.FORWARDREF: 3>",
+      "0003",
+      "Format"
+    ],
+    [
+      "STRING",
+      4,
+      "4",
+      "<Format.STRING: 4>",
+      "0004",
+      "Format"
+    ]
+  ],
+  "arithmetic": [
+    5,
+    5,
+    1,
+    -1,
+    6,
+    6,
+    1.5,
+    0.6666666666666666,
+    1,
+    0,
+    1,
+    2,
+    9,
+    8,
+    12,
+    16,
+    0,
+    2,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    3,
+    -3,
+    -4,
+    true,
+    3,
+    3.0,
+    3
+  ],
+  "comparison": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+  ],
+  "constructor": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "dictionary": [
+    1,
+    "Format",
+    true,
+    "float",
+    "float",
+    "float",
+    "float"
+  ],
+  "first_int_key": [
+    1,
+    "int",
+    4
+  ],
+  "set_alias": [
+    1,
+    true,
+    true
+  ],
+  "descriptor": [
+    "wrapper_descriptor",
+    "method-wrapper",
+    true,
+    true,
+    10,
+    true
+  ],
+  "members_proxy": [
+    "mappingproxy",
+    [
+      "VALUE",
+      "VALUE_WITH_FAKE_GLOBALS",
+      "FORWARDREF",
+      "STRING"
+    ],
+    true
+  ],
+  "alias": [
+    true,
+    "FIRST",
+    [
+      "FIRST",
+      "NEXT"
+    ],
+    [
+      "FIRST",
+      "SAME",
+      "NEXT"
+    ],
+    "<Alias.FIRST: 1>"
+  ],
+  "member_dict": [
+    [
+      "_value_",
+      "_name_",
+      "__objclass__",
+      "_sort_order_"
+    ],
+    "VALUE",
+    1,
+    true,
+    0
+  ],
+  "invalid": {
+    "0": [
+      "ValueError",
+      "0 is not a valid Format"
+    ],
+    "5": [
+      "ValueError",
+      "5 is not a valid Format"
+    ],
+    "'1'": [
+      "ValueError",
+      "'1' is not a valid Format"
+    ],
+    "None": [
+      "ValueError",
+      "None is not a valid Format"
+    ]
+  }
+}

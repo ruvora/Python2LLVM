@@ -1,0 +1,121 @@
+{
+  "reference": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "execution": "CPython source callable oracle; native HTTP verified separately",
+  "cases": [
+    {
+      "name": "asgi",
+      "source_sha256": "b34dd5c7bad54ccbeb593ca3a57c2133984d5a0acbfeead2931257cfd9895124",
+      "stdout": "startup\nhttp /echo POST\nhttp /head HEAD\nhttp /zero GET\nextra-send-rejected\nhttp /after GET\ndisconnected http.disconnect\nshutdown 5\nserved 5\n",
+      "responses": [
+        {
+          "path": "/echo",
+          "status": 201,
+          "body_hex": "00ff80",
+          "wire_body_hex": "00ff80",
+          "cookies": [
+            "a=1",
+            "b=2"
+          ]
+        },
+        {
+          "path": "/head",
+          "status": 201,
+          "body_hex": "00ff80",
+          "wire_body_hex": "",
+          "cookies": [
+            "a=1",
+            "b=2"
+          ]
+        },
+        {
+          "path": "/zero",
+          "status": 201,
+          "body_hex": "",
+          "wire_body_hex": "",
+          "cookies": [
+            "a=1",
+            "b=2"
+          ]
+        },
+        {
+          "path": "/after",
+          "status": 201,
+          "body_hex": "00ff80",
+          "wire_body_hex": "00ff80",
+          "cookies": [
+            "a=1",
+            "b=2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wsgi",
+      "source_sha256": "d2fc137d8669573cd8926d3e596d6425eb7ab69a3f497c3372e43412fca89f8b",
+      "stdout": "wsgi POST\niterable-closed\nwsgi HEAD\niterable-closed\nserved 2\n",
+      "responses": [
+        {
+          "status": 201,
+          "cookies": [
+            "a=1",
+            "b=2"
+          ],
+          "body_hex": "00ff80",
+          "wire_body_hex": "00ff80"
+        },
+        {
+          "status": 201,
+          "cookies": [
+            "a=1",
+            "b=2"
+          ],
+          "body_hex": "00ff80",
+          "wire_body_hex": ""
+        }
+      ]
+    },
+    {
+      "name": "wsgi_errors",
+      "source_sha256": "364f6c532caf5b4f91358bc1d790b4ca89b0db49246af1651de0dadd3f773ea3",
+      "stdout": "replaced-uncommitted-head\noriginal-error-reraised\niterable-finally\nserved 1\n",
+      "responses": [
+        {
+          "status": 201,
+          "cookies": [
+            "a=1",
+            "b=2"
+          ],
+          "body_hex": "616263",
+          "wire_body_hex": "616263"
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "source_sha256": "87050b088d135fd838d0eec684580aa6c993c33bf7ac6e4e28d552c585d81859",
+      "stdout": "",
+      "responses": {
+        "started_status": 202,
+        "error": "ValueError: original failure before first body"
+      }
+    },
+    {
+      "name": "context_asgi",
+      "source_sha256": "1810b528e10171ee9e8142359bfa370966c268654bf11da38060d02462e00998",
+      "stdout": "startup-context baseline\nfast-context /fast\nslow-context /slow True\nshutdown-context lifespan\nserved 2\noutside-context baseline\n",
+      "responses": {
+        "concurrent_requests": 2,
+        "slow_disconnect_after_fast_response": true
+      }
+    },
+    {
+      "name": "context_wsgi",
+      "source_sha256": "34095e9d618b807a026861459e5c2129bdf1b8755d65af028091b20ccff500c9",
+      "stdout": "wsgi-context /first\nwsgi-close /first\nwsgi-context /second\nwsgi-close /second\nserved 2\noutside-context baseline\n",
+      "responses": {
+        "requests": 2,
+        "context_restored": true
+      }
+    }
+  ]
+}

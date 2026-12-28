@@ -1,0 +1,19 @@
+{
+  "python": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "basic",
+      "sources_sha256": {
+        "main.py": "05b0d70fd8b65025202da4bea759116988d1bbbb9374cf3933e3be024c9d1602"
+      },
+      "stdout": "True True True\nTrue True True\nb b a\nchanged changed\ndeleted\n2 True True True\n2 0 []\nTrue True True False\nTrue built-in True\nNone None 1\nTypeError not a weakref\nTypeError cannot create 'weakref.ProxyType' instances\nTypeError cannot create 'weakref.CallableProxyType' instances\n"
+    },
+    {
+      "name": "protocols",
+      "sources_sha256": {
+        "main.py": "adde61d341518dc5756ad9955c40600d6834e791a9461b868f2d76de6852dd8a"
+      },
+      "stdout": "box=3 3 True 7 7 True True\nTrue False [3, 9] 3 3\nTrue\n4 8\n5\nTrue True True\nTypeError cannot use 'weakref.ProxyType' as a dict key (unhashable type: 'weakref.ProxyType')\nTypeError Weakref proxy referenced a non-iterator 'Box' object\nTrue 7 11\ntarget not callable\nTrue True\nTypeError 'weakref.ProxyType' object is not callable\n"
+    }
+  ]
+}

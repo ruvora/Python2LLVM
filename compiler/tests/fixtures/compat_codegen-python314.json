@@ -1,0 +1,29 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "add",
+      "source": "def add(x, y):\n    return x + y\nprint(add(20, 22))\n",
+      "source_sha256": "d324b48fe8bd2a2284e10874910fd98f3361dc84a5c51c9805fd1da3dc2b796a",
+      "stdout": "42\r\n"
+    },
+    {
+      "name": "defaults_keywords_aliases_local_shadowing_and_truthy_branches_match_python",
+      "source": "\noutput = print\ndef effect(value):\n    output(value)\n    return value\ndef add(x, y=effect(2), *, z=3):\n    return x + y + z\nalias = add\noutput(alias(z=effect(7), x=effect(1)))\ndef choose(value):\n    if value:\n        return add(1)\n    else:\n        return 0\noutput(choose(False), choose(True))\ndef invoke(print):\n    return print(20, 22)\ndef pair(x, y):\n    return x + y\noutput(invoke(pair))\nprint = pair\noutput(print(3, 4))\n",
+      "source_sha256": "4532299a496d88b80e2dd26b9933eca03e44f0da48137c2aa1b704f7355ca840",
+      "stdout": "2\r\n7\r\n1\r\n10\r\n0 6\r\n42\r\n7\r\n"
+    },
+    {
+      "name": "big_integers_binary_literals_and_float_formatting_match_python",
+      "source": "\ndef arithmetic(x, y):\n    return (x + y) * 3 - 1\nprint(arithmetic(1267650600228229401496703205376, 1))\nprint(b'\\x00\\xff\\x80', '한🙂', None, True)\nprint(1e-7, 1e20, 1e16, 1e15, 1e-4, -0.0)\nprint([1, 'two', b'\\xff'], (True, None), {True: 'first', 1.0: 'last'})\n",
+      "source_sha256": "200f4df4abe4ff0db4e378c2f575a2cc655d478557eeceb228924dc22a0929ae",
+      "stdout": "3802951800684688204490109616130\r\nb'\\x00\\xff\\x80' 한🙂 None True\r\n1e-07 1e+20 1e+16 1000000000000000.0 0.0001 -0.0\r\n[1, 'two', b'\\xff'] (True, None) {True: 'last'}\r\n"
+    },
+    {
+      "name": "arity",
+      "source": "def many(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23):\n    return a0 + a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9 + a10 + a11 + a12 + a13 + a14 + a15 + a16 + a17 + a18 + a19 + a20 + a21 + a22 + a23\nprint(many(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23))\ndef collect(x, /, y=2, *args, z=3, **kwargs):\n    return x, y, args, z, kwargs\nprint(collect(1, 4, 5, 6, z=7, label='ok'))\nprint(collect(1, x='keyword'))\n",
+      "source_sha256": "5f2cb5278d4d46bc46c3d16299a5c86ac17d33cd06591755ff8f1cf02f069383",
+      "stdout": "276\r\n(1, 4, (5, 6), 7, {'label': 'ok'})\r\n(1, 2, (), 3, {'x': 'keyword'})\r\n"
+    }
+  ]
+}

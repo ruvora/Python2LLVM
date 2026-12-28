@@ -1,0 +1,26 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "cases": [
+    {
+      "name": "async",
+      "sources_sha256": {
+        "main.py": "8617253fd4b36d2b5247e06ac30fc19f2fa7a71f9eb8814595c200d6267bcaad"
+      },
+      "stdout": "record ['subject', ('await', 'record')]\n(3, 42) ['subject', ('await', 'record'), ('resume', 'record'), 'finally'] True True\nnumber ['subject', ('await', 'number')]\n(2, 42) ['subject', ('await', 'number'), ('resume', 'number'), 'finally'] True True\nother ['subject', ('await', 'other')]\nstr ['subject', ('await', 'other'), ('resume', 'other'), 'finally'] True True\nnone ['subject', 'finally']\nstream ['subject', ('await', 'stream')]\n9 ['subject', ('await', 'stream'), ('resume', 'stream')] True\nNone ['subject', ('await', 'stream'), ('resume', 'stream'), 'stream finally'] True\nthrow handler\ninjected [('await', 'throw'), ('await', 'handler'), ('resume', 'handler')]\n"
+    },
+    {
+      "name": "errors",
+      "sources_sha256": {
+        "main.py": "e138dc4a10625d7507876b6ced9a9ad4882ce6268363c89af20d9a126ddc38aa"
+      },
+      "stdout": "[('subject caught', True)] ['subject raises']\n[('compare caught', True)] [('compare', 1)]\n['fallback'] ['property']\n[('class caught', True)]\n[('guard caught', 17, True)] [('guard', 17)]\nbody ('injected', True) [] ['body finally', 'outer finally']\nbody None ['body finally', 'outer finally'] True\n"
+    },
+    {
+      "name": "values",
+      "sources_sha256": {
+        "main.py": "9251ebc69d8712b5add99da59c4930cb486c3be2ec342032dce5a3e8d8504078"
+      },
+      "stdout": "none after [] ['subject']\ntrue after [] ['subject']\n('number', 2) ('reply', 'sent', 2) ['after'] ['subject']\n('number', 3) ('reply', 'sent', 3) ['after'] ['subject']\n('negative', -1, 4) after [] ['subject']\n('point', 5, 6) after [] ['subject']\n('other', 'str') after [] ['subject']\n['continue', 'two-a', 'two-b', 'break', 'loop done']\nchild cleanup\nTrue\nslots ['__weakref__', '__dict__']\nslots ['single']\nslots ['left', 'right']\nTypeError Slots of 'ProtocolInput' cannot be determined\n"
+    }
+  ]
+}

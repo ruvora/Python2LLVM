@@ -1,0 +1,162 @@
+{
+  "string": [
+    {
+      "x": "Missing",
+      "integer": "int",
+      "literal": "X",
+      "constant": "3"
+    },
+    [
+      [
+        4,
+        "int"
+      ],
+      [
+        2,
+        "Format"
+      ],
+      [
+        2,
+        "Format"
+      ]
+    ]
+  ],
+  "forward": [
+    {
+      "x": [
+        "ref",
+        "Missing",
+        true,
+        false
+      ],
+      "integer": [
+        "type",
+        "int"
+      ],
+      "literal": "X",
+      "constant": 3
+    },
+    [
+      [
+        3,
+        "int"
+      ],
+      [
+        2,
+        "Format"
+      ]
+    ]
+  ],
+  "evaluate_late": [
+    12,
+    true
+  ],
+  "known": [
+    {
+      "x": 12,
+      "integer": [
+        "type",
+        "int"
+      ],
+      "literal": "X",
+      "constant": 3
+    },
+    [
+      [
+        3,
+        "int"
+      ],
+      [
+        2,
+        "Format"
+      ]
+    ]
+  ],
+  "value_fallback": [
+    {
+      "x": "int",
+      "text": "X",
+      "constant": "3",
+      "ellipsis": "..."
+    },
+    [
+      [
+        4,
+        "int"
+      ],
+      [
+        2,
+        "Format"
+      ],
+      [
+        1,
+        "Format"
+      ]
+    ]
+  ],
+  "unknown_custom": 99,
+  "format_internal": [
+    "ValueError",
+    "The VALUE_WITH_FAKE_GLOBALS format is for internal use only"
+  ],
+  "get_forward": [
+    {
+      "x": [
+        "ref",
+        "Missing",
+        true,
+        false
+      ],
+      "integer": [
+        "type",
+        "int"
+      ],
+      "literal": "X",
+      "constant": 3
+    },
+    [
+      [
+        1,
+        "int"
+      ],
+      [
+        3,
+        "int"
+      ],
+      [
+        2,
+        "Format"
+      ]
+    ]
+  ],
+  "fresh_cache": [
+    true,
+    true,
+    true,
+    {
+      "x": 21,
+      "integer": [
+        "type",
+        "int"
+      ],
+      "literal": "X",
+      "constant": 3
+    },
+    [
+      [
+        1,
+        "int"
+      ]
+    ]
+  ],
+  "class_namespace": [
+    true,
+    true
+  ],
+  "to_string": {
+    "integer": "int",
+    "text": "X",
+    "constant": "3",
+    "ellipsis": "..."
+  }
+}

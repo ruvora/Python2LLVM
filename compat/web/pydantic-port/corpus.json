@@ -1,0 +1,1563 @@
+[
+  {
+    "id": "strict-int-0",
+    "schema": {
+      "type": "int",
+      "strict": true
+    },
+    "input": 0,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 0,
+      "serialized": "0"
+    }
+  },
+  {
+    "id": "strict-int-1",
+    "schema": {
+      "type": "int",
+      "strict": true
+    },
+    "input": 7,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 7,
+      "serialized": "7"
+    }
+  },
+  {
+    "id": "strict-int-2",
+    "schema": {
+      "type": "int",
+      "strict": true
+    },
+    "input": -1267650600228229401496703205376,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": -1267650600228229401496703205376,
+      "serialized": "-1267650600228229401496703205376"
+    }
+  },
+  {
+    "id": "strict-int-3",
+    "schema": {
+      "type": "int",
+      "strict": true
+    },
+    "input": 1267650600228229401496703205376,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 1267650600228229401496703205376,
+      "serialized": "1267650600228229401496703205376"
+    }
+  },
+  {
+    "id": "strict-int-4",
+    "schema": {
+      "type": "int",
+      "strict": true
+    },
+    "input": true,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [],
+          "msg": "Input should be a valid integer",
+          "input": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "strict-int-5",
+    "schema": {
+      "type": "int",
+      "strict": true
+    },
+    "input": 1.0,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [],
+          "msg": "Input should be a valid integer",
+          "input": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "id": "strict-int-6",
+    "schema": {
+      "type": "int",
+      "strict": true
+    },
+    "input": "7",
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [],
+          "msg": "Input should be a valid integer",
+          "input": "7"
+        }
+      ]
+    }
+  },
+  {
+    "id": "strict-int-7",
+    "schema": {
+      "type": "int",
+      "strict": true
+    },
+    "input": null,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [],
+          "msg": "Input should be a valid integer",
+          "input": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "int-constraints-0",
+    "schema": {
+      "type": "int",
+      "multiple_of": 3,
+      "le": 12,
+      "ge": 0,
+      "lt": 12,
+      "gt": 0,
+      "strict": true
+    },
+    "input": 3,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 3,
+      "serialized": "3"
+    }
+  },
+  {
+    "id": "int-constraints-1",
+    "schema": {
+      "type": "int",
+      "multiple_of": 3,
+      "le": 12,
+      "ge": 0,
+      "lt": 12,
+      "gt": 0,
+      "strict": true
+    },
+    "input": 0,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "greater_than",
+          "loc": [],
+          "msg": "Input should be greater than 0",
+          "input": 0,
+          "ctx": {
+            "gt": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "int-constraints-2",
+    "schema": {
+      "type": "int",
+      "multiple_of": 3,
+      "le": 12,
+      "ge": 0,
+      "lt": 12,
+      "gt": 0,
+      "strict": true
+    },
+    "input": -3,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [],
+          "msg": "Input should be greater than or equal to 0",
+          "input": -3,
+          "ctx": {
+            "ge": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "int-constraints-3",
+    "schema": {
+      "type": "int",
+      "multiple_of": 3,
+      "le": 12,
+      "ge": 0,
+      "lt": 12,
+      "gt": 0,
+      "strict": true
+    },
+    "input": 12,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "less_than",
+          "loc": [],
+          "msg": "Input should be less than 12",
+          "input": 12,
+          "ctx": {
+            "lt": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "int-constraints-4",
+    "schema": {
+      "type": "int",
+      "multiple_of": 3,
+      "le": 12,
+      "ge": 0,
+      "lt": 12,
+      "gt": 0,
+      "strict": true
+    },
+    "input": 15,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "less_than_equal",
+          "loc": [],
+          "msg": "Input should be less than or equal to 12",
+          "input": 15,
+          "ctx": {
+            "le": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "int-constraints-5",
+    "schema": {
+      "type": "int",
+      "multiple_of": 3,
+      "le": 12,
+      "ge": 0,
+      "lt": 12,
+      "gt": 0,
+      "strict": true
+    },
+    "input": 2,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "multiple_of",
+          "loc": [],
+          "msg": "Input should be a multiple of 3",
+          "input": 2,
+          "ctx": {
+            "multiple_of": 3
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "int-big-bound-0",
+    "schema": {
+      "type": "int",
+      "ge": 1267650600228229401496703205376,
+      "strict": true
+    },
+    "input": 1267650600228229401496703205376,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 1267650600228229401496703205376,
+      "serialized": "1267650600228229401496703205376"
+    }
+  },
+  {
+    "id": "int-big-bound-1",
+    "schema": {
+      "type": "int",
+      "ge": 1267650600228229401496703205376,
+      "strict": true
+    },
+    "input": 1267650600228229401496703205375,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [],
+          "msg": "Input should be greater than or equal to 1267650600228229401496703205376",
+          "input": 1267650600228229401496703205375,
+          "ctx": {
+            "ge": 1267650600228229401496703205376
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "unicode-string-0",
+    "schema": {
+      "type": "str",
+      "max_length": 4,
+      "min_length": 2,
+      "strict": true
+    },
+    "input": "",
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [],
+          "msg": "String should have at least 2 characters",
+          "input": "",
+          "ctx": {
+            "min_length": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "unicode-string-1",
+    "schema": {
+      "type": "str",
+      "max_length": 4,
+      "min_length": 2,
+      "strict": true
+    },
+    "input": "a",
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [],
+          "msg": "String should have at least 2 characters",
+          "input": "a",
+          "ctx": {
+            "min_length": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "unicode-string-2",
+    "schema": {
+      "type": "str",
+      "max_length": 4,
+      "min_length": 2,
+      "strict": true
+    },
+    "input": "한글",
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": "한글",
+      "serialized": "\"한글\""
+    }
+  },
+  {
+    "id": "unicode-string-3",
+    "schema": {
+      "type": "str",
+      "max_length": 4,
+      "min_length": 2,
+      "strict": true
+    },
+    "input": "a🇰🇷",
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": "a🇰🇷",
+      "serialized": "\"a🇰🇷\""
+    }
+  },
+  {
+    "id": "unicode-string-4",
+    "schema": {
+      "type": "str",
+      "max_length": 4,
+      "min_length": 2,
+      "strict": true
+    },
+    "input": "abcde",
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "string_too_long",
+          "loc": [],
+          "msg": "String should have at most 4 characters",
+          "input": "abcde",
+          "ctx": {
+            "max_length": 4
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "unicode-string-5",
+    "schema": {
+      "type": "str",
+      "max_length": 4,
+      "min_length": 2,
+      "strict": true
+    },
+    "input": 7,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [],
+          "msg": "Input should be a valid string",
+          "input": 7
+        }
+      ]
+    }
+  },
+  {
+    "id": "strict-bool-0",
+    "schema": {
+      "type": "bool",
+      "strict": true
+    },
+    "input": true,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": true,
+      "serialized": "true"
+    }
+  },
+  {
+    "id": "strict-bool-1",
+    "schema": {
+      "type": "bool",
+      "strict": true
+    },
+    "input": false,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": false,
+      "serialized": "false"
+    }
+  },
+  {
+    "id": "strict-bool-2",
+    "schema": {
+      "type": "bool",
+      "strict": true
+    },
+    "input": 1,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "bool_type",
+          "loc": [],
+          "msg": "Input should be a valid boolean",
+          "input": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "strict-bool-3",
+    "schema": {
+      "type": "bool",
+      "strict": true
+    },
+    "input": "true",
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "bool_type",
+          "loc": [],
+          "msg": "Input should be a valid boolean",
+          "input": "true"
+        }
+      ]
+    }
+  },
+  {
+    "id": "strict-bool-4",
+    "schema": {
+      "type": "bool",
+      "strict": true
+    },
+    "input": null,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "bool_type",
+          "loc": [],
+          "msg": "Input should be a valid boolean",
+          "input": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "strict-list-0",
+    "schema": {
+      "type": "list",
+      "items_schema": {
+        "type": "int",
+        "strict": true
+      },
+      "strict": true
+    },
+    "input": [],
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": [],
+      "serialized": "[]"
+    }
+  },
+  {
+    "id": "strict-list-1",
+    "schema": {
+      "type": "list",
+      "items_schema": {
+        "type": "int",
+        "strict": true
+      },
+      "strict": true
+    },
+    "input": [
+      1,
+      1267650600228229401496703205376
+    ],
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": [
+        1,
+        1267650600228229401496703205376
+      ],
+      "serialized": "[1,1267650600228229401496703205376]"
+    }
+  },
+  {
+    "id": "strict-list-2",
+    "schema": {
+      "type": "list",
+      "items_schema": {
+        "type": "int",
+        "strict": true
+      },
+      "strict": true
+    },
+    "input": [
+      "bad",
+      true
+    ],
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [
+            0
+          ],
+          "msg": "Input should be a valid integer",
+          "input": "bad"
+        },
+        {
+          "type": "int_type",
+          "loc": [
+            1
+          ],
+          "msg": "Input should be a valid integer",
+          "input": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "strict-list-3",
+    "schema": {
+      "type": "list",
+      "items_schema": {
+        "type": "int",
+        "strict": true
+      },
+      "strict": true
+    },
+    "input": null,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [],
+          "msg": "Input should be a valid list",
+          "input": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "strict-list-4",
+    "schema": {
+      "type": "list",
+      "items_schema": {
+        "type": "int",
+        "strict": true
+      },
+      "strict": true
+    },
+    "input": "abc",
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [],
+          "msg": "Input should be a valid list",
+          "input": "abc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "nullable-0",
+    "schema": {
+      "type": "nullable",
+      "schema": {
+        "type": "int",
+        "strict": true
+      }
+    },
+    "input": null,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": null,
+      "serialized": "null"
+    }
+  },
+  {
+    "id": "nullable-1",
+    "schema": {
+      "type": "nullable",
+      "schema": {
+        "type": "int",
+        "strict": true
+      }
+    },
+    "input": 1267650600228229401496703205376,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 1267650600228229401496703205376,
+      "serialized": "1267650600228229401496703205376"
+    }
+  },
+  {
+    "id": "nullable-2",
+    "schema": {
+      "type": "nullable",
+      "schema": {
+        "type": "int",
+        "strict": true
+      }
+    },
+    "input": "bad",
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [],
+          "msg": "Input should be a valid integer",
+          "input": "bad"
+        }
+      ]
+    }
+  },
+  {
+    "id": "typed-dict-0",
+    "schema": {
+      "type": "typed-dict",
+      "fields": {
+        "name": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "str",
+            "min_length": 2,
+            "strict": true
+          }
+        },
+        "values": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "list",
+            "items_schema": {
+              "type": "int",
+              "strict": true
+            },
+            "strict": true
+          }
+        },
+        "enabled": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "default",
+            "schema": {
+              "type": "bool",
+              "strict": true
+            },
+            "default": true
+          },
+          "required": false
+        },
+        "note": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "nullable",
+            "schema": {
+              "type": "str",
+              "strict": true
+            }
+          },
+          "required": false
+        }
+      },
+      "strict": true,
+      "extra_behavior": "forbid"
+    },
+    "input": {
+      "name": "한글",
+      "values": [
+        1,
+        1267650600228229401496703205376
+      ]
+    },
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": {
+        "name": "한글",
+        "values": [
+          1,
+          1267650600228229401496703205376
+        ],
+        "enabled": true
+      },
+      "serialized": "{\"name\":\"한글\",\"values\":[1,1267650600228229401496703205376],\"enabled\":true}"
+    }
+  },
+  {
+    "id": "typed-dict-1",
+    "schema": {
+      "type": "typed-dict",
+      "fields": {
+        "name": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "str",
+            "min_length": 2,
+            "strict": true
+          }
+        },
+        "values": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "list",
+            "items_schema": {
+              "type": "int",
+              "strict": true
+            },
+            "strict": true
+          }
+        },
+        "enabled": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "default",
+            "schema": {
+              "type": "bool",
+              "strict": true
+            },
+            "default": true
+          },
+          "required": false
+        },
+        "note": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "nullable",
+            "schema": {
+              "type": "str",
+              "strict": true
+            }
+          },
+          "required": false
+        }
+      },
+      "strict": true,
+      "extra_behavior": "forbid"
+    },
+    "input": {
+      "name": "ok",
+      "values": [],
+      "note": null,
+      "enabled": false
+    },
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": {
+        "name": "ok",
+        "values": [],
+        "enabled": false,
+        "note": null
+      },
+      "serialized": "{\"name\":\"ok\",\"values\":[],\"enabled\":false,\"note\":null}"
+    }
+  },
+  {
+    "id": "typed-dict-2",
+    "schema": {
+      "type": "typed-dict",
+      "fields": {
+        "name": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "str",
+            "min_length": 2,
+            "strict": true
+          }
+        },
+        "values": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "list",
+            "items_schema": {
+              "type": "int",
+              "strict": true
+            },
+            "strict": true
+          }
+        },
+        "enabled": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "default",
+            "schema": {
+              "type": "bool",
+              "strict": true
+            },
+            "default": true
+          },
+          "required": false
+        },
+        "note": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "nullable",
+            "schema": {
+              "type": "str",
+              "strict": true
+            }
+          },
+          "required": false
+        }
+      },
+      "strict": true,
+      "extra_behavior": "forbid"
+    },
+    "input": {},
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "name"
+          ],
+          "msg": "Field required",
+          "input": {}
+        },
+        {
+          "type": "missing",
+          "loc": [
+            "values"
+          ],
+          "msg": "Field required",
+          "input": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "typed-dict-3",
+    "schema": {
+      "type": "typed-dict",
+      "fields": {
+        "name": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "str",
+            "min_length": 2,
+            "strict": true
+          }
+        },
+        "values": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "list",
+            "items_schema": {
+              "type": "int",
+              "strict": true
+            },
+            "strict": true
+          }
+        },
+        "enabled": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "default",
+            "schema": {
+              "type": "bool",
+              "strict": true
+            },
+            "default": true
+          },
+          "required": false
+        },
+        "note": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "nullable",
+            "schema": {
+              "type": "str",
+              "strict": true
+            }
+          },
+          "required": false
+        }
+      },
+      "strict": true,
+      "extra_behavior": "forbid"
+    },
+    "input": {
+      "name": "a",
+      "values": [
+        "bad",
+        false
+      ],
+      "extra": 7
+    },
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "name"
+          ],
+          "msg": "String should have at least 2 characters",
+          "input": "a",
+          "ctx": {
+            "min_length": 2
+          }
+        },
+        {
+          "type": "int_type",
+          "loc": [
+            "values",
+            0
+          ],
+          "msg": "Input should be a valid integer",
+          "input": "bad"
+        },
+        {
+          "type": "int_type",
+          "loc": [
+            "values",
+            1
+          ],
+          "msg": "Input should be a valid integer",
+          "input": false
+        },
+        {
+          "type": "extra_forbidden",
+          "loc": [
+            "extra"
+          ],
+          "msg": "Extra inputs are not permitted",
+          "input": 7
+        }
+      ]
+    }
+  },
+  {
+    "id": "typed-dict-4",
+    "schema": {
+      "type": "typed-dict",
+      "fields": {
+        "name": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "str",
+            "min_length": 2,
+            "strict": true
+          }
+        },
+        "values": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "list",
+            "items_schema": {
+              "type": "int",
+              "strict": true
+            },
+            "strict": true
+          }
+        },
+        "enabled": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "default",
+            "schema": {
+              "type": "bool",
+              "strict": true
+            },
+            "default": true
+          },
+          "required": false
+        },
+        "note": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "nullable",
+            "schema": {
+              "type": "str",
+              "strict": true
+            }
+          },
+          "required": false
+        }
+      },
+      "strict": true,
+      "extra_behavior": "forbid"
+    },
+    "input": null,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "dict_type",
+          "loc": [],
+          "msg": "Input should be a valid dictionary",
+          "input": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "native-after-0",
+    "schema": {
+      "type": "function-after",
+      "function": {
+        "type": "no-info",
+        "function": {
+          "$native_callback": "double_even"
+        }
+      },
+      "schema": {
+        "type": "int",
+        "ge": 0,
+        "strict": true
+      }
+    },
+    "input": 2,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 4,
+      "serialized": "4"
+    }
+  },
+  {
+    "id": "native-after-1",
+    "schema": {
+      "type": "function-after",
+      "function": {
+        "type": "no-info",
+        "function": {
+          "$native_callback": "double_even"
+        }
+      },
+      "schema": {
+        "type": "int",
+        "ge": 0,
+        "strict": true
+      }
+    },
+    "input": 1267650600228229401496703205376,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 2535301200456458802993406410752,
+      "serialized": "2535301200456458802993406410752"
+    }
+  },
+  {
+    "id": "native-after-2",
+    "schema": {
+      "type": "function-after",
+      "function": {
+        "type": "no-info",
+        "function": {
+          "$native_callback": "double_even"
+        }
+      },
+      "schema": {
+        "type": "int",
+        "ge": 0,
+        "strict": true
+      }
+    },
+    "input": 3,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, must be even",
+          "input": 3,
+          "ctx": {
+            "error": "must be even"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "native-after-3",
+    "schema": {
+      "type": "function-after",
+      "function": {
+        "type": "no-info",
+        "function": {
+          "$native_callback": "double_even"
+        }
+      },
+      "schema": {
+        "type": "int",
+        "ge": 0,
+        "strict": true
+      }
+    },
+    "input": 1267650600228229401496703205377,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, must be even",
+          "input": 1267650600228229401496703205377,
+          "ctx": {
+            "error": "must be even"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "native-after-4",
+    "schema": {
+      "type": "function-after",
+      "function": {
+        "type": "no-info",
+        "function": {
+          "$native_callback": "double_even"
+        }
+      },
+      "schema": {
+        "type": "int",
+        "ge": 0,
+        "strict": true
+      }
+    },
+    "input": -2,
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [],
+          "msg": "Input should be greater than or equal to 0",
+          "input": -2,
+          "ctx": {
+            "ge": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "native-serializer-0",
+    "schema": {
+      "type": "int",
+      "strict": true,
+      "serialization": {
+        "type": "function-plain",
+        "function": {
+          "$native_callback": "int_tag"
+        },
+        "return_schema": {
+          "type": "str"
+        }
+      }
+    },
+    "input": 7,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 7,
+      "serialized": "\"n=7\""
+    }
+  },
+  {
+    "id": "native-serializer-1",
+    "schema": {
+      "type": "int",
+      "strict": true,
+      "serialization": {
+        "type": "function-plain",
+        "function": {
+          "$native_callback": "int_tag"
+        },
+        "return_schema": {
+          "type": "str"
+        }
+      }
+    },
+    "input": 1267650600228229401496703205376,
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": 1267650600228229401496703205376,
+      "serialized": "\"n=1267650600228229401496703205376\""
+    }
+  },
+  {
+    "id": "nested-callback-0",
+    "schema": {
+      "type": "typed-dict",
+      "fields": {
+        "value": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "function-after",
+            "function": {
+              "type": "no-info",
+              "function": {
+                "$native_callback": "double_even"
+              }
+            },
+            "schema": {
+              "type": "int",
+              "strict": true
+            },
+            "serialization": {
+              "type": "function-plain",
+              "function": {
+                "$native_callback": "int_tag"
+              },
+              "return_schema": {
+                "type": "str"
+              }
+            }
+          }
+        }
+      },
+      "strict": true,
+      "extra_behavior": "forbid"
+    },
+    "input": {
+      "value": 4
+    },
+    "native_expected": "match",
+    "oracle": {
+      "status": "ok",
+      "value": {
+        "value": 8
+      },
+      "serialized": "{\"value\":\"n=8\"}"
+    }
+  },
+  {
+    "id": "nested-callback-1",
+    "schema": {
+      "type": "typed-dict",
+      "fields": {
+        "value": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "function-after",
+            "function": {
+              "type": "no-info",
+              "function": {
+                "$native_callback": "double_even"
+              }
+            },
+            "schema": {
+              "type": "int",
+              "strict": true
+            },
+            "serialization": {
+              "type": "function-plain",
+              "function": {
+                "$native_callback": "int_tag"
+              },
+              "return_schema": {
+                "type": "str"
+              }
+            }
+          }
+        }
+      },
+      "strict": true,
+      "extra_behavior": "forbid"
+    },
+    "input": {
+      "value": 3
+    },
+    "native_expected": "match",
+    "oracle": {
+      "status": "validation-error",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "value"
+          ],
+          "msg": "Value error, must be even",
+          "input": 3,
+          "ctx": {
+            "error": "must be even"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "unsupported-lax-0",
+    "schema": {
+      "type": "int"
+    },
+    "input": "7",
+    "native_expected": "unsupported-schema",
+    "oracle": {
+      "status": "ok",
+      "value": 7,
+      "serialized": "7"
+    }
+  },
+  {
+    "id": "unsupported-union-0",
+    "schema": {
+      "type": "union",
+      "choices": [
+        {
+          "type": "int",
+          "strict": true
+        },
+        {
+          "type": "str",
+          "strict": true
+        }
+      ]
+    },
+    "input": "7",
+    "native_expected": "unsupported-schema",
+    "oracle": {
+      "status": "ok",
+      "value": "7",
+      "serialized": "\"7\""
+    }
+  },
+  {
+    "id": "unsupported-float-0",
+    "schema": {
+      "type": "float",
+      "strict": true
+    },
+    "input": 1.5,
+    "native_expected": "unsupported-schema",
+    "oracle": {
+      "status": "ok",
+      "value": 1.5,
+      "serialized": "1.5"
+    }
+  },
+  {
+    "id": "unsupported-regex-0",
+    "schema": {
+      "type": "str",
+      "pattern": "^a",
+      "strict": true
+    },
+    "input": "abc",
+    "native_expected": "unsupported-schema",
+    "oracle": {
+      "status": "ok",
+      "value": "abc",
+      "serialized": "\"abc\""
+    }
+  },
+  {
+    "id": "unsupported-alias-0",
+    "schema": {
+      "type": "typed-dict",
+      "fields": {
+        "x": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "int",
+            "strict": true
+          },
+          "validation_alias": "alias"
+        }
+      },
+      "strict": true
+    },
+    "input": {
+      "alias": 1
+    },
+    "native_expected": "unsupported-schema",
+    "oracle": {
+      "status": "ok",
+      "value": {
+        "x": 1
+      },
+      "serialized": "{\"x\":1}"
+    }
+  },
+  {
+    "id": "unsupported-default-factory-0",
+    "schema": {
+      "type": "typed-dict",
+      "fields": {
+        "x": {
+          "type": "typed-dict-field",
+          "schema": {
+            "type": "default",
+            "schema": {
+              "type": "int",
+              "strict": true
+            },
+            "default_factory": {
+              "$unsupported_python_callable": "corpus.<locals>.<lambda>"
+            }
+          },
+          "required": false
+        }
+      },
+      "strict": true
+    },
+    "input": {},
+    "native_expected": "unsupported-schema",
+    "oracle": {
+      "status": "ok",
+      "value": {
+        "x": 7
+      },
+      "serialized": "{\"x\":7}"
+    }
+  },
+  {
+    "id": "unsupported-info-callback-0",
+    "schema": {
+      "type": "function-after",
+      "function": {
+        "type": "with-info",
+        "function": {
+          "$unsupported_python_callable": "corpus.<locals>.<lambda>"
+        }
+      },
+      "schema": {
+        "type": "int",
+        "strict": true
+      }
+    },
+    "input": 1,
+    "native_expected": "unsupported-schema",
+    "oracle": {
+      "status": "ok",
+      "value": 1,
+      "serialized": "1"
+    }
+  }
+]

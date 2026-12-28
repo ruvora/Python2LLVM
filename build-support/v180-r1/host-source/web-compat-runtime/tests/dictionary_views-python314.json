@@ -1,0 +1,59 @@
+{
+  "oracle": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "scope": "Actual type identity, constructor/finality, weak references and hashability; native arbitrary hash protocol remains a separate boundary",
+  "cases": [
+    {
+      "type": "dict_keys",
+      "module": "builtins",
+      "hashable": false,
+      "hash_error": "unhashable type: 'dict_keys'",
+      "weakref": {
+        "type": "TypeError",
+        "message": "cannot create weak reference to 'dict_keys' object"
+      },
+      "construct": {
+        "type": "TypeError",
+        "message": "cannot create 'dict_keys' instances"
+      },
+      "subclass": {
+        "type": "TypeError",
+        "message": "type 'dict_keys' is not an acceptable base type"
+      }
+    },
+    {
+      "type": "dict_values",
+      "module": "builtins",
+      "hashable": true,
+      "weakref": {
+        "type": "TypeError",
+        "message": "cannot create weak reference to 'dict_values' object"
+      },
+      "construct": {
+        "type": "TypeError",
+        "message": "cannot create 'dict_values' instances"
+      },
+      "subclass": {
+        "type": "TypeError",
+        "message": "type 'dict_values' is not an acceptable base type"
+      }
+    },
+    {
+      "type": "dict_items",
+      "module": "builtins",
+      "hashable": false,
+      "hash_error": "unhashable type: 'dict_items'",
+      "weakref": {
+        "type": "TypeError",
+        "message": "cannot create weak reference to 'dict_items' object"
+      },
+      "construct": {
+        "type": "TypeError",
+        "message": "cannot create 'dict_items' instances"
+      },
+      "subclass": {
+        "type": "TypeError",
+        "message": "type 'dict_items' is not an acceptable base type"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "jpeg": {
+    "code": 0,
+    "verdict": "PASS"
+  },
+  "empty": {
+    "code": 0,
+    "verdict": "PASS"
+  },
+  "unknown": {
+    "code": 0,
+    "verdict": "PASS"
+  },
+  "missing": {
+    "code": 1,
+    "verdict": "PASS"
+  }
+}

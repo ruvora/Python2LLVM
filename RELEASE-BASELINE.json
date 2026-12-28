@@ -1,0 +1,79 @@
+{
+  "release": "V180",
+  "candidate": "r1",
+  "status": "official",
+  "target": "x86_64-unknown-linux-gnu",
+  "supersedes": "V179-r1",
+  "previous_baseline": "14ea5c9c06075164faee6206398d86e15520ef8655b1a883666f8b9e69e6498f",
+  "parent_archive": "pyrustc-v179-linux-x86_64.tar.gz",
+  "parent_archive_sha256": "0216b96900db0af971c0e7f47cb6059d54e75af04b5e849468cc4eca403c0352",
+  "review_archive_sha256": "2605f2352a4153ca88a44d574b432264d2c14b4c18c1132aef1069971f14258a",
+  "compiler_member": "pyrustc-v180/install/native/payload/bin/pyrustc-native",
+  "compiler_sha256": "1f0d822502e168cc05c3ee2ff93ac67f070363f4e7a97e7926e4df3869435eea",
+  "compiler_version": "0.176.0",
+  "installation": {
+    "native": {
+      "version": "v180-r1",
+      "directory": "install/native",
+      "payload_files": 24
+    },
+    "hybrid": {
+      "version": "v180-r1-hybrid",
+      "directory": "install/hybrid",
+      "payload_files": 745
+    }
+  },
+  "profiles": {
+    "native-a7a": "d75955e315962c949e65188b034f71ac711cca873b7615b240e7d945a1606f0b",
+    "native-a7b": "46c8db35b2a19289cf3d4f7177a13fd2454e304c21f210b087013ffc181c1f00",
+    "hybrid-filetype": "241bf77d7fa6b61bc31a19a0eac3f46ce635e3c80e0801dbd19220ed4d8102f1",
+    "preserved-v177-hybrid": "153c3db1de6e7efd8c1149da964b768ed137a1cd7c44d471425a5a4af01ab18c"
+  },
+  "compatibility": {
+    "bridge_sha256": "49eaff2d6aac3f686c99bef9ba1bdc7b363f9063f66b9aae3eb5c1bf6dfa4188",
+    "bridge_abi": 1,
+    "bridge_boundary_executions": 16,
+    "hybrid_sha256": "153c3db1de6e7efd8c1149da964b768ed137a1cd7c44d471425a5a4af01ab18c",
+    "hybrid_tcp": 19,
+    "v177_restore_sha256": "568114677c65ee2627d8c4a8585648765e2c9783b76faad748e6329c1d78787b"
+  },
+  "gates": {
+    "app": {
+      "PASS": 36
+    },
+    "v179_service": {
+      "PASS": 2
+    },
+    "approved_elf": 197,
+    "historical_cpu": {
+      "EQUIVALENT": 189
+    },
+    "historical_rss": {
+      "EQUIVALENT": 190
+    }
+  },
+  "performance_exceptions": [],
+  "retained_performance_history": {
+    "B10": {
+      "scope": "V179-r1/B10/same_c_storage/absolute_cpu",
+      "explicit_user_decision": "B10 절대 CPU 예외 승인 및 V179 기준선 전환",
+      "verdict": "PERFORMANCE_FAIL",
+      "measured_ci95": [
+        0.8222896291845287,
+        0.838059049822703
+      ],
+      "efficiency_lower_limit": 0.9,
+      "input": 1000000,
+      "control": "same_c_storage Rust",
+      "retained_prior_approval": "V171 r8",
+      "result": "1e2fc83ef99e3fa4b4aa5e2b355677e4b313946df93a258b7eb1f28b99d3fbb5",
+      "equivalent_eligible": false,
+      "applies_to_relative_cpu": false,
+      "v180_release_gate": false,
+      "app_gate": false
+    }
+  },
+  "release_record": "docs/architecture-design-v180/02-official-release.md",
+  "measurements_member": "pyrustc-v180/evidence/final-audit.json",
+  "measurements_sha256": "964d5c52216111b0e4a8db4e0466e45cad4910e2e5f4001b8f29af6e0ffb630a"
+}

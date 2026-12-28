@@ -1,0 +1,50 @@
+{
+  "reference_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "reference_implementation": "cpython",
+  "cases": [
+    {
+      "name": "deferred",
+      "sources_sha256": {
+        "main.py": "e533704014c5657936ca06c533bbe1144799ef9d0f12f43b0927fffcc362a167",
+        "pkg/__init__.py": "585c93666fcb046b7b264d3fa73202aa2a38254ae82a4b3ba19e873c2d5a9886",
+        "pkg/broken.py": "d179e269aa70996f1143e30b77c9705672ceedb71650986f22845875f3cd7640"
+      },
+      "stdout": "False False\nModuleNotFoundError actual_missing_for_compat None\nImportError\nModuleNotFoundError pkg.absent None\nModuleNotFoundError missing_dependency_for_compat None\ncustom_missing None 0\n42\nTrue\n"
+    },
+    {
+      "name": "hook_no_load",
+      "sources_sha256": {
+        "main.py": "5e0294203eff1f0f8148f7290ae536f53b38a9445ea6b462d4edb773f9ce1525",
+        "pkg/__init__.py": "585c93666fcb046b7b264d3fa73202aa2a38254ae82a4b3ba19e873c2d5a9886",
+        "pkg/child.py": "2502a801d43262dbdda9c3dc6576cd5e10ab191f1254f50720114574dd586391"
+      },
+      "stdout": "ImportError pkg True\nFalse\nTrue\n42\n42\nAttributeError\nTrue\n"
+    },
+    {
+      "name": "import_payload",
+      "sources_sha256": {
+        "main.py": "ef2fcac48b805c5d2358aae6ce25195ee2943a546f71b7ff0d5547e3e7d6ba63",
+        "pkg/__init__.py": "585c93666fcb046b7b264d3fa73202aa2a38254ae82a4b3ba19e873c2d5a9886"
+      },
+      "stdout": "ImportError pkg True\nImportError renamed_package True\n"
+    },
+    {
+      "name": "spec",
+      "sources_sha256": {
+        "main.py": "0c7a8ded0c3047357f45ea2977509bd0bdff6ddb9d6803c767a3dfaac2b333c1",
+        "pkg/__init__.py": "03ba75d0fd44c50ead2cf165d3664722e25838257e6ff3b8f0b6084643cd655a",
+        "pkg/child.py": "0fe8a0ab6848db8995a739e010ab201aeb353f51546ca7b76fe56821b73c26ef"
+      },
+      "stdout": "package initializing True pkg\nchild initializing True pkg True\npkg pkg False\nTrue True\nTrue True\npkg.child pkg False\nTrue True\nTrue\nNone None True\n"
+    },
+    {
+      "name": "sys_importlib",
+      "sources_sha256": {
+        "main.py": "4b244745e692609b869c748a15be564de9cd02080d505714cf447ed336c3c079",
+        "pkg/__init__.py": "f3b2a1d750ada8561b4be7b392bde102e31b8a1bf8540d845029ad7ce492e906",
+        "pkg/child.py": "88f92d58d9706e16b293aacf471dd930213780b70cbf773d31c716c3e1e84682"
+      },
+      "stdout": "True True\nTrue True\nbuilt-in False\nTrue True\nTrue\nTrue\nTrue\nTrue\n42\n"
+    }
+  ]
+}
