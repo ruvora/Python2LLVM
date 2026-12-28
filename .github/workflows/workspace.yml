@@ -25,9 +25,9 @@ jobs:
         run: |
           docker run --rm --volume "$PWD:/source:ro" --workdir /source \
             -e CARGO_TARGET_DIR=/tmp/python2llvm-target python2llvm-service-proof:ci sh -ec '
-              cargo build --locked --features service-proof --manifest-path crates/native/Cargo.toml
-              python -m pip --disable-pip-version-check --no-cache-dir --require-hashes -q \
+              python -m pip --disable-pip-version-check --no-cache-dir install --require-hashes -q \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
+              cargo build --locked --features service-proof --manifest-path crates/native/Cargo.toml
               python -B benchmarks/fixtures/fastapi/check_service_handoff.py \
                 --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native"
             '
