@@ -7,6 +7,36 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import unquote
+
+
+async def asgi_response(app, method, target, body=b"", headers=()):
+    path, _, query = target.partition("?")
+    chunks = []
+    head = None
+
+    async def send(message):
+        nonlocal head
+        if message["type"] == "http.response.start":
+            head = message["status"], tuple(message["headers"])
+        elif message["type"] == "http.response.body":
+            chunks.append(message["body"])
+
+    async def receive():
+        return {"type": "http.request", "body": body, "more_body": False}
+
+    await app({
+        "type": "http", "http_version": "1.1", "scheme": "http", "method": method,
+        "path": unquote(path), "raw_path": path.encode("ascii"), "query_string": query.encode("ascii"),
+        "headers": list(headers), "server": ("testserver", 80),
+    }, receive, send)
+    assert head is not None, (method, target)
+    return (*head, b"".join(chunks))
+
+
+def assert_wire_response(actual, response):
+    observed = response.status, response.headers, response.body
+    assert actual == observed, (actual, observed)
 
 
 def check(directory, entry, factory, cases, ready_path):

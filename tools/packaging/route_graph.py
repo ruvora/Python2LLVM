@@ -8,7 +8,13 @@ import re
 import tokenize
 from urllib.parse import quote, unquote
 
+from http_parameters import HTTP_SOURCES, HttpOptions, compile_http_plan
+from json_body import BodyOptions, compile_json_plan
 from lockfile import MODULE
+from model_schema import (
+    ABSENT, NATIVE_SCALARS, DeclarationError, DefaultValue, FieldDeclaration, Location, ModelSchema, Symbol, TypeRef,
+    element_type, field_default, make_field, native_default, read_field_declaration, static_literal, union_type,
+)
 from product import syntax_diagnostic
 
 
@@ -38,33 +44,15 @@ OPAQUE = object()
 
 
 @dataclass(frozen=True)
-class Location:
-    file: str
-    line: int
-    column: int
-
-    def __str__(self):
-        return f"{self.file}:{self.line}:{self.column}"
-
-
-class DeclarationError(Exception):
-    def __init__(self, location, message):
-        super().__init__(f"{location}: {message}")
-
-
-@dataclass(frozen=True)
-class Symbol:
-    name: str
-    source: Location
-
-
-@dataclass(frozen=True)
 class Binding:
     kind: str
     source: Location
     expression: str
     target: Symbol | None = None
     use_cache: bool = True
+    http: HttpOptions | None = None
+    from_annotation: bool = False
+    body: BodyOptions | None = None
 
 
 @dataclass(frozen=True)
@@ -75,6 +63,10 @@ class Parameter:
     default: str | None
     binding: Binding | None
     source: Location
+    type_ref: TypeRef | None = None
+    literal_default: DefaultValue | None = None
+    default_at: Location | None = None
+    required_default: bool = False
 
 
 @dataclass(frozen=True)
@@ -90,6 +82,15 @@ class Route:
     status_code: int | None
     source: Location
     inclusions: tuple[Location, ...] = ()
+    response_type: TypeRef | None = None
+    return_type: TypeRef | None = None
+    response_by_alias: bool = True
+
+    def http_plan(self):
+        return compile_http_plan(self, compile_path(self.path)[1])
+
+    def json_plan(self, models):
+        return compile_json_plan(self, compile_path(self.path)[1], models)
 
 
 @dataclass(frozen=True)
@@ -137,6 +138,7 @@ class RouteGraph:
     root_path: str
     redirect_slashes: bool
     framework_routes: tuple[FrameworkRoute, ...] = ()
+    models: tuple[ModelSchema, ...] = ()
 
     def match(self, method, target, *, server_root_path=""):
         """Match a request against the framework reservations and initial application routes."""
@@ -188,7 +190,9 @@ class External:
 @dataclass(frozen=True)
 class TypeHint:
     text: str
+    type_ref: TypeRef
     binding: Binding | None = None
+    fields: tuple[FieldDeclaration, ...] = ()
 
 
 @dataclass
@@ -201,6 +205,7 @@ class Scope:
     locals: frozenset[str] = frozenset()
     names: dict = field(default_factory=dict)
     lines: tuple[str, ...] = ()
+    initializers: dict[str, ast.expr] = field(default_factory=dict)
 
     def location(self, node):
         line, offset = getattr(node, "lineno", 1), getattr(node, "col_offset", 0)
@@ -237,12 +242,7 @@ class Function:
     scope: Scope
     symbol: Symbol
     parameters: tuple[Parameter, ...]
-    returns: str | None
-
-
-@dataclass(frozen=True)
-class Model:
-    symbol: Symbol
+    returns: TypeHint | None
 
 
 @dataclass
@@ -287,7 +287,7 @@ def contains_router(router, target):
 def ident(value, scope, node):
     if isinstance(value, External):
         return value.name
-    if isinstance(value, (Function, Model)):
+    if isinstance(value, (Function, ModelSchema)):
         return value.symbol.name
     if isinstance(value, TypeHint):
         return value.text
@@ -342,6 +342,11 @@ def static_names(statements):
     return frozenset(names)
 
 
+def is_passive(node):
+    return (isinstance(node, ast.Pass) or
+            isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str))
+
+
 class Analyzer:
     def __init__(self, root):
         self.root = root.resolve()
@@ -349,6 +354,8 @@ class Analyzer:
         self.files = set()
         self.factories = set()
         self.flat_import_styles = {}
+        self.models = {}
+        self.functions = {}
 
     def module_path(self, name):
         path = self.root.joinpath(*name.split("."))
@@ -482,6 +489,23 @@ class Analyzer:
         kind = BINDERS.get(value.name) if isinstance(value, External) else None
         if kind is None:
             return None
+        if kind in HTTP_SOURCES or kind == "body":
+            settings = {"strict": False, "allow_inf_nan": None}
+            if kind == "header":
+                settings["convert_underscores"] = True
+            if kind == "body":
+                settings["embed"] = False
+            extra = {*settings, "media_type"} if kind == "body" else settings
+            declaration = read_field_declaration(node, scope.location, extra_options=extra)
+            for keyword in node.keywords:
+                if keyword.arg in settings and not (isinstance(keyword.value, ast.Constant)
+                                                    and keyword.value.value is None):
+                    settings[keyword.arg] = literal(keyword.value, bool, scope)
+                elif kind == "body" and keyword.arg == "media_type":
+                    literal(keyword.value, str, scope)
+            if kind == "body":
+                return Binding(kind, scope.location(node), ast.unparse(node), body=BodyOptions(declaration, **settings))
+            return Binding(kind, scope.location(node), ast.unparse(node), http=HttpOptions(declaration, **settings))
         symbol, cache = None, True
         if kind == "depends":
             keywords = options(node, {"dependency", "use_cache"}, scope)
@@ -492,13 +516,6 @@ class Analyzer:
             symbol = function.symbol
             if "use_cache" in keywords:
                 cache = literal(keywords["use_cache"], bool, scope)
-        else:
-            for argument in node.args:
-                self.value(argument, scope)
-            for keyword in node.keywords:
-                if keyword.arg is None:
-                    scope.fail(keyword, "dynamic parameter options are unsupported")
-                self.value(keyword.value, scope)
         return Binding(kind, scope.location(node), ast.unparse(node), symbol, cache)
 
     def dependency_list(self, node, scope):
@@ -513,25 +530,68 @@ class Analyzer:
 
     def hint(self, node, scope):
         if isinstance(node, ast.Subscript):
-            base = ident(self.reference(node.value, scope), scope, node.value)
+            base = self.reference(node.value, scope)
+            name = ident(base, scope, node.value)
             arguments = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
-            if base == "typing.Annotated":
+            if base == External("typing.Annotated"):
                 if len(arguments) < 2:
                     scope.fail(node, "Annotated requires a type and metadata")
                 hint = self.hint(arguments[0], scope)
                 binding = hint.binding
+                fields = list(hint.fields)
                 for metadata in arguments[1:]:
+                    declaration = self.field_declaration(metadata, scope)
+                    if declaration is not None:
+                        fields.append(declaration)
+                        continue
                     current = self.binding(metadata, scope)
-                    if current is None:
-                        self.value(metadata, scope)
+                    if current is not None:
+                        binding = replace(current, from_annotation=True)
                     else:
-                        binding = current
-                return TypeHint(f"{base}[{hint.text}, {', '.join(map(ast.unparse, arguments[1:]))}]", binding)
-            return TypeHint(f"{base}[{', '.join(self.hint(arg, scope).text for arg in arguments)}]")
+                        value = self.value(metadata, scope)
+                        if value is not None and type(value) not in {str, int, float, bool}:
+                            scope.fail(metadata, "unsupported Annotated metadata")
+                text = f"{name}[{hint.text}, {', '.join(map(ast.unparse, arguments[1:]))}]"
+                return TypeHint(text, hint.type_ref, binding, tuple(fields))
+            params = [self.hint(arg, scope) for arg in arguments]
+            types = tuple(element_type(param.type_ref, param.fields) for param in params)
+            if base in (External("list"), External("typing.List"), External("typing.Optional")) and len(types) != 1:
+                scope.fail(node, f"{name} requires one type argument")
+            if base in (External("list"), External("typing.List")):
+                type_ref = TypeRef("list", types)
+            elif base == External("typing.Optional"):
+                type_ref = union_type((*types, TypeRef("none")))
+            elif base == External("typing.Union") and types:
+                type_ref = union_type(types)
+            else:
+                type_ref = TypeRef("generic", types, name=name)
+            return TypeHint(f"{name}[{', '.join(param.text for param in params)}]", type_ref)
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
-            return TypeHint(f"{self.hint(node.left, scope).text} | {self.hint(node.right, scope).text}")
+            left, right = self.hint(node.left, scope), self.hint(node.right, scope)
+            types = tuple(element_type(hint.type_ref, hint.fields) for hint in (left, right))
+            return TypeHint(f"{left.text} | {right.text}", union_type(types))
         value = node.value if isinstance(node, ast.Constant) else self.reference(node, scope)
-        return value if isinstance(value, TypeHint) else TypeHint(ident(value, scope, node))
+        if isinstance(value, TypeHint):
+            return value
+        name = ident(value, scope, node)
+        if isinstance(value, ModelSchema):
+            type_ref = TypeRef("model", declaration=value.symbol)
+        elif isinstance(value, External) and value.name in NATIVE_SCALARS:
+            type_ref = TypeRef(NATIVE_SCALARS[value.name])
+        elif value is None:
+            type_ref = TypeRef("none")
+        else:
+            type_ref = TypeRef("named", name=name)
+        return TypeHint(name, type_ref)
+
+    def field_declaration(self, node, scope):
+        if isinstance(node, ast.Call) and self.reference(node.func, scope) == External("pydantic.Field"):
+            return read_field_declaration(node, scope.location)
+        if isinstance(node, (ast.Name, ast.Attribute)):
+            value = self.reference(node, scope)
+            if isinstance(value, FieldDeclaration):
+                return value
+        return None
 
     def value(self, node, scope, *, allow_factory=False):
         if isinstance(node, ast.Constant):
@@ -560,8 +620,9 @@ class Analyzer:
                 return self.router(function.name, node, scope)
             if allow_factory and isinstance(function, Function) and not node.args and not node.keywords:
                 return self.factory(function)
-            if isinstance(function, Model) or (isinstance(function, External) and function.name
-                                               in {"pydantic.Field", "pydantic.ConfigDict"}):
+            if function == External("pydantic.Field"):
+                return read_field_declaration(node, scope.location)
+            if isinstance(function, ModelSchema) or function == External("pydantic.ConfigDict"):
                 for argument in node.args:
                     self.value(argument, scope)
                 for keyword in node.keywords:
@@ -629,15 +690,27 @@ class Analyzer:
         for arg, default, kind in zip(positional + args.kwonlyargs, defaults + args.kw_defaults, kinds):
             hint = self.hint(arg.annotation, scope) if arg.annotation is not None else None
             binding = self.binding(default, scope)
+            default_at, literal_default, required_default = None, None, False
             if default is not None and binding is None:
-                self.value(default, scope)
+                value = self.value(default, scope)
+                default_at = scope.location(default)
+                required_default = value is Ellipsis
+                if not required_default:
+                    try:
+                        decoded = ast.literal_eval(default) if value is OPAQUE else value
+                        literal_default = DefaultValue(default_at, native_default(decoded, default_at))
+                    except (ValueError, SyntaxError, DeclarationError):
+                        # The final route determines whether this is an HTTP parameter.
+                        pass
             if hint and hint.binding:
                 if binding is not None:
                     scope.fail(arg, "conflicting parameter bindings")
                 binding = hint.binding
             result.append(Parameter(arg.arg, kind, hint.text if hint else None,
                                     ast.unparse(default) if default is not None else None,
-                                    binding, scope.location(arg)))
+                                    binding, scope.location(arg),
+                                    element_type(hint.type_ref, hint.fields) if hint else None,
+                                    literal_default, default_at, required_default))
         return tuple(result)
 
     def register(self, function, decorator, scope):
@@ -647,7 +720,9 @@ class Analyzer:
         method = decorator.func.attr
         if not isinstance(router, Router) or method not in METHODS:
             scope.fail(decorator, "expected a supported route decorator on a resolved FastAPI router")
-        keywords = options(decorator, ROUTE_METADATA | {"path", "dependencies", "status_code", "response_model"}, scope)
+        keywords = options(decorator, ROUTE_METADATA | {
+            "path", "dependencies", "status_code", "response_model", "response_model_by_alias",
+        }, scope)
         path_node = required_argument(decorator, keywords, "path", scope)
         path = literal(path_node, str, scope)
         if path and not path.startswith("/"):
@@ -669,10 +744,16 @@ class Analyzer:
         for key, value in keywords.items():
             if key in ROUTE_METADATA:
                 self.metadata(value, scope)
-        model = self.hint(keywords["response_model"], scope).text if "response_model" in keywords else None
+        model = self.hint(keywords["response_model"], scope) if "response_model" in keywords else None
+        alias_option = keywords.get("response_model_by_alias")
+        by_alias = True if alias_option is None else literal(alias_option, bool, scope)
+        returns = function.returns
         router.entries.append(Route(method.upper(), path, function.symbol, isinstance(function.node, ast.AsyncFunctionDef),
-                                   function.parameters, dependencies, model, function.returns, status,
-                                   scope.location(decorator)))
+                                   function.parameters, dependencies, model.text if model else None,
+                                   returns.text if returns else None, status, scope.location(decorator),
+                                   response_type=element_type(model.type_ref, model.fields) if model else None,
+                                   return_type=element_type(returns.type_ref, returns.fields) if returns else None,
+                                   response_by_alias=by_alias))
 
     def include(self, call, scope):
         if not isinstance(call.func, ast.Attribute) or call.func.attr != "include_router":
@@ -699,12 +780,55 @@ class Analyzer:
         if (node.decorator_list or node.keywords or len(node.bases) != 1
                 or self.reference(node.bases[0], scope) != External("pydantic.BaseModel")):
             scope.fail(node, "expected a static Pydantic BaseModel declaration")
-        fields = Scope(scope.file, scope.module, scope.package, f"{scope.namespace}{node.name}.", scope,
-                       lines=scope.lines)
-        self.statements(node.body, fields, model=True)
-        return Model(scope.symbol(node.name, node))
+        body = Scope(scope.file, scope.module, scope.package, f"{scope.namespace}{node.name}.", scope,
+                     lines=scope.lines)
+        fields, extra, names = [], "ignore", set()
+        for item in node.body:
+            if is_passive(item):
+                continue
+            if (isinstance(item, ast.Assign) and len(item.targets) == 1
+                    and isinstance(item.targets[0], ast.Name) and item.targets[0].id == "model_config"):
+                body.bind("model_config", OPAQUE, item)
+                extra = self.model_extra(item.value, body)
+                continue
+            if not isinstance(item, ast.AnnAssign) or not isinstance(item.target, ast.Name):
+                body.fail(item, "expected a typed model field or static model_config")
+            name = item.target.id
+            if name == "model_config" or name.startswith("_") or name in names:
+                body.fail(item.target, f"unsupported or repeated model field {name!r}")
+            names.add(name)
+            hint = self.hint(item.annotation, body)
+            if hint.binding is not None:
+                body.fail(item.annotation, "request bindings belong on endpoint parameters, not model fields")
+            assigned = self.field_declaration(item.value, body)
+            default = (field_default(item.value, body.location(item.value))
+                       if item.value is not None and assigned is None else ABSENT)
+            fields.append(make_field(name, body.location(item.target), hint.type_ref, hint.fields, assigned, default))
+            if item.value is not None:
+                body.bind(name, OPAQUE, item.target)
+        symbol = scope.symbol(node.name, node)
+        schema = ModelSchema(symbol, tuple(fields), extra)
+        previous = self.models.setdefault(symbol, schema)
+        if schema != previous:
+            scope.fail(node, "model declaration has inconsistent static definitions")
+        return previous
 
-    def assign(self, node, scope, *, model=False):
+    def model_extra(self, node, scope):
+        if isinstance(node, ast.Call):
+            if self.reference(node.func, scope) != External("pydantic.ConfigDict") or node.args:
+                scope.fail(node, "expected a static ConfigDict for model_config")
+            opts = options(node, {"extra"}, scope)
+            extra = literal(opts["extra"], str, scope) if "extra" in opts else "ignore"
+        else:
+            config = static_literal(node, scope.location(node), "model_config")
+            if not isinstance(config, dict) or config.keys() - {"extra"}:
+                scope.fail(node, "model_config supports only the static extra policy")
+            extra = config.get("extra", "ignore")
+        if extra not in ("ignore", "forbid"):
+            scope.fail(node, "Native model schemas support extra='ignore' or extra='forbid'")
+        return extra
+
+    def assign(self, node, scope):
         targets = node.targets if isinstance(node, ast.Assign) else [node.target]
         if isinstance(node, ast.AnnAssign):
             self.hint(node.annotation, scope)
@@ -712,11 +836,12 @@ class Analyzer:
                 if not isinstance(node.target, ast.Name):
                     scope.fail(node.target, "unsupported dynamic assignment or registration")
                 return
-        allow_factory = not model and all(isinstance(target, ast.Name) for target in targets)
+        allow_factory = all(isinstance(target, ast.Name) for target in targets)
         value = self.value(node.value, scope, allow_factory=allow_factory)
         for target in targets:
             if isinstance(target, ast.Name):
                 scope.bind(target.id, value, target)
+                scope.initializers[target.id] = node.value
                 continue
             if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Attribute)
                     and target.value.attr == "state"):
@@ -728,30 +853,24 @@ class Analyzer:
                     continue
             scope.fail(target, "unsupported dynamic assignment or registration")
 
-    def statements(self, statements, scope, *, model=False):
+    def statements(self, statements, scope):
         for node in statements:
-            if isinstance(node, ast.Pass) or (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
-                                              and isinstance(node.value.value, str)):
+            if is_passive(node):
                 continue
             if isinstance(node, (ast.Assign, ast.AnnAssign)):
-                if model and (not isinstance(node, ast.AnnAssign) and
-                              not (len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
-                                   and node.targets[0].id == "model_config")):
-                    scope.fail(node, "unsupported model class declaration")
-                if model and isinstance(node, ast.AnnAssign) and not isinstance(node.target, ast.Name):
-                    scope.fail(node, "expected a named model field")
-                self.assign(node, scope, model=model)
-            elif not model and isinstance(node, (ast.Import, ast.ImportFrom)):
+                self.assign(node, scope)
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
                 self.imports(node, scope)
-            elif not model and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                returns = self.hint(node.returns, scope).text if node.returns is not None else None
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                returns = self.hint(node.returns, scope) if node.returns is not None else None
                 function = Function(node, scope, scope.symbol(node.name, node), self.parameters(node, scope), returns)
+                self.functions[function.symbol] = function
                 for decorator in reversed(node.decorator_list):
                     self.register(function, decorator, scope)
                 scope.bind(node.name, function, node)
-            elif not model and isinstance(node, ast.ClassDef):
+            elif isinstance(node, ast.ClassDef):
                 scope.bind(node.name, self.model(node, scope), node)
-            elif not model and isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+            elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
                 self.include(node.value, scope)
             else:
                 scope.fail(node, "unsupported dynamic declaration or registration")
@@ -808,10 +927,16 @@ class Analyzer:
             except ValueError as error:
                 raise DeclarationError(route.source, str(error)) from error
         return RouteGraph(f"{module}:{requested}", tuple(item.scope.file for item in self.modules.values()),
-                          routes, value.root_path, value.redirect_slashes, value.framework_routes)
+                          routes, value.root_path, value.redirect_slashes, value.framework_routes,
+                          tuple(self.models.values()))
 
 
 def analyze_routes(root, module, entry):
+    return service_analyzer(root, module, entry)[1]
+
+
+def service_analyzer(root, module, entry):
     if not MODULE.fullmatch(entry) or any(not MODULE.fullmatch(part) for part in module.split(".")):
         raise ValueError("expected a module:object service entry")
-    return Analyzer(root).graph(module, entry)
+    analyzer = Analyzer(root)
+    return analyzer, analyzer.graph(module, entry)

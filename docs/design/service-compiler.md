@@ -112,6 +112,266 @@ reservations against the pinned FastAPI runtime.
 python -B benchmarks/fixtures/fastapi/check_route_graph.py --external /path/to/fastapi-pydantic-demo --tcp
 ```
 
+## a2-1 structured model schemas
+
+The front end now has a [structured model schema](../../tools/packaging/model_schema.py)
+in the same analysis result as the Route Graph. Model types reference the
+resolved declaration symbol and its source location. Endpoint parameters,
+return annotations and explicit response models also carry typed references.
+The existing display strings are kept for inspection. A later binder or
+projection can consume the typed references and field definitions directly.
+
+Model declarations preserve field order, field and constraint locations, and
+separate validation and serialization aliases. Required fields have no
+default. An explicit null default is distinct from an absent default, and an
+optional field can still be required. Literal list defaults are immutable
+recipes in the schema. Their backing storage must be materialized for each
+request that uses a default. The schema records which field types require
+owned storage so later lowering can make transfers and cleanup explicit.
+
+The initial model contract covers directly declared BaseModel classes, Native
+`i64`, finite `f64` literals, bool, str, nested models, lists and nullable
+types. It supports string aliases, `Field` exclusions, numeric bounds and
+`multiple_of`, and string or list length constraints. `Annotated` can
+contribute supported Field metadata, including a statically resolved name
+bound to a Field declaration. The constraint retains its original declaration
+location, including across imports. Unmodeled Annotated metadata receives a
+source diagnostic. Model-level extra policies are
+`ignore` and `forbid`. Dynamic factories and validators, regular-expression
+constraints, unresolved forward types, and defaults that cannot be represented
+without coercion receive a source diagnostic. Pydantic normally does not
+validate defaults, so schema extraction preserves a supported default even
+when its value does not satisfy a declared input constraint.
+
+```bash
+tools/packaging/pyrustc inspect --project benchmarks/fixtures/fastapi/a8a/pyrustc.toml --emit=schemas
+python -B benchmarks/fixtures/fastapi/check_model_schema.py
+python -B benchmarks/fixtures/fastapi/check_model_schema.py --reference --external /path/to/fastapi-pydantic-demo
+```
+
+The reference test compares schemas, field defaults, aliases and effective
+constraints with pinned Pydantic, including a separate model with renamed and
+reordered fields. Pull request CI runs this comparison against the pinned
+A8-B revision, the Route Graph TCP comparison, and the a0 reference replay.
+The schema is also the input to request binders and response projections.
+
+## a2-2 HTTP parameter bindings
+
+The front end builds a [typed HTTP parameter plan](../../tools/packaging/http_parameters.py)
+from the effective route and its resolved parameter declarations. It infers
+path captures and scalar query parameters and records explicit Path, Query,
+Header and Cookie bindings. It leaves body, context and dependency arguments
+for their corresponding compiler stages. Use the development inspector to
+inspect each route's parameters, defaults and deferred arguments.
+
+```bash
+tools/packaging/pyrustc inspect --project benchmarks/fixtures/fastapi/a8a/pyrustc.toml --emit=bindings
+python -B benchmarks/fixtures/fastapi/check_http_parameters.py
+python -B benchmarks/fixtures/fastapi/check_http_parameters.py --reference --external /path/to/fastapi-pydantic-demo
+```
+
+The plan consumes decoded path captures, raw query bytes, and ordered HTTP
+header bytes. It decodes query percent escapes once and distinguishes an
+empty value from omission. Scalar queries take the last value, scalar
+headers take the first, and supported query and header lists retain arrival
+order. Header lookup is case-insensitive. The default Header naming convention
+converts underscores to hyphens, and explicit aliases retain their spelling.
+Cookies follow the pinned Starlette parsing and duplicate-key order.
+
+The executable reference for the plan checks Native scalar conversion, typed
+literal defaults, supported constraints, nullable parameters and scalar lists.
+It records validation issues by source location, error code, input and
+constraint context in path, query, header and cookie order. It withholds the
+argument set when validation reports an issue. Signed integers use the Native
+i64 domain and float values use finite binary64. An otherwise valid value
+outside that domain has a distinct unsupported-input result. With explicit
+`allow_inf_nan=False`, nonfinite float input has the FastAPI validation
+error. HTTP float `multiple_of`, custom validators and dynamic defaults are
+outside this binding contract.
+
+The plan is a compiler input and inspection tool. Pull request CI runs both
+the standard-library binding suite and the fixed FastAPI comparison,
+including the A8-B path parameter.
+
+## a2-3 JSON body binding
+
+The [JSON body plan](../../tools/packaging/json_body.py) reuses the resolved
+request parameters and Model Schema table. It records the body parameter
+names, embedded keys and reachable model declarations. A single body model
+binds at the root unless its Body metadata requests embedding. Multiple
+body parameters use their effective aliases as object keys. The reference
+returns typed records in model field order, with nested model identity and
+typed lists. Successful binding decodes the request document once and passes
+typed records onward without a JSON serialization round trip.
+
+The supported profile follows pinned FastAPI's default strict Content-Type
+handling. It recognizes `application/json` and `application/*+json`, including
+media-type parameters. A nonempty body under other media types, or without
+the header, remains raw UTF-8 bytes for validation. An empty body is missing
+and an explicit JSON null is a separate value. Nondefault strict
+Content-Type configuration is outside this profile. Syntax errors use the
+reference's Unicode character offsets and take priority over HTTP parameter
+errors. After successful parsing, HTTP parameter errors precede model
+errors in the structured result.
+
+Duplicate names are compared after decoding JSON escapes and retain the last
+value. The schema distinguishes required fields, explicit null, literal
+defaults and validation aliases. It validates nested records and scalar
+lists in field and item order and applies `extra='ignore'` or
+`extra='forbid'`. It preserves the V175 UTF-8 input envelope, including its
+document, depth, decoded string and numeric-token limits. A UTF-8 BOM is
+accepted. Other encodings, unpaired Unicode surrogates and nonfinite JSON
+numbers are outside the declared Native profile even when CPython parses
+them. Typed integer fields must fit i64. Explicit float `multiple_of` remains
+outside the supported body subset.
+
+```bash
+python -B benchmarks/fixtures/fastapi/check_json_body.py
+python -B benchmarks/fixtures/fastapi/check_json_body.py --reference --external /path/to/fastapi-pydantic-demo
+```
+
+Pull request CI compares the evaluator with pinned FastAPI on a separate
+model and the original A7-B, A8-A and A8-B applications. It also builds the
+existing [V175 scanner and binder](../../crates/native/src/backend/json_syntax_support.c).
+The C checks cover the overlapping syntax profile and exact-type model
+slots built from the schema. The FastAPI reference evaluator supplies the
+additional coercion and error semantics. Generated Native binding code
+remains an a4 deliverable.
+
+## a2-4 validation error responses
+
+Both binders produce [validation issues](../../tools/packaging/validation_errors.py)
+with an error code, a typed location, the input before coercion and optional
+context. The request binder collects them in pinned FastAPI order. JSON
+syntax errors take precedence. For valid JSON, path, query, header and cookie
+issues precede body errors. Model validation keeps declaration order,
+list errors keep item order, and forbidden extras keep their input order.
+The renderer consumes the sequence as supplied.
+
+The reference response uses HTTP 422 and `application/json`. Each error
+has `type`, `loc`, `msg` and `input` in that order, with `ctx` when present.
+Messages come from the error code and its typed context, including decimal
+display of finite float bounds and singular/plural length messages. The
+response preserves JSON null, booleans, numeric values, strings and
+containers before coercion. The decoded JSON value is used for `input` rather
+than the request token's spelling. Raw UTF-8 bytes on a non-JSON body become
+the same string that FastAPI reports. JSON is compact UTF-8, and
+`Content-Length` counts bytes.
+
+Offsets in JSON decode errors count Unicode characters. The reference
+decoder supplies that position and the parse reason. When adapting the
+V175 scanner, derive the character position from the validated UTF-8 prefix
+instead of using the scanner's byte offset as the response location. The
+test suite checks these two offsets against the same malformed document.
+
+Malformed JSON encodings that FastAPI rejects with HTTP 400 stay on that
+parse-error path. UTF-16 JSON that FastAPI can decode, nonfinite JSON numbers,
+unpaired surrogates and other inputs outside the declared Native body profile
+remain unsupported-input outcomes. A valid request proceeds to the endpoint.
+User HTTPException responses and dependency execution errors belong to the
+Service Plan and are separate from this renderer.
+
+Pull request CI compares complete 422 payloads and response headers against
+pinned FastAPI for combined binding errors and the original A7-B, A8-A and
+A8-B cases. It also checks the message catalog against pinned Pydantic,
+including numeric display boundaries. Native ELF HTTP error publication
+remains part of the later lowering and integration work.
+
+## a2-5 response projection
+
+`inspect --emit=responses` exposes each route's response projection plan.
+An explicit `response_model` supplies the schema. If the option is omitted,
+the supported return annotation can supply it. Explicit `response_model=None`
+disables response validation and uses the return edge's JSON shape. At each
+edge the plan records a source location and the resolved shape, including
+implicit null returns. Fixed-field object literals use named slots in source
+order. For example, one edge can produce a model record and the next can
+produce an object containing a string. The caller passes the edge and its
+already-evaluated value to the projection.
+
+Model schemas supply field order, validation keys, defaults, serialization
+aliases and exclusions. The schema drives nested records, homogeneous lists
+and string-keyed homogeneous mappings. An explicitly modeled response can
+carry unresolved source slots where the endpoint's state types still need
+to be resolved during lowering. The plan does not certify function effects
+or mutations of a collection across calls. Native lowering must establish
+that return values fit their slots. A supported list slice keeps its collection
+shape. An item write invalidates aggregate shapes that may alias the mutated
+container. Without an explicit schema, an unresolved return shape receives a
+source diagnostic. With a schema, the unresolved shape remains a lowering
+obligation.
+
+The development evaluator validates the selected schema before producing any
+success response. It writes JSON from the resulting slots without producing
+an intermediate JSON document or executing the endpoint. It accounts for
+the pinned Pydantic and Starlette float spellings, escapes Unicode strings
+with UTF-8 output, and computes Content-Length in bytes. Schema rejection
+produces the default non-debug HTTP 500 body. The default JSON response
+for HTTP 204 has a zero-byte body and no Content-Length.
+
+This plan covers default JSON response classes, static 200, 201 and 204
+statuses, fields and types in the declared Native profile, and the literal
+`response_model_by_alias` option. Response subclasses, custom serializers,
+non-Optional response schema unions, arbitrary object introspection and
+unresolved schemaless shapes require a separate contract. Out-of-domain
+values such as nonfinite floats, integers outside i64 and unpaired Unicode
+surrogates are distinct from response schema rejection.
+
+Pull request CI compares exact ASGI status, headers and bytes for the three
+original apps and source variations, including default 500 responses and
+empty 204 bodies. The Python evaluator is a development reference.
+Ownership obligations for these plans are defined below. Native code
+generation and transport publication are verified in a4 and a5.
+
+## a2-6 ownership and failure edges
+
+`inspect --emit=ownership` exposes the checked development interface for a3
+and a4. A boundary contains the existing HTTP, body and response plans, the
+endpoint symbol, typed argument slots, dependency occurrences and return
+edges. This is compiler data for inspection and lowering.
+
+| Boundary | Obligation in the plan |
+| --- | --- |
+| Request input | The request and app state have externally owned scopes. Guest views can borrow the request spans and assembled body. The body assembler owns only successful read chunks. A failed read creates no new owner. |
+| Nested construction | The shared construction flow covers argument slots, model fields and list elements. An initialized-field set or list prefix belongs to its parent. A child moves to the parent on commit success. On commit failure drop the uncommitted child, then the initialized part of its parent. A failed recursive child unwinds its own initialized portion before reporting failure to the parent. Optional null and inline scalars add no child owner. |
+| Return edges | Lowering selects inline value, independent owner, borrow or an owned composite that contains borrowed fields. Borrows can depend on the bound arguments, the request view or the app-state lease. End each borrow and drop each dependent composite before releasing its roots. |
+| Projection | Finish validation before preparing success. A projection may hold its own temporary values and borrow the endpoint result. Free it before releasing that result. The prepared output bytes have independent ownership. A 204 has an empty publication path without a body owner. |
+| Errors | Request syntax and binding errors use their structured diagnostics. The body decoder distinguishes a parse failure from a JSON syntax issue. Response validation or output construction failure releases the success path's resources before starting a separate error encoder. If that encoder fails, unwind its resources and abort. |
+| HTTP host ABI v1 | On `publish_head(OK)` the head is published, with header spans borrowed only for the call. `write_body(OK)` transfers the owned byte slot and clears the guest's obligation. `WAIT` retries with the same owner. A write error or cancellation releases the guest owner. After the transfer, finish failure or cancellation has no guest body to release. After head publication the plan has no route back to an error encoder. `finish_body(OK)` accepts end of body. |
+
+Dependency markers carry declaration symbols and cache options for a3. The
+binding operation summarizes argument preparation and successful acquisition.
+a3 must expand it in the original dependency order, including the dependent
+failure paths, cache ownership and state lifetimes. A diagnostic can own
+scratch storage or borrow from still-live inputs. It cannot borrow an
+argument that was unwound during partial initialization.
+
+The ownership verifier checks every reachable edge. A use needs a live slot.
+An owner with a live dependent borrow cannot be released or moved. Joins and
+retries must agree on live obligations and publication phase. Terminal
+edges discharge their local owners and end their views. Successful request
+exits require the accepted phase from `finish_body(OK)`, including a 204 and
+any error response whose transmission succeeds. Failed and cancelled exits
+still unwind the live obligations. Invalid plan tests
+exercise double release, missing cleanup, use after transfer, dead borrow
+roots, wrong host outcomes and attempts to encode a replacement after
+publication.
+
+Return ownership modes describe the allowed contracts for an edge. a4 must
+resolve the actual mode and roots from the verified endpoint, including the
+effects of state mutation and suspension. Unknown source slots under an
+explicit response schema are recorded as structural paths. A null path
+component identifies an element of a list. A schema-less unknown shape or an
+unsupported declaration is diagnosed at its source. An unresolved slot
+cannot enter Native lowering until a4 proves its type and ownership.
+Out-of-domain runtime values stay distinct from ordinary validation errors.
+
+Neither the boundary data nor its verifier allocates Native resources.
+Lowering must map these effects to the existing VerifiedMir ownership
+checks, V175 owned bytes and the HTTP host ABI. Actual failure injection,
+sanitizers, and Native resource cleanup remain a4 evidence. Socket delivery
+and transport completion remain distinct from application body acceptance.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |

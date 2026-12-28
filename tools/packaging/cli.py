@@ -117,17 +117,42 @@ def load_project(manifest, *, inspect_routes=False):
                    kind, profile, locked, entry_object, console, optimization, service_module)
 
 
-def inspect_service(project):
-    from route_graph import DeclarationError, analyze_routes
+def inspect_service(project, emit):
+    from route_graph import DeclarationError, service_analyzer
 
     if project.kind != "service" or project.profile != "native":
         raise ProjectError("route inspection requires a Native service project")
     try:
-        graph = analyze_routes(project.manifest.parent, project.service_module, project.entry_object)
+        analyzer, graph = service_analyzer(project.manifest.parent, project.service_module, project.entry_object)
+        if emit == "bindings":
+            output = {"entry": graph.entry, "bindings": [
+                {"method": route.method, "path": route.path, **asdict(route.http_plan()),
+                 "json_body": asdict(route.json_plan(graph.models))}
+                for route in graph.routes
+            ]}
+        elif emit == "schemas":
+            output = {"entry": graph.entry, "sources": graph.sources, "models": [asdict(model) for model in graph.models]}
+        elif emit == "responses":
+            from response_projection import compile_response_plan
+
+            output = {"entry": graph.entry, "responses": [
+                {"method": route.method, "path": route.path, "plan": asdict(compile_response_plan(route, analyzer))}
+                for route in graph.routes
+            ]}
+        elif emit == "ownership":
+            from request_ownership import compile_service_boundary
+
+            output = {"entry": graph.entry, "boundaries": [
+                {"method": route.method, "path": route.path, **asdict(compile_service_boundary(route, analyzer))}
+                for route in graph.routes
+            ]}
+        else:
+            output = asdict(graph)
+            del output["models"]
     except DeclarationError as error:
         raise Unsupported(str(error)) from error
     project.locked.verify()
-    print(json.dumps(asdict(graph), indent=2))
+    print(json.dumps(output, indent=2))
 
 
 def verify_service_entry(project):
@@ -265,7 +290,7 @@ def main():
     if development_inspector:
         inspect = commands.add_parser("inspect", allow_abbrev=False)
         inspect.add_argument("--project", type=Path, required=True)
-        inspect.add_argument("--emit", choices=("routes",), required=True)
+        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings", "responses", "ownership"), required=True)
     args = parser.parse_args()
     if args.version == (args.command is not None):
         parser.error("select --version, check, build or inspect" if development_inspector
@@ -285,7 +310,7 @@ def main():
                 path = f"{args.project.resolve()}: "
                 raise ProjectError(path + str(error).removeprefix(path)) from error
             if args.command == "inspect":
-                inspect_service(project)
+                inspect_service(project, args.emit)
             else:
                 compile_app(installation, project, args.command, getattr(args, "output", None),
                             getattr(args, "cache_dir", None))

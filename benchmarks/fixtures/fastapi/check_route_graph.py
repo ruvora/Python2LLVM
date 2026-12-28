@@ -28,7 +28,7 @@ def write(root, files):
         path.write_text(source, encoding="utf-8")
 
 
-def run_inspector(root, entry, **overrides):
+def run_inspector(root, entry, *, emit="routes", **overrides):
     fields = {"kind": "service", "entry": entry, "name": "route-test"}
     fields.update(overrides)
     config = root / "pyrustc.toml"
@@ -39,7 +39,7 @@ def run_inspector(root, entry, **overrides):
         encoding="utf-8",
     )
     return subprocess.run(
-        [sys.executable, "-B", str(PACKAGING / "cli.py"), "inspect", "--project", str(config), "--emit=routes"],
+        [sys.executable, "-B", str(PACKAGING / "cli.py"), "inspect", "--project", str(config), f"--emit={emit}"],
         cwd=root, capture_output=True, text=True, encoding="utf-8", check=False,
     )
 
