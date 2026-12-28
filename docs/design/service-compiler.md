@@ -186,11 +186,55 @@ outside that domain has a distinct unsupported-input result. With explicit
 error. HTTP float `multiple_of`, custom validators and dynamic defaults are
 outside this binding contract.
 
-The plan is a compiler input and inspection tool. JSON body binding, complete
-422 response encoding, response projection and request-time allocation and
-cleanup remain later a2 steps. Native HTTP code generation consumes the plan
-in a4. Pull request CI runs both the standard-library binding suite and the
-fixed FastAPI comparison, including the A8-B path parameter.
+The plan is a compiler input and inspection tool. Pull request CI runs both
+the standard-library binding suite and the fixed FastAPI comparison,
+including the A8-B path parameter.
+
+## a2-3 JSON body binding
+
+The [JSON body plan](../../tools/packaging/json_body.py) reuses the resolved
+request parameters and Model Schema table. It records the body parameter
+names, embedded keys and reachable model declarations. A single body model
+binds at the root unless its Body metadata requests embedding. Multiple
+body parameters use their effective aliases as object keys. The reference
+returns typed records in model field order, with nested model identity and
+typed lists. Successful binding decodes the request document once and passes
+typed records onward without a JSON serialization round trip.
+
+The supported profile follows pinned FastAPI's default strict Content-Type
+handling. It recognizes `application/json` and `application/*+json`, including
+media-type parameters. A nonempty body under other media types, or without
+the header, remains raw UTF-8 bytes for validation. An empty body is missing
+and an explicit JSON null is a separate value. Nondefault strict
+Content-Type configuration is outside this profile. Syntax errors use the
+reference's Unicode character offsets and take priority over HTTP parameter
+errors. After successful parsing, HTTP parameter errors precede model
+errors in the structured result.
+
+Duplicate names are compared after decoding JSON escapes and retain the last
+value. The schema distinguishes required fields, explicit null, literal
+defaults and validation aliases. It validates nested records and scalar
+lists in field and item order and applies `extra='ignore'` or
+`extra='forbid'`. It preserves the V175 UTF-8 input envelope, including its
+document, depth, decoded string and numeric-token limits. A UTF-8 BOM is
+accepted. Other encodings, unpaired Unicode surrogates and nonfinite JSON
+numbers are outside the declared Native profile even when CPython parses
+them. Typed integer fields must fit i64. Explicit float `multiple_of` remains
+outside the supported body subset.
+
+```bash
+python -B benchmarks/fixtures/fastapi/check_json_body.py
+python -B benchmarks/fixtures/fastapi/check_json_body.py --reference --external /path/to/fastapi-pydantic-demo
+```
+
+Pull request CI compares the evaluator with pinned FastAPI on a separate
+model and the original A7-B, A8-A and A8-B applications. It also builds the
+existing [V175 scanner and binder](../../crates/native/src/backend/json_syntax_support.c).
+The C checks cover the overlapping syntax profile and exact-type model
+slots built from the schema. The FastAPI reference evaluator supplies the
+additional coercion and error semantics. Generated Native binding code
+remains an a4 deliverable, and complete 422 payloads, response projection
+and request-time ownership verification are the remaining a2 steps.
 
 ## Supported contract for implementation
 

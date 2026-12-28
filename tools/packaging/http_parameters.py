@@ -61,7 +61,7 @@ class HttpPlan:
 class BindIssue:
     loc: tuple[str | int, ...]
     code: str
-    input: str | int | tuple[str, ...] | None
+    input: object
     ctx: dict | None = None
 
 
@@ -77,7 +77,7 @@ class UnsupportedParameterValue(ValueError):
     def __init__(self, loc, domain):
         self.loc = loc
         self.domain = domain
-        super().__init__(f"{loc[0]}.{loc[1]}: value is outside the Native {domain} domain")
+        super().__init__(f"{'.'.join(map(str, loc))}: value is outside the Native {domain} domain")
 
 
 def check_http_type(type_ref, location, *, repeatable, optional=True):
@@ -93,11 +93,27 @@ def check_http_type(type_ref, location, *, repeatable, optional=True):
     return False
 
 
+def parameter_source(parameter, path_names):
+    if parameter.binding is not None:
+        return parameter.binding.kind
+    type_ref = parameter.type_ref
+    if type_ref is not None and type_ref.kind == "named" and type_ref.name in {"fastapi.Request", "fastapi.Response"}:
+        return "context"
+    if parameter.name in path_names:
+        return "path"
+    if type_ref is not None:
+        payload = type_ref.arguments[0] if type_ref.kind == "optional" else type_ref
+        if payload.kind in {"model", "list", "generic"}:
+            return "body"
+    return "query"
+
+
 def compile_http_plan(route, path_names):
     parameters, deferred = [], []
     for parameter in route.parameters:
         binding, type_ref = parameter.binding, parameter.type_ref
-        if binding is not None and binding.kind not in HTTP_SOURCES:
+        source = parameter_source(parameter, path_names)
+        if source not in HTTP_SOURCES:
             deferred.append(parameter.name)
             continue
         if type_ref is not None and type_ref.kind == "named" and type_ref.name in {
@@ -105,14 +121,6 @@ def compile_http_plan(route, path_names):
         }:
             if binding is not None:
                 raise DeclarationError(binding.source, "request context parameters do not accept HTTP binding metadata")
-            deferred.append(parameter.name)
-            continue
-        if binding is None and parameter.name not in path_names:
-            payload = type_ref.arguments[0] if type_ref is not None and type_ref.kind == "optional" else type_ref
-            if payload is not None and payload.kind in {"model", "list", "generic"}:
-                deferred.append(parameter.name)
-                continue
-        source = binding.kind if binding is not None else "path" if parameter.name in path_names else "query"
         location = binding.source if binding is not None else parameter.source
         if parameter.name in path_names and source != "path":
             raise DeclarationError(location, f"{parameter.name!r} is a path parameter")

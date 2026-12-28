@@ -126,7 +126,8 @@ def inspect_service(project, emit):
         graph = analyze_routes(project.manifest.parent, project.service_module, project.entry_object)
         if emit == "bindings":
             output = {"entry": graph.entry, "bindings": [
-                {"method": route.method, "path": route.path, **asdict(route.http_plan())}
+                {"method": route.method, "path": route.path, **asdict(route.http_plan()),
+                 "json_body": asdict(route.json_plan(graph.models))}
                 for route in graph.routes
             ]}
         elif emit == "schemas":

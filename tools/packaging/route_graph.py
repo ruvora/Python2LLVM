@@ -9,6 +9,7 @@ import tokenize
 from urllib.parse import quote, unquote
 
 from http_parameters import HTTP_SOURCES, HttpOptions, compile_http_plan
+from json_body import BodyOptions, compile_json_plan
 from lockfile import MODULE
 from model_schema import (
     ABSENT, NATIVE_SCALARS, DeclarationError, DefaultValue, FieldDeclaration, Location, ModelSchema, Symbol, TypeRef,
@@ -51,6 +52,7 @@ class Binding:
     use_cache: bool = True
     http: HttpOptions | None = None
     from_annotation: bool = False
+    body: BodyOptions | None = None
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,9 @@ class Route:
 
     def http_plan(self):
         return compile_http_plan(self, compile_path(self.path)[1])
+
+    def json_plan(self, models):
+        return compile_json_plan(self, compile_path(self.path)[1], models)
 
 
 @dataclass(frozen=True)
@@ -481,15 +486,22 @@ class Analyzer:
         kind = BINDERS.get(value.name) if isinstance(value, External) else None
         if kind is None:
             return None
-        if kind in HTTP_SOURCES:
+        if kind in HTTP_SOURCES or kind == "body":
             settings = {"strict": False, "allow_inf_nan": None}
             if kind == "header":
                 settings["convert_underscores"] = True
-            declaration = read_field_declaration(node, scope.location, extra_options=settings)
+            if kind == "body":
+                settings["embed"] = False
+            extra = {*settings, "media_type"} if kind == "body" else settings
+            declaration = read_field_declaration(node, scope.location, extra_options=extra)
             for keyword in node.keywords:
                 if keyword.arg in settings and not (isinstance(keyword.value, ast.Constant)
                                                     and keyword.value.value is None):
                     settings[keyword.arg] = literal(keyword.value, bool, scope)
+                elif kind == "body" and keyword.arg == "media_type":
+                    literal(keyword.value, str, scope)
+            if kind == "body":
+                return Binding(kind, scope.location(node), ast.unparse(node), body=BodyOptions(declaration, **settings))
             return Binding(kind, scope.location(node), ast.unparse(node), http=HttpOptions(declaration, **settings))
         symbol, cache = None, True
         if kind == "depends":
@@ -501,13 +513,6 @@ class Analyzer:
             symbol = function.symbol
             if "use_cache" in keywords:
                 cache = literal(keywords["use_cache"], bool, scope)
-        else:
-            for argument in node.args:
-                self.value(argument, scope)
-            for keyword in node.keywords:
-                if keyword.arg is None:
-                    scope.fail(keyword, "dynamic parameter options are unsupported")
-                self.value(keyword.value, scope)
         return Binding(kind, scope.location(node), ast.unparse(node), symbol, cache)
 
     def dependency_list(self, node, scope):
