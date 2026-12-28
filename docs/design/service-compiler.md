@@ -38,8 +38,13 @@ For example, a local function named `Depends` cannot become a FastAPI dependency
 by spelling alone. The graph retains resolved module and symbol identities,
 source spans, inclusion sites, and declaration and registration order. The
 compiler reads the application without importing it or executing its factory
-during a build. Source-defined startup and factory effects execute in the
-compiled application, subject to the supported initialization contract.
+during a build. Python compiles each source AST to validate syntax and symbol
+rules without running the code object. Static factory analysis uses lexical
+bindings, including local imports and annotation-only declarations. A use of a
+local binding before initialization is outside the supported declaration subset,
+including when a Python version could defer evaluation of a type annotation.
+Source-defined startup and factory effects execute in the compiled application,
+subject to the supported initialization contract.
 
 The Service Plan describes typed arguments, dependency calls, endpoint
 invocation, response projection, error exits and resource cleanup. Its verifier
@@ -70,19 +75,38 @@ imports of the form `from .module import name`, with a diagnostic for mixing
 absolute and project-relative imports of the same flat module.
 
 Router inclusion is represented as a link while declarations are analyzed.
+Each inclusion checks for cycles and validates the child's existing paths
+against the explicit prefix at the call, even for routers outside the final
+application. The parent's prefix does not repair an invalid empty child path
+at that call.
 Flattening observes later static additions to an included router, as in the
 pinned FastAPI version. Matching tries the first full match in that order. If
 there is no full match, the first method mismatch supplies 405 and its
 `Allow` value. Slash redirects are considered after full and partial matches.
-Matching covers the application routes, root path, string and integer
-converters, and a single decode of the HTTP request path. The API is a
+The graph lists OpenAPI, Swagger UI, Swagger OAuth redirect and ReDoc routes
+separately as framework reservations when enabled by the app's literal
+settings. They participate in matching before application routes, including
+GET and HEAD, and expose the reservation without assigning a user endpoint.
+They do not provide a Native implementation of the documentation response.
+Matching also covers the root path, string and integer converters, and a
+single decode of the HTTP request path. The API is a
 development interface. The shipped installer and the legacy `check` and
 `build` paths do not consume the new graph.
 
+Successful inspection describes the initial application route declarations.
+The Service Plan must reject dynamic registration from endpoint or dependency
+code, including indirect framework effects that cannot be verified. The JSON
+view carries display strings for types and defaults. For a2 and a3, pass
+resolved declaration IDs, structured types, typed defaults, model schemas and
+dependency call metadata to compiler stages. They should not parse the
+inspector's display strings.
+
 The [route-graph suite](../../benchmarks/fixtures/fastapi/check_route_graph.py)
 checks the ordered graph, renamed modules and declarations, route additions
-and removals, alias resolution, and located errors. With the locked
-dependencies below it also compares the matcher with real CPython TCP requests.
+and removals, alias resolution, and located errors. CI runs the standard-library
+unit suite. With the locked dependencies below, the suite also compares the
+matcher with real CPython TCP requests and checks initialization and framework
+reservations against the pinned FastAPI runtime.
 
 ```bash
 python -B benchmarks/fixtures/fastapi/check_route_graph.py --external /path/to/fastapi-pydantic-demo --tcp

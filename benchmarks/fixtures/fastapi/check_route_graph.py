@@ -1,6 +1,7 @@
 """Verify the static Route Graph independently of Native HTTP code generation."""
 
 import argparse
+import asyncio
 import json
 from pathlib import Path
 import shutil
@@ -92,6 +93,64 @@ def number(value: int):
     "demo/helper.py": "def value() -> str:\n    return 'token'\n",
 }
 PREFIX = "/mounted/parent/include/child"
+
+LATE_LOCAL_IMPORT = """\
+from fastapi import FastAPI
+def create_app():
+    app = FastAPI()
+    from fastapi import FastAPI
+    return app
+"""
+LATE_LOCAL_TYPE = """\
+from fastapi import FastAPI
+def create_app():
+    app = FastAPI()
+    @app.get("/")
+    def endpoint(x: int):
+        return x
+    int = str
+    return app
+"""
+UNATTACHED_SELF_INCLUDE = """\
+from fastapi import FastAPI, APIRouter
+router = APIRouter()
+router.include_router(router)
+app = FastAPI()
+@app.get("/")
+def endpoint():
+    return 1
+"""
+EMPTY_CHILD_PATH = """\
+from fastapi import FastAPI, APIRouter
+child = APIRouter()
+@child.get("")
+def handler():
+    return 1
+parent = APIRouter(prefix="/outer")
+parent.include_router(child)
+app = FastAPI()
+app.include_router(parent)
+"""
+DUPLICATE_PARAMETER = """\
+from fastapi import FastAPI
+app = FastAPI()
+@app.get("/")
+def endpoint(x: int, x: int):
+    return 1
+"""
+DOCS_COLLISIONS = """\
+from fastapi import FastAPI
+app = FastAPI({options})
+@app.get("/docs")
+def user_docs():
+    return "user docs"
+@app.post("/docs")
+def write_docs():
+    return "write docs"
+@app.get("/{{name}}")
+def generic(name):
+    return name
+"""
 
 
 class RouteGraphTests(unittest.TestCase):
@@ -215,6 +274,60 @@ open("executed", "w")
         self.assertIn("main.py:3:1:", result.stderr)
         self.assertFalse((self.root / "executed").exists())
 
+    def test_factory_local_import_before_initialization(self):
+        for source, location, name in (
+            (LATE_LOCAL_IMPORT, "3:11", "FastAPI"),
+            ("""\
+import fastapi as framework
+def create_app():
+    app = framework.FastAPI()
+    import fastapi as framework
+    return app
+""", "3:11", "framework"),
+            ("""\
+import fastapi
+def create_app():
+    app = fastapi.FastAPI()
+    import fastapi.status
+    return app
+""", "3:11", "fastapi"),
+        ):
+            with self.subTest(name=name):
+                write(self.root, {"main.py": source})
+                with self.assertRaisesRegex(
+                    DeclarationError, rf"main\.py:{location}: local declaration '{name}' is used before initialization",
+                ):
+                    analyze_routes(self.root, "main", "create_app")
+        source = LATE_LOCAL_IMPORT.replace(
+            "    app = FastAPI()\n    from fastapi import FastAPI",
+            "    from fastapi import FastAPI\n    app = FastAPI()",
+        )
+        write(self.root, {"main.py": source})
+        self.assertEqual(analyze_routes(self.root, "main", "create_app").routes, ())
+
+    def test_uninitialized_local_never_uses_builtin(self):
+        for source in (
+            LATE_LOCAL_TYPE,
+            LATE_LOCAL_TYPE.replace("    int = str\n", "").replace('    @app.get("/")', '    int: str\n    @app.get("/")'),
+        ):
+            with self.subTest(source=source):
+                write(self.root, {"main.py": source})
+                with self.assertRaisesRegex(DeclarationError, r"main\.py:[56]:21: local declaration 'int'"):
+                    analyze_routes(self.root, "main", "create_app")
+
+    def test_compile_validation_reports_original_source(self):
+        write(self.root, {"main.py": "import service as local\napp = local.app\n",
+                          "service.py": DUPLICATE_PARAMETER})
+        result = run_inspector(self.root, "main:app")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertRegex(result.stderr, r"^P180-S01 service\.py:4:\d+: SyntaxError: duplicate (argument|parameter) 'x'")
+        self.assertEqual(result.stdout, "")
+
+    def test_unattached_self_include(self):
+        write(self.root, {"main.py": UNATTACHED_SELF_INCLUDE})
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:3:1: cyclic router"):
+            analyze_routes(self.root, "main", "app")
+
     def test_cyclic_router_inclusion(self):
         write(self.root, {"main.py": """\
 from fastapi import FastAPI, APIRouter
@@ -227,6 +340,55 @@ second.include_router(first)
 """})
         with self.assertRaisesRegex(DeclarationError, r"main\.py:7:1: cyclic router"):
             analyze_routes(self.root, "main", "app")
+
+    def test_empty_include_is_checked_before_parent_prefix(self):
+        write(self.root, {"main.py": EMPTY_CHILD_PATH})
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:7:1: .*empty prefix and an empty child path"):
+            analyze_routes(self.root, "main", "app")
+        source = EMPTY_CHILD_PATH.replace("parent.include_router(child)", 'parent.include_router(child, prefix="/inside")')
+        write(self.root, {"main.py": source})
+        graph = analyze_routes(self.root, "main", "app")
+        self.assertEqual([route.path for route in graph.routes], ["/outer/inside"])
+
+    def test_late_router_addition_still_updates_inclusion(self):
+        source = EMPTY_CHILD_PATH.replace(
+            '@child.get("")\ndef handler():\n    return 1\n', "",
+        ) + '@child.get("")\ndef handler():\n    return 1\n'
+        write(self.root, {"main.py": source})
+        graph = analyze_routes(self.root, "main", "app")
+        self.assertEqual([route.path for route in graph.routes], ["/outer"])
+
+    def test_framework_route_order_and_dispatch(self):
+        write(self.root, {"main.py": DOCS_COLLISIONS.format(options="")})
+        graph = analyze_routes(self.root, "main", "app")
+        self.assertEqual([route.path for route in graph.framework_routes],
+                         ["/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"])
+        for method in ("GET", "HEAD"):
+            match = graph.match(method, "/docs")
+            self.assertEqual(match.framework_route.purpose, "docs_url")
+            self.assertIsNone(match.route)
+        self.assertEqual(graph.match("GET", "/redoc").framework_route.purpose, "redoc_url")
+        self.assertEqual(graph.match("POST", "/docs").route.endpoint.name, "main:write_docs")
+        partial = graph.match("DELETE", "/docs")
+        self.assertEqual(partial.status, 405)
+        self.assertEqual(set(partial.allow.split(", ")), {"GET", "HEAD"})
+        self.assertEqual(graph.match("GET", "/docs/").location, "/docs")
+
+    def test_framework_route_configuration(self):
+        for options, paths, docs_endpoint in (
+            ('docs_url="/help"', ["/openapi.json", "/help", "/docs/oauth2-redirect", "/redoc"], "main:user_docs"),
+            ("openapi_url=None", [], "main:user_docs"),
+            ("docs_url=None", ["/openapi.json", "/redoc"], "main:user_docs"),
+            ("redoc_url=None, swagger_ui_oauth2_redirect_url=None", ["/openapi.json", "/docs"], None),
+        ):
+            with self.subTest(options=options):
+                write(self.root, {"main.py": DOCS_COLLISIONS.format(options=options)})
+                graph = analyze_routes(self.root, "main", "app")
+                self.assertEqual([route.path for route in graph.framework_routes], paths)
+                match = graph.match("GET", "/docs")
+                self.assertEqual(match.route.endpoint.name if match.route else None, docs_endpoint)
+                if "/help" in paths:
+                    self.assertEqual(graph.match("GET", "/help").framework_route.purpose, "docs_url")
 
     def test_root_and_converter(self):
         write(self.root, MODULES)
@@ -341,6 +503,74 @@ def compare_external(root):
     print("A8-B original source: 4 routes and 3 dispatch assertions matched.")
 
 
+async def response_head(app, method, path):
+    headers = {}
+    status = None
+
+    async def send(message):
+        nonlocal status
+        if message["type"] == "http.response.start":
+            status = message["status"]
+            headers.update({key.decode(): value.decode() for key, value in message["headers"]})
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    await app({
+        "type": "http", "http_version": "1.1", "scheme": "http", "method": method, "path": path,
+        "query_string": b"", "headers": [(b"host", b"testserver")], "server": ("testserver", 80),
+    }, receive, send)
+    return status, headers
+
+
+def compare_review_boundaries(root):
+    from fastapi.exceptions import FastAPIError
+
+    for source, error, text in (
+        (LATE_LOCAL_IMPORT, UnboundLocalError, "FastAPI"),
+        (UNATTACHED_SELF_INCLUDE, AssertionError, "into itself"),
+        (EMPTY_CHILD_PATH, FastAPIError, "Prefix and path cannot be both empty"),
+        (DUPLICATE_PARAMETER, SyntaxError, "duplicate"),
+    ):
+        namespace = {}
+        try:
+            exec(compile(source, "<review fixture>", "exec", dont_inherit=True), namespace)
+            if "create_app" in namespace:
+                namespace["create_app"]()
+        except error as failure:
+            assert text in str(failure), failure
+        else:
+            raise AssertionError(f"Expected {error.__name__}: {text}")
+
+    for options, method, path, status, expected in (
+        ("", "GET", "/docs", 200, "docs_url"),
+        ("", "HEAD", "/docs", 200, "docs_url"),
+        ("", "POST", "/docs", 200, "main:write_docs"),
+        ("", "DELETE", "/docs", 405, "docs_url"),
+        ("", "GET", "/redoc", 200, "redoc_url"),
+        ('docs_url="/help"', "GET", "/help", 200, "docs_url"),
+        ('docs_url="/help"', "GET", "/docs", 200, "main:user_docs"),
+        ("openapi_url=None", "GET", "/docs", 200, "main:user_docs"),
+    ):
+        source = DOCS_COLLISIONS.format(options=options)
+        write(root, {"main.py": source})
+        match = analyze_routes(root, "main", "app").match(method, path)
+        selected = match.framework_route.purpose if match.framework_route else match.route.endpoint.name
+        assert selected == expected, (method, path, selected)
+        assert (match.status or 200) == status, match
+        namespace = {}
+        exec(compile(source, "<review fixture>", "exec", dont_inherit=True), namespace)
+        observed, headers = asyncio.run(response_head(namespace["app"], method, path))
+        assert observed == status, (method, path, observed)
+        if status == 405:
+            assert set(headers["allow"].replace(" ", "").split(",")) == set(match.allow.split(", ")), headers
+        elif match.framework_route:
+            assert headers["content-type"].startswith("text/html"), headers
+        else:
+            assert headers["content-type"] == "application/json", headers
+    print("Review boundaries: 4 CPython/FastAPI initialization and 8 ASGI route cases matched.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--external", type=Path)
@@ -354,6 +584,8 @@ def main():
     if args.tcp:
         with tempfile.TemporaryDirectory() as directory:
             compare_tcp(Path(directory))
+        with tempfile.TemporaryDirectory() as directory:
+            compare_review_boundaries(Path(directory))
     return 0
 
 

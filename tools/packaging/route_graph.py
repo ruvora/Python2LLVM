@@ -33,6 +33,7 @@ ROUTE_METADATA = frozenset({
 PARAMETER = re.compile(r"\{([A-Za-z_][A-Za-z_0-9]*)(?::([^{}]+))?\}")
 CONVERTERS = {"str": "[^/]+", "int": "[0-9]+"}
 MISSING = object()
+UNINITIALIZED = object()
 OPAQUE = object()
 
 
@@ -92,12 +93,20 @@ class Route:
 
 
 @dataclass(frozen=True)
+class FrameworkRoute:
+    path: str
+    purpose: str
+    methods: tuple[str, ...] = ("GET", "HEAD")
+
+
+@dataclass(frozen=True)
 class Match:
     status: int | None
     route: Route | None = None
     parameters: dict = field(default_factory=dict)
     allow: str | None = None
     location: str | None = None
+    framework_route: FrameworkRoute | None = None
 
 
 def compile_path(path):
@@ -127,9 +136,10 @@ class RouteGraph:
     routes: tuple[Route, ...]
     root_path: str
     redirect_slashes: bool
+    framework_routes: tuple[FrameworkRoute, ...] = ()
 
     def match(self, method, target, *, server_root_path=""):
-        """Match an HTTP origin-form target across the declared application routes."""
+        """Match a request against the framework reservations and initial application routes."""
         raw_path, separator, query = target.partition("?")
         if not raw_path.startswith("/"):
             raise ValueError("expected an origin-form request target")
@@ -141,14 +151,17 @@ class RouteGraph:
                 return full_path[len(root):]
             return full_path
 
-        patterns = [(route, *compile_path(route.path)) for route in self.routes]
+        patterns = [(route, *compile_path(route.path)) for route in (*self.framework_routes, *self.routes)]
         matched_path = route_path(path)
         partial = None
         for route, pattern, converters in patterns:
             matched = pattern.match(matched_path)
             if matched is None:
                 continue
-            if method == route.method:
+            if isinstance(route, FrameworkRoute):
+                if method in route.methods:
+                    return Match(None, framework_route=route)
+            elif method == route.method:
                 parameters = {
                     name: int(value) if converters[name] == "int" else value
                     for name, value in matched.groupdict().items()
@@ -157,6 +170,8 @@ class RouteGraph:
             if partial is None:
                 partial = route
         if partial is not None:
+            if isinstance(partial, FrameworkRoute):
+                return Match(405, allow=", ".join(partial.methods), framework_route=partial)
             return Match(405, partial, allow=partial.method)
         if self.redirect_slashes and matched_path != "/":
             alternate = path.rstrip("/") if matched_path.endswith("/") else path + "/"
@@ -199,7 +214,9 @@ class Scope:
     def lookup(self, name):
         if name in self.names:
             return self.names[name]
-        if self.outer is not None and name not in self.locals:
+        if name in self.locals:
+            return UNINITIALIZED
+        if self.outer is not None:
             return self.outer.lookup(name)
         return MISSING
 
@@ -242,6 +259,7 @@ class Router:
     root_path: str
     redirect_slashes: bool
     dependencies: tuple[Binding, ...]
+    framework_routes: tuple[FrameworkRoute, ...] = ()
     entries: list = field(default_factory=list)
     state: set[str] = field(default_factory=set)
 
@@ -252,6 +270,18 @@ class Inclusion:
     prefix: str
     dependencies: tuple[Binding, ...]
     source: Location
+
+
+def contains_router(router, target):
+    pending, seen = [router], set()
+    while pending:
+        current = pending.pop()
+        if current is target:
+            return True
+        if id(current) not in seen:
+            seen.add(id(current))
+            pending.extend(entry.router for entry in current.entries if isinstance(entry, Inclusion))
+    return False
 
 
 def ident(value, scope, node):
@@ -302,6 +332,10 @@ def static_names(statements):
     for node in statements:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             names.add(node.name)
+        elif isinstance(node, ast.Import):
+            names.update(alias.asname or alias.name.split(".", 1)[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            names.update(alias.asname or alias.name for alias in node.names)
         elif isinstance(node, (ast.Assign, ast.AnnAssign)):
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
             names.update(target.id for target in targets if isinstance(target, ast.Name))
@@ -351,12 +385,14 @@ class Analyzer:
         self.files.add(path)
         data = path.read_bytes()
         try:
-            body = ast.parse(data, filename=child.file).body
+            tree = ast.parse(data, filename=child.file)
+            # The Python compiler also checks symbol rules such as duplicate parameters.
+            compile(tree, child.file, "exec", dont_inherit=True)
             encoding, _ = tokenize.detect_encoding(BytesIO(data).readline)
             child.lines = tuple(data.decode(encoding).splitlines())
         except SyntaxError as error:
             raise syntax_diagnostic(error) from error
-        self.statements(body, child)
+        self.statements(tree.body, child)
         module.loading = False
         if parent is not None:
             if parent.scope.lookup(member) is not MISSING:
@@ -428,6 +464,8 @@ class Analyzer:
     def reference(self, node, scope):
         if isinstance(node, ast.Name):
             result = scope.lookup(node.id)
+            if result is UNINITIALIZED:
+                scope.fail(node, f"local declaration {node.id!r} is used before initialization")
             if result is not MISSING:
                 return result
             if node.id in {"bool", "bytes", "dict", "float", "int", "list", "object", "set", "str", "tuple"}:
@@ -538,17 +576,40 @@ class Analyzer:
         if node.args:
             scope.fail(node, "router construction requires named options")
         common = {"dependencies", "redirect_slashes", "tags", "deprecated", "include_in_schema"}
-        allowed = ({"title", "description", "version", "openapi_url", "docs_url", "redoc_url", "root_path"}
-                   if is_app else {"prefix"})
+        docs_options = {"openapi_url", "docs_url", "redoc_url", "swagger_ui_oauth2_redirect_url"}
+        allowed = {"title", "description", "version", "root_path"} | docs_options if is_app else {"prefix"}
         keywords = options(node, common | allowed, scope)
         prefix = prefix_value(keywords["prefix"], scope) if "prefix" in keywords else ""
         root = prefix_value(keywords["root_path"], scope) if "root_path" in keywords else ""
         redirect = literal(keywords["redirect_slashes"], bool, scope) if "redirect_slashes" in keywords else True
         dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
         for name, value in keywords.items():
-            if name not in {"prefix", "root_path", "redirect_slashes", "dependencies"}:
+            if name not in {"prefix", "root_path", "redirect_slashes", "dependencies"} | docs_options:
                 self.metadata(value, scope)
-        return Router(is_app, prefix, root, redirect, dependencies)
+        framework_routes = self.framework_routes(keywords, scope) if is_app else ()
+        return Router(is_app, prefix, root, redirect, dependencies, framework_routes)
+
+    def framework_routes(self, keywords, scope):
+        paths = {}
+        for name, default in (
+            ("openapi_url", "/openapi.json"), ("docs_url", "/docs"),
+            ("swagger_ui_oauth2_redirect_url", "/docs/oauth2-redirect"), ("redoc_url", "/redoc"),
+        ):
+            option = keywords.get(name)
+            if option is None:
+                paths[name] = default
+            elif isinstance(option, ast.Constant) and option.value is None:
+                paths[name] = None
+            else:
+                path = literal(option, str, scope)
+                if path and (not path.startswith("/") or "{" in path or "}" in path):
+                    scope.fail(option, "expected a static absolute framework route path")
+                paths[name] = path
+        if not paths["openapi_url"]:
+            return ()
+        if not paths["docs_url"]:
+            paths["swagger_ui_oauth2_redirect_url"] = None
+        return tuple(FrameworkRoute(path, name) for name, path in paths.items() if path)
 
     def metadata(self, node, scope):
         try:
@@ -591,6 +652,10 @@ class Analyzer:
         path = literal(path_node, str, scope)
         if path and not path.startswith("/"):
             scope.fail(path_node, "route path must begin with '/'")
+        try:
+            compile_path(path)
+        except ValueError as error:
+            scope.fail(path_node, str(error))
         dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
         if "status_code" in keywords:
             status = self.value(keywords["status_code"], scope)
@@ -618,6 +683,12 @@ class Analyzer:
         if not isinstance(parent, Router) or not isinstance(child, Router) or child.is_app:
             scope.fail(call, "include_router requires a resolved APIRouter instance")
         prefix = prefix_value(keywords["prefix"], scope) if "prefix" in keywords else ""
+        if contains_router(child, parent):
+            scope.fail(call, "cyclic router inclusion")
+        # FastAPI checks the child's existing paths against this call's prefix
+        # before attaching the parent's own prefix to the live inclusion.
+        if not prefix and any(not route.path for route in self.flatten(child)):
+            scope.fail(call, "router inclusion cannot have both an empty prefix and an empty child path")
         dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
         for key, value in keywords.items():
             if key not in {"prefix", "dependencies"}:
@@ -637,8 +708,12 @@ class Analyzer:
         targets = node.targets if isinstance(node, ast.Assign) else [node.target]
         if isinstance(node, ast.AnnAssign):
             self.hint(node.annotation, scope)
+            if node.value is None:
+                if not isinstance(node.target, ast.Name):
+                    scope.fail(node.target, "unsupported dynamic assignment or registration")
+                return
         allow_factory = not model and all(isinstance(target, ast.Name) for target in targets)
-        value = self.value(node.value, scope, allow_factory=allow_factory) if node.value is not None else OPAQUE
+        value = self.value(node.value, scope, allow_factory=allow_factory)
         for target in targets:
             if isinstance(target, ast.Name):
                 scope.bind(target.id, value, target)
@@ -714,12 +789,6 @@ class Analyzer:
                                         inclusions + (entry.source,), parents + (id(router),))
                 continue
             path = prefix + entry.path
-            if not path:
-                raise DeclarationError(entry.source, "route path and all prefixes cannot be empty")
-            try:
-                compile_path(path)
-            except ValueError as error:
-                raise DeclarationError(entry.source, str(error)) from error
             yield replace(entry, path=path, dependencies=dependencies + entry.dependencies, inclusions=inclusions)
 
     def graph(self, module, requested):
@@ -730,8 +799,16 @@ class Analyzer:
             value = self.factory(value)
         if not isinstance(value, Router) or not value.is_app:
             entry.fail(None, f"{requested!r} must be a statically resolved FastAPI application or factory")
+        routes = tuple(self.flatten(value))
+        for route in routes:
+            if not route.path:
+                raise DeclarationError(route.source, "route path and all prefixes cannot be empty")
+            try:
+                compile_path(route.path)
+            except ValueError as error:
+                raise DeclarationError(route.source, str(error)) from error
         return RouteGraph(f"{module}:{requested}", tuple(item.scope.file for item in self.modules.values()),
-                          tuple(self.flatten(value)), value.root_path, value.redirect_slashes)
+                          routes, value.root_path, value.redirect_slashes, value.framework_routes)
 
 
 def analyze_routes(root, module, entry):
