@@ -372,6 +372,30 @@ checks, V175 owned bytes and the HTTP host ABI. Actual failure injection,
 sanitizers, and Native resource cleanup remain a4 evidence. Socket delivery
 and transport completion remain distinct from application body acceptance.
 
+## a3-1 dependency graph
+
+`inspect --emit=dependencies` shows the statically resolved callable
+signatures and dependency occurrences for each application route. Each
+signature retains its function symbol, Sync or Async mode, declared return
+type and input sources. Input classification uses the including route's path
+captures, so the same dependency parameter can bind from a path on one route
+and from a query on another.
+
+The route's inherited and decorator dependencies precede its signature
+dependencies. The graph records children before their parent in the order
+required by the FastAPI solver. A route-local path of child indices identifies
+each occurrence by its place in the tree. Two references to one function keep
+distinct paths, input destinations, source locations and `use_cache` flags.
+The signatures share the function declaration symbol. A decorator dependency
+has no argument destination.
+
+This stage resolves project functions and diagnoses unresolved calls, cycles
+and yield dependencies. It records the solver's traversal order. Cache-hit
+decisions, dependency binding failures, runtime calls and state effects are
+specified in later a3 stages. The fixed FastAPI reference checks the effective
+dependency trees of A7-B, A8-A and A8-B and observes a separate nested fixture
+with repeated calls, router inclusions and source aliases.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |

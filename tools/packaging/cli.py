@@ -146,6 +146,13 @@ def inspect_service(project, emit):
                 {"method": route.method, "path": route.path, **asdict(compile_service_boundary(route, analyzer))}
                 for route in graph.routes
             ]}
+        elif emit == "dependencies":
+            from dependency_graph import compile_dependency_graph
+
+            output = {"entry": graph.entry, "dependencies": [
+                {"method": route.method, "path": route.path, **asdict(compile_dependency_graph(route, analyzer))}
+                for route in graph.routes
+            ]}
         else:
             output = asdict(graph)
             del output["models"]
@@ -290,7 +297,8 @@ def main():
     if development_inspector:
         inspect = commands.add_parser("inspect", allow_abbrev=False)
         inspect.add_argument("--project", type=Path, required=True)
-        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings", "responses", "ownership"), required=True)
+        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings", "responses", "ownership", "dependencies"),
+                             required=True)
     args = parser.parse_args()
     if args.version == (args.command is not None):
         parser.error("select --version, check, build or inspect" if development_inspector
