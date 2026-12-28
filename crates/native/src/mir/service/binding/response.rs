@@ -12,6 +12,10 @@ pub struct ResponseBytes {
 }
 
 impl ResponseBytes {
+    pub(in crate::mir::service) fn detail(status: u16, detail: &str) -> Result<Self, String> {
+        Self::json(status, &Detail { detail })
+    }
+
     pub(in crate::mir::service) fn json(
         status: u16,
         value: &impl Serialize,

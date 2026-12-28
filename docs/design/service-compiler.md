@@ -667,9 +667,14 @@ encoder produces a 24-byte owned bytes value. A paired generated destructor
 releases the owner with the allocator used by the generated module. The
 probe checks the bytes of a 201 model response against pinned FastAPI and
 injects allocation failures before and after the endpoint call. Fixed-field
-object returns, response alternatives, coercive validation, and typed user
-exceptions still require lowering. The common HTTP host does not yet consume
-the generated response.
+dictionary returns with one proven shape lower to typed records, preserving
+source expression order and projecting only the declared response fields.
+Resolved HTTPException raises with a literal error status and string detail
+preserve the status and detail across direct dependency calls. The A7-B
+stock lookup and the A8-A summary, creation, duplicate, and missing-card
+cases compare the generated response bytes against the unmodified apps.
+Response alternatives, primitive list output, and coercive response validation
+remain open. The common HTTP host does not yet consume the generated response.
 
 Exact scalar model constructors in original endpoints and dependencies
 resolve by declaration identity, including an imported or assigned alias.

@@ -42,6 +42,7 @@ impl Default for InputSlot {
 pub struct OutputSlot {
     pub bits: u64,
     pub entered: u64,
+    exception_site: u64,
     body: NativeBody,
 }
 
@@ -92,6 +93,7 @@ pub struct NativeEntry<'a> {
     pub(crate) state: super::state::Classes,
     pub(super) concurrency: Concurrency,
     pub(super) response: &'a Response,
+    pub(super) http: Vec<(u16, String)>,
 }
 
 impl NativeEntry<'_> {
@@ -116,6 +118,13 @@ impl NativeEntry<'_> {
         output: &OutputSlot,
         body: &[u8],
     ) -> Result<ResponseBytes, String> {
+        if status == crate::hir::Fault::ServiceHttp as i32 {
+            let (status, detail) = self
+                .http
+                .get(output.exception_site as usize)
+                .ok_or("unrecognized Native HTTPException source site")?;
+            return ResponseBytes::detail(*status, detail);
+        }
         if status != 0 {
             let body = b"Internal Server Error".to_vec();
             return Ok(ResponseBytes {
@@ -520,7 +529,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         .enumerate()
         .map(|(index, symbol)| (symbol, index))
         .collect::<BTreeMap<_, _>>();
-    let records = models
+    let mut records = models
         .iter()
         .enumerate()
         .map(|(index, model)| {
@@ -544,13 +553,6 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
             materialize::lower_type(ty, &ids, &arg.declared_at)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let result_type = signature
-        .return_type
-        .as_ref()
-        .ok_or_else(|| fail("handoff requires an annotated return"))?;
-    let result = super::scalar(&result_type.kind)
-        .map(Ok)
-        .unwrap_or_else(|| materialize::lower_type(result_type, &ids, location))?;
     let name = endpoint
         .name
         .split_once(':')
@@ -608,7 +610,8 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
     }
     handler.decorator_list.clear();
     let mut constructors = std::collections::BTreeSet::new();
-    handler.body = super::constructors::rewrite(
+    let mut http = Vec::new();
+    handler.body = super::source_calls::rewrite(
         handler.body,
         service,
         endpoint,
@@ -616,11 +619,36 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         &ids,
         &records,
         &mut constructors,
+        &mut http,
     )?;
-    handler.returns = Some(Box::new(
-        py::Expr::parse(&annotation(&result, &records), "<response type>")
-            .map_err(|error| error.to_string())?,
-    ));
+    let result = if let Some(class) = super::objects::lower(
+        &mut handler.body,
+        &boundary.response,
+        &ids,
+        &service.models,
+        &mut records,
+        &mut constructors,
+    )? {
+        handler.returns = Some(Box::new(py::Expr::Name(py::ExprName {
+            range: handler.range,
+            id: records[class].name.as_str().into(),
+            ctx: py::ExprContext::Load,
+        })));
+        Ty::Record(class)
+    } else {
+        let result_type = signature
+            .return_type
+            .as_ref()
+            .ok_or_else(|| fail("handoff requires an annotated return"))?;
+        let result = super::scalar(&result_type.kind)
+            .map(Ok)
+            .unwrap_or_else(|| materialize::lower_type(result_type, &ids, location))?;
+        handler.returns = Some(Box::new(
+            py::Expr::parse(&annotation(&result, &records), "<response type>")
+                .map_err(|error| error.to_string())?,
+        ));
+        result
+    };
     let mut program = hir::lower_with_service_records(
         &[py::Stmt::FunctionDef(handler)],
         CompileOptions {
@@ -629,6 +657,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         },
         records,
         &constructors,
+        http.len(),
     )
     .map_err(|error| error.located(&location.file, text))?;
     let [original] = program.functions.as_slice() else {
@@ -678,5 +707,6 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         state: Default::default(),
         concurrency: service.concurrency,
         response: &boundary.response,
+        http,
     })
 }

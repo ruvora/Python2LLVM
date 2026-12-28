@@ -194,6 +194,24 @@ fn native_module(entry: &handoff::NativeEntry<'_>, work: &Path) -> Result<Librar
             backend::strdict_support_object(),
         ),
         (
+            stats.record_dict_support,
+            "record-dicts",
+            backend::record_dict_support_object(
+                false,
+                stats.strrecord_dict_hash_memo,
+                stats.compound_record_dict_support,
+            ),
+        ),
+        (
+            stats.strrecord_dict_support,
+            "string-record-dicts",
+            backend::record_dict_support_object(
+                true,
+                stats.strrecord_dict_hash_memo,
+                stats.compound_record_dict_support,
+            ),
+        ),
+        (
             stats.bytes_support,
             "bytes",
             backend::bytes_support_object(),

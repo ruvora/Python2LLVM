@@ -5,17 +5,19 @@ import asyncio
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
+import types
 
 from check_model_schema import INVENTORY, load_reference
-from check_route_graph import run_inspector, write
+from check_route_graph import FIXTURES, run_inspector, write
 from oracle import asgi_response
 from route_graph import service_analyzer
 from service_ir import compiler_input
 
 
 SOURCE = """\
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException as RequestError
 from pydantic import BaseModel, Field
 
 app = FastAPI(openapi_url=None)
@@ -76,6 +78,8 @@ PublicResult = Computed
 
 @app.get("/computed/{units}")
 def computed(units: int, label: str) -> Computed:
+    if units < 0:
+        raise RequestError(409, detail="negative units")
     return PublicResult(label=label, total=units + 3)
 """
 
@@ -95,7 +99,10 @@ CASES = (
     ),
     (("DELETE", "/empty", b""),),
     (("POST", "/project", '{"count":3,"token":"hidden","piece":{"label":"한🌊글"}}'.encode()),),
-    (("GET", "/computed/8?label=%ED%95%9C%EA%B8%80", b""),),
+    (
+        ("GET", "/computed/8?label=%ED%95%9C%EA%B8%80", b""),
+        ("GET", "/computed/-1?label=skip", b""),
+    ),
 )
 
 JSON_HEADERS = ((b"content-type", b"application/json"),)
@@ -302,6 +309,9 @@ def exercise(compiler, root):
                     | {"code": issue["type"]} for issue in response["detail"]
                 ]
                 assert proof["rejection"]["issues"] == expected, (proof, expected)
+            elif status == 409:
+                assert proof["status"] != 0 and proof["calls"] == 1, proof
+                assert proof["allocations"] == 0 and proof["injected"] == [], proof
             else:
                 assert status in (200, 201, 204) and proof["status"] == 0, (status, proof)
                 assert proof["calls"] == 1 and proof["value"] == response, (proof, response)
@@ -330,6 +340,98 @@ def main():
         exercise_dependencies(args.compiler.resolve(), Path(temporary))
     with tempfile.TemporaryDirectory() as temporary:
         exercise_state(args.compiler.resolve(), Path(temporary))
+    compare_catalog_routes(args.compiler.resolve())
+    compare_inventory_lookup(args.compiler.resolve())
+
+
+def compare_catalog_routes(compiler):
+    root = FIXTURES / "a8a"
+    analyzer, graph = service_analyzer(root, "main", "create_catalog")
+    plan = compiler_input(graph, analyzer, concurrency="sequential")
+    saved = {name: sys.modules.pop(name, None) for name in ("models", "routes")}
+    sys.path.insert(0, str(root))
+    try:
+        app = load_reference(root / "main.py", "_native_catalog_reference").create_catalog()
+        cases = [(method, "/api/v1/cards/missing", 404) for method in ("GET", "PUT", "DELETE")]
+        cases.append(("GET", "/api/v1/cards/summary", 200))
+        for method, target, expected in cases:
+            body = b'{"details":{"label":"Missing"},"tags":["sample"]}' if method == "PUT" else b""
+            route = graph.match(method, target)
+            request = {
+                "path": route.parameters, "query": [],
+                "headers": [(list(key), list(value)) for key, value in JSON_HEADERS],
+                "body": list(body),
+            }
+            result = subprocess.run(
+                [str(compiler), "service-probe", str(graph.routes.index(route.route))],
+                input=json.dumps(plan) + "\n" + json.dumps([request]),
+                capture_output=True, encoding="utf-8", check=False,
+            )
+            assert result.returncode == 0, (method, result.stderr)
+            proof, = json.loads(result.stdout)
+            status, _, wire = asyncio.run(asgi_response(app, method, target, body, JSON_HEADERS))
+            assert status == expected and proof["calls"] == 1, (method, proof)
+            assert (proof["response"]["status"], bytes(proof["response"]["body"])) == (status, wire)
+        target = "/api/v1/cards/new"
+        match = graph.match("POST", target)
+        body = '{"details":{"label":"새 카드"},"count":2,"tags":["new"]}'.encode()
+        request = {
+            "path": match.parameters, "query": [],
+            "headers": [(list(key), list(value)) for key, value in JSON_HEADERS],
+            "body": list(body),
+        }
+        result = subprocess.run(
+            [str(compiler), "service-probe", str(graph.routes.index(match.route))],
+            input=json.dumps(plan) + "\n" + json.dumps([request, request]),
+            capture_output=True, encoding="utf-8", check=False,
+        )
+        assert result.returncode == 0, result.stderr
+        for proof, expected in zip(json.loads(result.stdout), (201, 409), strict=True):
+            status, _, wire = asyncio.run(asgi_response(app, "POST", target, body, JSON_HEADERS))
+            assert status == expected and proof["calls"] == 1, proof
+            assert (proof["response"]["status"], bytes(proof["response"]["body"])) == (status, wire)
+    finally:
+        sys.path.pop(0)
+        for name, module in saved.items():
+            sys.modules.pop(name, None)
+            if module is not None:
+                sys.modules[name] = module
+    print("Unmodified A8-A compiled routes: summary, missing-card, creation and duplicate bytes matched 6/6")
+
+
+def compare_inventory_lookup(compiler):
+    package = types.ModuleType("_native_inventory_reference")
+    package.__path__ = [str(INVENTORY)]
+    sys.modules[package.__name__] = package
+    try:
+        module = load_reference(INVENTORY / "app.py", f"{package.__name__}.app")
+        app = module.create_app()
+        analyzer, graph = service_analyzer(INVENTORY, "app", "create_app")
+        plan = compiler_input(graph, analyzer)
+        targets = ("/stock/notebook", "/stock/missing", "/stock/notebook")
+        matches = [graph.match("GET", target) for target in targets]
+        route = graph.routes.index(matches[0].route)
+        requests = [
+            {"path": match.parameters, "query": [], "headers": [], "body": []}
+            for match in matches
+        ]
+        result = subprocess.run(
+            [str(compiler), "service-probe", str(route)],
+            input=json.dumps(plan) + "\n" + json.dumps(requests),
+            capture_output=True, encoding="utf-8", check=False,
+        )
+        assert result.returncode == 0, result.stderr
+        for target, proof, expected in zip(targets, json.loads(result.stdout), (200, 404, 200), strict=True):
+            status, _, body = asyncio.run(asgi_response(app, "GET", target))
+            assert status == expected
+            assert proof["calls"] == int(status == 200), (target, proof)
+            actual = proof["response"]["status"], bytes(proof["response"]["body"])
+            assert actual == (status, body), (target, actual, status, body)
+    finally:
+        for name in tuple(sys.modules):
+            if name == package.__name__ or name.startswith(package.__name__ + "."):
+                del sys.modules[name]
+    print("Unmodified A7-B lookup: projected results and dependency HTTPException matched 3/3")
 
 
 if __name__ == "__main__":

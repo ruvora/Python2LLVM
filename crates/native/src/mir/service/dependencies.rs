@@ -2,7 +2,7 @@
 
 use super::binding::BindingProgram;
 use super::{handoff, materialize, state};
-use crate::hir::service::{CallSignature, Route, Service, StateLifetime, Symbol};
+use crate::hir::service::{CallSignature, Response, Route, Service, StateLifetime, Symbol};
 use crate::{CompileOptions, DictValue, Language, SemanticType as Ty, Span, hir, parse_source};
 use rustpython_parser::Parse;
 use rustpython_parser::ast::{
@@ -144,19 +144,20 @@ fn lower_callable<'a>(
     signature: &'a CallSignature,
     callable: usize,
     ids: &BTreeMap<&Symbol, usize>,
-    records: &[hir::Record],
-    endpoint: bool,
+    records: &mut Vec<hir::Record>,
+    response: Option<&Response>,
     path_captures: &BTreeSet<String>,
     classes: state::Classes,
     state_slots: &BTreeMap<&Symbol, (StateLifetime, usize)>,
     constructors: &mut BTreeSet<usize>,
+    http: &mut Vec<(u16, String)>,
 ) -> Result<(Callable<'a>, py::Stmt), String> {
     let location = &signature.symbol.source;
     let text = service
         .sources
         .get(&location.file)
         .ok_or("missing dependency source")?;
-    let name = signature
+    let source_name = signature
         .symbol
         .name
         .split_once(':')
@@ -181,7 +182,7 @@ fn lower_callable<'a>(
                 },
                 _ => return None,
             };
-            (def.name.as_str() == name
+            (def.name.as_str() == source_name
                 && super::location_at(&location.file, text, usize::from(def.start())) == *location)
                 .then_some(def)
         })
@@ -218,8 +219,8 @@ fn lower_callable<'a>(
                 REQUEST_STATE
             }
             "depends" => materialize::lower_type(ty, ids, &param.source)?,
-            "path" if !endpoint && path_captures.contains(&param.name) => Ty::Str,
-            "path" | "query" | "header" | "cookie" | "body" if endpoint => {
+            "path" if response.is_none() && path_captures.contains(&param.name) => Ty::Str,
+            "path" | "query" | "header" | "cookie" | "body" if response.is_some() => {
                 materialize::lower_type(ty, ids, &param.source)?
             }
             _ => {
@@ -236,19 +237,6 @@ fn lower_callable<'a>(
         ));
         params.push(ty);
     }
-    let result = signature
-        .return_type
-        .as_ref()
-        .ok_or_else(|| format!("{location}: unresolved dependency return contract"))?;
-    let result = if result.kind == "none" {
-        Ty::None
-    } else {
-        materialize::lower_type(result, ids, location)?
-    };
-    def.returns = Some(Box::new(
-        py::Expr::parse(&handoff::annotation(&result, records), "<service type>")
-            .map_err(|error| error.to_string())?,
-    ));
     let sites = service
         .state
         .calls
@@ -297,7 +285,7 @@ fn lower_callable<'a>(
         .into_iter()
         .map(|stmt| rewrite.fold_stmt(stmt))
         .collect::<Result<_, _>>()?;
-    def.body = super::constructors::rewrite(
+    def.body = super::source_calls::rewrite(
         def.body,
         service,
         &signature.symbol,
@@ -305,7 +293,40 @@ fn lower_callable<'a>(
         ids,
         records,
         constructors,
+        http,
     )?;
+    let object = response
+        .map(|response| {
+            super::objects::lower(
+                &mut def.body,
+                response,
+                ids,
+                &service.models,
+                records,
+                constructors,
+            )
+        })
+        .transpose()?
+        .flatten();
+    let result = if let Some(class) = object {
+        def.returns = Some(Box::new(name(def.range, &records[class].name)));
+        Ty::Record(class)
+    } else {
+        let result = signature
+            .return_type
+            .as_ref()
+            .ok_or_else(|| format!("{location}: unresolved dependency return contract"))?;
+        let result = if result.kind == "none" {
+            Ty::None
+        } else {
+            materialize::lower_type(result, ids, location)?
+        };
+        def.returns = Some(Box::new(
+            py::Expr::parse(&handoff::annotation(&result, records), "<service type>")
+                .map_err(|error| error.to_string())?,
+        ));
+        result
+    };
     for (name, class) in [(MODULE, classes.module), (APPLICATION, classes.application)] {
         if let Some(class) = class {
             let ty = Ty::Record(class);
@@ -448,6 +469,7 @@ pub(super) fn lower<'a>(
     let mut callables = Vec::new();
     let mut suite = Vec::new();
     let mut constructors = BTreeSet::new();
+    let mut http = Vec::new();
     let mut path_captures = BTreeSet::new();
     for signature in cache
         .signatures
@@ -486,7 +508,7 @@ pub(super) fn lower<'a>(
     }
     let state::StateProgram {
         symbols,
-        records,
+        mut records,
         functions: factories,
         classes,
         slots,
@@ -548,12 +570,13 @@ pub(super) fn lower<'a>(
             signature,
             index,
             &ids,
-            &records,
-            signature.symbol == boundary.endpoint,
+            &mut records,
+            (signature.symbol == boundary.endpoint).then_some(&boundary.response),
             &path_captures,
             classes,
             &slots,
             &mut constructors,
+            &mut http,
         )?;
         callables.push(callable);
         suite.push(ast);
@@ -670,6 +693,7 @@ pub(super) fn lower<'a>(
         },
         records,
         &constructors,
+        http.len(),
     )
     .map_err(|error| format!("{site}: {error}"))?;
     for (callable, function) in callables.iter().zip(&program.functions) {
@@ -724,5 +748,6 @@ pub(super) fn lower<'a>(
         state: classes,
         concurrency: service.concurrency,
         response: &boundary.response,
+        http,
     })
 }

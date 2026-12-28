@@ -1268,16 +1268,27 @@ impl FunctionEmitter<'_> {
             _ => None,
         }).max()
         {
-            self.json_scalar_out = LLVMBuildArrayAlloca(llvm.builder, llvm.json_scalar(),
-                llvm.c_int(64, capacity as i64), c"json.fields.out".as_ptr());
             if order.iter().any(|site| match self.function.blocks[site.0].end {
                 Some(Term::Try { operation: Fallible::JsonScalarRecordEncode(_, class), .. }) =>
                     crate::hir::json_shape(self.plan.records(), class)
                         .is_some_and(|shape| shape.leaf_types() != shape.transport_types()),
                 _ => false,
             }) {
-                self.json_string_out = LLVMBuildArrayAlloca(llvm.builder, llvm.value_type(&Ty::Str),
-                    llvm.c_int(64, capacity as i64), c"json.strings.out".as_ptr());
+                // The encoder borrows both arrays simultaneously. Use one
+                // stack allocation with disjoint members, including after an
+                // exported adapter is inlined and the stack slots are colored.
+                let scratch_type = llvm.aggregate(&mut [
+                    LLVMArrayType2(llvm.json_scalar(), capacity as u64),
+                    LLVMArrayType2(llvm.value_type(&Ty::Str), capacity as u64),
+                ]);
+                let scratch = LLVMBuildAlloca(llvm.builder, scratch_type, c"json.scratch".as_ptr());
+                self.json_scalar_out = LLVMBuildStructGEP2(llvm.builder, scratch_type, scratch, 0,
+                    c"json.fields.out".as_ptr());
+                self.json_string_out = LLVMBuildStructGEP2(llvm.builder, scratch_type, scratch, 1,
+                    c"json.strings.out".as_ptr());
+            } else {
+                self.json_scalar_out = LLVMBuildArrayAlloca(llvm.builder, llvm.json_scalar(),
+                    llvm.c_int(64, capacity as i64), c"json.fields.out".as_ptr());
             }
         }
         if order.iter().any(|site| matches!(self.function.blocks[site.0].end,
@@ -1532,7 +1543,8 @@ impl FunctionEmitter<'_> {
                     } else {
                         llvm.status(*fault)
                     };
-                    self.route_error(id, status, llvm.c_int(32, self.line(*span)));
+                    let site = if *fault == Fault::ServiceHttp { i64::from(span.0) } else { self.line(*span) };
+                    self.route_error(id, status, llvm.c_int(32, site));
                 }
                 Term::Propagate { status, site } => {
                     let origin = *status;
@@ -2439,7 +2451,9 @@ fn emit_unit(
                         operation: Fallible::StringFieldRead(..) | Fallible::StringFieldWrite(..), ..
                     }))
                 })));
-        llvm.reference_lists = llvm.reference_dicts || string_field_support
+        let external_state_ref_lists = service.is_some() && plan.entry().memory.field_containers
+            .contains(&Ty::List(ListElement::Str));
+        llvm.reference_lists = llvm.reference_dicts || string_field_support || external_state_ref_lists
             || reference_list_layouts.iter().any(|layout| layout.needs_runtime());
         llvm.packed_dict_values = llvm.reference_dicts && plan.packed_dict_values();
         let targets = functions

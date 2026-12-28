@@ -112,7 +112,7 @@ pub(super) unsafe fn emit(
     let out = LLVMGetParam(wrapper.function, 0);
     let slots = LLVMGetParam(wrapper.function, 1);
     let body_type = llvm.value_type(&Ty::Bytes);
-    let out_type = llvm.aggregate(&mut [llvm.int(64), llvm.int(64), body_type]);
+    let out_type = llvm.aggregate(&mut [llvm.int(64), llvm.int(64), llvm.int(64), body_type]);
     LLVMBuildStore(llvm.builder, LLVMConstNull(out_type), out);
     let before = counter.map(|counter| {
         LLVMBuildLoad2(
@@ -259,6 +259,15 @@ pub(super) unsafe fn emit(
     });
     let call = llvm.call(target, &mut params);
     let (exit, value) = if adapter.effects.may_fail {
+        let site = LLVMBuildZExt(
+            llvm.builder,
+            llvm.extract(call, 2),
+            llvm.int(64),
+            c"exception.site".as_ptr(),
+        );
+        let output =
+            LLVMBuildStructGEP2(llvm.builder, out_type, out, 2, c"exception.slot".as_ptr());
+        LLVMBuildStore(llvm.builder, site, output);
         (llvm.extract(call, 1), llvm.extract(call, 0))
     } else {
         (llvm.c_int(32, 0), call)
@@ -281,7 +290,7 @@ pub(super) unsafe fn emit(
         if !adapter.memory.string_result.owns() {
             return Err("Native response bytes must have an independent owner".into());
         }
-        let output = LLVMBuildStructGEP2(llvm.builder, out_type, out, 2, c"body.slot".as_ptr());
+        let output = LLVMBuildStructGEP2(llvm.builder, out_type, out, 3, c"body.slot".as_ptr());
         let body = llvm.choose(success, value, LLVMConstNull(body_type));
         LLVMBuildStore(llvm.builder, body, output);
     } else {
@@ -337,7 +346,7 @@ pub(super) unsafe fn emit(
         );
         llvm.at(llvm.block(drop_body, c"entry"));
         let out = LLVMGetParam(drop_body.function, 0);
-        let slot = LLVMBuildStructGEP2(llvm.builder, out_type, out, 2, c"body.slot".as_ptr());
+        let slot = LLVMBuildStructGEP2(llvm.builder, out_type, out, 3, c"body.slot".as_ptr());
         let owner = llvm.extract(
             LLVMBuildLoad2(llvm.builder, body_type, slot, c"body".as_ptr()),
             bytes::BYTES_OWNER,

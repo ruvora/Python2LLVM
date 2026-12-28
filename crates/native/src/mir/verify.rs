@@ -963,7 +963,7 @@ fn verify_function(
             Term::Throw { fault, message, .. } => {
                 require(matches!(fault, Fault::Value | Fault::CallBinding | Fault::Index | Fault::ZeroDivision
                     | Fault::Memory | Fault::Overflow | Fault::StopIteration | Fault::ValueMessage
-                    | Fault::NoActiveException),
+                    | Fault::NoActiveException | Fault::ServiceHttp),
                     "explicit raise requires a supported exception")?;
                 require((*fault == Fault::ValueMessage) == message.is_some(),
                     "explicit error message disagrees with the exception kind")?;

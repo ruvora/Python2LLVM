@@ -33,6 +33,20 @@ pub(super) fn lower(
             .as_ref()
             .and_then(|symbol| models.get(symbol))
             .ok_or_else(|| fail("unresolved Native response model"))?,
+        Some(schema)
+            if schema.kind == "generic"
+                && schema.name.as_deref() == Some("dict")
+                && schemas.get(source).is_none()
+                && let [key, value] = schema.arguments.as_slice()
+                && key.kind == "str"
+                && key.constraints.is_empty()
+                && value.constraints.is_empty()
+                && super::scalar(&value.kind).is_some_and(|ty| {
+                    records[source].fields.iter().all(|(_, field)| *field == ty)
+                }) =>
+        {
+            source
+        }
         _ => return Err(fail("record return requires a model response schema")),
     };
     if !matches!(response.status, 200 | 201) {
@@ -75,27 +89,30 @@ fn record(
     let Ty::Record(source) = input.ty else {
         unreachable!("typed response record")
     };
-    let source_schema = schemas.get(source).ok_or("missing source response model")?;
-    let model = schemas.get(target).ok_or("missing target response model")?;
+    let model = schemas.get(target);
+    let from_object = schemas.get(source).is_none();
+    if from_object && model.is_some_and(|model| model.extra == "forbid") {
+        return Err("Native response object requires extra-field validation");
+    }
     let mut fields = Vec::new();
     let mut values = Vec::new();
     let mut names = BTreeSet::new();
-    for (target_index, field) in model.fields.iter().enumerate() {
-        let source_name = if source == target {
-            &field.name
-        } else {
-            field.validation_alias.as_ref().unwrap_or(&field.name)
-        };
-        let source_index = source_schema
+    for target_index in 0..records[target].fields.len() {
+        let (name, target_type) = records[target].fields[target_index].clone();
+        let field = model.map(|model| &model.fields[target_index]);
+        let source_name = field
+            .filter(|_| source != target)
+            .and_then(|field| field.validation_alias.as_ref())
+            .unwrap_or(&name);
+        let source_index = records[source]
             .fields
             .iter()
-            .position(|item| item.name == *source_name)
+            .position(|(name, _)| name == source_name)
             .ok_or("response model requires a field absent from the returned record")?;
         let source_type = records[source].fields[source_index].1.clone();
-        let target_type = records[target].fields[target_index].1.clone();
         // Cross-model projection needs a proof for validation even for excluded
         // fields. Reject cases that would require coercion or a runtime check.
-        if source != target && !field.type_ref.constraints.is_empty() {
+        if source != target && field.is_some_and(|field| !field.type_ref.constraints.is_empty()) {
             return Err("response field constraint requires Native response validation");
         }
         let selected = Expression {
@@ -118,18 +135,17 @@ fn record(
             }
             _ => return Err("response field requires a different Native JSON layout"),
         };
-        if field.exclude {
+        if field.is_some_and(|field| field.exclude) {
             continue;
         }
-        let name = if by_alias {
-            field.serialization_alias.as_ref().unwrap_or(&field.name)
-        } else {
-            &field.name
-        };
-        if !names.insert(name) {
+        let serialized = field
+            .filter(|_| by_alias)
+            .and_then(|field| field.serialization_alias.as_ref())
+            .unwrap_or(&name);
+        if !names.insert(serialized.clone()) {
             return Err("duplicate serialized field name in Native response model");
         }
-        fields.push((name.clone(), projected.ty.clone()));
+        fields.push((serialized.clone(), projected.ty.clone()));
         values.push(projected);
     }
     let class = records.len();

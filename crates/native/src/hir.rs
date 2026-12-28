@@ -89,6 +89,7 @@ pub enum Fault {
     StopIteration = 17,
     ValueMessage = 18,
     NoActiveException = 19,
+    ServiceHttp = 20,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -478,6 +479,7 @@ struct Module {
     constructors: Vec<Option<Vec<Parameter>>>,
     methods: BTreeMap<(usize, String), Signature>,
     default_roots: Vec<DefaultRoot>,
+    service_http_sites: usize,
 }
 
 fn span(node: &impl Ranged) -> Span {
@@ -2086,6 +2088,15 @@ impl Body {
                 let exception = node.exc.as_deref().ok_or_else(|| {
                     unsupported(node, "re-raise requires an active native exception handler")
                 })?;
+                if let py::Expr::Name(name) = exception
+                    && let Some(site) = name.id.as_str().strip_prefix("<service-http:").and_then(|name| name.strip_suffix('>'))
+                    && let Ok(site) = site.parse::<u32>()
+                    && (site as usize) < module.service_http_sites
+                {
+                    return Ok((Some(Statement::Raise {
+                        fault: Fault::ServiceHttp, span: Span(site), message: None,
+                    }), false));
+                }
                 let (target, message) = match exception {
                     py::Expr::Name(name) => (name, None),
                     py::Expr::Call(call) if call.keywords.is_empty() => {
@@ -2509,12 +2520,13 @@ pub fn lower(suite: &[py::Stmt], options: CompileOptions) -> Result<Program, Dia
 pub(crate) fn lower_with_records(
     suite: &[py::Stmt], options: CompileOptions, records: Vec<Record>,
 ) -> Result<Program, Diagnostic> {
-    lower_with_service_records(suite, options, records, &BTreeSet::new())
+    lower_with_service_records(suite, options, records, &BTreeSet::new(), 0)
 }
 
 pub(crate) fn lower_with_service_records(
     suite: &[py::Stmt], options: CompileOptions, records: Vec<Record>,
     service_constructors: &BTreeSet<usize>,
+    service_http_sites: usize,
 ) -> Result<Program, Diagnostic> {
     let mut globals = BTreeSet::new();
     collect_bindings(suite, &mut globals);
@@ -2539,6 +2551,7 @@ pub(crate) fn lower_with_service_records(
         constructors,
         methods: BTreeMap::new(),
         default_roots: Vec::new(),
+        service_http_sites,
     };
     let mut entry = Body::new(BTreeSet::new(), globals.clone(), Ty::None, true);
     let mut entry_body = Vec::new();
