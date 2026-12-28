@@ -56,6 +56,15 @@ def main():
         else:
             cells.extend(("—", "—"))
         print("|", " | ".join([name, *cells]), "|")
+    official = args.stage / "relative-service"
+    verdicts = {}
+    if (official / "results.json").is_file():
+        result = load(official / "results.json")
+        assert digest(official / "samples.jsonl.gz") == result["samples"]
+        verdicts = result["gates"]
+    print("\nHistorical v1.0.0 relative service gates\n")
+    for metric in ("cpu", "rss"):
+        print(f"- {metric.upper()} {show(verdicts.get(metric))}")
     print("\nAPP01–APP09 (36 gates)\n")
     for category, count in sorted(totals.items()):
         print(f"- {category} {count}")

@@ -6,7 +6,7 @@ stage=${1:?expected the frozen staging directory}
 history=${2:?expected the read-only historical inputs}
 here="$(dirname "$0")"
 cd "$stage"
-until test -f soak/exit-status; do
+until test -f soak/exit-status && test -f relative-service-status; do
     sleep 10
 done
 sha256sum --check measurement-inputs.sha256
