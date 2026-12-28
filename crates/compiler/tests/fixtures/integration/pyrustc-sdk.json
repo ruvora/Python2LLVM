@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "toolchain": "nightly-2026-12-03",
+  "crates": [
+    {
+      "name": "pyrustc_sdk_example",
+      "package": "pyrustc-sdk-example",
+      "manifest": "../../../../../examples/sdk/Cargo.toml"
+    }
+  ],
+  "modules": [
+    {
+      "name": "pyrust_demo",
+      "crate": "pyrustc_sdk_example",
+      "stub": "../../../../../examples/sdk/python/pyrust_demo.pyi",
+      "types": [
+        {
+          "name": "Buffer",
+          "rust": "pyrustc_sdk_example::Buffer",
+          "ownership": "rust",
+          "representation": "shared_handle",
+          "clone": "shared",
+          "send": true,
+          "sync": true,
+          "constructor": {
+            "name": "Buffer",
+            "rust": "pyrustc_sdk_example::buffer_new",
+            "parameters": [
+              {
+                "name": "length",
+                "type": "int",
+                "retention": "call"
+              }
+            ],
+            "returns": "Buffer",
+            "errors": "result",
+            "thread": "send_sync"
+          },
+          "methods": [
+            {
+              "name": "len",
+              "rust": "pyrustc_sdk_example::buffer_len",
+              "parameters": [],
+              "returns": "int",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "get",
+              "rust": "pyrustc_sdk_example::buffer_get",
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": "int",
+                  "retention": "call"
+                }
+              ],
+              "returns": "float",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "set",
+              "rust": "pyrustc_sdk_example::buffer_set",
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": "int",
+                  "retention": "call"
+                },
+                {
+                  "name": "value",
+                  "type": "float",
+                  "retention": "call"
+                }
+              ],
+              "returns": "None",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "sum",
+              "rust": "pyrustc_sdk_example::buffer_sum",
+              "parameters": [],
+              "returns": "float",
+              "errors": "result",
+              "thread": "send_sync"
+            },
+            {
+              "name": "values",
+              "rust": "pyrustc_sdk_example::buffer_values",
+              "parameters": [],
+              "returns": "list[float]",
+              "errors": "result",
+              "thread": "send_sync"
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "name": "buffer_from_list",
+          "rust": "pyrustc_sdk_example::buffer_from_list",
+          "parameters": [
+            {
+              "name": "values",
+              "type": "list[float]",
+              "retention": "call"
+            }
+          ],
+          "returns": "Buffer",
+          "errors": "result",
+          "thread": "send_sync"
+        },
+        {
+          "name": "hypot",
+          "rust": "pyrustc_sdk_example::hypot",
+          "parameters": [
+            {
+              "name": "x",
+              "type": "float",
+              "retention": "call"
+            },
+            {
+              "name": "y",
+              "type": "float",
+              "retention": "call"
+            }
+          ],
+          "returns": "float",
+          "errors": "result",
+          "thread": "send_sync"
+        },
+        {
+          "name": "checked_sqrt",
+          "rust": "pyrustc_sdk_example::checked_sqrt",
+          "parameters": [
+            {
+              "name": "value",
+              "type": "float",
+              "retention": "call"
+            }
+          ],
+          "returns": "float",
+          "errors": "result",
+          "thread": "send_sync"
+        },
+        {
+          "name": "retain_buffer",
+          "rust": "pyrustc_sdk_example::retain_buffer",
+          "parameters": [
+            {
+              "name": "buffer",
+              "type": "Buffer",
+              "retention": "retain"
+            }
+          ],
+          "returns": "None",
+          "errors": "result",
+          "thread": "send_sync"
+        },
+        {
+          "name": "retained_buffer",
+          "rust": "pyrustc_sdk_example::retained_buffer",
+          "parameters": [],
+          "returns": "Buffer",
+          "errors": "result",
+          "thread": "send_sync"
+        },
+        {
+          "name": "clear_retained",
+          "rust": "pyrustc_sdk_example::clear_retained",
+          "parameters": [],
+          "returns": "None",
+          "errors": "result",
+          "thread": "send_sync"
+        },
+        {
+          "name": "apply",
+          "rust": "pyrustc_sdk_example::apply",
+          "parameters": [
+            {
+              "name": "value",
+              "type": "float",
+              "retention": "call"
+            },
+            {
+              "name": "callback",
+              "type": "Callable[[float], float]",
+              "retention": "call",
+              "callback": "local"
+            }
+          ],
+          "returns": "float",
+          "errors": "result",
+          "thread": "local"
+        },
+        {
+          "name": "apply_threaded",
+          "rust": "pyrustc_sdk_example::apply_threaded",
+          "parameters": [
+            {
+              "name": "value",
+              "type": "float",
+              "retention": "call"
+            },
+            {
+              "name": "callback",
+              "type": "Callable[[float], float]",
+              "retention": "call",
+              "callback": "thread"
+            }
+          ],
+          "returns": "float",
+          "errors": "result",
+          "thread": "send_sync"
+        },
+        {
+          "name": "map_buffer",
+          "rust": "pyrustc_sdk_example::map_buffer",
+          "parameters": [
+            {
+              "name": "buffer",
+              "type": "Buffer",
+              "retention": "call"
+            },
+            {
+              "name": "callback",
+              "type": "Callable[[float], float]",
+              "retention": "call",
+              "callback": "local"
+            }
+          ],
+          "returns": "Buffer",
+          "errors": "result",
+          "thread": "local"
+        },
+        {
+          "name": "maximum_int",
+          "rust": "pyrustc_sdk_example::maximum",
+          "parameters": [
+            {
+              "name": "left",
+              "type": "int",
+              "retention": "call"
+            },
+            {
+              "name": "right",
+              "type": "int",
+              "retention": "call"
+            }
+          ],
+          "returns": "int",
+          "errors": "result",
+          "thread": "send_sync"
+        },
+        {
+          "name": "maximum_float",
+          "rust": "pyrustc_sdk_example::maximum",
+          "parameters": [
+            {
+              "name": "left",
+              "type": "float",
+              "retention": "call"
+            },
+            {
+              "name": "right",
+              "type": "float",
+              "retention": "call"
+            }
+          ],
+          "returns": "float",
+          "errors": "result",
+          "thread": "send_sync"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 /target/
 /dist/
+/crates/native/target/
+/crates/native/bridge/target/
+/tools/build-support/v180-r1/host-source/target/
 *.pdb
 *.exe
 __pycache__/
@@ -17,5 +20,5 @@ __pycache__/
 /benchmarks/diagnostics/summary.json
 /benchmarks/round1/optimization-latest.json
 /benchmarks/round1/optimization-times.csv
-/compat/web/pydantic-port/probe-result.json
+/third-party/pydantic-port/probe-result.json
 

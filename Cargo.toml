@@ -1,5 +1,14 @@
 [workspace]
-members = ["compiler", "runtime", "sdk-example", "web-runtime", "web-db", "web-compat-core", "web-compat-runtime", "web-compat-server"]
+members = [
+    "crates/compiler",
+    "crates/runtime",
+    "crates/web-runtime",
+    "crates/web-db",
+    "crates/web-compat-core",
+    "crates/web-compat-runtime",
+    "crates/web-compat-server",
+    "examples/sdk",
+]
 resolver = "2"
 
 [workspace.package]

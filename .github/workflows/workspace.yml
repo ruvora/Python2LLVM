@@ -1,0 +1,19 @@
+name: Workspace layout
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-metadata:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check both workspace manifests
+        run: |
+          cargo +stable metadata --locked --no-deps --format-version 1 > /dev/null
+          cargo +stable metadata --locked --no-deps --format-version 1 --manifest-path crates/native/Cargo.toml > /dev/null

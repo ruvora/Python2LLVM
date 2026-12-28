@@ -1,4 +1,11 @@
 # Preserve bytes used by the dependency and license SHA-256 checks.
-/compat/web/locks/** -text
-/compat/web/requirements.in -text
-/compat/web/manifest.toml -text
+/tools/build-support/python/locks/** -text
+/tools/build-support/v180-r1/** -text
+/third-party/unicode/** -text
+/archive/releases/v1.0.0/** -text
+/crates/compiler/src/compat_stdlib/** -text
+/crates/web-compat-runtime/src/builtin_docs.rs -text
+/crates/web-compat-runtime/src/sre/unicode_data.rs -text
+/crates/web-compat-runtime/src/slots/identifiers.rs -text
+/crates/web-compat-runtime/src/strings/decimal.rs -text
+/crates/web-compat-runtime/tests/generate_sre_unicode.py -text
