@@ -2,13 +2,14 @@
 
 use super::*;
 use crate::hir::service::Service;
-use crate::mir::service::handoff::{ADAPTER, NativeEntry};
+use crate::mir::service::handoff::{ADAPTER, DEPENDENCIES_ADAPTER, NativeEntry};
 use crate::mir::service::state::{APP_FACTORY, MODULE_FACTORY};
 
 /// External symbol names for one emitted route object. The installation
 /// linker can combine many objects without changing the verified plan.
 pub struct RouteSymbols {
     pub entry: CString,
+    pub dependencies: CString,
     pub drop_body: CString,
     pub count_calls: CString,
     pub module_new: CString,
@@ -23,6 +24,7 @@ impl RouteSymbols {
         let symbol = |name| CString::new(format!("pyr_service_{name}{suffix}")).unwrap();
         Self {
             entry: symbol("entry"),
+            dependencies: symbol("dependencies"),
             drop_body: symbol("body_drop"),
             count_calls: symbol("probe_calls"),
             module_new: symbol("module_new"),
@@ -140,6 +142,7 @@ pub fn emit_service(
     }
     let metadata = serde_json::to_vec(&serde_json::json!({
         "abi": crate::mir::service::handoff::SERVICE_TABLE_ABI, "root_path": service.root_path, "redirect_slashes": service.redirect_slashes,
+        "framework_routes": service.framework_routes,
         "routes": service.routes.iter().zip(&entries).map(|(route, entry)| serde_json::json!({
             "path": route.path, "method": route.method, "entry": entry.runtime(),
         })).collect::<Vec<_>>(),
@@ -161,7 +164,7 @@ fn emit_main(
     unsafe {
         let llvm = Module::new("service-host-main", false)?;
         let byte_data = llvm.immutable_bytes_global(c"service.table.data", metadata, 1);
-        let callback_type = llvm.aggregate(&mut [llvm.ptr(); 6]);
+        let callback_type = llvm.aggregate(&mut [llvm.ptr(); 7]);
         let mut rows = Vec::with_capacity(entries.len());
         let reference = |name: &CStr, required: bool| {
             if required {
@@ -181,6 +184,7 @@ fn emit_main(
             let (module, application) = entry.state_scopes();
             let mut values = [
                 reference(&symbols.entry, true),
+                reference(&symbols.dependencies, entry.runtime().dependencies_on_invalid),
                 reference(&symbols.drop_body, *entry.result() == Ty::Bytes),
                 reference(&symbols.module_new, module),
                 reference(&symbols.module_drop, module),
@@ -325,12 +329,6 @@ pub(super) unsafe fn emit(
         ..
     } = export;
     let functions = entry.verified().functions();
-    let (id, adapter) = functions
-        .iter()
-        .enumerate()
-        .find(|(_, function)| function.name == ADAPTER)
-        .ok_or("verified service adapter is missing")?;
-    let target = targets[id].ok_or("service adapter is not reachable")?;
     if let Some(class) = entry.state.module {
         factory(
             llvm,
@@ -357,9 +355,6 @@ pub(super) unsafe fn emit(
             &symbols.application_drop,
         )?;
     }
-    if adapter.explicit_error_message || adapter.memory.result == ReturnAbi::CallerSlot {
-        return Err("unsupported Native handoff error or return ABI".into());
-    }
     let counter = if *count_calls {
         let (id, _) = functions
             .iter()
@@ -385,8 +380,35 @@ pub(super) unsafe fn emit(
         None
     };
 
+    emit_adapter(
+        llvm, entry, targets, ADAPTER, &symbols.entry, &symbols.drop_body, counter,
+    )?;
+    if entry.runtime().dependencies_on_invalid {
+        emit_adapter(
+            llvm, entry, targets, DEPENDENCIES_ADAPTER, &symbols.dependencies, &symbols.drop_body, None,
+        )?;
+    }
+    Ok(())
+}
+
+unsafe fn emit_adapter(
+    llvm: &Module,
+    entry: &NativeEntry,
+    targets: &[Option<Callee>],
+    name: &str,
+    export: &CStr,
+    body_drop: &CStr,
+    counter: Option<LLVMValueRef>,
+) -> Result<(), String> {
+    let (id, adapter) = entry.verified().functions().iter().enumerate()
+        .find(|(_, function)| function.name == name)
+        .ok_or("verified service adapter is missing")?;
+    let target = targets[id].ok_or("service adapter is not reachable")?;
+    if adapter.explicit_error_message || adapter.memory.result == ReturnAbi::CallerSlot {
+        return Err("unsupported Native handoff error or return ABI".into());
+    }
     let wrapper = llvm.define(
-        &symbols.entry,
+        export,
         llvm.int(32),
         &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.ptr()],
         false,
@@ -626,7 +648,7 @@ pub(super) unsafe fn emit(
     LLVMBuildRet(llvm.builder, status);
     if adapter.result == Ty::Bytes {
         let drop_body = llvm.define(
-            &symbols.drop_body,
+            body_drop,
             LLVMVoidTypeInContext(llvm.context),
             &mut [llvm.ptr()],
             false,

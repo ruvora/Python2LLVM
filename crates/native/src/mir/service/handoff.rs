@@ -18,6 +18,7 @@ use std::ptr;
 use std::sync::Mutex;
 
 pub const ADAPTER: &str = "<service-entry>";
+pub const DEPENDENCIES_ADAPTER: &str = "<service-dependencies>";
 
 #[repr(C)]
 pub struct InputSlot {
@@ -101,7 +102,7 @@ pub struct NativeEntry {
 }
 
 #[cfg(any(feature = "llvm", feature = "service-runtime"))]
-pub(crate) const SERVICE_TABLE_ABI: u32 = 2;
+pub(crate) const SERVICE_TABLE_ABI: u32 = 3;
 
 #[derive(Serialize, Deserialize)]
 pub struct RuntimeEntry {
@@ -114,6 +115,7 @@ pub struct RuntimeEntry {
     pub(super) response_status: u16,
     pub(super) http: Vec<(u16, String)>,
     pub(super) initial_yields: u16,
+    pub(crate) dependencies_on_invalid: bool,
 }
 
 impl NativeEntry {
@@ -177,7 +179,7 @@ impl RuntimeEntry {
         &self,
         request: RequestView<'_>,
     ) -> Result<BoundArguments, Rejection> {
-        if self.initial_yields == 0 || self.state != (false, false) || !self.path_captures.is_empty() {
+        if self.initial_yields == 0 || !self.path_captures.is_empty() {
             return Err(Rejection::unsupported(
                 "invalid Native request checkpoint layout",
             ));
@@ -193,10 +195,11 @@ impl RuntimeEntry {
         &self,
         entry: NativeEntryPoint,
         prepared: BoundArguments,
+        state: [*mut std::ffi::c_void; 2],
         sequential_gate: &SequentialGate,
     ) -> Result<(i32, OutputSlot), Rejection> {
         unsafe {
-            self.invoke_bound(entry, &prepared, None, [ptr::null_mut(); 2], Some(sequential_gate))
+            self.invoke_bound(entry, Some(&prepared), None, state, Some(sequential_gate))
         }
     }
 
@@ -303,13 +306,51 @@ impl RuntimeEntry {
         }
         let path = request.path;
         let bound = self.binding.bind(request)?;
-        unsafe { self.invoke_bound(entry, &bound, Some(path), [module, application], sequential_gate) }
+        unsafe { self.invoke_bound(entry, Some(&bound), Some(path), [module, application], sequential_gate) }
+    }
+
+    /// Invoke the generated dependency-only entry on a semantic input failure.
+    /// A malformed body fails before FastAPI begins resolving dependencies.
+    ///
+    /// # Safety
+    /// Both callbacks must match this route and the supplied shared state.
+    #[cfg(feature = "service-runtime")]
+    pub(crate) unsafe fn invoke_http(
+        &self,
+        entry: NativeEntryPoint,
+        invalid: Option<NativeEntryPoint>,
+        request: RequestView<'_>,
+        state: [*mut std::ffi::c_void; 2],
+        gate: &SequentialGate,
+    ) -> Result<(i32, OutputSlot), Rejection> {
+        let path = request.path;
+        use super::binding::BindingFailure;
+
+        match self.binding.bind_for_execution(request) {
+            Ok(bound) => unsafe {
+                self.invoke_bound(entry, Some(&bound), Some(path), state, Some(gate))
+            },
+            Err(BindingFailure::Preflight(rejection)) => Err(rejection),
+            Err(BindingFailure::Arguments(rejection)) => {
+                if let Some(invalid) = invalid
+                    && rejection.status == Some(422)
+                {
+                    let result = unsafe {
+                        self.invoke_bound(invalid, None, Some(path), state, Some(gate))
+                    }?;
+                    if result.0 != 0 {
+                        return Ok(result);
+                    }
+                }
+                Err(rejection)
+            }
+        }
     }
 
     unsafe fn invoke_bound(
         &self,
         entry: NativeEntryPoint,
-        bound: &BoundArguments,
+        bound: Option<&BoundArguments>,
         path: Option<&BTreeMap<String, PathValue>>,
         [module, application]: [*mut std::ffi::c_void; 2],
         sequential_gate: Option<&SequentialGate>,
@@ -329,16 +370,18 @@ impl RuntimeEntry {
         } else {
             None
         };
-        if self.inputs.len() != bound.slots().len() {
-            return Err(bad_slot());
-        }
         let mut packet = Packet {
             slots: Vec::new(),
             arrays: Vec::new(),
             references: Vec::new(),
         };
-        for (input, (_, argument)) in self.inputs.iter().zip(bound.slots()) {
-            packet.pack(input, argument)?;
+        if let Some(bound) = bound {
+            if self.inputs.len() != bound.slots().len() {
+                return Err(bad_slot());
+            }
+            for (input, (_, argument)) in self.inputs.iter().zip(bound.slots()) {
+                packet.pack(input, argument)?;
+            }
         }
         packet
             .slots
@@ -611,6 +654,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
         .ok_or_else(|| fail("missing endpoint signature"))?;
     if signature.asynchronous
         || !effects.cache.uses.is_empty()
+        || !service.state.initialization.is_empty()
         || !effects.reads.is_empty()
         || !effects.writes.is_empty()
         || signature
@@ -834,6 +878,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
             response_status: boundary.response.status,
             http,
             initial_yields: 0,
+            dependencies_on_invalid: false,
         },
     })
 }

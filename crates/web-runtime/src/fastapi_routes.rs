@@ -9,8 +9,14 @@ pub struct RouteSpec<'a> {
     pub methods: &'a [&'a str],
 }
 
+pub enum PathParameter {
+    Text(String),
+    Integer(i64),
+    OutOfRange,
+}
+
 pub enum Selection<'a> {
-    Route { index: usize, params: Vec<(&'a str, String)> },
+    Route { index: usize, params: Vec<(&'a str, PathParameter)> },
     MethodNotAllowed { index: usize },
     Redirect,
     NotFound,
@@ -32,7 +38,7 @@ impl<'a> Routes<'a> {
                 if !segment.contains(['{', '}']) {
                     continue;
                 }
-                let name = parameter(segment)?;
+                let (name, _) = parameter(segment)?;
                 if names.contains(&name) {
                     return None;
                 }
@@ -79,25 +85,44 @@ impl<'a> Routes<'a> {
     }
 }
 
-fn parameter(segment: &str) -> Option<&str> {
-    let name = segment.strip_prefix('{')?.strip_suffix('}')?;
+#[derive(Clone, Copy)]
+enum Converter {
+    Str,
+    Int,
+}
+
+fn parameter(segment: &str) -> Option<(&str, Converter)> {
+    let inner = segment.strip_prefix('{')?.strip_suffix('}')?;
+    let (name, converter) = match inner.split_once(':') {
+        None => (inner, Converter::Str),
+        Some((name, "str")) => (name, Converter::Str),
+        Some((name, "int")) => (name, Converter::Int),
+        _ => return None,
+    };
     let mut bytes = name.bytes();
     let start = bytes.next()?;
     (start.is_ascii_alphabetic() || start == b'_')
         .then_some(())?;
-    bytes.all(|ch| ch.is_ascii_alphanumeric() || ch == b'_').then_some(name)
+    bytes.all(|ch| ch.is_ascii_alphanumeric() || ch == b'_').then_some((name, converter))
 }
 
-fn match_segments<'a>(pattern: &'a str, path: &str) -> Option<Vec<(&'a str, String)>> {
+fn match_segments<'a>(pattern: &'a str, path: &str) -> Option<Vec<(&'a str, PathParameter)>> {
     let mut actual = path.split('/');
     let mut params = Vec::new();
     for segment in pattern.split('/') {
         let actual = actual.next()?;
-        if let Some(name) = parameter(segment) {
+        if let Some((name, converter)) = parameter(segment) {
             if actual.is_empty() {
                 return None;
             }
-            params.push((name, actual.to_string()));
+            let value = match converter {
+                Converter::Str => PathParameter::Text(actual.to_string()),
+                Converter::Int if actual.bytes().all(|byte| byte.is_ascii_digit()) => {
+                    actual.parse().map_or(PathParameter::OutOfRange, PathParameter::Integer)
+                }
+                Converter::Int => return None,
+            };
+            params.push((name, value));
         } else if segment != actual {
             return None;
         }

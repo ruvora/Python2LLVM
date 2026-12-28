@@ -63,7 +63,7 @@ impl<'a> Binder<'a> {
         }
     }
 
-    fn convert(
+    pub(super) fn convert(
         &mut self,
         ty: &Type,
         raw: &Value,

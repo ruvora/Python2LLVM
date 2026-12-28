@@ -12,7 +12,10 @@ import tempfile
 
 from check_model_schema import INVENTORY
 from check_route_graph import FIXTURES
-from check_service_product import checkpoint_fixture, request, serve, tcp_request
+from check_service_product import (
+    DEPENDENCY_ORDER_APP, STARTUP_APP, checkpoint_fixture, dependency_order_requests,
+    import_reference, request, serve, service_fixture, tcp_request,
+)
 from route_graph import service_analyzer
 from service_ir import compiler_input
 
@@ -153,7 +156,22 @@ def main():
                 disconnect(port, head + body)
             assert request(port, "GET", "/quick", 200) == 7
             assert request(port, "POST", "/wait", 200, body) == 14
-    print("ASan/UBSan/LeakSanitizer: three standalone apps and a checkpoint fixture passed disconnect, allocation failure and shutdown checks")
+
+        source, _ = service_fixture(target / "dependency-order", DEPENDENCY_ORDER_APP)
+        build(args.compiler, args.host, source.parent, "main", "app", "preserve", target / "dependencies")
+        with serve(target / "dependencies") as port:
+            dependency_order_requests(port, import_reference(source).app)
+
+        source, _ = service_fixture(target / "unused-startup", STARTUP_APP)
+        build(args.compiler, args.host, source.parent, "main", "app", "preserve",
+              target / "unused", fault_output=target / "unused-alloc-failure")
+        with serve(target / "unused") as port:
+            assert request(port, "GET", "/health", 200) == 1
+        failed = subprocess.run([target / "unused-alloc-failure", "--listen", "127.0.0.1:0"],
+                                capture_output=True, text=True, timeout=5)
+        assert failed.returncode == 3 and "state initialization failed (8)" in failed.stderr, failed
+        assert "listening" not in failed.stderr and "Sanitizer" not in failed.stderr, failed
+    print("ASan/UBSan/LeakSanitizer: standalone apps, checkpoints, validation-order cleanup and unused startup rollback")
 
 
 if __name__ == "__main__":

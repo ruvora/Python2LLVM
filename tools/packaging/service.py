@@ -202,11 +202,15 @@ def combine_support(support, candidate):
 
 
 def plan_general_service(root, module, symbol, concurrency):
-    from route_graph import DeclarationError, service_analyzer
+    from route_graph import DeclarationError, PARAMETER, service_analyzer
     from service_ir import compiler_input
 
     try:
         analyzer, graph = service_analyzer(root, module, symbol)
+        for route in graph.routes:
+            if any(("{" in segment or "}" in segment) and not PARAMETER.fullmatch(segment)
+                   for segment in route.path.split("/")):
+                raise DeclarationError(route.source, "Native route parameters must occupy a full path segment")
         plan = compiler_input(graph, analyzer, concurrency=concurrency)
     except DeclarationError as error:
         raise ServiceUnsupported(str(error)) from error

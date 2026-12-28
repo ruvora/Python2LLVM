@@ -68,6 +68,11 @@ impl Rejection {
     }
 }
 
+pub(super) enum BindingFailure {
+    Preflight(Rejection),
+    Arguments(Rejection),
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 pub enum PathValue {
@@ -241,6 +246,23 @@ fn lower_type(
         shape,
         constraints: ty.constraints.clone(),
     })
+}
+
+pub(super) fn prove_state_field(ty: &TypeRef, raw: &Value, site: &Location) -> Result<(), String> {
+    let ty = lower_type(ty, &BTreeMap::new(), site)?;
+    let mut binder = values::Binder::new(&[]);
+    let options = Options { strict: true, ..Options::default() };
+    match binder.convert(&ty, raw, options, false, &mut Vec::new()) {
+        Ok(Some(_)) => Ok(()),
+        Ok(None) => Err(format!(
+            "{site}: invalid model state initializer ({})",
+            binder.issues.first().map_or("invalid value", |issue| issue.code),
+        )),
+        Err(rejection) => Err(format!(
+            "{site}: unproven model state initializer ({})",
+            rejection.detail.as_deref().unwrap_or("outside the Native profile"),
+        )),
+    }
 }
 
 fn literal(ty: &Type, raw: &Value) -> Option<ArgumentValue> {
@@ -487,8 +509,24 @@ impl BindingProgram {
     }
 
     pub fn bind(&self, request: RequestView<'_>) -> Result<BoundArguments, Rejection> {
-        // Syntax errors take precedence over all parameter and model errors.
-        let body = decode_body(&request, !self.body.is_empty())?;
+        self.bind_for_execution(request).map_err(|error| match error {
+            BindingFailure::Preflight(rejection) | BindingFailure::Arguments(rejection) => rejection,
+        })
+    }
+
+    pub(super) fn bind_for_execution(
+        &self,
+        request: RequestView<'_>,
+    ) -> Result<BoundArguments, BindingFailure> {
+        let body = decode_body(&request, !self.body.is_empty()).map_err(BindingFailure::Preflight)?;
+        self.bind_arguments(request, body).map_err(BindingFailure::Arguments)
+    }
+
+    fn bind_arguments(
+        &self,
+        request: RequestView<'_>,
+        body: Body,
+    ) -> Result<BoundArguments, Rejection> {
         let http_values = HttpValues::read(&request);
         let mut state = values::Binder::new(&self.records);
         let mut arguments = vec![None; self.slots.len()];

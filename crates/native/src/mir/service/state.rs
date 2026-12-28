@@ -2,7 +2,7 @@
 
 use super::materialize;
 use crate::hir::service::{
-    InitialKind, InitialValue, Model, Service, StateInitialization, StateLifetime, Symbol,
+    InitialKind, InitialValue, Model, Service, StateInitialization, StateLifetime, Symbol, TypeRef,
 };
 use crate::mir::VerifiedMir;
 use crate::{Language, SemanticType as Ty, Span, hir};
@@ -112,6 +112,19 @@ enum Binding {
     ModuleField(usize, Ty),
 }
 
+fn constrained(ty: &TypeRef) -> bool {
+    !ty.constraints.is_empty() || ty.arguments.iter().any(constrained)
+}
+
+fn proof_literal(value: &InitialValue) -> Option<Value> {
+    match value.kind {
+        InitialKind::Scalar => Some(value.value.clone()),
+        InitialKind::List => value.items.iter().map(proof_literal)
+            .collect::<Option<Vec<_>>>().map(Value::Array),
+        _ => None,
+    }
+}
+
 fn recipe(
     value: &InitialValue,
     ty: &Ty,
@@ -191,6 +204,11 @@ fn recipe(
                 let key = field.validation_alias.as_ref().unwrap_or(&field.name);
                 if let Some((_, value)) = value.fields.iter().find(|(name, _)| name == key) {
                     names.remove(key);
+                    if constrained(&field.type_ref) {
+                        let raw = proof_literal(value)
+                            .ok_or("cannot prove constraints on a nonliteral model state field")?;
+                        super::binding::prove_state_field(&field.type_ref, &raw, &field.source)?;
+                    }
                     fields.push(recipe(value, ty, live, models, records, module)?);
                 } else {
                     let default = field
@@ -200,8 +218,8 @@ fn recipe(
                     fields.push(literal(ty, &default.value)?);
                 }
             }
-            if model.extra == "forbid" && !names.is_empty() {
-                return Err("unexpected model state field".into());
+            if !names.is_empty() {
+                return Err("unsupported extra model state initializer argument".into());
             }
             Ok(record(*class, fields))
         }
@@ -220,12 +238,15 @@ fn make_storage(
     }
     let fields = steps
         .iter()
-        .map(|step| {
+        .enumerate()
+        .map(|(index, step)| {
             let ty = step.type_ref.as_ref().ok_or_else(|| {
                 format!("{}: shared state type is unresolved", step.symbol.source)
             })?;
+            // A later app-state assignment can reuse the source name.
+            // Keep storage identities distinct for earlier aliases.
             materialize::lower_type(ty, ids, &step.symbol.source)
-                .map(|ty| (step.symbol.name.clone(), ty))
+                .map(|ty| (format!("_StateSlot{index}"), ty))
         })
         .collect::<Result<Vec<_>, String>>()?;
     let params = fields.iter().map(|(_, ty)| ty.clone()).collect();

@@ -13,7 +13,7 @@ use std::{
     ptr, slice,
     sync::{Arc, Mutex},
 };
-use web::fastapi_routes::{RouteSpec, Routes, Selection};
+use web::fastapi_routes::{PathParameter, RouteSpec, Routes, Selection};
 use web::{Reply, Request, TransportError, TransportHandler, TransportResult};
 
 #[derive(Deserialize)]
@@ -24,10 +24,17 @@ struct Route {
 }
 
 #[derive(Deserialize)]
+struct FrameworkRoute {
+    path: String,
+    methods: Vec<String>,
+}
+
+#[derive(Deserialize)]
 struct ServiceTable {
     abi: u32,
     root_path: String,
     redirect_slashes: bool,
+    framework_routes: Vec<FrameworkRoute>,
     routes: Vec<Route>,
 }
 
@@ -39,6 +46,7 @@ type DropBody = unsafe extern "C" fn(*mut OutputSlot);
 #[repr(C)]
 pub struct RouteSymbols {
     call: Option<NativeEntryPoint>,
+    dependencies: Option<NativeEntryPoint>,
     body_drop: Option<DropBody>,
     module_new: Option<NewState>,
     module_drop: Option<DropState>,
@@ -84,6 +92,16 @@ struct Application {
     gate: SequentialGate,
 }
 
+impl Application {
+    fn frames(&self, entry: &RuntimeEntry) -> [*mut c_void; 2] {
+        let (module, app) = entry.state_scopes();
+        [
+            if module { self.module.handle } else { ptr::null_mut() },
+            if app { self.app.handle } else { ptr::null_mut() },
+        ]
+    }
+}
+
 // The generated state is owned exclusively by the service executor mutex.
 // All generated mutations and destruction are serialized through that owner.
 unsafe impl Send for Application {}
@@ -116,28 +134,26 @@ fn protocol(detail: impl ToString) -> TransportError {
 
 enum Dispatch {
     Route(usize, BTreeMap<String, PathValue>),
-    MethodNotAllowed(usize),
+    MethodNotAllowed(String),
+    UnsupportedPath,
     Redirect,
     NotFound,
 }
 
 impl ServiceTable {
     fn select(&self, request: &Request) -> TransportResult<Dispatch> {
-        let methods: Vec<_> = self
-            .routes
-            .iter()
-            .map(|route| [route.method.as_str()])
-            .collect();
-        let specs: Vec<_> = self
-            .routes
-            .iter()
-            .zip(&methods)
-            .map(|(route, methods)| RouteSpec {
-                id: &route.path,
-                path: &route.path,
-                methods,
-            })
-            .collect();
+        let reserved = self.framework_routes.len();
+        let paths = self.framework_routes.iter().map(|route| route.path.as_str())
+            .chain(self.routes.iter().map(|route| route.path.as_str()));
+        let methods = self.framework_routes.iter()
+            .map(|route| route.methods.iter().map(String::as_str).collect::<Vec<_>>())
+            .chain(self.routes.iter().map(|route| vec![route.method.as_str()]))
+            .collect::<Vec<_>>();
+        let specs = paths.zip(&methods).map(|(path, methods)| RouteSpec {
+            id: path,
+            path,
+            methods,
+        }).collect::<Vec<_>>();
         let routes = Routes::new(&specs, self.redirect_slashes)
             .ok_or_else(|| protocol("invalid compiled route table"))?;
         let raw = web::request_raw_path(request);
@@ -146,14 +162,24 @@ impl ServiceTable {
             .filter(|rest| rest.starts_with(b"/"))
             .unwrap_or(raw);
         Ok(match routes.select_parts(web::request_method_ref(request), path) {
-            Selection::Route { index, params } => Dispatch::Route(
-                index,
-                params
-                    .into_iter()
-                    .map(|(name, value)| (name.into(), PathValue::Text(value)))
-                    .collect(),
-            ),
-            Selection::MethodNotAllowed { index } => Dispatch::MethodNotAllowed(index),
+            // A selected framework route retains its place in matching,
+            // even though the public Native profile does not serve its UI.
+            Selection::Route { index, .. } if index < reserved => Dispatch::NotFound,
+            Selection::Route { index, params } => {
+                let mut path = BTreeMap::new();
+                for (name, value) in params {
+                    let value = match value {
+                        PathParameter::Text(value) => PathValue::Text(value),
+                        PathParameter::Integer(value) => PathValue::Integer(value),
+                        PathParameter::OutOfRange => return Ok(Dispatch::UnsupportedPath),
+                    };
+                    path.insert(name.into(), value);
+                }
+                Dispatch::Route(index - reserved, path)
+            }
+            Selection::MethodNotAllowed { index } => {
+                Dispatch::MethodNotAllowed(methods[index].join(", "))
+            }
             Selection::Redirect => Dispatch::Redirect,
             Selection::NotFound => Dispatch::NotFound,
         })
@@ -185,10 +211,9 @@ impl ServiceTable {
                     let state = state
                         .lock()
                         .map_err(|_| protocol("Native service executor is poisoned"))?;
-                    let (module, app) = route.state_scopes();
-                    let module = if module { state.module.handle } else { ptr::null_mut() };
-                    let app = if app { state.app.handle } else { ptr::null_mut() };
-                    unsafe { route.invoke_with_state(call, view, module, app, Some(&state.gate)) }
+                    unsafe {
+                        route.invoke_http(call, symbols.dependencies, view, state.frames(route), &state.gate)
+                    }
                 } else {
                     let life = web::request_life(&request);
                     // The prepared values own their storage. No native pointers,
@@ -206,7 +231,9 @@ impl ServiceTable {
                             let state = state
                                 .lock()
                                 .map_err(|_| protocol("Native service executor is poisoned"))?;
-                            unsafe { route.resume_checkpoint(call, prepared, &state.gate) }
+                            unsafe {
+                                route.resume_checkpoint(call, prepared, state.frames(route), &state.gate)
+                            }
                         }
                     }
                 };
@@ -229,13 +256,7 @@ impl ServiceTable {
                         .map_err(protocol)?,
                     Err(rejection) => match rejection.response().map_err(protocol)? {
                         Some(response) => response,
-                        None => {
-                            return web::buffered_transport_response(
-                                400,
-                                b"Request input is outside the compiled Native profile".to_vec(),
-                                &[("content-type", b"text/plain; charset=utf-8")],
-                            );
-                        }
+                        None => return unsupported_input(),
                     },
                 };
                 let header = response
@@ -243,12 +264,12 @@ impl ServiceTable {
                     .map(|value| ("content-type", value.as_bytes()));
                 web::buffered_transport_response(response.status, response.body, header.as_slice())
             }
-            Dispatch::MethodNotAllowed(index) => web::buffered_transport_response(
+            Dispatch::MethodNotAllowed(allow) => web::buffered_transport_response(
                 405,
                 br#"{"detail":"Method Not Allowed"}"#.to_vec(),
                 &[
                     ("content-type", b"application/json"),
-                    ("allow", self.routes[index].method.as_bytes()),
+                    ("allow", allow.as_bytes()),
                 ],
             ),
             Dispatch::NotFound => web::buffered_transport_response(
@@ -257,8 +278,17 @@ impl ServiceTable {
                 &[("content-type", b"application/json")],
             ),
             Dispatch::Redirect => redirect(&request),
+            Dispatch::UnsupportedPath => unsupported_input(),
         }
     }
+}
+
+fn unsupported_input() -> TransportResult<Reply> {
+    web::buffered_transport_response(
+        400,
+        b"Request input is outside the compiled Native profile".to_vec(),
+        &[("content-type", b"text/plain; charset=utf-8")],
+    )
 }
 
 fn redirect(request: &Request) -> TransportResult<Reply> {
@@ -297,6 +327,7 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
         let (module, application) = route.entry.state_scopes();
         if symbols.call.is_none()
             || (*route.entry.result() == Ty::Bytes && symbols.body_drop.is_none())
+            || (route.entry.dependencies_on_invalid != symbols.dependencies.is_some())
         {
             return Err("compiled service route has incomplete Native callbacks".into());
         }

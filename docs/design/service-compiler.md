@@ -651,6 +651,25 @@ when the installation provides the prebuilt generalized host. An installation
 with the legacy host reports a diagnostic for this setting. The policy is
 also available in the effect and service-plan inspectors.
 
+### Validation order and startup
+
+The HTTP adapter classifies body preflight and endpoint argument validation
+separately. A body syntax error exits before dependency resolution. An
+endpoint validation error runs the generated dependency-only entry, including
+provider path capture, the same occurrence order, cache behavior and shared
+state handles as the successful entry. It skips endpoint argument
+materialization and the handler. A dependency exception takes precedence
+over the endpoint's 422 response. Provider input types outside the supported
+dependency binding profile are rejected during lowering.
+
+Declared module and application state factories run once before the listener
+opens, including fields that are never read by a route. Model recipes are
+checked against the Native type and field constraints during the build.
+Constrained initializer values that cannot be proven from literals are
+rejected with source locations. Exact declared defaults retain the supported
+model's default semantics. Every initialized state owner participates in
+startup rollback and shutdown.
+
 ### Native response bytes (a4-4 checkpoint)
 
 The Native request binder emits structured issues. A common renderer encodes
@@ -728,6 +747,15 @@ to application-build tools and file creation. The reference applications
 build without generated Rust, Cargo, or rustc during application compilation.
 The standalone Linux ELF needs glibc and its ordinary system libraries.
 
+Native builds accept full-segment path parameters, including explicit
+`str` and `int` converters. Integer captures match ASCII digits and
+enter binding as checked i64 values. Out-of-domain integers get HTTP 400.
+Mixed literal and parameter segments and unsupported converters are source
+errors. Framework reservations share the ordered route table. A selected
+documentation route returns 404 within the Native profile, so a user dynamic
+route cannot receive a reserved GET or HEAD. Method mismatch and slash
+redirect selection still include the reservations.
+
 The safety check instruments generated service objects with AddressSanitizer,
 compiles the Native C support with AddressSanitizer and UndefinedBehaviorSanitizer,
 and runs the executable with LeakSanitizer enabled. Its TCP cases include
@@ -755,7 +783,7 @@ elements and drops partially prepared lists on failure.
 | Area | Contract | Compile-time exclusion |
 | --- | --- | --- |
 | App and modules | Module-level FastAPI instance or supported zero-argument factory. Static aliases and regular local packages, including proven relative imports. Static declarations and supported initialization run once in program order. | Dynamic imports and registration, cyclic or ambiguous imports, reflection, conditional registration with unresolved values. |
-| Routes | GET, POST, PUT, PATCH and DELETE, static segments, supported path parameters, multiple routers and literal prefixes. Preserve registration order, first full match, partial-match handling, slash redirects and one URL decode. Compare 404, 405 and the actual `Allow` value. | Unresolved patterns or converters, runtime route changes, custom route classes, sub-app mounts. Framework-provided documentation endpoints are outside the declared application route surface. Document that surface for each release fixture, including when FastAPI enables its documentation routes by default. |
+| Routes | GET, POST, PUT, PATCH and DELETE, static segments, full-segment path parameters with supported converters, multiple routers and literal prefixes. Preserve registration order, first full match, partial-match handling, slash redirects and one URL decode. Compare 404, 405 and the actual `Allow` value. | Unresolved patterns or converters, runtime route changes, custom route classes, sub-app mounts. Framework-provided documentation endpoints are outside the declared application route surface. Document that surface for each release fixture, including when FastAPI enables its documentation routes by default. |
 | Bindings and models | Static Path, Query, Header, Cookie and JSON body bindings. Ordered BaseModel fields, nested models, supported lists, Optional, defaults, aliases, the supported `extra` policies and declarative Field constraints. Pin the dependency versions used for coercion and ordered error payloads, including `loc`, `type`, `msg`, `input` and `ctx` where present. | Multipart, arbitrary schemas or decorators, model mutation at runtime, dynamic default factories, custom validators whose behavior cannot be represented. Native integers have the existing i64 domain. Define the public boundary and verify it in a2 before enabling the corresponding binder. |
 | Values and JSON responses | Statically known Native scalar and aggregate types, including finite f64 for the A8-B cases, owned models and lists, and statically inferable JSON return shapes. Support the fixture's distinct record and error-object returns, plus a model nested inside a JSON object. Apply response-model projection before publication and preserve explicit HTTPException status and detail. | Arbitrary runtime objects or unbounded return shapes, generic casts, arbitrary Response subclasses, and generalized Decimal, middleware and streaming features beyond the declared new-path scope. |
 | Dependencies and state | Resolve nested `Depends` occurrences in their effective call order. Compute cache keys from the supported FastAPI semantics. A call with `use_cache=False` can fill an empty slot and must preserve an already cached value. Keep typed app and request state at their respective lifetimes. | Dynamic overrides, unproven effects, arbitrary yield-based scopes on the new path, runtime state keys and unsupported concurrent mutation. Legacy A7-A scope and lifespan behavior remains covered by its own regression. |

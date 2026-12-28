@@ -2,7 +2,7 @@
 
 use super::binding::BindingProgram;
 use super::{handoff, materialize, state};
-use crate::hir::service::{CallSignature, Response, Route, Service, StateLifetime, Symbol};
+use crate::hir::service::{Cache, CallSignature, Response, Route, Service, StateLifetime, Symbol};
 use crate::{CompileOptions, DictValue, Language, SemanticType as Ty, Span, hir, parse_source};
 use rustpython_parser::Parse;
 use rustpython_parser::ast::{
@@ -484,6 +484,77 @@ impl Schedule {
         local
     }
 
+    fn resolve_dependencies(
+        &mut self,
+        cache: &Cache,
+        targets: &BTreeMap<&Symbol, usize>,
+        callables: &[Callable<'_>],
+        captures: &BTreeMap<String, hir::LocalId>,
+    ) -> Result<(), String> {
+        let mut slots = vec![None::<hir::LocalId>; cache.slots.len()];
+        let mut seen = BTreeSet::new();
+        for usage in &cache.uses {
+            let occurrence = &usage.occurrence;
+            let path = &occurrence.path;
+            let slot = cache
+                .slots
+                .get(usage.slot)
+                .ok_or("invalid native dependency slot")?;
+            if path.is_empty() || !seen.insert(path) || slot.key.target != occurrence.target {
+                return Err(format!(
+                    "{}: invalid dependency occurrence",
+                    occurrence.source
+                ));
+            }
+            let target = *targets
+                .get(&occurrence.target)
+                .ok_or("missing native dependency target")?;
+            let callable = &callables[target];
+            if slot.return_type.as_ref() != callable.signature.return_type.as_ref()
+                || !slot.key.security_scopes.is_empty()
+                || !slot.key.scope.is_empty()
+            {
+                return Err(format!(
+                    "{}: incompatible typed dependency cache slot",
+                    occurrence.source
+                ));
+            }
+            let saved = slots[usage.slot].filter(|_| occurrence.use_cache);
+            let value = if let Some(local) = saved {
+                // Its children have already been evaluated, even on a cache hit.
+                local
+            } else {
+                let arguments = self.call_arguments(callable, path, captures)?;
+                let local = self.save(call(target, callable.result.clone(), arguments));
+                slots[usage.slot].get_or_insert(local);
+                local
+            };
+            self.results.remove(path);
+            if let Some(parameter) = &occurrence.argument {
+                let parent = path[..path.len() - 1].to_vec();
+                if seen.contains(&parent)
+                    || self
+                        .results
+                        .entry(parent)
+                        .or_default()
+                        .insert(parameter.clone(), value)
+                        .is_some()
+                {
+                    return Err(format!(
+                        "{}: dependency child must precede its unique parent argument",
+                        occurrence.source
+                    ));
+                }
+            }
+        }
+        if self.results.keys().any(|path| !path.is_empty()) {
+            return Err(format!(
+                "{}: dependency path has no receiving call", cache.endpoint.source,
+            ));
+        }
+        Ok(())
+    }
+
     fn call_arguments(
         &self,
         callable: &Callable<'_>,
@@ -582,32 +653,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         functions: factories,
         classes,
         slots,
-    } = if effects.reads.is_empty() && effects.writes.is_empty() {
-        let models = materialize::constructors_in_order(&service.models)?;
-        let symbols = models.iter().map(|model| &model.symbol).collect::<Vec<_>>();
-        let ids = symbols
-            .iter()
-            .copied()
-            .enumerate()
-            .map(|(index, symbol)| (symbol, index))
-            .collect();
-        let records = models
-            .iter()
-            .enumerate()
-            .map(|(index, model)| {
-                materialize::record_layout(model, &ids, format!("_ServiceModel{index}"))
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        state::StateProgram {
-            symbols,
-            records,
-            functions: Vec::new(),
-            classes: state::Classes::default(),
-            slots: BTreeMap::new(),
-        }
-    } else {
-        state::program(service)?
-    };
+    } = state::program(service)?;
     let ids = symbols
         .iter()
         .copied()
@@ -703,69 +749,35 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             .flatten()
             .map(Ty::Record),
     );
+    schedule.resolve_dependencies(cache, &targets, &callables, &captures)?;
     let direct = materialize
         .into_iter()
         .map(|(name, value)| (name, schedule.save(value)))
         .collect();
-    let mut slots = vec![None::<hir::LocalId>; cache.slots.len()];
-    let mut seen = BTreeSet::new();
-    for usage in &cache.uses {
-        let occurrence = &usage.occurrence;
-        let path = &occurrence.path;
-        let slot = cache
-            .slots
-            .get(usage.slot)
-            .ok_or("invalid native dependency slot")?;
-        if path.is_empty() || !seen.insert(path) || slot.key.target != occurrence.target {
-            return Err(format!(
-                "{}: invalid dependency occurrence",
-                occurrence.source
-            ));
-        }
-        let target = *targets
-            .get(&occurrence.target)
-            .ok_or("missing native dependency target")?;
-        let callable = &callables[target];
-        if slot.return_type.as_ref() != callable.signature.return_type.as_ref()
-            || !slot.key.security_scopes.is_empty()
-            || !slot.key.scope.is_empty()
-        {
-            return Err(format!(
-                "{}: incompatible typed dependency cache slot",
-                occurrence.source
-            ));
-        }
-        let saved = slots[usage.slot].filter(|_| occurrence.use_cache);
-        let value = if let Some(local) = saved {
-            // Its children have already been evaluated, even on a cache hit.
-            local
-        } else {
-            let arguments = schedule.call_arguments(callable, path, &captures)?;
-            let local = schedule.save(call(target, callable.result.clone(), arguments));
-            slots[usage.slot].get_or_insert(local);
-            local
-        };
-        schedule.results.remove(path);
-        if let Some(parameter) = &occurrence.argument {
-            let parent = path[..path.len() - 1].to_vec();
-            if seen.contains(&parent)
-                || schedule
-                    .results
-                    .entry(parent)
-                    .or_default()
-                    .insert(parameter.clone(), value)
-                    .is_some()
-            {
-                return Err(format!(
-                    "{}: dependency child must precede its unique parent argument",
-                    occurrence.source
-                ));
-            }
-        }
-    }
-    if schedule.results.keys().any(|path| !path.is_empty()) {
-        return Err(format!("{site}: dependency path has no receiving call"));
-    }
+    let dependencies_on_invalid = !inputs.is_empty() && !cache.uses.is_empty();
+    let invalid_entry = if dependencies_on_invalid {
+        // The dependency schedule has its own entry with only captured path
+        // inputs. Validation failures never materialize endpoint arguments.
+        let paths = captures.keys().cloned().enumerate()
+            .map(|(index, name)| (name, hir::LocalId(index)))
+            .collect::<BTreeMap<_, _>>();
+        let mut invalid = Schedule::new(vec![Ty::Str; paths.len()], needs_context, classes);
+        let params = invalid.locals[..paths.len() + invalid.state.len()].to_vec();
+        invalid.resolve_dependencies(cache, &targets, &callables, &paths)?;
+        invalid.body.push(hir::Statement::Return(expression(
+            Ty::None, hir::Expr::Constant(hir::Constant::None),
+        )));
+        Some(hir::Function {
+            name: handoff::DEPENDENCIES_ADAPTER.into(),
+            params,
+            locals: invalid.locals,
+            result: Ty::None,
+            body: invalid.body,
+            recurrent_records: Vec::new(),
+        })
+    } else {
+        None
+    };
     let arguments = schedule.call_arguments(handler, &[], &direct)?;
     let value = call(endpoint, handler.result.clone(), arguments);
     let mut program = hir::lower_with_service_records(
@@ -815,8 +827,10 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         body: schedule.body,
         recurrent_records: Vec::new(),
     });
+    program.functions.extend(invalid_entry);
     program.functions.extend(factories);
     let exports = std::iter::once(handoff::ADAPTER)
+        .chain(dependencies_on_invalid.then_some(handoff::DEPENDENCIES_ADAPTER))
         .chain(classes.exports())
         .collect::<Vec<_>>();
     let verified = super::super::lower_with_exports(program, &exports)
@@ -835,6 +849,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             response_status: boundary.response.status,
             http,
             initial_yields: handler.initial_yields,
+            dependencies_on_invalid,
         },
     })
 }

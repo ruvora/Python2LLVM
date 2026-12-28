@@ -44,18 +44,121 @@ async def invalid_response():
     return {"label": "missing count"}
 """.lstrip()
 
+DEPENDENCY_ORDER_APP = """
+from typing import Annotated
+from fastapi import Depends, FastAPI, HTTPException, Request
+from pydantic import BaseModel
+
+app = FastAPI(openapi_url=None)
+app.state.counter = {"n": 0}
+
+class Payload(BaseModel):
+    amount: int
+
+async def tick(request: Request) -> int:
+    state = request.app.state.counter
+    state["n"] = state["n"] + 1
+    return state["n"]
+
+async def nested(value: Annotated[int, Depends(tick)]) -> int:
+    return value
+
+async def conflict() -> int:
+    raise HTTPException(status_code=409, detail="dependency stopped")
+
+@app.post("/probe")
+async def probe(n: int, payload: Payload, first: Annotated[int, Depends(nested)],
+                fresh: Annotated[int, Depends(tick, use_cache=False)],
+                again: Annotated[int, Depends(tick)]) -> int:
+    return n + payload.amount + first + fresh + again
+
+@app.get("/conflict")
+async def blocked(n: int, value: Annotated[int, Depends(conflict)]) -> int:
+    return n + value
+
+@app.get("/count")
+async def count(request: Request) -> int:
+    return request.app.state.counter["n"]
+""".lstrip()
+
+ROUTING_APP = """
+from typing import Annotated
+from fastapi import FastAPI, Path
+
+app = FastAPI()
+
+@app.get("/item/{item_id:int}")
+def item(item_id: Annotated[int, Path(strict=True, ge=10)]) -> int:
+    return item_id
+
+@app.get("/text/{label:str}")
+def text(label: str) -> str:
+    return label
+
+@app.get("/health")
+def health() -> int:
+    return 1
+
+@app.get("/{slug}")
+def dynamic(slug: str) -> str:
+    return slug
+
+@app.post("/{slug}")
+def post(slug: str) -> str:
+    return slug
+""".lstrip()
+
+STARTUP_APP = """
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+class Counter(BaseModel):
+    count: int = Field(ge=1)
+
+app = FastAPI(openapi_url=None)
+app.state.counter = Counter(count=1)
+
+@app.get("/health")
+def health() -> int:
+    return 1
+""".lstrip()
+
 JSON_HEADERS = ((b"content-type", b"application/json"),)
 
 
-def checkpoint_fixture(app):
+def service_fixture(app, content):
     app.mkdir()
     source = app / "main.py"
-    source.write_text(CHECKPOINT_APP)
+    source.write_text(content, encoding="utf-8")
     template = (FIXTURES / "a8b.pyrustc.toml").read_text()
     project = app / "pyrustc.toml"
-    project.write_text(template.replace("product-catalog", "checkpoint-fixture")
+    project.write_text(template.replace("product-catalog", app.name)
                        .replace('"sequential"', '"preserve"'))
     return source, project
+
+
+def checkpoint_fixture(app):
+    return service_fixture(app, CHECKPOINT_APP)
+
+
+def import_reference(source):
+    from importlib.util import module_from_spec, spec_from_file_location
+
+    spec = spec_from_file_location(source.parent.name.replace("-", "_"), source)
+    reference = module_from_spec(spec)
+    sys.modules[spec.name] = reference
+    spec.loader.exec_module(reference)
+    return reference
+
+
+def assert_tcp_reference(port, app, method, path, body=b""):
+    status, headers, expected = asyncio.run(asgi_response(app, method, path, body, JSON_HEADERS))
+    actual_status, actual_headers, wire = tcp_request(port, method, path, body)
+    expected_headers = {key.decode(): value.decode() for key, value in headers}
+    for name in ("content-type", "location", "allow"):
+        assert actual_headers.get(name) == expected_headers.get(name), (path, name, actual_headers, expected_headers)
+    assert (actual_status, wire) == (status, expected), (path, actual_status, wire, status, expected)
+    return actual_status, wire
 
 
 def tcp_request(port, method, target, body):
@@ -167,6 +270,92 @@ def check_checkpoints(cli, work):
     assert output.read_bytes() == previous
 
 
+def refused(cli, project, output, diagnostic):
+    previous = output.read_bytes()
+    for command in ([cli, "check", "--project", project], [cli, "build", "--project", project, "-o", output]):
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        assert result.returncode == 1 and "main.py:" in result.stderr, result
+        assert diagnostic in result.stderr, result.stderr
+        assert output.read_bytes() == previous
+
+
+def check_dependency_order(cli, work):
+    source, project = service_fixture(work / "dependency-order", DEPENDENCY_ORDER_APP)
+    reference = import_reference(source).app
+    output = work / "dependency-order.elf"
+    build(cli, project, output)
+    with serve(output) as port:
+        dependency_order_requests(port, reference)
+
+
+def dependency_order_requests(port, reference):
+    assert assert_tcp_reference(port, reference, "POST", "/probe?n=bad", b'{"amount":1}')[0] == 422
+    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"2")
+    assert assert_tcp_reference(port, reference, "POST", "/probe?n=1", b'{"amount":null}')[0] == 422
+    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"4")
+    assert assert_tcp_reference(port, reference, "POST", "/probe?n=bad", b'{"amount":')[0] == 422
+    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"4")
+    assert assert_tcp_reference(port, reference, "GET", "/conflict?n=bad")[0] == 409
+    assert assert_tcp_reference(port, reference, "POST", "/probe?n=1", b'{"amount":2}') == (200, b"19")
+    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"6")
+
+
+def check_routing(cli, work):
+    source, project = service_fixture(work / "converter-routing", ROUTING_APP)
+    reference = import_reference(source).app
+    output = work / "converter-routing.elf"
+    build(cli, project, output)
+    with serve(output) as port:
+        for path in ("/item/12", "/item/4", "/item/no", "/item/-12", "/item/%31%32", "/text/a%20b", "/health"):
+            assert_tcp_reference(port, reference, "GET", path)
+        assert tcp_request(port, "GET", "/item/9223372036854775808", b"")[0] == 400
+        status, _, wire = tcp_request(port, "GET", "/docs", b"")
+        assert (status, wire) == (404, b'{"detail":"Not Found"}')
+        assert tcp_request(port, "HEAD", "/docs", b"")[0] == 404
+        assert_tcp_reference(port, reference, "POST", "/docs")
+        status, headers, _ = tcp_request(port, "PATCH", "/docs", b"")
+        assert status == 405 and set(headers["allow"].split(", ")) == {"GET", "HEAD"}
+        assert_tcp_reference(port, reference, "GET", "/other")
+    source.write_text(ROUTING_APP.replace("/item/{item_id:int}", "/item/x-{item_id:int}"))
+    refused(cli, project, output, "must occupy a full path segment")
+    source.write_text(ROUTING_APP.replace("/item/{item_id:int}", "/item/{item_id:float}"))
+    refused(cli, project, output, "unsupported parameter declaration")
+
+
+def check_unused_startup(cli, work):
+    from pydantic import ValidationError
+
+    source, project = service_fixture(work / "unused-startup", STARTUP_APP)
+    output = work / "unused-startup.elf"
+    build(cli, project, output)
+    symbols = subprocess.check_output(["nm", output], text=True)
+    assert "pyr_service_application_new_0" in symbols
+    with serve(output) as port:
+        assert_tcp_reference(port, import_reference(source).app, "GET", "/health")
+    variants = [
+        STARTUP_APP.replace("Counter(count=1)", "Counter(count=0)"),
+        STARTUP_APP.replace("app.state.counter = Counter(count=1)", "unused = Counter(count=0)"),
+        STARTUP_APP.replace("app = FastAPI(openapi_url=None)\napp.state.counter = Counter(count=1)", """
+def create():
+    selected = FastAPI(openapi_url=None)
+    selected.state.counter = Counter(count=0)
+    selected.state.counter = Counter(count=1)
+    return selected
+app = create()
+""".strip()),
+    ]
+    for content in variants:
+        source.write_text(content, encoding="utf-8")
+        # Each source replaces the same file, so compile its bytes directly.
+        try:
+            exec(compile(content, str(source), "exec"), {"__name__": "__startup_reference__"})
+        except ValidationError as error:
+            assert error.errors()[0]["type"] == "greater_than_equal"
+        else:
+            raise AssertionError("CPython accepted an invalid startup model")
+        refused(cli, project, output, "invalid model state initializer")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--compiler", type=Path, required=True)
@@ -245,6 +434,10 @@ def main():
         assert request(port, "GET", "/", 200) == "Compiled catalog"
 
     check_checkpoints(cli, work)
+    check_dependency_order(cli, work)
+    check_routing(cli, work)
+    check_unused_startup(cli, work)
+    print("a4 review regressions: dependency effects on 422, route converters and reservations, unused model startup")
     print("Installed CLI and standalone ELF: three services and a two-checkpoint fixture passed")
 
 
