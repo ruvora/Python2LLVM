@@ -1,0 +1,17 @@
+{
+  "SchemaVersion": 1,
+  "Python": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "UnicodeVersion": "16.0.0",
+  "Ranges": {
+    "START": 685,
+    "CONTINUE": 800
+  },
+  "GeneratorSha256": "501dc2fb348789f47877b5cd31fa1b580be61bdb1ff1c02ed385e0a38cfe47f0",
+  "Output": "web-compat-runtime/src/slots/identifiers.rs",
+  "OutputSha256": "2ab1391074bc7351cb605416d9ccd18915f7ad81970ef01ceb5390ecf9d1b5b2",
+  "Source": "https://www.unicode.org/Public/16.0.0/ucd/DerivedCoreProperties.txt",
+  "License": "Unicode-3.0",
+  "LicenseSource": "https://www.unicode.org/license.txt",
+  "LicenseFile": "compat/web/licenses/Unicode-3.0.txt",
+  "LicenseSha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+}

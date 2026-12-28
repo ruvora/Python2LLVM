@@ -1,0 +1,8 @@
+[package]
+name = "pyrustc-sdk-example"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pyrustc-runtime = { path = "../../crates/runtime" }

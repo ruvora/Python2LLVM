@@ -120,27 +120,25 @@ The diagram shows the logical execution path, not a fixed ordering for every mid
 
 Supported asynchronous operations retain live values in generated coroutine frames. The transport host resumes or cancels those frames and manages partial I/O and backpressure; the generated code performs the corresponding verified cleanup. This allows supported slow or interrupted connections to coexist with other requests without retaining a Python interpreter stack for each request.
 
-See the [end-to-end FastAPI execution design](docs/architecture-design-v178/00-end-to-end-fastapi-execution.md) for service-plan construction, the transport ABI, and validation scope.
+See the [end-to-end FastAPI execution design](docs/design/architecture-design-v178/00-end-to-end-fastapi-execution.md) for service-plan construction, the transport ABI, and validation scope.
 
 ## Repository structure
 
 | Directory | Contents |
 | --- | --- |
-| [`native/`](native/) | Native compiler: HIR, MIR, verification, storage analysis, LLVM backend. |
-| [`compiler/`](compiler/) | Original compiler driver and compatibility compilation paths. |
-| [`runtime/`](runtime/) | Runtime support for the existing compiler paths. |
-| [`web-runtime/`](web-runtime/) | HTTP runtime and Native transport-host interfaces. |
-| [`web-compat-runtime/`](web-compat-runtime/) | Compatibility runtime for web-oriented workloads. |
+| [`crates/`](crates/) | Native and Hybrid compilers, runtimes, HTTP transport, and web compatibility. |
 | [`examples/`](examples/) | Example programs and supported usage cases. |
 | [`benchmarks/`](benchmarks/) | Benchmark workloads and reference implementations. |
-| [`scripts/`](scripts/) | Build, installation, packaging, and experimental tooling. |
-| [`docs/`](docs/) | Architecture, language contracts, validation records, and development plans. |
+| [`tools/`](tools/) | Build, installation, packaging, smoke checks, and fixed build inputs. |
+| [`docs/`](docs/) | User guides, language and architecture design, the white paper, and benchmark reports. |
+| [`third-party/`](third-party/) | Dependency notices, license texts, and release relinking materials. |
+| [`archive/`](archive/) | Historical designs, experiments, audits, and release evidence. |
 
 ## Getting started
 
 The validated build and deployment environment is Debian 12, Linux x86-64. The build environment requires the documented system toolchain; the resulting Native executable does not require CPython, rustc, or LLVM on the deployment target.
 
-Follow the [installation and deployment guide](docs/architecture-design-v180/01-user-guide.md) for prerequisites and release-bundle layout.
+Follow the [installation and deployment guide](docs/guides/v180-user-guide.md) for prerequisites and release-bundle layout.
 
 From the extracted `python2llvm-v1.0.0-linux-x86_64.tar.gz` archive, enter the `install/native` directory and install under your home directory:
 
@@ -209,7 +207,7 @@ pyrustc build --project pyrustc.toml -o dist/service
 
 The validated reference applications exercise order processing, inventory and reservations, model validation, authentication, middleware, request-scoped dependencies, streaming responses, and cancellation.
 
-This configuration is not a general-purpose FastAPI adapter. The service compiler checks supported route declarations, models, initialization patterns, and handler bodies. See the [FastAPI execution design](docs/architecture-design-v178/00-end-to-end-fastapi-execution.md) before attempting to compile an existing application.
+This configuration is not a general-purpose FastAPI adapter. The service compiler checks supported route declarations, models, initialization patterns, and handler bodies. See the [FastAPI execution design](docs/design/architecture-design-v178/00-end-to-end-fastapi-execution.md) before attempting to compile an existing application.
 
 External IPv4 binding is implemented in the V181 development candidate; the commands above use the V180-r1 loopback binding contract.
 
@@ -230,7 +228,7 @@ The V180-r1 baseline passed 36 of 36 service-performance gates across nine workl
 
 A separate 30-minute mixed-service run completed 921,600 requests at 512 requests per second without response mismatches or timeouts. These results apply to the validated applications and the recorded test conditions.
 
-See the [service benchmark design](docs/architecture-design-v179/00-service-performance.md) and [V180 release record](docs/architecture-design-v180/02-official-release.md) for the workload definitions, acceptance criteria, and reproducibility records.
+See the [service benchmark design](docs/design/architecture-design-v179/00-service-performance.md) and [V180 release record](archive/releases/v1.0.0/official-release.md) for the workload definitions, acceptance criteria, and reproducibility records.
 
 ### Comparative benchmarks (V181 development candidate)
 
@@ -268,7 +266,7 @@ The A7-A mixed workload exercises multiple supported request types in one servic
 
 At the same completed request count, Native used approximately 89% less CPU time and 86% less peak RSS than CPython, and 87% less CPU time and 97% less peak RSS than PyPy. Native's peak RSS was about 32% higher than the Rust reference in this experiment. Peak RSS includes the application state retained during the run; it is not an isolated measure of runtime allocation or memory leaks.
 
-These are workload-specific observations, not universal speedups for Python applications. CPython and PyPy use different Python language versions in these comparisons. The [V181 experiment design](docs/architecture-design-v181/00-ipv4-and-comparison.md) describes the comparison protocol and environment. V181's official release status remains unchanged.
+These are workload-specific observations, not universal speedups for Python applications. CPython and PyPy use different Python language versions in these comparisons. The [V181 experiment design](docs/design/architecture-design-v181/00-ipv4-and-comparison.md) describes the comparison protocol and environment. V181's official release status remains unchanged.
 
 ## Limitations
 
@@ -280,7 +278,7 @@ Python2LLVM does not aim to treat every valid Python program as a statically com
 - The approved deployment target is Debian 12 on Linux x86-64. V180-r1 supports loopback binding for HTTP/1.1 services.
 - Internal verification and differential tests provide evidence for the supported paths, not a guarantee of security or correctness for every input.
 
-The [language contract](LANGUAGE_SPEC.md) describes intended semantics. It is not, by itself, a declaration that every described feature is implemented in the current Native profile.
+The [language contract](docs/design/language-spec.md) describes intended semantics. It is not, by itself, a declaration that every described feature is implemented in the current Native profile.
 
 ### Release status
 
@@ -298,15 +296,15 @@ The following areas remain of interest for future development:
 
 ## Documentation
 
-- [Installation, build, and deployment](docs/getting-started.md)
-- [Technical white paper](docs/WHITEPAPER.md)
-- [Language contract](LANGUAGE_SPEC.md)
-- [Native compiler architecture](docs/architecture-design-v160/01-compiler-architecture.md)
-- [End-to-end FastAPI execution](docs/architecture-design-v178/00-end-to-end-fastapi-execution.md)
-- [Service performance methodology](docs/architecture-design-v179/00-service-performance.md)
-- [Approved V180-r1 release record](docs/architecture-design-v180/02-official-release.md)
-- [V181 IPv4 and runtime comparison design](docs/architecture-design-v181/00-ipv4-and-comparison.md)
-- [Development roadmap](ROADMAP.md)
+- [Installation, build, and deployment](docs/guides/getting-started.md)
+- [Technical white paper](docs/whitepaper/README.md)
+- [Language contract](docs/design/language-spec.md)
+- [Native compiler architecture](archive/pre-1.0.0/design/architecture-design-v160/01-compiler-architecture.md)
+- [End-to-end FastAPI execution](docs/design/architecture-design-v178/00-end-to-end-fastapi-execution.md)
+- [Service performance methodology](docs/design/architecture-design-v179/00-service-performance.md)
+- [Approved V180-r1 release record](archive/releases/v1.0.0/official-release.md)
+- [V181 IPv4 and runtime comparison design](docs/design/architecture-design-v181/00-ipv4-and-comparison.md)
+- [Development roadmap](docs/ROADMAP.md)
 
 ## Contributing
 
@@ -316,4 +314,4 @@ Changes should preserve the documented semantics of supported programs. Where ap
 
 ## License and notices
 
-Python2LLVM's original code, documentation, and examples are available under the [MIT License](LICENSE), copyright © 2026 shinYEB. Bundled third-party material retains its own terms. [Third-party notices](THIRD_PARTY_NOTICES.md) · [Release licensing record](docs/release-1.0.0/licensing.md)
+Python2LLVM's original code, documentation, and examples are available under the [MIT License](LICENSE), copyright © 2026 shinYEB. Bundled third-party material retains its own terms. [Third-party notices](third-party/NOTICES.md) · [Release licensing record](archive/releases/v1.0.0/licensing.md)
