@@ -1,0 +1,25 @@
+{"python": "3.14.8", "fastapi": "0.167.0", "pydantic": "2.14.4", "pydantic-core": "2.50.5", "starlette": "1.10.0", "uvicorn": "0.56.0"}
+{"case": "A8A-01", "status": 200, "headers": {"content-type": "application/json"}, "body": {"size": 0}}
+{"case": "A8A-02", "status": 201, "headers": {"content-type": "application/json"}, "body": {"key": "blue", "label": "Blue", "count": 1}}
+{"case": "A8A-03", "status": 200, "headers": {"content-type": "application/json"}, "body": {"key": "blue", "label": "Blue", "count": 1}}
+{"case": "A8A-04", "status": 409, "headers": {"content-type": "application/json"}, "body": {"detail": "card exists"}}
+{"case": "A8A-05", "status": 422, "headers": {"content-type": "application/json"}, "body": {"detail": [{"type": "string_too_short", "loc": ["body", "details", "label"], "msg": "String should have at least 2 characters", "input": "x", "ctx": {"min_length": 2}}, {"type": "greater_than_equal", "loc": ["body", "count"], "msg": "Input should be greater than or equal to 1", "input": 0, "ctx": {"ge": 1}}]}}
+{"case": "A8A-06", "status": 422, "headers": {"content-type": "application/json"}, "body": {"detail": [{"type": "int_type", "loc": ["body", "count"], "msg": "Input should be a valid integer", "input": null}]}}
+{"case": "A8A-07", "status": 422, "headers": {"content-type": "application/json"}, "body": {"detail": [{"type": "json_invalid", "loc": ["body", 11], "msg": "JSON decode error", "input": {}, "ctx": {"error": "Expecting value"}}]}}
+{"case": "A8A-08", "status": 200, "headers": {"content-type": "application/json"}, "body": {"key": "blue", "label": "New", "count": 2}}
+{"case": "A8A-09", "status": 200, "headers": {"content-type": "application/json"}, "body": {"size": 1}}
+{"case": "A8A-10", "status": 405, "headers": {"content-type": "application/json", "allow": "POST"}, "body": {"detail": "Method Not Allowed"}}
+{"case": "A8A-11", "status": 204, "headers": {"content-type": "application/json"}, "body": null}
+{"case": "A8A-12", "status": 404, "headers": {"content-type": "application/json"}, "body": {"detail": "card not found"}}
+{"case": "A8A-13", "status": 200, "headers": {"content-type": "application/json"}, "body": {"size": 0}}
+{"case": "A8B-01", "status": 200, "headers": {"content-type": "application/json"}, "body": "Hello world"}
+{"case": "A8B-02", "status": 200, "headers": {"content-type": "application/json"}, "body": [{"id": 1, "name": "Phone", "description": "A smartphone", "price": 699.99, "quantity": 50}, {"id": 2, "name": "Laptop", "description": "A powerful laptop", "price": 999.99, "quantity": 30}, {"id": 3, "name": "Pen", "description": "A blue ink pen", "price": 1.99, "quantity": 100}, {"id": 4, "name": "Table", "description": "A wooden table", "price": 199.99, "quantity": 20}]}
+{"case": "A8B-03", "status": 200, "headers": {"content-type": "application/json"}, "body": {"error": "Product not found"}}
+{"case": "A8B-04", "status": 200, "headers": {"content-type": "application/json"}, "body": {"message": "Product created successfully", "product": {"id": 9, "name": "Notebook", "description": "Lined", "price": 3.25, "quantity": 12}}}
+{"case": "A8B-05", "status": 200, "headers": {"content-type": "application/json"}, "body": {"id": 9, "name": "Notebook", "description": "Lined", "price": 3.25, "quantity": 12}}
+{"case": "A8B-06", "status": 422, "headers": {"content-type": "application/json"}, "body": {"detail": [{"type": "int_parsing", "loc": ["path", "product_id"], "msg": "Input should be a valid integer, unable to parse string as an integer", "input": "no"}]}}
+{"case": "A8B-07", "status": 422, "headers": {"content-type": "application/json"}, "body": {"detail": [{"type": "float_parsing", "loc": ["body", "price"], "msg": "Input should be a valid number, unable to parse string as a number", "input": "oops"}, {"type": "int_type", "loc": ["body", "quantity"], "msg": "Input should be a valid integer", "input": null}]}}
+{"case": "A8B-08", "status": 200, "headers": {"content-type": "application/json"}, "body": [{"id": 1, "name": "Phone", "description": "A smartphone", "price": 699.99, "quantity": 50}, {"id": 2, "name": "Laptop", "description": "A powerful laptop", "price": 999.99, "quantity": 30}, {"id": 3, "name": "Pen", "description": "A blue ink pen", "price": 1.99, "quantity": 100}, {"id": 4, "name": "Table", "description": "A wooden table", "price": 199.99, "quantity": 20}, {"id": 9, "name": "Notebook", "description": "Lined", "price": 3.25, "quantity": 12}]}
+{"case": "A8B-09", "status": 307, "headers": {"location": "/products/"}, "body": null}
+{"case": "A8B-10", "status": 405, "headers": {"content-type": "application/json", "allow": "GET"}, "body": {"detail": "Method Not Allowed"}}
+{"case": "A8B-11", "status": 404, "headers": {"content-type": "application/json"}, "body": {"detail": "Not Found"}}

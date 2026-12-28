@@ -14,3 +14,6 @@ These pages describe the implementation in `main` and the public behavior verifi
 | Request frames, buffers, and socket I/O | [HTTP transport](http-transport.md) |
 
 Version-specific design decisions and experimental results are indexed in the [development archive](../../archive/README.md). The [v1.0.0 release record](../../archive/releases/v1.0.0/README.md) identifies the exact verified artifacts.
+
+The [v1.1.0 service compiler design](service-compiler.md) records the a0 audit
+and the planned FastAPI generalization.
