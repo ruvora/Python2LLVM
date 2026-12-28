@@ -680,6 +680,13 @@ error-object responses, and creation compare as response bytes, including
 finite float and string escaping cases. Coercive response validation remains
 open. The common HTTP host does not yet consume the generated response.
 
+The multi-route Linux probe links independently emitted route objects with
+unique exports into one ELF. It checks that each stateful route agrees on
+the shared storage layout, then uses one module and application frame for
+the request sequence. The probes check creation, reads, updates, deletions,
+reservation and inventory, and external product append across route
+boundaries. They run through the generated call ABI before the HTTP host.
+
 Exact scalar model constructors in original endpoints and dependencies
 resolve by declaration identity, including an imported or assigned alias.
 The checked subset requires all fields to be supplied by keyword and

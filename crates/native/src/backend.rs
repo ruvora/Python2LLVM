@@ -326,6 +326,7 @@ struct Module {
     data: LLVMTargetDataRef,
     records: Vec<LLVMTypeRef>,
     reference_lists: bool,
+    service_json: bool,
     reference_dicts: bool,
     strrecord_dict_hash_memo: Cell<bool>,
     packed_dict_values: bool,
@@ -424,6 +425,7 @@ impl Module {
             data,
             records: Vec::new(),
             reference_lists: false,
+            service_json: false,
             reference_dicts: false,
             strrecord_dict_hash_memo: Cell::new(false),
             packed_dict_values: false,
@@ -2402,12 +2404,13 @@ fn emit_unit(
     optimized: bool,
     object: &Path,
     assembly: &Path,
-    service: Option<(&crate::mir::service::handoff::NativeEntry<'_>, bool)>,
+    service: Option<service_entry::Export<'_, '_>>,
 ) -> Result<Emitted, String> {
     // LLVM handles never leave this function and all application operands have
     // been checked by the MIR verifier before this unsafe interface is entered.
     unsafe {
         let mut llvm = Module::new(path, optimized)?;
+        llvm.service_json = service.is_some();
         let mut layouts = Vec::new();
         for record in plan.records() {
             let mut fields = record
@@ -2621,8 +2624,8 @@ fn emit_unit(
             }
             .generate()?;
         }
-        if let Some((entry, count_calls)) = service {
-            service_entry::emit(&llvm, entry, &targets, count_calls, heap, &record_field_releases)?;
+        if let Some(export) = &service {
+            service_entry::emit(&llvm, export, &targets, heap, &record_field_releases)?;
         }
         let string_support = llvm.reference_lists || [
             c"pyr_native_string_concat",
@@ -2710,7 +2713,8 @@ fn emit_unit(
             })
         });
         let json_scalar_output_support = [c"pyr_native_json_write_record", c"pyr_native_json_write_layout",
-            c"pyr_native_json_write_record_list", c"pyr_native_json_write_string"]
+            c"pyr_native_json_write_record_list", c"pyr_native_json_write_string",
+            c"pyr_native_service_json_write_record", c"pyr_native_service_json_write_layout"]
             .iter().any(|name| !LLVMGetNamedFunction(llvm.module, name.as_ptr()).is_null());
         let mut explicit_faults: Vec<_> = functions.iter().enumerate().filter(|(id, _)| plan.is_live(*id))
             .flat_map(|(_, function)| reachable(function).into_iter().filter_map(|block| {

@@ -414,7 +414,7 @@ pub(super) fn select(
             flow.locals.fill(Some(StringFact::UNKNOWN));
         }
     }
-    let field_layout = if field_lists && stack.is_empty()
+    let field_layout = if field_lists && stack.is_empty() && external_functions.is_empty()
         && contents.iter().flatten().all(|fact| fact.extent <= PACKED_MAX)
     {
         RefListLayout::Packed

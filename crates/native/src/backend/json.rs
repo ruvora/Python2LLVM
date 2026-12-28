@@ -180,7 +180,8 @@ impl FunctionEmitter<'_> {
         let shape = crate::hir::json_output_shape(self.plan.records(), class).expect("verified JSON encoder shape");
         if shape.requires_layout() {
             let schema = llvm.json_layout_schema(class, self.plan.records());
-            let writer = llvm.define(c"pyr_native_json_write_layout", llvm.int(32),
+            let name = if llvm.service_json { c"pyr_native_service_json_write_layout" } else { c"pyr_native_json_write_layout" };
+            let writer = llvm.define(name, llvm.int(32),
                 &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.ptr()], false, false);
             let direct = if shape.contains_string() {
                 llvm.define(c"pyr_native_string_direct_view", LLVMVoidTypeInContext(llvm.context),
@@ -196,7 +197,8 @@ impl FunctionEmitter<'_> {
         let schema = llvm.json_schema(&fields, self.plan.records(), false);
         let mut count = 0;
         self.write_json_leaves(class, input, &mut count);
-        let writer = llvm.define(c"pyr_native_json_write_record", llvm.int(32),
+        let name = if llvm.service_json { c"pyr_native_service_json_write_record" } else { c"pyr_native_json_write_record" };
+        let writer = llvm.define(name, llvm.int(32),
             &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64), llvm.ptr()], false, false);
         let strings = if self.json_string_out.is_null() { LLVMConstNull(llvm.ptr()) } else { self.json_string_out };
         let status = llvm.call(writer, &mut [self.bytes_out, schema, self.json_scalar_out,

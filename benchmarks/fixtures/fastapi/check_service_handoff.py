@@ -393,13 +393,23 @@ def compare_catalog_routes(compiler):
             status, _, wire = asyncio.run(asgi_response(app, "POST", target, body, JSON_HEADERS))
             assert status == expected and proof["calls"] == 1, proof
             assert (proof["response"]["status"], bytes(proof["response"]["body"])) == (status, wire)
+        app = load_reference(root / "main.py", "_native_shared_catalog_reference").create_catalog()
+        compare_multi_routes(compiler, graph, plan, app, [
+            ("POST", target, body, 201),
+            ("GET", target, b"", 200),
+            ("PUT", target, b'{"details":{"label":"Updated"},"count":7}', 200),
+            ("GET", target, b"", 200),
+            ("DELETE", target, b"", 204),
+            ("GET", target, b"", 404),
+            ("GET", "/api/v1/cards/summary", b"", 200),
+        ])
     finally:
         sys.path.pop(0)
         for name, module in saved.items():
             sys.modules.pop(name, None)
             if module is not None:
                 sys.modules[name] = module
-    print("Unmodified A8-A compiled routes: summary, missing-card, creation and duplicate bytes matched 6/6")
+    print("Unmodified A8-A: 6/6 isolated response bytes and 7/7 shared-state calls matched")
 
 
 def compare_inventory_lookup(compiler):
@@ -450,11 +460,18 @@ def compare_inventory_lookup(compiler):
             actual = proof["response"]["status"], bytes(proof["response"]["body"])
             assert actual == (status, wire), (target, actual, status, wire)
         assert app.state.inventory["notebook"] == 1
+        compare_multi_routes(compiler, graph, plan, module.create_app(), [
+            ("GET", "/stock/notebook", b"", 200),
+            ("POST", target, body, 201),
+            ("POST", target, body, 201),
+            ("POST", target, body, 409),
+            ("GET", "/stock/notebook", b"", 200),
+        ])
     finally:
         for name in tuple(sys.modules):
             if name == package.__name__ or name.startswith(package.__name__ + "."):
                 del sys.modules[name]
-    print("Unmodified A7-B lookup and reservation: 6/6 response bytes matched")
+    print("Unmodified A7-B: 6/6 isolated response bytes and 5/5 shared-state calls matched")
 
 
 def compare_external(compiler, root):
@@ -493,12 +510,43 @@ def compare_external(compiler, root):
                 status, _, wire = asyncio.run(asgi_response(app, method, target, body, JSON_HEADERS))
                 actual = proof["response"]["status"], bytes(proof["response"]["body"])
                 assert proof["calls"] == 1 and actual == (status, wire), (method, target, actual, status, wire)
+        app = load_reference(root / "main.py", "_native_shared_external_reference").app
+        compare_multi_routes(compiler, graph, plan, app, [
+            ("GET", "/products/9", b"", 200),
+            ("POST", "/products/", cases[-1][1][0][1], 200),
+            ("GET", "/products/9", b"", 200),
+            ("GET", "/products/", b"", 200),
+        ])
     finally:
         sys.path.pop(0)
         sys.modules.pop("models", None)
         if saved is not None:
             sys.modules["models"] = saved
-    print("Pinned unmodified A8-B: greeting, product list, return alternatives and creation bytes matched 6/6")
+    print("Pinned unmodified A8-B: 6/6 isolated response bytes and 4/4 shared-state calls matched")
+
+
+def compare_multi_routes(compiler, graph, plan, app, cases):
+    requests = []
+    for method, target, body, _ in cases:
+        match = graph.match(method, target)
+        requests.append({
+            "route": graph.routes.index(match.route),
+            "request": {
+                "path": match.parameters, "query": list(target.partition("?")[2].encode("ascii")),
+                "headers": [(list(key), list(value)) for key, value in JSON_HEADERS],
+                "body": list(body),
+            },
+        })
+    result = subprocess.run(
+        [str(compiler), "service-multi-probe"], input=json.dumps(plan) + "\n" + json.dumps(requests),
+        capture_output=True, encoding="utf-8", check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    for (method, target, body, expected), proof in zip(cases, json.loads(result.stdout), strict=True):
+        status, headers, wire = asyncio.run(asgi_response(app, method, target, body, JSON_HEADERS))
+        assert status == expected and proof["calls"] == 1, (method, target, proof)
+        assert (proof["response"]["status"], bytes(proof["response"]["body"])) == (status, wire)
+        assert proof["response"]["content_type"] == dict(headers).get(b"content-type", b"").decode()
 
 
 if __name__ == "__main__":

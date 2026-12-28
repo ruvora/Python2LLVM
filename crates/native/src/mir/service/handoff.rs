@@ -112,6 +112,37 @@ impl NativeEntry<'_> {
         )
     }
 
+    /// Compare the complete record layout of the shared storage prefix.
+    /// Route-local records added later are independent of the shared ABI.
+    pub fn shares_state_layout(&self, other: &Self) -> bool {
+        if self.state.module != other.state.module
+            || self.state.application != other.state.application
+        {
+            return false;
+        }
+        let Some(last) = self.state.module.max(self.state.application) else {
+            return true;
+        };
+        let count = last + 1;
+        let left = self.verified.records();
+        let right = other.verified.records();
+        left[..count]
+            .iter()
+            .zip(&right[..count])
+            .all(|(left, right)| left.fields == right.fields)
+            && self.verified.record_field_modes()[..count]
+                == other.verified.record_field_modes()[..count]
+            && self
+                .verified
+                .reference_list_layouts(self.verified.functions().len())
+                .field_list
+                == other
+                    .verified
+                    .reference_list_layouts(other.verified.functions().len())
+                    .field_list
+            && self.verified.packed_dict_values() == other.verified.packed_dict_values()
+    }
+
     pub fn project_response(
         &self,
         status: i32,

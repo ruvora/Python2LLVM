@@ -9,6 +9,7 @@ use pyrustc_native::mir::service::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use std::ffi::{CStr, CString, OsString, c_char, c_void};
 use std::fs;
 use std::os::unix::ffi::OsStrExt;
@@ -152,6 +153,14 @@ impl Drop for Library {
 fn native_module(entry: &handoff::NativeEntry<'_>, work: &Path) -> Result<Library, String> {
     let object = work.join("service.o");
     let stats = service_entry::emit_object(entry, &object, &work.join("service.s"), true)?;
+    link_module(work, &[object], &[stats])
+}
+
+fn link_module(
+    work: &Path,
+    objects: &[PathBuf],
+    units: &[backend::Emitted],
+) -> Result<Library, String> {
     let allocator = work.join("allocator.c");
     fs::write(&allocator, include_bytes!("../tests/service_allocator.c"))
         .map_err(|error| error.to_string())?;
@@ -162,62 +171,66 @@ fn native_module(entry: &handoff::NativeEntry<'_>, work: &Path) -> Result<Librar
         "-fPIC",
         "-Wl,-z,defs,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free",
     ])
-    .arg(&object)
+    .args(objects)
     .arg(allocator);
+    let supported = |feature: fn(&backend::Emitted) -> bool| units.iter().any(feature);
+    let refs = supported(|unit| unit.ref_list_support);
+    let memo = supported(|unit| unit.strrecord_dict_hash_memo);
+    let compound = supported(|unit| unit.compound_record_dict_support);
     for (needed, label, contents) in [
         (
-            stats.string_support,
+            supported(|unit| unit.string_support),
             "strings",
-            if stats.explicit_error_message {
-                backend::error_string_support_object(stats.ref_list_support)
-            } else if stats.ref_list_support {
+            if supported(|unit| unit.explicit_error_message) {
+                backend::error_string_support_object(refs)
+            } else if refs {
                 backend::ref_string_support_object()
             } else {
                 backend::string_support_object()
             },
         ),
-        (stats.list_support, "lists", backend::list_support_object()),
         (
-            stats.ref_list_support,
+            supported(|unit| unit.list_support),
+            "lists",
+            backend::list_support_object(),
+        ),
+        (
+            refs,
             "reference-lists",
             backend::ref_elements_support_object(),
         ),
         (
-            stats.record_list_support,
+            supported(|unit| unit.record_list_support),
             "record-lists",
             backend::record_list_support_object(),
         ),
-        (stats.dict_support, "dicts", backend::dict_support_object()),
         (
-            stats.strdict_support,
+            supported(|unit| unit.dict_support),
+            "dicts",
+            backend::dict_support_object(),
+        ),
+        (
+            supported(|unit| unit.strdict_support),
             "string-dicts",
             backend::strdict_support_object(),
         ),
         (
-            stats.record_dict_support,
+            supported(|unit| unit.record_dict_support),
             "record-dicts",
-            backend::record_dict_support_object(
-                false,
-                stats.strrecord_dict_hash_memo,
-                stats.compound_record_dict_support,
-            ),
+            backend::record_dict_support_object(false, memo, compound),
         ),
         (
-            stats.strrecord_dict_support,
+            supported(|unit| unit.strrecord_dict_support),
             "string-record-dicts",
-            backend::record_dict_support_object(
-                true,
-                stats.strrecord_dict_hash_memo,
-                stats.compound_record_dict_support,
-            ),
+            backend::record_dict_support_object(true, memo, compound),
         ),
         (
-            stats.bytes_support,
+            supported(|unit| unit.bytes_support),
             "bytes",
             backend::bytes_support_object(),
         ),
         (
-            stats.json_scalar_output_support,
+            supported(|unit| unit.json_scalar_output_support),
             "json-output",
             backend::json_scalar_output_support_object(),
         ),
@@ -250,6 +263,107 @@ fn result_value(result: &Ty, bits: u64) -> Value {
         Ty::None => Value::Null,
         _ => unreachable!("verified scalar service result"),
     }
+}
+
+#[derive(Deserialize)]
+struct RoutedRequest {
+    route: usize,
+    request: Request,
+}
+
+pub(super) fn run_routes(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
+    if args.next().is_some() {
+        return Err("usage: pyrustc-native service-multi-probe".into());
+    }
+    let mut input = serde_json::Deserializer::from_reader(std::io::stdin().lock());
+    let service = Service::deserialize(&mut input).map_err(|error| error.to_string())?;
+    service.check_references()?;
+    let requests =
+        Vec::<RoutedRequest>::deserialize(&mut input).map_err(|error| error.to_string())?;
+    input.end().map_err(|error| error.to_string())?;
+    let mut entries = BTreeMap::new();
+    for request in &requests {
+        if let std::collections::btree_map::Entry::Vacant(slot) = entries.entry(request.route) {
+            slot.insert(handoff::lower(&service, request.route)?);
+        }
+    }
+    let mut sharing = entries
+        .iter()
+        .filter(|(_, entry)| entry.state_scopes() != (false, false));
+    let stateful = sharing.clone().next();
+    if let Some((_, state)) = stateful
+        && sharing.any(|(_, entry)| !state.shares_state_layout(entry))
+    {
+        return Err("generated routes disagree on their shared state ABI".into());
+    }
+    let work = Scratch::new()?;
+    let mut objects = Vec::new();
+    let mut units = Vec::new();
+    let mut symbols = BTreeMap::new();
+    for (&index, entry) in &entries {
+        let names = service_entry::RouteSymbols::new(Some(index));
+        let object = work.0.join(format!("route-{index}.o"));
+        units.push(service_entry::emit_route(
+            entry,
+            &names,
+            &object,
+            &work.0.join(format!("route-{index}.s")),
+            true,
+            true,
+        )?);
+        objects.push(object);
+        symbols.insert(index, names);
+    }
+    let library = link_module(&work.0, &objects, &units)?;
+    let state_names = stateful.map(|(index, entry)| (&symbols[index], entry.state_scopes()));
+    let module_names = state_names
+        .filter(|(_, (module, _))| *module)
+        .map(|(names, _)| (names.module_new.as_c_str(), names.module_drop.as_c_str()));
+    let app_names = state_names.filter(|(_, (_, app))| *app).map(|(names, _)| {
+        (
+            names.application_new.as_c_str(),
+            names.application_drop.as_c_str(),
+        )
+    });
+    let (module, _) = State::new(&library, module_names, std::ptr::null_mut(), None)?;
+    let (app, _) = State::new(&library, app_names, module.0, None)?;
+    let live: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_live")?) };
+    let faults: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_faults")?) };
+    let gate = handoff::SequentialGate::default();
+    let mut reports = Vec::with_capacity(requests.len());
+    for routed in requests {
+        let names = &symbols[&routed.route];
+        let entry = &entries[&routed.route];
+        let call: NativeEntryPoint = unsafe { std::mem::transmute(library.symbol(&names.entry)?) };
+        let (has_module, has_app) = entry.state_scopes();
+        let module = if has_module {
+            module.0
+        } else {
+            std::ptr::null_mut()
+        };
+        let app = if has_app { app.0 } else { std::ptr::null_mut() };
+        let outcome = unsafe {
+            entry.invoke_with_state(call, routed.request.view(), module, app, Some(&gate))
+        };
+        match outcome {
+            Ok((status, mut output)) => {
+                let response = entry.project_response(status, &output, unsafe { output.body() });
+                if *entry.result() == Ty::Bytes {
+                    let release: unsafe extern "C" fn(*mut OutputSlot) =
+                        unsafe { std::mem::transmute(library.symbol(&names.drop_body)?) };
+                    unsafe { release(&mut output) };
+                }
+                reports.push(json!({"calls": output.entered, "response": response?}));
+            }
+            Err(error) => reports.push(json!({"calls": 0, "response": error.response()?})),
+        }
+    }
+    drop(app);
+    drop(module);
+    if unsafe { live() != 0 || faults() != 0 } {
+        return Err("multi-route service shutdown left an invalid Native owner".into());
+    }
+    serde_json::to_writer(std::io::stdout().lock(), &reports).map_err(|error| error.to_string())
 }
 
 pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {

@@ -4,10 +4,62 @@ use super::*;
 use crate::mir::service::handoff::{ADAPTER, NativeEntry};
 use crate::mir::service::state::{APP_FACTORY, MODULE_FACTORY};
 
+/// External symbol names for one emitted route object. The installation
+/// linker can combine many objects without changing the verified plan.
+pub struct RouteSymbols {
+    pub entry: CString,
+    pub drop_body: CString,
+    pub count_calls: CString,
+    pub module_new: CString,
+    pub module_drop: CString,
+    pub application_new: CString,
+    pub application_drop: CString,
+}
+
+impl RouteSymbols {
+    pub fn new(route: Option<usize>) -> Self {
+        let suffix = route.map_or(String::new(), |index| format!("_{index}"));
+        let symbol = |name| CString::new(format!("pyr_service_{name}{suffix}")).unwrap();
+        Self {
+            entry: symbol("entry"),
+            drop_body: symbol("body_drop"),
+            count_calls: symbol("probe_calls"),
+            module_new: symbol("module_new"),
+            module_drop: symbol("module_drop"),
+            application_new: symbol("application_new"),
+            application_drop: symbol("application_drop"),
+        }
+    }
+}
+
+pub(super) struct Export<'a, 'plan> {
+    entry: &'a NativeEntry<'plan>,
+    symbols: &'a RouteSymbols,
+    count_calls: bool,
+}
+
 pub fn emit_object(
     entry: &NativeEntry<'_>,
     object: &Path,
     assembly: &Path,
+    count_calls: bool,
+) -> Result<Emitted, String> {
+    emit_route(
+        entry,
+        &RouteSymbols::new(None),
+        object,
+        assembly,
+        true,
+        count_calls,
+    )
+}
+
+pub fn emit_route(
+    entry: &NativeEntry<'_>,
+    symbols: &RouteSymbols,
+    object: &Path,
+    assembly: &Path,
+    optimized: bool,
     count_calls: bool,
 ) -> Result<Emitted, String> {
     emit_unit(
@@ -15,21 +67,29 @@ pub fn emit_object(
         "",
         "service",
         &[],
-        true,
+        optimized,
         object,
         assembly,
-        Some((entry, count_calls)),
+        Some(Export {
+            entry,
+            symbols,
+            count_calls,
+        }),
     )
 }
 
 pub(super) unsafe fn emit(
     llvm: &Module,
-    entry: &NativeEntry<'_>,
+    export: &Export<'_, '_>,
     targets: &[Option<Callee>],
-    count_calls: bool,
     heap: Option<Heap>,
     releases: &BTreeMap<usize, Callee>,
 ) -> Result<(), String> {
+    let Export {
+        entry,
+        symbols,
+        count_calls,
+    } = export;
     let functions = entry.verified().functions();
     let (id, adapter) = functions
         .iter()
@@ -46,8 +106,8 @@ pub(super) unsafe fn emit(
             releases,
             class,
             MODULE_FACTORY,
-            c"pyr_service_module_new",
-            c"pyr_service_module_drop",
+            &symbols.module_new,
+            &symbols.module_drop,
         )?;
     }
     if let Some(class) = entry.state.application {
@@ -59,14 +119,14 @@ pub(super) unsafe fn emit(
             releases,
             class,
             APP_FACTORY,
-            c"pyr_service_application_new",
-            c"pyr_service_application_drop",
+            &symbols.application_new,
+            &symbols.application_drop,
         )?;
     }
     if adapter.explicit_error_message || adapter.memory.result == ReturnAbi::CallerSlot {
         return Err("unsupported Native handoff error or return ABI".into());
     }
-    let counter = if count_calls {
+    let counter = if *count_calls {
         let (id, _) = functions
             .iter()
             .enumerate()
@@ -77,13 +137,7 @@ pub(super) unsafe fn emit(
         LLVMSetLinkage(counter, LLVMLinkage::LLVMInternalLinkage);
         LLVMSetThreadLocal(counter, 1);
         LLVMSetInitializer(counter, llvm.c_int(64, 0));
-        let read = llvm.define(
-            c"pyr_service_probe_calls",
-            llvm.int(64),
-            &mut [],
-            false,
-            false,
-        );
+        let read = llvm.define(&symbols.count_calls, llvm.int(64), &mut [], false, false);
         llvm.at(llvm.block(read, c"entry"));
         let calls = LLVMBuildLoad2(llvm.builder, llvm.int(64), counter, c"calls".as_ptr());
         LLVMBuildRet(llvm.builder, calls);
@@ -98,7 +152,7 @@ pub(super) unsafe fn emit(
     };
 
     let wrapper = llvm.define(
-        c"pyr_service_entry",
+        &symbols.entry,
         llvm.int(32),
         &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.ptr()],
         false,
@@ -338,7 +392,7 @@ pub(super) unsafe fn emit(
     LLVMBuildRet(llvm.builder, status);
     if adapter.result == Ty::Bytes {
         let drop_body = llvm.define(
-            c"pyr_service_body_drop",
+            &symbols.drop_body,
             LLVMVoidTypeInContext(llvm.context),
             &mut [llvm.ptr()],
             false,
