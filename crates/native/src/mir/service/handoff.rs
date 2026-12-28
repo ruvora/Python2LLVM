@@ -607,17 +607,28 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         ));
     }
     handler.decorator_list.clear();
+    let mut constructors = std::collections::BTreeSet::new();
+    handler.body = super::constructors::rewrite(
+        handler.body,
+        service,
+        endpoint,
+        text,
+        &ids,
+        &records,
+        &mut constructors,
+    )?;
     handler.returns = Some(Box::new(
         py::Expr::parse(&annotation(&result, &records), "<response type>")
             .map_err(|error| error.to_string())?,
     ));
-    let mut program = hir::lower_with_records(
+    let mut program = hir::lower_with_service_records(
         &[py::Stmt::FunctionDef(handler)],
         CompileOptions {
             language: Language::Native,
             bridge_probe: false,
         },
         records,
+        &constructors,
     )
     .map_err(|error| error.located(&location.file, text))?;
     let [original] = program.functions.as_slice() else {

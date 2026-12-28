@@ -2509,6 +2509,13 @@ pub fn lower(suite: &[py::Stmt], options: CompileOptions) -> Result<Program, Dia
 pub(crate) fn lower_with_records(
     suite: &[py::Stmt], options: CompileOptions, records: Vec<Record>,
 ) -> Result<Program, Diagnostic> {
+    lower_with_service_records(suite, options, records, &BTreeSet::new())
+}
+
+pub(crate) fn lower_with_service_records(
+    suite: &[py::Stmt], options: CompileOptions, records: Vec<Record>,
+    service_constructors: &BTreeSet<usize>,
+) -> Result<Program, Diagnostic> {
     let mut globals = BTreeSet::new();
     collect_bindings(suite, &mut globals);
     let mut writes = BTreeSet::new();
@@ -2518,7 +2525,11 @@ pub(crate) fn lower_with_records(
     {
         collect_bindings(std::slice::from_ref(stmt), &mut writes);
     }
-    let constructors = (0..records.len()).map(|_| None).collect();
+    let constructors = records.iter().enumerate().map(|(index, record)| {
+        service_constructors.contains(&index).then(|| record.fields.iter().map(|(name, ty)| Parameter {
+            name: name.clone(), ty: ty.clone(), kind: ParameterKind::KeywordOnly, default: None,
+        }).collect())
+    }).collect();
     let mut class_methods: Vec<BTreeMap<String, MethodDefinition<'_>>> =
         (0..records.len()).map(|_| BTreeMap::new()).collect();
     let mut module = Module {

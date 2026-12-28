@@ -149,6 +149,7 @@ fn lower_callable<'a>(
     path_captures: &BTreeSet<String>,
     classes: state::Classes,
     state_slots: &BTreeMap<&Symbol, (StateLifetime, usize)>,
+    constructors: &mut BTreeSet<usize>,
 ) -> Result<(Callable<'a>, py::Stmt), String> {
     let location = &signature.symbol.source;
     let text = service
@@ -252,17 +253,8 @@ fn lower_callable<'a>(
         .state
         .calls
         .iter()
-        .filter(|call| {
-            call["name"] == "request state getattr"
-                && call["function"]["name"] == signature.symbol.name
-                && call["function"]["source"]["file"] == location.file
-        })
-        .filter_map(|call| {
-            Some((
-                call["source"]["line"].as_u64()? as usize,
-                call["source"]["column"].as_u64()? as usize,
-            ))
-        })
+        .filter(|call| call.name == "request state getattr" && call.function == signature.symbol)
+        .map(|call| (call.source.line, call.source.column))
         .collect();
     let mut storage = BTreeMap::new();
     for access in service
@@ -305,6 +297,15 @@ fn lower_callable<'a>(
         .into_iter()
         .map(|stmt| rewrite.fold_stmt(stmt))
         .collect::<Result<_, _>>()?;
+    def.body = super::constructors::rewrite(
+        def.body,
+        service,
+        &signature.symbol,
+        text,
+        ids,
+        records,
+        constructors,
+    )?;
     for (name, class) in [(MODULE, classes.module), (APPLICATION, classes.application)] {
         if let Some(class) = class {
             let ty = Ty::Record(class);
@@ -446,6 +447,7 @@ pub(super) fn lower<'a>(
     }
     let mut callables = Vec::new();
     let mut suite = Vec::new();
+    let mut constructors = BTreeSet::new();
     let mut path_captures = BTreeSet::new();
     for signature in cache
         .signatures
@@ -551,6 +553,7 @@ pub(super) fn lower<'a>(
             &path_captures,
             classes,
             &slots,
+            &mut constructors,
         )?;
         callables.push(callable);
         suite.push(ast);
@@ -559,11 +562,6 @@ pub(super) fn lower<'a>(
         .get(&boundary.endpoint)
         .ok_or("missing endpoint in native dependency graph")?;
     let handler = &callables[endpoint];
-    if !matches!(handler.result, Ty::Int | Ty::Bool | Ty::Float | Ty::None) {
-        return Err(format!(
-            "{site}: this handoff requires a scalar endpoint result"
-        ));
-    }
 
     let mut leaves = Vec::new();
     let mut inputs = Vec::new();
@@ -664,13 +662,14 @@ pub(super) fn lower<'a>(
     }
     let arguments = schedule.call_arguments(handler, &[], &direct)?;
     let value = call(endpoint, handler.result.clone(), arguments);
-    let mut program = hir::lower_with_records(
+    let mut program = hir::lower_with_service_records(
         &suite,
         CompileOptions {
             language: Language::Native,
             bridge_probe: false,
         },
         records,
+        &constructors,
     )
     .map_err(|error| format!("{site}: {error}"))?;
     for (callable, function) in callables.iter().zip(&program.functions) {

@@ -67,6 +67,16 @@ class Public(BaseModel):
 @app.post("/project", response_model=Public, status_code=201)
 def project(payload: Internal) -> Internal:
     return payload
+
+class Computed(BaseModel):
+    total: int
+    label: str
+
+PublicResult = Computed
+
+@app.get("/computed/{units}")
+def computed(units: int, label: str) -> Computed:
+    return PublicResult(label=label, total=units + 3)
 """
 
 CASES = (
@@ -85,6 +95,7 @@ CASES = (
     ),
     (("DELETE", "/empty", b""),),
     (("POST", "/project", '{"count":3,"token":"hidden","piece":{"label":"한🌊글"}}'.encode()),),
+    (("GET", "/computed/8?label=%ED%95%9C%EA%B8%80", b""),),
 )
 
 JSON_HEADERS = ((b"content-type", b"application/json"),)
@@ -298,6 +309,8 @@ def exercise(compiler, root):
                 assert len(failed) == proof["allocations"], proof
                 if route.path in {"/parcel", "/project"}:
                     assert len(failed) >= 4 and sum(row["calls"] == 0 for row in failed) >= 4, proof
+                elif route.path == "/computed/{units}":
+                    assert failed and all(row["calls"] == 1 for row in failed), proof
                 else:
                     assert not failed, proof
                 assert all(row["status"] == 8 and row["calls"] in (0, 1) for row in failed), proof

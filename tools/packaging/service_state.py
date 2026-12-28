@@ -290,7 +290,7 @@ class StateAnalysis:
                 fn.scope.fail(node, "unsupported method on shared state")
         target = self.resolved_name(node.func, fn, env)
         if isinstance(target, ModelSchema):
-            self.record_call(fn, node, "checked", name="model constructor")
+            self.record_call(fn, node, "checked", target.symbol, name="model constructor")
             context = "composite" if any(map(carries_alias, (*arguments, *keywords.values()))) else ""
             return Value(TypeRef("model", declaration=target.symbol), context=context)
         if isinstance(target, Function):

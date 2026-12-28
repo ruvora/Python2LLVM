@@ -312,7 +312,7 @@ def compile_execution_plan(graph, analyzer, *, concurrency="preserve"):
         for site in sites:
             index.setdefault((site.function, site.source, site.syntax_end), []).append(site)
             functions.add(site.function)
-    functions.update(call.target for call in state.calls if call.target is not None)
+    functions.update(call.target for call in state.calls if call.kind == "project")
     flows = {}
     for symbol in ordered(functions):
         function = analyzer.functions[symbol]

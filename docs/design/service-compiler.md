@@ -671,6 +671,12 @@ object returns, response alternatives, coercive validation, and typed user
 exceptions still require lowering. The common HTTP host does not yet consume
 the generated response.
 
+Exact scalar model constructors in original endpoints and dependencies
+resolve by declaration identity, including an imported or assigned alias.
+The checked subset requires all fields to be supplied by keyword and
+rejects constructors that need coercion, field constraints, or default
+evaluation.
+
 Request lists of strings use the existing Wide40 Native reference-list
 layout at the exported call boundary. The verifier seeds the unknown
 external element representation so internal optimization cannot select an

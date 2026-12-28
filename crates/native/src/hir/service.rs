@@ -300,7 +300,17 @@ pub struct State {
     pub members: Vec<Value>,
     pub module_aliases: Vec<Value>,
     pub accesses: Vec<StateAccess>,
-    pub calls: Vec<Value>,
+    pub calls: Vec<StateCall>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct StateCall {
+    pub function: Symbol,
+    pub source: Location,
+    pub syntax_end: (usize, usize),
+    pub name: String,
+    pub target: Option<Symbol>,
+    pub kind: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
