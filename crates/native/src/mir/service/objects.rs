@@ -45,6 +45,12 @@ pub(super) fn lower(
             .ok_or_else(|| fail("invalid Native response field"))
     });
     let mut layout = Vec::new();
+    let mut discarded = BTreeSet::new();
+    let response_model = response.schema.as_ref().and_then(|schema| {
+        models
+            .iter()
+            .find(|model| Some(&model.symbol) == schema.declaration.as_ref())
+    });
     for (entry, name) in fields.iter().zip(names) {
         let name = name?;
         if layout.iter().any(|(key, _)| key == name) {
@@ -53,21 +59,22 @@ pub(super) fn lower(
         let ty = if entry[1].is_null() {
             // An explicit response field is an expected type. HIR's
             // constructor check must still verify the original expression.
-            let field = response
-                .schema
-                .as_ref()
-                .and_then(|schema| {
-                    models
-                        .iter()
-                        .find(|model| Some(&model.symbol) == schema.declaration.as_ref())
-                })
-                .and_then(|model| {
-                    model.fields.iter().find(|field| {
-                        field.validation_alias.as_deref().unwrap_or(&field.name) == name
-                    })
-                })
-                .ok_or_else(|| fail("unresolved Native response field type"))?;
-            materialize::lower_type(&field.type_ref, ids, &field.source)?
+            let model =
+                response_model.ok_or_else(|| fail("unresolved Native response field type"))?;
+            if let Some(field) = model
+                .fields
+                .iter()
+                .find(|field| field.validation_alias.as_deref().unwrap_or(&field.name) == name)
+            {
+                materialize::lower_type(&field.type_ref, ids, &field.source)?
+            } else if model.extra == "ignore" {
+                // Preserve evaluation of an ignored field, even if the planner
+                // cannot prove its type. The projected record cannot read it.
+                discarded.insert(name.to_owned());
+                Ty::Int
+            } else {
+                return Err(fail("unresolved Native response field type"));
+            }
         } else {
             shape_type(&entry[1], ids, response)?
         };
@@ -78,6 +85,7 @@ pub(super) fn lower(
     let mut rewriter = ReturnObject {
         name: &name,
         fields: &layout,
+        discarded: &discarded,
     };
     *body = std::mem::take(body)
         .into_iter()
@@ -118,6 +126,7 @@ fn shape_type(
 struct ReturnObject<'a> {
     name: &'a str,
     fields: &'a [(String, Ty)],
+    discarded: &'a BTreeSet<String>,
 }
 
 impl Fold<TextRange> for ReturnObject<'_> {
@@ -152,8 +161,23 @@ impl Fold<TextRange> for ReturnObject<'_> {
                 if !matches!(&key.value, py::Constant::Str(key) if key == field) {
                     return Err("Native response field order differs from the object shape");
                 }
+                let range = value.range();
+                let value = if self.discarded.contains(field) {
+                    py::Expr::Call(py::ExprCall {
+                        range,
+                        func: Box::new(py::Expr::Name(py::ExprName {
+                            range,
+                            id: "<service-discard>".into(),
+                            ctx: py::ExprContext::Load,
+                        })),
+                        args: vec![value],
+                        keywords: Vec::new(),
+                    })
+                } else {
+                    value
+                };
                 Ok(py::Keyword {
-                    range: value.range(),
+                    range,
                     arg: Some(field.as_str().into()),
                     value,
                 })

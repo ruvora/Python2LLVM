@@ -1,8 +1,8 @@
 //! Lower bounded model responses to a verified record and Native JSON encode.
 
-use crate::SemanticType as Ty;
 use crate::hir::service::{Model, Response, Symbol};
 use crate::hir::{self, CallArguments, Expr, Expression, FieldInit, LocalId, Record, Statement};
+use crate::{ListElement, SemanticType as Ty};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn lower(
@@ -66,7 +66,7 @@ pub(super) fn lower(
     let Ty::Record(class) = projected.ty else {
         unreachable!("projected response record")
     };
-    if hir::json_shape(records, class).is_none() {
+    if hir::json_output_shape(records, class).is_none() {
         return Err(fail(
             "response record exceeds the bounded Native JSON schema",
         ));
@@ -128,7 +128,10 @@ fn record(
                 if from == to
                     && matches!(
                         to.optional_payload().unwrap_or(&to),
-                        Ty::Int | Ty::Str | Ty::Bool
+                        Ty::Int
+                            | Ty::Str
+                            | Ty::Bool
+                            | Ty::List(ListElement::Int | ListElement::Bool)
                     ) =>
             {
                 selected

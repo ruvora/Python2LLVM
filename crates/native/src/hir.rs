@@ -165,6 +165,7 @@ pub enum Expr {
     NativeIo(IoKind, Vec<Expression>),
     Field(Box<Expression>, usize),
     Aggregate(Vec<Expression>),
+    EvaluateThen(Box<Expression>, Box<Expression>),
     Index(Box<Expression>, usize),
     Input,
     Print(Box<Expression>),
@@ -340,6 +341,10 @@ pub struct Record {
 
 impl Record {
     pub(crate) fn json_fields(&self) -> Option<Vec<(&str, &Ty)>> {
+        self.json_schema_fields(false)
+    }
+
+    fn json_schema_fields(&self, output: bool) -> Option<Vec<(&str, &Ty)>> {
         if self.params.len() != self.fields.len() || self.params.len() > 64 {
             return None;
         }
@@ -349,7 +354,8 @@ impl Record {
             let (name, ty) = self.fields.get(field)?;
             let base = ty.optional_payload().unwrap_or(ty);
             if (!matches!(base, Ty::Int | Ty::Bool | Ty::Float | Ty::Str)
-                && !matches!(ty, Ty::Record(_) | Ty::List(ListElement::Record(_))))
+                && !matches!(ty, Ty::Record(_) | Ty::List(ListElement::Record(_)))
+                && !(output && matches!(ty, Ty::List(ListElement::Int | ListElement::Bool))))
                 || self.params.get(*index)? != ty
                 || ordered[*index].replace((name.as_str(), ty)).is_some()
             {
@@ -368,6 +374,10 @@ pub enum JsonShape {
 }
 
 impl JsonShape {
+    pub(crate) fn requires_layout(&self) -> bool {
+        self.leaf_types().iter().any(|ty| matches!(ty, Ty::List(_)))
+    }
+
     pub(crate) fn contains_string(&self) -> bool {
         match self {
             Self::Leaf(ty) => *ty == Ty::Str || ty.optional_payload() == Some(&Ty::Str),
@@ -398,26 +408,35 @@ impl JsonShape {
 }
 
 pub(crate) fn json_shape(records: &[Record], class: usize) -> Option<JsonShape> {
+    json_schema_shape(records, class, false)
+}
+
+pub(crate) fn json_output_shape(records: &[Record], class: usize) -> Option<JsonShape> {
+    json_schema_shape(records, class, true)
+}
+
+fn json_schema_shape(records: &[Record], class: usize, output: bool) -> Option<JsonShape> {
     fn record(records: &[Record], class: usize, remaining: &mut usize, depth: usize,
-              allow_list: bool) -> Option<JsonShape> {
+              allow_list: bool, output: bool) -> Option<JsonShape> {
         if depth > 16 {
             return None;
         }
-        let fields = records.get(class)?.json_fields()?;
+        let fields = records.get(class)?.json_schema_fields(output)?;
         *remaining = remaining.checked_sub(fields.len())?;
         let fields = fields.into_iter().map(|(_, ty)| match ty {
-            Ty::Record(child) if *child < class => record(records, *child, remaining, depth + 1, allow_list),
+            Ty::Record(child) if *child < class => record(records, *child, remaining, depth + 1, allow_list, output),
             Ty::Record(_) => None,
             Ty::List(ListElement::Record(child)) if allow_list && *child < class => {
-                let item = record(records, *child, remaining, depth + 2, false)?;
+                let item = record(records, *child, remaining, depth + 2, false, output)?;
                 Some(JsonShape::RecordList(*child, Box::new(item)))
             }
+            Ty::List(ListElement::Int | ListElement::Bool) if output => Some(JsonShape::Leaf(ty.clone())),
             Ty::List(_) => None,
             ty => Some(JsonShape::Leaf(ty.clone())),
         }).collect::<Option<Vec<_>>>()?;
         Some(JsonShape::Record(class, fields))
     }
-    record(records, class, &mut 64, 1, true)
+    record(records, class, &mut 64, 1, true, output)
 }
 
 #[derive(Debug)]
@@ -1321,7 +1340,12 @@ impl Body {
                 .iter()
                 .map(|arg| self.expr(module, arg))
                 .collect::<Result<Vec<_>, _>>()?;
-            if self.builtin(target) && target == "print" {
+            if target == "<service-discard>" {
+                if args.len() != 1 {
+                    return Err(unsupported(call, "discard requires one Native expression"));
+                }
+                (Ty::Int, Expr::EvaluateThen(Box::new(args.remove(0)), Box::new(constant(at, Constant::Int(0)))))
+            } else if self.builtin(target) && target == "print" {
                 if args.len() != 1 || !matches!(args[0].ty, Ty::Int | Ty::Bool | Ty::None | Ty::Str)
                 {
                     return Err(unsupported(
@@ -1351,7 +1375,7 @@ impl Body {
                 let Ty::Record(class) = record.ty else {
                     return Err(unsupported(call, "JSON encode requires an exact scalar record"));
                 };
-                if json_shape(&module.records, class).is_none() {
+                if json_output_shape(&module.records, class).is_none() {
                     return Err(unsupported(call, "JSON encode requires an exact bounded record schema"));
                 }
                 (Ty::Bytes, Expr::JsonEncode(Box::new(args.remove(0)), class))
@@ -2189,6 +2213,30 @@ impl Body {
                 return Ok((Some(Statement::Try { body, handlers, otherwise, finally, span: span(node) }), continues));
             }
             py::Stmt::If(node) => {
+                if let py::Expr::BoolOp(test) = node.test.as_ref()
+                    && test.op == py::BoolOp::Or
+                    && let [first, next, rest @ ..] = test.values.as_slice()
+                    && optional_comparison(first).is_some()
+                    && matches!(node.body.as_slice(), [py::Stmt::Raise(_)] | [py::Stmt::Return(_)])
+                {
+                    // Keep the ordinary optional branch proof on the edge
+                    // that evaluates the remaining disjunction. The original
+                    // terminating arm runs exactly once if any test succeeds.
+                    let remaining = if rest.is_empty() {
+                        next.clone()
+                    } else {
+                        py::Expr::BoolOp(py::ExprBoolOp {
+                            range: test.range, op: test.op,
+                            values: std::iter::once(next.clone()).chain(rest.iter().cloned()).collect(),
+                        })
+                    };
+                    let mut outer = node.clone();
+                    let mut inner = node.clone();
+                    outer.test = Box::new(first.clone());
+                    inner.test = Box::new(remaining);
+                    outer.orelse = vec![py::Stmt::If(inner)];
+                    return self.statement(module, &py::Stmt::If(outer));
+                }
                 let mut condition = self.condition(module, &node.test)?;
                 let mut branch_guard = None;
                 if let Expr::OptionalTest { value, invert, guard } = &mut condition.kind

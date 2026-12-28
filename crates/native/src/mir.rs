@@ -803,6 +803,10 @@ impl Builder {
                     .collect::<Result<_, _>>()?;
                 self.emit(ty, Op::Aggregate(fields))
             }
+            Expr::EvaluateThen(value, result) => {
+                self.expression(value)?;
+                self.expression(result)?
+            }
             Expr::Index(value, field) => {
                 let value = self.expression(value)?;
                 if *field == usize::MAX {

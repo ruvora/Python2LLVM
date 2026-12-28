@@ -68,6 +68,8 @@ impl Module {
                     Ty::Bool => 1,
                     Ty::Float => 3,
                     Ty::Str => 4,
+                    Ty::List(ListElement::Int) => 6,
+                    Ty::List(ListElement::Bool) => 7,
                     _ => unreachable!("verified JSON layout field"),
                 };
                 (kind, LLVMConstNull(self.ptr()), 0)
@@ -175,8 +177,8 @@ impl FunctionEmitter<'_> {
     {
         let llvm = self.llvm;
         let record = &self.plan.records()[class];
-        let shape = crate::hir::json_shape(self.plan.records(), class).expect("verified JSON encoder shape");
-        if shape.leaf_types().iter().any(|ty| matches!(ty, Ty::List(ListElement::Record(_)))) {
+        let shape = crate::hir::json_output_shape(self.plan.records(), class).expect("verified JSON encoder shape");
+        if shape.requires_layout() {
             let schema = llvm.json_layout_schema(class, self.plan.records());
             let writer = llvm.define(c"pyr_native_json_write_layout", llvm.int(32),
                 &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.ptr()], false, false);

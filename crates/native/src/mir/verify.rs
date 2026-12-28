@@ -430,7 +430,7 @@ fn try_type(
         }
         Fallible::JsonScalarRecordEncode(value, class) => {
             arguments(function, &[*value], &[Ty::Record(*class)])?;
-            require(hir::json_shape(records, *class).is_some(), "invalid native JSON output schema")?;
+            require(hir::json_output_shape(records, *class).is_some(), "invalid native JSON output schema")?;
             (Ty::Bytes, vec![*value])
         }
         Fallible::JsonMaterializeString(bytes, range, nullable) => {

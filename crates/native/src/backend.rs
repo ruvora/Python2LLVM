@@ -1259,19 +1259,23 @@ impl FunctionEmitter<'_> {
             self.io_count_out = LLVMBuildAlloca(llvm.builder, llvm.int(64), c"io.count.out".as_ptr());
         }
         if let Some(capacity) = order.iter().filter_map(|site| match self.function.blocks[site.0].end {
-            Some(Term::Try { operation: Fallible::JsonScalarRecordArgs(_, class, _)
-                | Fallible::JsonScalarRecordEncode(_, class), .. }) => {
+            Some(Term::Try { operation: Fallible::JsonScalarRecordArgs(_, class, _), .. }) => {
                 let shape = crate::hir::json_shape(self.plan.records(), class)
                     .expect("verified JSON scratch shape");
                 Some(shape.leaf_types().len())
+            }
+            Some(Term::Try { operation: Fallible::JsonScalarRecordEncode(_, class), .. }) => {
+                let shape = crate::hir::json_output_shape(self.plan.records(), class)
+                    .expect("verified JSON output scratch shape");
+                (!shape.requires_layout()).then(|| shape.leaf_types().len())
             }
             _ => None,
         }).max()
         {
             if order.iter().any(|site| match self.function.blocks[site.0].end {
                 Some(Term::Try { operation: Fallible::JsonScalarRecordEncode(_, class), .. }) =>
-                    crate::hir::json_shape(self.plan.records(), class)
-                        .is_some_and(|shape| shape.leaf_types() != shape.transport_types()),
+                    crate::hir::json_output_shape(self.plan.records(), class)
+                        .is_some_and(|shape| !shape.requires_layout() && shape.contains_string()),
                 _ => false,
             }) {
                 // The encoder borrows both arrays simultaneously. Use one

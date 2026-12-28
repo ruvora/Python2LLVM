@@ -427,11 +427,31 @@ def compare_inventory_lookup(compiler):
             assert proof["calls"] == int(status == 200), (target, proof)
             actual = proof["response"]["status"], bytes(proof["response"]["body"])
             assert actual == (status, body), (target, actual, status, body)
+        target = "/reservations"
+        match = graph.match("POST", target)
+        body = b'{"sku":"notebook","units":2}'
+        request = {
+            "path": match.parameters, "query": [],
+            "headers": [(list(key), list(value)) for key, value in JSON_HEADERS],
+            "body": list(body),
+        }
+        result = subprocess.run(
+            [str(compiler), "service-probe", str(graph.routes.index(match.route))],
+            input=json.dumps(plan) + "\n" + json.dumps([request] * 3),
+            capture_output=True, encoding="utf-8", check=False,
+        )
+        assert result.returncode == 0, result.stderr
+        for proof, expected in zip(json.loads(result.stdout), (201, 201, 409), strict=True):
+            status, _, wire = asyncio.run(asgi_response(app, "POST", target, body, JSON_HEADERS))
+            assert status == expected and proof["calls"] == 1
+            actual = proof["response"]["status"], bytes(proof["response"]["body"])
+            assert actual == (status, wire), (target, actual, status, wire)
+        assert app.state.inventory["notebook"] == 1
     finally:
         for name in tuple(sys.modules):
             if name == package.__name__ or name.startswith(package.__name__ + "."):
                 del sys.modules[name]
-    print("Unmodified A7-B lookup: projected results and dependency HTTPException matched 3/3")
+    print("Unmodified A7-B lookup and reservation: 6/6 response bytes matched")
 
 
 if __name__ == "__main__":

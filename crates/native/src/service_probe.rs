@@ -156,7 +156,7 @@ fn native_module(entry: &handoff::NativeEntry<'_>, work: &Path) -> Result<Librar
     fs::write(&allocator, include_bytes!("../tests/service_allocator.c"))
         .map_err(|error| error.to_string())?;
     let library = work.join("service.so");
-    let mut link = Command::new("cc");
+    let mut link = Command::new(std::env::var_os("CC").unwrap_or_else(|| "cc".into()));
     link.args([
         "-shared",
         "-fPIC",

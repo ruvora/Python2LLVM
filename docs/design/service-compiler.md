@@ -671,9 +671,11 @@ dictionary returns with one proven shape lower to typed records, preserving
 source expression order and projecting only the declared response fields.
 Resolved HTTPException raises with a literal error status and string detail
 preserve the status and detail across direct dependency calls. The A7-B
-stock lookup and the A8-A summary, creation, duplicate, and missing-card
-cases compare the generated response bytes against the unmodified apps.
-Response alternatives, primitive list output, and coercive response validation
+stock lookup and reservation and the A8-A summary, creation, duplicate, and
+missing-card cases compare generated response bytes against the unmodified
+apps. The reservation response writes its integer list through the Native
+layout encoder. The reservation probe runs a sequence of calls against one
+application frame. Response alternatives and coercive response validation
 remain open. The common HTTP host does not yet consume the generated response.
 
 Exact scalar model constructors in original endpoints and dependencies

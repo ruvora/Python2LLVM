@@ -286,6 +286,30 @@ static enum PyrJsonStatus write_layout(Output *out, const void *record, const Py
         address += field->payload_offset;
         int written = 1;
         switch (field->kind) {
+            case PYR_JSON_I64_LIST:
+            case PYR_JSON_BOOL_LIST: {
+                const PyrList *list;
+                memcpy(&list, address, sizeof(list));
+                if (list == NULL) {
+                    return PYR_JSON_MODEL_TYPE;
+                }
+                written = push(out, "[", 1);
+                for (size_t index = 0; written && index < list->len; ++index) {
+                    if (index && !push(out, ",", 1)) {
+                        return PYR_JSON_OUTPUT_LIMIT;
+                    }
+                    if (field->kind == PYR_JSON_I64_LIST) {
+                        int64_t value;
+                        memcpy(&value, (const int64_t *)list->data + index, sizeof(value));
+                        written = write_integer(out, value);
+                    } else {
+                        const unsigned char value = ((const unsigned char *)list->data)[index];
+                        written = value ? push(out, "true", 4) : push(out, "false", 5);
+                    }
+                }
+                written = written && push(out, "]", 1);
+                break;
+            }
             case PYR_JSON_RECORD: {
                 const void *child;
                 memcpy(&child, address, sizeof(child));
