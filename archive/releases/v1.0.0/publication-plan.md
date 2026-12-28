@@ -11,10 +11,10 @@
 | 문서 | 만들 내용 | 근거와 완료 기준 |
 | --- | --- | --- |
 | 최상위 README | 원본 Python 앱을 유지하는 이유, 빌드 시간과 실행 비용 사이의 선택, 실제 서비스의 의미론과 성능을 함께 검증하는 방법, 설치부터 배포까지의 경로 | [영문 README](../../../README.md)와 [한국어 README](../../../docs/README.ko.md)에서 목표, 설계, 지원 범위를 설명한다. 공개 전 명령, 플랫폼, 지원 범위와 성능 요약을 최종 배포본 및 실험 기록과 대조한다. |
-| [실험 결과](../../../docs/benchmarks/README.md) | APP01~APP09 비교 비율, 95% 신뢰구간, 정량 판정, 장시간 부하와 한계 | [V180 공식 판정](official-release.md)과 [V181 비교 규약](../../../docs/design/architecture-design-v181/00-ipv4-and-comparison.md)을 출발점으로 삼는다. V181 원표본과 판정이 연결된 값만 해당 후보의 결과로 기록한다. |
-| [아키텍처](../../../docs/design/architecture.md) | 프로젝트 해석, HIR·MIR·VerifiedMir, 소유권과 저장 표현, LLVM·링크, HTTP 전송 호스트 ABI, 요청 수명과 비동기 처리, Native·Hybrid 경계 | [V178 요청 실행 설계](../../../docs/design/architecture-design-v178/00-end-to-end-fastapi-execution.md), [V180 제품 설계](../../../docs/design/v180-product-release.md), 검증한 V181 변경점을 연결한다. 빌드 경로와 실행 경로를 각각 구현과 대조한다. |
-| [백서](../../../docs/whitepaper/README.md) | 문제 정의, 설계 선택, 검증 방법, 정량 결과와 알려진 한계 | v1.0.0 Native의 직접 LLVM 경로와 Hybrid의 내부 Rust 드라이버를 각각 설명한다. |
-| [설치·빌드·배포](../../../docs/guides/getting-started.md) | 설치·버전 확인, 첫 CLI 앱, FastAPI 프로젝트 설정, 오프라인 잠금, 캐시와 종료 코드, CPython 없는 배포, 두 가지 롤백 | [V180 사용자 가이드](../../../docs/guides/v180-user-guide.md)에서 출발한다. 깨끗한 Debian 12 x86-64에서 최종 공개 파일과 문서의 명령만으로 재현한다. |
+| [실험 결과](../../../docs/benchmarks/README.md) | APP01~APP09 비교 비율, 95% 신뢰구간, 정량 판정, 장시간 부하와 한계 | [V180 공식 판정](official-release.md)과 [V181 비교 규약](../../pre-1.0.0/design/architecture-design-v181/00-ipv4-and-comparison.md)을 출발점으로 삼는다. V181 원표본과 판정이 연결된 값만 해당 후보의 결과로 기록한다. |
+| [아키텍처](../../../docs/design/architecture.md) | 프로젝트 해석, HIR·MIR·VerifiedMir, 소유권과 저장 표현, LLVM·링크, HTTP 전송 호스트 ABI, 요청 수명과 비동기 처리, Native·Hybrid 경계 | [V178 요청 실행 설계](../../pre-1.0.0/design/architecture-design-v178/00-end-to-end-fastapi-execution.md), [V180 제품 설계](../../pre-1.0.0/design/v180-product-release.md), 검증한 V181 변경점을 연결한다. 빌드 경로와 실행 경로를 각각 구현과 대조한다. |
+| [백서](../../../docs/whitepaper/v1.0.0.md) | 문제 정의, 설계 선택, 검증 방법, 정량 결과와 알려진 한계 | v1.0.0 Native의 직접 LLVM 경로와 Hybrid의 내부 Rust 드라이버를 각각 설명한다. |
+| [설치·빌드·배포](../../../docs/guides/getting-started.md) | 설치·버전 확인, 첫 CLI 앱, FastAPI 프로젝트 설정, 오프라인 잠금, 캐시와 종료 코드, CPython 없는 배포, 두 가지 롤백 | [V180 사용자 가이드](user-guide.md)에서 출발한다. 깨끗한 Debian 12 x86-64에서 최종 공개 파일과 문서의 명령만으로 재현한다. |
 
 ## README 구성 참고
 

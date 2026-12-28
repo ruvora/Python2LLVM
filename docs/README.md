@@ -4,7 +4,7 @@
 | --- | --- |
 | Install and deploy | [Getting started](guides/getting-started.md), [compatibility](guides/compatibility.md) |
 | Build from source | [Developer tools](../tools/README.md) |
-| Compiler design | [Architecture](design/architecture.md), [language contract](design/language-spec.md), [white paper](whitepaper/README.md) |
-| Performance | [Benchmark reports and methodology](benchmarks/README.md) |
+| Compiler design | [Current design index](design/README.md), [language contract](design/language-spec.md), [versioned white papers](whitepaper/README.md) |
+| Performance | [Released service benchmarks](benchmarks/README.md), [archived V181 experiments](../archive/pre-1.0.0/experiments/v181-service-benchmarks.md) |
 | Release history | [Changelog](CHANGELOG.md), [v1.0.0 evidence](../archive/releases/v1.0.0/README.md) |
 | Project direction | [Roadmap](ROADMAP.md), [한국어 README](README.ko.md) |

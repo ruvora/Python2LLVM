@@ -120,7 +120,7 @@ The diagram shows the logical execution path, not a fixed ordering for every mid
 
 Supported asynchronous operations retain live values in generated coroutine frames. The transport host resumes or cancels those frames and manages partial I/O and backpressure; the generated code performs the corresponding verified cleanup. This allows supported slow or interrupted connections to coexist with other requests without retaining a Python interpreter stack for each request.
 
-See the [end-to-end FastAPI execution design](docs/design/architecture-design-v178/00-end-to-end-fastapi-execution.md) for service-plan construction, the transport ABI, and validation scope.
+See the [end-to-end FastAPI execution design](docs/design/fastapi.md) for service-plan construction, the transport ABI, and validation scope.
 
 ## Repository structure
 
@@ -138,7 +138,7 @@ See the [end-to-end FastAPI execution design](docs/design/architecture-design-v1
 
 The validated build and deployment environment is Debian 12, Linux x86-64. The build environment requires the documented system toolchain; the resulting Native executable does not require CPython, rustc, or LLVM on the deployment target.
 
-Follow the [installation and deployment guide](docs/guides/v180-user-guide.md) for prerequisites and release-bundle layout.
+Follow the [installation and deployment guide](docs/guides/getting-started.md) for prerequisites and release-bundle layout.
 
 From the extracted `python2llvm-v1.0.0-linux-x86_64.tar.gz` archive, enter the `install/native` directory and install under your home directory:
 
@@ -207,9 +207,7 @@ pyrustc build --project pyrustc.toml -o dist/service
 
 The validated reference applications exercise order processing, inventory and reservations, model validation, authentication, middleware, request-scoped dependencies, streaming responses, and cancellation.
 
-This configuration is not a general-purpose FastAPI adapter. The service compiler checks supported route declarations, models, initialization patterns, and handler bodies. See the [FastAPI execution design](docs/design/architecture-design-v178/00-end-to-end-fastapi-execution.md) before attempting to compile an existing application.
-
-External IPv4 binding is implemented in the V181 development candidate; the commands above use the V180-r1 loopback binding contract.
+This configuration is not a general-purpose FastAPI adapter. The service compiler checks supported route declarations, models, initialization patterns, and handler bodies. See the [FastAPI execution design](docs/design/fastapi.md) before attempting to compile an existing application.
 
 ## Performance
 
@@ -228,45 +226,9 @@ The V180-r1 baseline passed 36 of 36 service-performance gates across nine workl
 
 A separate 30-minute mixed-service run completed 921,600 requests at 512 requests per second without response mismatches or timeouts. These results apply to the validated applications and the recorded test conditions.
 
-See the [service benchmark design](docs/design/architecture-design-v179/00-service-performance.md) and [V180 release record](archive/releases/v1.0.0/official-release.md) for the workload definitions, acceptance criteria, and reproducibility records.
+See the [service benchmark design](docs/benchmarks/README.md) and [V180 release record](archive/releases/v1.0.0/official-release.md) for the workload definitions, acceptance criteria, and reproducibility records.
 
-### Comparative benchmarks (V181 development candidate)
-
-The following two examples compare the original FastAPI application running under CPython and PyPy, Python2LLVM in the Native profile, and a functionally equivalent Rust service. They are recorded V181 experiments **before the final 8-byte string-list slot optimization**, not V180-r1 release measurements or results for the final V181 executable.
-
-#### Example 1 — Normal order requests (APP01)
-
-The workload sends valid order requests to `POST /v1/items/{item_id}` in the A7-A reference application. It exercises HTTP handling, request validation, the original endpoint, and response serialization. Values are medians from 32 rounds.
-
-![APP01: request CPU time, peak RSS, p95 latency, and valid throughput across CPython, PyPy, Python2LLVM, and Rust](docs/assets/benchmark-app01.png)
-
-| Execution environment | CPU time / request (ms) ↓ | Peak RSS (MiB) ↓ | p95 latency (ms) ↓ | Valid throughput (req/s) ↑ |
-| --- | ---: | ---: | ---: | ---: |
-| CPython 3.14 | 0.987 | 52.38 | 615.567 | 769 |
-| PyPy (Python 3.11) | 0.686 | 178.91 | 1,000.105 | 682 |
-| **Python2LLVM (Native)** | **0.107** | **3.25** | **0.602** | **3,211** |
-| Rust | 0.111 | 2.88 | 0.604 | 3,220 |
-
-In this workload, Native used approximately 89% less CPU time per request than CPython and 84% less than PyPy. Its median valid throughput was approximately 4.2× CPython's and 4.7× PyPy's, and close to that of the Rust reference.
-
-The p95 measurements include queueing from scheduled request time to response completion at a fixed offered load of 512 requests per second. Valid throughput is measured separately under saturation; the large p95 differences should not be interpreted as isolated endpoint execution speedups.
-
-#### Example 2 — 30-minute mixed service load (APP09)
-
-The A7-A mixed workload exercises multiple supported request types in one service, including order handling, validation errors, authentication, and streaming. Each execution environment completed **172,800 requests in 30 minutes** at a common offered load of 96 requests per second, with concurrency set to four. There were no response mismatches, timeouts, or unsent requests.
-
-![APP09: CPU time, peak RSS, p95 and p99 latency in the equal-workload 30-minute comparison](docs/assets/benchmark-app09.png)
-
-| Execution environment | CPU time / request (ms) ↓ | Peak RSS (MiB) ↓ | p95 latency (ms) ↓ | p99 latency (ms) ↓ |
-| --- | ---: | ---: | ---: | ---: |
-| CPython 3.14 | 2.230 | 53.93 | 6.749 | 20.794 |
-| PyPy (Python 3.11) | 1.852 | 280.96 | 5.018 | 26.879 |
-| **Python2LLVM (Native)** | **0.245** | **7.75** | **1.146** | **2.450** |
-| Rust | 0.254 | 5.88 | 1.151 | 2.374 |
-
-At the same completed request count, Native used approximately 89% less CPU time and 86% less peak RSS than CPython, and 87% less CPU time and 97% less peak RSS than PyPy. Native's peak RSS was about 32% higher than the Rust reference in this experiment. Peak RSS includes the application state retained during the run; it is not an isolated measure of runtime allocation or memory leaks.
-
-These are workload-specific observations, not universal speedups for Python applications. CPython and PyPy use different Python language versions in these comparisons. The [V181 experiment design](docs/design/architecture-design-v181/00-ipv4-and-comparison.md) describes the comparison protocol and environment. V181's official release status remains unchanged.
+The [V181 development record](archive/pre-1.0.0/experiments/v181-service-benchmarks.md) contains the CPython, PyPy, Native, and Rust comparisons as well as the candidate gate results.
 
 ## Limitations
 
@@ -282,7 +244,7 @@ The [language contract](docs/design/language-spec.md) describes intended semanti
 
 ### Release status
 
-V180-r1 remains the approved development baseline. V181 development has ended without promotion to an official release. The final V181 candidate includes external IPv4 binding and an optimized string-list representation. Its record contains 12 passing gates measured on the final candidate, 22 passing results from earlier candidates pending carry-forward audit, and two unresolved p95 latency gates. The unresolved gates are not counted as passes.
+v1.0.0 ships the V180-r1 baseline. Planned work is described in the [roadmap](docs/ROADMAP.md).
 
 ## Open questions
 
@@ -299,11 +261,10 @@ The following areas remain of interest for future development:
 - [Installation, build, and deployment](docs/guides/getting-started.md)
 - [Technical white paper](docs/whitepaper/README.md)
 - [Language contract](docs/design/language-spec.md)
-- [Native compiler architecture](archive/pre-1.0.0/design/architecture-design-v160/01-compiler-architecture.md)
-- [End-to-end FastAPI execution](docs/design/architecture-design-v178/00-end-to-end-fastapi-execution.md)
-- [Service performance methodology](docs/design/architecture-design-v179/00-service-performance.md)
+- [Compiler, runtime, and transport design](docs/design/README.md)
+- [End-to-end FastAPI execution](docs/design/fastapi.md)
+- [Service performance methodology](docs/benchmarks/README.md)
 - [Approved V180-r1 release record](archive/releases/v1.0.0/official-release.md)
-- [V181 IPv4 and runtime comparison design](docs/design/architecture-design-v181/00-ipv4-and-comparison.md)
 - [Development roadmap](docs/ROADMAP.md)
 
 ## Contributing

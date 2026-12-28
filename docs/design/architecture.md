@@ -1,36 +1,27 @@
 # Architecture
 
-The Native compiler turns a statically understood part of a Python program into a Linux executable. FastAPI compilation uses the app's declared routes, supported data model, and user functions to build a request execution plan. The runtime performs request I/O through a prebuilt host and executes the compiled callbacks.
+Python2LLVM compiles supported Python programs ahead of time. Native uses static type and ownership information for direct LLVM lowering. Hybrid uses a Rust-based compiler driver and a compatibility runtime for selected CLI workloads. The public `pyrustc` command selects the profile from `pyrustc.toml`. [Compiler entry points](compiler.md) · [Supported projects](../guides/compatibility.md)
 
 ```mermaid
 flowchart LR
-    Source[Python and project configuration] --> HIR[HIR and type analysis]
-    HIR --> MIR[MIR control flow]
-    MIR --> Verified[VerifiedMir]
-    Verified --> LLVM[LLVM IR and object code]
-    LLVM --> ELF[Native executable]
-    Host[HTTP transport host] --> ELF
+    Source[Python source and project configuration] --> Profile{Build profile}
+    Profile -->|Native| HIR[Typed HIR]
+    HIR --> MIR[MIR and verification]
+    MIR --> LLVM[LLVM IR and object code]
+    LLVM --> Native[Native ELF]
+    Host[Prebuilt HTTP host for services] --> Native
+    Profile -->|Hybrid| Driver[Rust compiler driver]
+    Driver --> Hybrid[Hybrid ELF with compatibility runtime]
 ```
 
-## What the compiler checks
-
-HIR resolves the program's typed operations and supported calls. MIR makes control flow, value representations, and cleanup edges explicit. VerifiedMir checks the relationships that the backend relies on for types, ownership, lifetimes, and storage. For supported async code, the compiler preserves values across suspension and generates their cleanup paths.
-
-The Native service build emits guest objects directly with LLVM and links them against the HTTP host. The ABI lets the host and guest coordinate request state, response publication, cancellation, and buffer ownership. [FastAPI request execution design and host ABI](architecture-design-v178/00-end-to-end-fastapi-execution.md)
-
-## Source map
-
-| Path | Role |
+| Component | Responsibility |
 | --- | --- |
-| [`crates/native/src/hir.rs`](../../crates/native/src/hir.rs) | Type and semantic analysis |
-| [`crates/native/src/mir/`](../../crates/native/src/mir/) | MIR, ownership, verification, and storage analysis |
-| [`crates/native/src/backend/`](../../crates/native/src/backend/) | LLVM code generation and native support routines |
-| [`crates/web-runtime/native-http/`](../../crates/web-runtime/native-http/) | HTTP transport host and ABI |
-| [`tools/packaging/`](../../tools/packaging/) | CLI and installer implementation |
-| [`crates/compiler/`](../../crates/compiler/) and [`crates/runtime/`](../../crates/runtime/) | The legacy compilation and compatibility path used by Hybrid |
+| [`tools/packaging/`](../../tools/packaging/) | Read project and lock files, validate the selected profile, package the build tools, and publish successful build outputs. |
+| [`crates/native/`](../../crates/native/) | Analyze typed source, lower and verify MIR, emit LLVM code, and select the native support objects. |
+| [`crates/compiler/`](../../crates/compiler/) | Resolve modules and compile the supported Hybrid program through the Rust driver. |
+| [`crates/web-compat-runtime/`](../../crates/web-compat-runtime/) | Supply dynamic value, call, exception, and object behavior for the Hybrid path. |
+| [`crates/web-runtime/native-http/`](../../crates/web-runtime/native-http/) | Define the service ABI and bridge compiled callbacks to the prebuilt HTTP host. |
 
-Hybrid uses the existing Rust driver and compatibility runtime for workloads that need supported dynamic Python behavior. It has its own execution profile and support contract. [Compatibility](../guides/compatibility.md)
+The verified product environment is Debian 12 Linux x86-64. Native application executables use the system runtime libraries on the deployment target. The compiler installation, LLVM tools, and Python used by the build CLI belong to the build environment. [Installation and deployment](../guides/getting-started.md)
 
-The V181 review bundle carries its candidate source in `candidate-source/`. The storage change selects 8-byte whole-string slots when the analysis proves every reachable write fits that representation. [V181 results and status](../benchmarks/README.md#v181-streaming-candidate)
-
-See the [v1.0.0 white paper](../whitepaper/README.md) for the release design and the [V169-era README](../../archive/pre-1.0.0/design/legacy-readme-v169.md) for the earlier compiler design.
+Follow the [design index](README.md) for the IR, language, runtime, and HTTP contracts. The [versioned white paper](../whitepaper/README.md) ties those decisions to the release evidence.

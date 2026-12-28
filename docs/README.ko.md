@@ -23,7 +23,7 @@ Python2LLVM은 정적으로 분석할 수 있는 Python 부분집합을 위한 A
 
 `Python 소스 → HIR → MIR → VerifiedMir → LLVM → ELF`
 
-Native 서비스는 생성된 콜백을 사전 빌드된 HTTP 전송 호스트와 링크합니다. 생성 코드는 지원되는 앱 실행과 자원 정리를 맡고, 호스트는 연결과 부분 I/O를 처리하며 중단·취소·응답 게시를 조율합니다. [아키텍처](design/architecture.md) · [FastAPI 요청 실행 설계](design/architecture-design-v178/00-end-to-end-fastapi-execution.md)
+Native 서비스는 생성된 콜백을 사전 빌드된 HTTP 전송 호스트와 링크합니다. 생성 코드는 지원되는 앱 실행과 자원 정리를 맡고, 호스트는 연결과 부분 I/O를 처리하며 중단·취소·응답 게시를 조율합니다. [아키텍처](design/architecture.md) · [FastAPI 요청 실행 설계](design/fastapi.md)
 
 ## 저장소 구조
 
@@ -56,7 +56,7 @@ pyrustc build --project pyrustc.toml -o order-service
 
 ## 성능
 
-공식 기준선 V180-r1은 동일한 요청과 상태 계약을 구현한 Rust 대조군을 상대로 9개 워크로드의 CPU·최대 RSS·p95·처리량 게이트 36개를 통과했습니다. V181 개발 후보는 스트리밍 변경 영향 검증 12개를 통과했습니다. APP06·APP07 p95는 미확정이며 V181의 공식 릴리스는 보류 상태입니다. [측정 결과와 재현 방법](benchmarks/README.md)
+공식 기준선 V180-r1은 동일한 요청과 상태 계약을 구현한 Rust 대조군을 상대로 9개 워크로드의 CPU·최대 RSS·p95·처리량 게이트 36개를 통과했습니다. [측정 결과와 재현 방법](benchmarks/README.md)
 
 ## 한계
 
