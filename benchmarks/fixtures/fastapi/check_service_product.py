@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import http.client
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -205,17 +206,35 @@ def request(port, method, target, status, body=b""):
     return json.loads(wire) if wire else None
 
 
-def build(cli, project, output):
+def build(cli, project, output, *, audit_generalized=True):
     subprocess.run([cli, "check", "--project", project], check=True)
     with tempfile.TemporaryDirectory() as temporary:
         trace = Path(temporary) / "execve"
-        subprocess.run(["strace", "-f", "-e", "trace=execve,openat", "-o", trace,
+        subprocess.run(["strace", "-f", "-s", "4096", "-e", "trace=execve,openat", "-o", trace,
                         cli, "build", "--project", project, "-o", output], check=True)
         lines = trace.read_text().splitlines()
         assert not any('execve("' in line and any(f'/{name}"' in line for name in ("rustc", "cargo"))
                        for line in lines), "app build invoked the Rust toolchain"
-        assert not any('.rs"' in line and any(mode in line for mode in ("O_CREAT", "O_WRONLY"))
+        assert not any('.rs"' in line and any(mode in line for mode in ("O_CREAT", "O_WRONLY", "O_RDWR"))
                        for line in lines), "app build emitted Rust source"
+        if audit_generalized:
+            payload = cli.resolve().parent
+            engine = payload / "bin/pyrustc-native"
+            archive = payload / "service/generalized.a"
+            assert any(f'execve("{engine}"' in line and '"emit-service"' in line
+                       for line in lines), "app build bypassed generalized LLVM emission"
+            assert any(f'"{archive}"' in line and "execve(" in line
+                       for line in lines), "app link did not use the installed common host"
+            assert not any(any(path in line for path in (
+                "service/scripts/", "service/composed.a", "service/inventory.a",
+            )) for line in lines), "app build used a legacy adapter"
+            assert not any('.ll"' in line for line in lines), "app build used an LLVM IR file"
+            for line in lines:
+                tool = re.search(r'execve\("([^"]*/(?:llvm-as|llvm-link|llc|opt)(?:-\d+)?)"', line)
+                if tool:
+                    assert f'["{tool[1]}", "--version"]' in line, (
+                        "app build passed through external LLVM postprocessing", line,
+                    )
     dynamic = subprocess.check_output(["readelf", "-d", output], text=True)
     assert "RUNPATH" not in dynamic and "RPATH" not in dynamic, dynamic
     assert not any(library in dynamic.lower() for library in ("libpython", "libllvm", "libstd-")), dynamic
@@ -270,11 +289,12 @@ def check_checkpoints(cli, work):
     assert output.read_bytes() == previous
 
 
-def refused(cli, project, output, diagnostic):
+def refused(cli, project, output, diagnostic, *, source_name="main.py"):
     previous = output.read_bytes()
     for command in ([cli, "check", "--project", project], [cli, "build", "--project", project, "-o", output]):
         result = subprocess.run(command, capture_output=True, text=True, check=False)
-        assert result.returncode == 1 and "main.py:" in result.stderr, result
+        assert result.returncode == 1, result
+        assert re.search(rf"{re.escape(source_name)}:\d+:\d+:", result.stderr), result.stderr
         assert diagnostic in result.stderr, result.stderr
         assert output.read_bytes() == previous
 
@@ -288,16 +308,16 @@ def check_dependency_order(cli, work):
         dependency_order_requests(port, reference)
 
 
-def dependency_order_requests(port, reference):
-    assert assert_tcp_reference(port, reference, "POST", "/probe?n=bad", b'{"amount":1}')[0] == 422
-    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"2")
-    assert assert_tcp_reference(port, reference, "POST", "/probe?n=1", b'{"amount":null}')[0] == 422
-    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"4")
-    assert assert_tcp_reference(port, reference, "POST", "/probe?n=bad", b'{"amount":')[0] == 422
-    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"4")
-    assert assert_tcp_reference(port, reference, "GET", "/conflict?n=bad")[0] == 409
-    assert assert_tcp_reference(port, reference, "POST", "/probe?n=1", b'{"amount":2}') == (200, b"19")
-    assert assert_tcp_reference(port, reference, "GET", "/count") == (200, b"6")
+def dependency_order_requests(port, reference, *, compare=assert_tcp_reference):
+    assert compare(port, reference, "POST", "/probe?n=bad", b'{"amount":1}')[0] == 422
+    assert compare(port, reference, "GET", "/count") == (200, b"2")
+    assert compare(port, reference, "POST", "/probe?n=1", b'{"amount":null}')[0] == 422
+    assert compare(port, reference, "GET", "/count") == (200, b"4")
+    assert compare(port, reference, "POST", "/probe?n=bad", b'{"amount":')[0] == 422
+    assert compare(port, reference, "GET", "/count") == (200, b"4")
+    assert compare(port, reference, "GET", "/conflict?n=bad")[0] == 409
+    assert compare(port, reference, "POST", "/probe?n=1", b'{"amount":2}') == (200, b"19")
+    assert compare(port, reference, "GET", "/count") == (200, b"6")
 
 
 def check_routing(cli, work):
@@ -370,7 +390,7 @@ def main():
     subprocess.run([
         sys.executable, packaging / "make-bundle.py", "--out", bundle,
         "--engine", args.compiler.resolve(), "--llvm", "/usr/lib/llvm-19/lib/libLLVM.so.19.1",
-        "--generalized-service-host", args.host.resolve(), "--version", "v1.1.0-a4-preview",
+        "--generalized-service-host", args.host.resolve(), "--version", "v1.1.0-a5-preview",
     ], check=True)
     prefix = work / "installed"
     subprocess.run([bundle / "install.sh", "--prefix", prefix], check=True)

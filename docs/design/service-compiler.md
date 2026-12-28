@@ -778,6 +778,38 @@ external element representation so internal optimization cannot select an
 incompatible compact layout. The generated adapter owns the acquired
 elements and drops partially prepared lists on failure.
 
+### a5 integration qualification
+
+The same installed CLI builds A7-B, A8-A, pinned A8-B and the independent
+[parcel ledger fixture](../../benchmarks/fixtures/fastapi/a5_holdout/).
+Service entries accept a local `package.module:object` through the public
+`check` and `build` commands when the installation includes the generalized
+host. The parcel ledger exercises relative imports, nested dependencies, an
+application state map, nested input models, aliases, projected responses and
+an integer path converter. Its second build changes a source route and a
+validation alias; both changes are checked in the new ELF. During each
+generalized build the process trace identifies the installed compiler's
+`emit-service` call and the installed common host archive on the link line.
+The audit permits LLVM version probes and checks that application builds
+neither invoke external LLVM processing nor consume textual LLVM IR.
+
+The [TCP integration check](../../benchmarks/fixtures/fastapi/check_service_integration.py)
+starts a pinned CPython/FastAPI/Uvicorn server and the compiled ELF on separate
+loopback ports. Both receive the same request bytes and Host header. The
+comparison covers the status, raw body, Content-Type, Content-Length, Allow
+and Location. The CPython server uses a whole-request gate for the explicitly
+sequential A8 fixtures and parcel ledger. A7-B executes overlapping
+reservations under the original concurrency contract. The integration
+check verifies request cache isolation, committed state after a peer reset,
+and final state through subsequent TCP requests. The a4 dependency-order
+and checkpoint/error fixtures also run against actual CPython TCP servers.
+
+The [offline deployment check](../../benchmarks/fixtures/fastapi/check_service_deployment.sh)
+starts the resulting four ELFs and executes the Native CLI example in a
+separate Debian 12 environment with an 8 MiB stack, loopback access, and
+neither Python nor build tools. The existing A7-A and Hybrid paths continue
+to use their own distribution and regression contracts.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |

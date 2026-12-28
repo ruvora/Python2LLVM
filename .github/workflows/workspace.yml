@@ -31,7 +31,9 @@ jobs:
             -f crates/native/tests/Dockerfile.service-proof crates/native/tests
       - name: Run generated service calls and allocation failure sweeps
         run: |
+          mkdir -p "$RUNNER_TEMP/python2llvm-service-proof"
           docker run --rm --volume "$PWD:/source:ro" --workdir /source \
+            --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification" \
             -e CARGO_TARGET_DIR=/tmp/python2llvm-target python2llvm-service-proof:ci sh -ec '
               python -m pip --disable-pip-version-check --no-cache-dir install --require-hashes -q \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
@@ -49,7 +51,9 @@ jobs:
                 python -B benchmarks/fixtures/fastapi/check_service_product.py \
                   --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" \
                   --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" \
-                  --external .ci-fixtures/a8b --work "$(mktemp -d)"
+                  --external .ci-fixtures/a8b --work /qualification
+                python -B benchmarks/fixtures/fastapi/check_service_integration.py \
+                  --external .ci-fixtures/a8b --product /qualification
                 install -m 755 crates/native/tests/service-sanitizer-cc /tmp/service-sanitizer-cc
                 CC=/tmp/service-sanitizer-cc CARGO_TARGET_DIR="$CARGO_TARGET_DIR/sanitized" \
                   cargo +nightly-2026-12-03 build --locked --manifest-path crates/native/Cargo.toml
@@ -58,6 +62,14 @@ jobs:
                   --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" --external .ci-fixtures/a8b
               fi
             '
+      - name: Run standalone ELF in an offline Debian environment
+        if: github.event_name == 'pull_request'
+        run: |
+          docker run --rm --network none \
+            --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification:ro" \
+            --volume "$PWD/benchmarks/fixtures/fastapi/check_service_deployment.sh:/check.sh:ro" \
+            debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e \
+            /bin/bash /check.sh /qualification
 
   cargo-metadata:
     runs-on: ubuntu-24.04

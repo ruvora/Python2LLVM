@@ -1,0 +1,13 @@
+schema_version = 1
+
+[project]
+name = "parcel-ledger"
+kind = "service"
+entry = "ledger.bootstrap:open_ledger"
+
+[build]
+profile = "native"
+target = "x86_64-unknown-linux-gnu"
+
+[service]
+concurrency = "sequential"
