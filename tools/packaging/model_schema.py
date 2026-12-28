@@ -143,7 +143,7 @@ def field_default(node, source):
     return DefaultValue(source, native_default(value, source))
 
 
-def read_field_declaration(call, locate):
+def read_field_declaration(call, locate, *, extra_options=()):
     source = locate(call)
     if len(call.args) > 1:
         raise DeclarationError(source, "Field accepts at most one positional default")
@@ -154,7 +154,7 @@ def read_field_declaration(call, locate):
     for keyword in call.keywords:
         name, node = keyword.arg, keyword.value
         value_source = locate(node)
-        if name not in FIELD_OPTIONS or name in seen:
+        if (name not in FIELD_OPTIONS and name not in extra_options) or name in seen:
             raise DeclarationError(locate(keyword), f"unsupported or repeated Field option {name or '**'}")
         seen.add(name)
         if name == "default":

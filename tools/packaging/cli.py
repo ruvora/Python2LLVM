@@ -124,14 +124,19 @@ def inspect_service(project, emit):
         raise ProjectError("route inspection requires a Native service project")
     try:
         graph = analyze_routes(project.manifest.parent, project.service_module, project.entry_object)
+        if emit == "bindings":
+            output = {"entry": graph.entry, "bindings": [
+                {"method": route.method, "path": route.path, **asdict(route.http_plan())}
+                for route in graph.routes
+            ]}
+        elif emit == "schemas":
+            output = {"entry": graph.entry, "sources": graph.sources, "models": [asdict(model) for model in graph.models]}
+        else:
+            output = asdict(graph)
+            del output["models"]
     except DeclarationError as error:
         raise Unsupported(str(error)) from error
     project.locked.verify()
-    if emit == "schemas":
-        output = {"entry": graph.entry, "sources": graph.sources, "models": [asdict(model) for model in graph.models]}
-    else:
-        output = asdict(graph)
-        del output["models"]
     print(json.dumps(output, indent=2))
 
 
@@ -270,7 +275,7 @@ def main():
     if development_inspector:
         inspect = commands.add_parser("inspect", allow_abbrev=False)
         inspect.add_argument("--project", type=Path, required=True)
-        inspect.add_argument("--emit", choices=("routes", "schemas"), required=True)
+        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings"), required=True)
     args = parser.parse_args()
     if args.version == (args.command is not None):
         parser.error("select --version, check, build or inspect" if development_inspector

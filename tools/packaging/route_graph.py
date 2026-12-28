@@ -8,10 +8,11 @@ import re
 import tokenize
 from urllib.parse import quote, unquote
 
+from http_parameters import HTTP_SOURCES, HttpOptions, compile_http_plan
 from lockfile import MODULE
 from model_schema import (
-    ABSENT, NATIVE_SCALARS, DeclarationError, FieldDeclaration, Location, ModelSchema, Symbol, TypeRef,
-    element_type, field_default, make_field, read_field_declaration, static_literal, union_type,
+    ABSENT, NATIVE_SCALARS, DeclarationError, DefaultValue, FieldDeclaration, Location, ModelSchema, Symbol, TypeRef,
+    element_type, field_default, make_field, native_default, read_field_declaration, static_literal, union_type,
 )
 from product import syntax_diagnostic
 
@@ -48,6 +49,8 @@ class Binding:
     expression: str
     target: Symbol | None = None
     use_cache: bool = True
+    http: HttpOptions | None = None
+    from_annotation: bool = False
 
 
 @dataclass(frozen=True)
@@ -59,6 +62,9 @@ class Parameter:
     binding: Binding | None
     source: Location
     type_ref: TypeRef | None = None
+    literal_default: DefaultValue | None = None
+    default_at: Location | None = None
+    required_default: bool = False
 
 
 @dataclass(frozen=True)
@@ -76,6 +82,9 @@ class Route:
     inclusions: tuple[Location, ...] = ()
     response_type: TypeRef | None = None
     return_type: TypeRef | None = None
+
+    def http_plan(self):
+        return compile_http_plan(self, compile_path(self.path)[1])
 
 
 @dataclass(frozen=True)
@@ -472,6 +481,16 @@ class Analyzer:
         kind = BINDERS.get(value.name) if isinstance(value, External) else None
         if kind is None:
             return None
+        if kind in HTTP_SOURCES:
+            settings = {"strict": False, "allow_inf_nan": None}
+            if kind == "header":
+                settings["convert_underscores"] = True
+            declaration = read_field_declaration(node, scope.location, extra_options=settings)
+            for keyword in node.keywords:
+                if keyword.arg in settings and not (isinstance(keyword.value, ast.Constant)
+                                                    and keyword.value.value is None):
+                    settings[keyword.arg] = literal(keyword.value, bool, scope)
+            return Binding(kind, scope.location(node), ast.unparse(node), http=HttpOptions(declaration, **settings))
         symbol, cache = None, True
         if kind == "depends":
             keywords = options(node, {"dependency", "use_cache"}, scope)
@@ -519,7 +538,7 @@ class Analyzer:
                         continue
                     current = self.binding(metadata, scope)
                     if current is not None:
-                        binding = current
+                        binding = replace(current, from_annotation=True)
                     else:
                         self.value(metadata, scope)
                 text = f"{name}[{hint.text}, {', '.join(map(ast.unparse, arguments[1:]))}]"
@@ -656,8 +675,18 @@ class Analyzer:
         for arg, default, kind in zip(positional + args.kwonlyargs, defaults + args.kw_defaults, kinds):
             hint = self.hint(arg.annotation, scope) if arg.annotation is not None else None
             binding = self.binding(default, scope)
+            default_at, literal_default, required_default = None, None, False
             if default is not None and binding is None:
-                self.value(default, scope)
+                value = self.value(default, scope)
+                default_at = scope.location(default)
+                required_default = value is Ellipsis
+                if not required_default:
+                    try:
+                        decoded = ast.literal_eval(default) if value is OPAQUE else value
+                        literal_default = DefaultValue(default_at, native_default(decoded, default_at))
+                    except (ValueError, SyntaxError, DeclarationError):
+                        # The final route determines whether this is an HTTP parameter.
+                        pass
             if hint and hint.binding:
                 if binding is not None:
                     scope.fail(arg, "conflicting parameter bindings")
@@ -665,7 +694,8 @@ class Analyzer:
             result.append(Parameter(arg.arg, kind, hint.text if hint else None,
                                     ast.unparse(default) if default is not None else None,
                                     binding, scope.location(arg),
-                                    element_type(hint.type_ref, hint.fields) if hint else None))
+                                    element_type(hint.type_ref, hint.fields) if hint else None,
+                                    literal_default, default_at, required_default))
         return tuple(result)
 
     def register(self, function, decorator, scope):

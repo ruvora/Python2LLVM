@@ -150,9 +150,47 @@ The reference test compares schemas, field defaults, aliases and effective
 constraints with pinned Pydantic, including a separate model with renamed and
 reordered fields. Pull request CI runs this comparison against the pinned
 A8-B revision, the Route Graph TCP comparison, and the a0 reference replay.
-This milestone supplies inputs for a2-2 through a2-6.
-Request coercion, ordered 422 responses, native projections and request-time
-allocation and cleanup are verified in those later steps.
+The schema is also the input to request binders and response projections.
+
+## a2-2 HTTP parameter bindings
+
+The front end builds a [typed HTTP parameter plan](../../tools/packaging/http_parameters.py)
+from the effective route and its resolved parameter declarations. It infers
+path captures and scalar query parameters and records explicit Path, Query,
+Header and Cookie bindings. It leaves body, context and dependency arguments
+for their corresponding compiler stages. Use the development inspector to
+inspect each route's parameters, defaults and deferred arguments.
+
+```bash
+tools/packaging/pyrustc inspect --project benchmarks/fixtures/fastapi/a8a/pyrustc.toml --emit=bindings
+python -B benchmarks/fixtures/fastapi/check_http_parameters.py
+python -B benchmarks/fixtures/fastapi/check_http_parameters.py --reference --external /path/to/fastapi-pydantic-demo
+```
+
+The plan consumes decoded path captures, raw query bytes, and ordered HTTP
+header bytes. It decodes query percent escapes once and distinguishes an
+empty value from omission. Scalar queries take the last value, scalar
+headers take the first, and supported query and header lists retain arrival
+order. Header lookup is case-insensitive. The default Header naming convention
+converts underscores to hyphens, and explicit aliases retain their spelling.
+Cookies follow the pinned Starlette parsing and duplicate-key order.
+
+The executable reference for the plan checks Native scalar conversion, typed
+literal defaults, supported constraints, nullable parameters and scalar lists.
+It records validation issues by source location, error code, input and
+constraint context in path, query, header and cookie order. It withholds the
+argument set when validation reports an issue. Signed integers use the Native
+i64 domain and float values use finite binary64. An otherwise valid value
+outside that domain has a distinct unsupported-input result. With explicit
+`allow_inf_nan=False`, nonfinite float input has the FastAPI validation
+error. HTTP float `multiple_of`, custom validators and dynamic defaults are
+outside this binding contract.
+
+The plan is a compiler input and inspection tool. JSON body binding, complete
+422 response encoding, response projection and request-time allocation and
+cleanup remain later a2 steps. Native HTTP code generation consumes the plan
+in a4. Pull request CI runs both the standard-library binding suite and the
+fixed FastAPI comparison, including the A8-B path parameter.
 
 ## Supported contract for implementation
 
