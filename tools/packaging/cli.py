@@ -117,7 +117,7 @@ def load_project(manifest, *, inspect_routes=False):
                    kind, profile, locked, entry_object, console, optimization, service_module)
 
 
-def inspect_service(project):
+def inspect_service(project, emit):
     from route_graph import DeclarationError, analyze_routes
 
     if project.kind != "service" or project.profile != "native":
@@ -127,7 +127,12 @@ def inspect_service(project):
     except DeclarationError as error:
         raise Unsupported(str(error)) from error
     project.locked.verify()
-    print(json.dumps(asdict(graph), indent=2))
+    if emit == "schemas":
+        output = {"entry": graph.entry, "sources": graph.sources, "models": [asdict(model) for model in graph.models]}
+    else:
+        output = asdict(graph)
+        del output["models"]
+    print(json.dumps(output, indent=2))
 
 
 def verify_service_entry(project):
@@ -265,7 +270,7 @@ def main():
     if development_inspector:
         inspect = commands.add_parser("inspect", allow_abbrev=False)
         inspect.add_argument("--project", type=Path, required=True)
-        inspect.add_argument("--emit", choices=("routes",), required=True)
+        inspect.add_argument("--emit", choices=("routes", "schemas"), required=True)
     args = parser.parse_args()
     if args.version == (args.command is not None):
         parser.error("select --version, check, build or inspect" if development_inspector
@@ -285,7 +290,7 @@ def main():
                 path = f"{args.project.resolve()}: "
                 raise ProjectError(path + str(error).removeprefix(path)) from error
             if args.command == "inspect":
-                inspect_service(project)
+                inspect_service(project, args.emit)
             else:
                 compile_app(installation, project, args.command, getattr(args, "output", None),
                             getattr(args, "cache_dir", None))
