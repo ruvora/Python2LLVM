@@ -1,7 +1,8 @@
 """Discover shared state and its initialization from resolved service declarations."""
 
 import ast
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import reduce
 
 from dependency_graph import compile_dependency_graph
 from model_schema import DeclarationError, Location, ModelSchema, NATIVE_SCALARS, Symbol, TypeRef
@@ -76,12 +77,21 @@ class Value:
     context: str = ""
 
 
+def carries_alias(value):
+    type_ref = value.type_ref
+    while type_ref.kind == "optional":
+        type_ref = type_ref.arguments[0]
+    inline = type_ref.kind in NATIVE_SCALARS.values() or type_ref.kind == "none"
+    return bool(value.context) or (value.owner is not None and not inline)
+
+
 def join_values(left, right):
-    if left == right:
-        return left
-    if left.owner is not None or right.owner is not None or left.context or right.context:
-        return Value(context="ambiguous")
-    return Value()
+    type_ref = left.type_ref if left.type_ref == right.type_ref else UNKNOWN
+    if (left.owner, left.member, left.context) == (right.owner, right.member, right.context):
+        return replace(left, type_ref=type_ref)
+    if carries_alias(left) or carries_alias(right):
+        return Value(type_ref, context="ambiguous")
+    return Value(type_ref)
 
 
 class StateAnalysis:
@@ -149,7 +159,7 @@ class StateAnalysis:
 
     def refreshed(self, value):
         if value.owner is not None and not value.member:
-            return Value(self.types[value.owner], value.owner)
+            return replace(value, type_ref=self.types[value.owner])
         return value
 
     def expression(self, node, fn, env):
@@ -206,20 +216,31 @@ class StateAnalysis:
             return self.call(node, fn, env)
         if isinstance(node, ast.Await):
             return self.expression(node.value, fn, env)
+        if isinstance(node, (ast.IfExp, ast.BoolOp)):
+            if isinstance(node, ast.IfExp):
+                self.expression(node.test, fn, env)
+                alternatives = (node.body, node.orelse)
+            else:
+                alternatives = node.values
+            value = reduce(join_values, (self.expression(alternative, fn, env) for alternative in alternatives))
+            if value.context == "ambiguous":
+                fn.scope.fail(node, "ambiguous shared state alias in conditional expression")
+            return value
         if isinstance(node, ast.BinOp):
-            left = self.expression(node.left, fn, env).type_ref
-            right = self.expression(node.right, fn, env).type_ref
+            operands = (self.expression(node.left, fn, env), self.expression(node.right, fn, env))
+            left, right = (value.type_ref for value in operands)
             left = left.arguments[0] if left.kind == "optional" else left
             right = right.arguments[0] if right.kind == "optional" else right
             if isinstance(node.op, (ast.Add, ast.Sub, ast.Mult)) and {left.kind, right.kind} <= {"i64", "f64"}:
                 return Value(TypeRef("f64" if "f64" in {left.kind, right.kind} else "i64"))
-            return Value()
+            return Value(context="composite") if any(map(carries_alias, operands)) else Value()
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
             value = self.expression(node.operand, fn, env)
             return Value(value.type_ref) if value.type_ref.kind in {"i64", "f64"} else Value()
         if isinstance(node, (ast.Dict, ast.List, ast.Tuple)):
-            values = [self.expression(child, fn, env) for child in ast.iter_child_nodes(node)]
-            if any(value.context or value.owner is not None and not value.member for value in values):
+            values = [self.expression(child.value if isinstance(child, ast.Starred) else child, fn, env)
+                      for child in ast.iter_child_nodes(node)]
+            if any(map(carries_alias, values)):
                 return Value(context="composite")
             return Value()
         for child in ast.iter_child_nodes(node):
@@ -258,6 +279,8 @@ class StateAnalysis:
                     self.record_call(fn, node, "checked", name="dict.get")
                     return Value(TypeRef("optional", (member.type_ref,)), base.owner, member=True)
                 if node.func.attr == "append" and base.type_ref.kind == "list" and len(arguments) == 1 and not keywords:
+                    if carries_alias(arguments[0]):
+                        fn.scope.fail(node, "cannot append an untracked shared state alias")
                     if arguments[0].type_ref == UNKNOWN:
                         fn.scope.fail(node, "shared state append value type is not proven")
                     self.mutate(base, TypeRef("list", (arguments[0].type_ref,)), fn, node, "append")
@@ -267,7 +290,8 @@ class StateAnalysis:
         target = self.resolved_name(node.func, fn, env)
         if isinstance(target, ModelSchema):
             self.record_call(fn, node, "checked", name="model constructor")
-            return Value(TypeRef("model", declaration=target.symbol))
+            context = "composite" if any(map(carries_alias, (*arguments, *keywords.values()))) else ""
+            return Value(TypeRef("model", declaration=target.symbol), context=context)
         if isinstance(target, Function):
             self.record_call(fn, node, "project", target.symbol)
             params = tuple(param.name for param in target.parameters)
@@ -283,7 +307,7 @@ class StateAnalysis:
         if any(value.context in {"request", "app", "app_state", "composite"}
                for value in (*arguments, *keywords.values())):
             fn.scope.fail(node, "dynamic application state key or state object escape")
-        if any(value.owner is not None and not value.member for value in (*arguments, *keywords.values())):
+        if any(value.owner is not None and carries_alias(value) for value in (*arguments, *keywords.values())):
             fn.scope.fail(node, "unresolved call with shared state argument")
         if isinstance(target, External) and target.name == "fastapi.HTTPException":
             self.record_call(fn, node, "checked", name=target.name)
@@ -305,6 +329,8 @@ class StateAnalysis:
         if isinstance(target, ast.Name):
             env[target.id] = Value() if delete else value
             return
+        if carries_alias(value):
+            fn.scope.fail(target, "cannot store an untracked shared state alias in a container or field")
         if isinstance(target, ast.Subscript):
             base = self.expression(target.value, fn, env)
             if base.context == "composite":
@@ -412,16 +438,20 @@ class StateAnalysis:
         values = [self.refreshed(value) for value in self.scan(fn, supplied)]
         if not values:
             return Value()
-        first = values[0]
-        if any(value.context == "composite" for value in values):
-            return Value(context="composite")
-        if any(value.owner is not None for value in values):
-            if any((value.owner, value.member) != (first.owner, first.member) for value in values):
-                raise DeclarationError(fn.symbol.source, "ambiguous shared state return alias")
-            if first.owner is not None and not first.member and fn.returns is not None:
-                self.constrain(first.owner, fn.returns.type_ref, fn.symbol.source)
-            return self.refreshed(first)
-        return Value(fn.returns.type_ref) if fn.returns is not None else first if all(v == first for v in values) else Value()
+        result = reduce(join_values, values)
+        if result.context == "ambiguous":
+            raise DeclarationError(fn.symbol.source, "ambiguous shared state return alias")
+        if fn.returns is None:
+            return result
+        type_ref = fn.returns.type_ref
+        if type_ref.name == "fastapi.Request" and result.context != "request":
+            raise DeclarationError(fn.symbol.source, "unproven Request context in function return")
+        if type_ref.name == "fastapi.FastAPI" and result.context not in {"app", "other_app"}:
+            raise DeclarationError(fn.symbol.source, "unproven App context in function return")
+        if result.owner is not None and not result.member:
+            self.constrain(result.owner, type_ref, fn.symbol.source)
+            return self.refreshed(result)
+        return replace(result, type_ref=type_ref)
 
     def route(self, route):
         graph = compile_dependency_graph(route, self.analyzer)

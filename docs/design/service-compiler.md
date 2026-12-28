@@ -474,6 +474,14 @@ shared-state write must establish the new value's storage lifetime before
 publishing it and release the retired value according to the verified ownership
 contract.
 
+Conditional results preserve an alias when both alternatives refer to the
+same storage. Ambiguous shared aliases receive a source diagnostic. A return
+annotation can refine the value type while preserving its storage or Request
+and App provenance. The annotation alone cannot establish a framework
+context. A local container can hold an existing shared member by reference.
+Indirect access through an untracked composite and storage of borrowed
+members into untracked containers receive source diagnostics.
+
 The development evaluator materializes compiled initial state. Tests mount
 that state in independent CPython instances of the original applications
 and compare exact responses and sequential state transitions with reference

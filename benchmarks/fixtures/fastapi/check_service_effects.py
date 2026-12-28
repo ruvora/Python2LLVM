@@ -16,6 +16,7 @@ from check_route_graph import FIXTURES, REPO, run_inspector, write
 from check_service_state import install, plan_at
 from dependency_cache import PreparedInputs
 from http_parameters import bind_http, compile_http_plan
+from model_schema import DeclarationError
 from oracle import asgi_response
 from route_graph import service_analyzer
 from service_effects import compile_execution_plan, execute_reference
@@ -101,6 +102,59 @@ async def dynamic():
     callback = outer
     await callback()
     return None
+"""
+
+
+REVIEW_PREAMBLE = """\
+from asyncio import sleep as checkpoint
+from fastapi import FastAPI, Request
+
+app = FastAPI(openapi_url=None)
+app.state.stock = {"item": 5}
+app.state.other = {"item": 9}
+
+@app.get("/stock")
+def read_stock(request: Request):
+    return request.app.state.stock["item"]
+"""
+
+CONDITIONAL_ALIAS = REVIEW_PREAMBLE + """\
+
+@app.post("/")
+async def reserve(request: Request, flag: bool = True):
+    stock = request.app.state.stock if flag else request.app.state.stock
+    count = stock["item"]
+    await checkpoint(0)
+    stock["item"] = count - 1
+    return count - 1
+"""
+
+CONTEXT_ALIAS = REVIEW_PREAMBLE + """\
+
+def provide_request(request: Request) -> Request:
+    return request
+
+def provide_app(request: Request) -> FastAPI:
+    return provide_request(request).app
+
+@app.post("/")
+async def reserve(request: Request):
+    stock = provide_request(request).app.state.stock
+    count = stock["item"]
+    await checkpoint(0)
+    stock["item"] = count - 1
+    return count - 1
+"""
+
+NESTED_ALIAS = REVIEW_PREAMBLE.replace('{"item": 5}', '{"item": [5]}') + """\
+
+@app.post("/")
+async def reserve(request: Request):
+    local = [request.app.state.stock["item"]]
+    count = local[0][0]
+    await checkpoint(0)
+    local[0][0] = count - 1
+    return count - 1
 """
 
 
@@ -216,6 +270,58 @@ async def change_seed():
         unsafe = next(route for route in effects["routes"] if route["path"] == "/unsafe")
         self.assertFalse(unsafe["uninterrupted_writes"])
         self.assertTrue(unsafe["suspensions"])
+
+    def assert_interrupted_stock_write(self, source):
+        write(self.root, {"main.py": source})
+        plan, _ = effect_at(self.root, "main", "app")
+        writer = route_at(plan, "/")
+        self.assertEqual(writer.writes, (plan.state.members[0].storage,))
+        self.assertIn(writer.writes[0], writer.reads)
+        self.assertFalse(writer.uninterrupted_writes)
+        self.assertTrue(any(event.kind == "interrupted_write" and event.target == writer.writes[0]
+                            for event in writer.obligations))
+        reader = route_at(plan, "/stock", "GET")
+        self.assertEqual(reader.serial_sync, ())
+        self.assertIn("sync_equivalence", {event.kind for event in reader.obligations})
+
+    def test_conditional_alias_tracks_same_storage_and_rejects_ambiguous_storage(self):
+        self.assert_interrupted_stock_write(CONDITIONAL_ALIAS)
+        for alternative in ("request.app.state.other", '{"item": 5}'):
+            with self.subTest(alternative=alternative):
+                source = CONDITIONAL_ALIAS.replace("else request.app.state.stock", f"else {alternative}")
+                write(self.root, {"main.py": source})
+                with self.assertRaisesRegex(DeclarationError, r"main\.py:\d+:\d+: ambiguous shared state alias"):
+                    effect_at(self.root, "main", "app")
+        write(self.root, {"main.py": CONDITIONAL_ALIAS.replace(
+            "request.app.state.stock if flag else request.app.state.stock",
+            "request.app.state.stock or request.app.state.other",
+        )})
+        with self.assertRaisesRegex(DeclarationError, "ambiguous shared state alias"):
+            effect_at(self.root, "main", "app")
+
+    def test_annotated_helpers_preserve_request_and_app_context(self):
+        self.assert_interrupted_stock_write(CONTEXT_ALIAS)
+        self.assert_interrupted_stock_write(CONTEXT_ALIAS.replace(
+            "stock = provide_request(request).app.state.stock", "stock = provide_app(request).state.stock",
+        ))
+        write(self.root, {"main.py": CONTEXT_ALIAS.replace("    return request\n", "    return None\n")})
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:\d+:\d+: unproven Request context"):
+            effect_at(self.root, "main", "app")
+
+    def test_local_container_cannot_hide_nested_shared_storage(self):
+        for source, diagnostic in (
+            (NESTED_ALIAS, "indirect access through a composite shared state alias"),
+            (NESTED_ALIAS.replace('local = [request.app.state.stock["item"]]',
+                                  'local = [None]\n    local[0] = request.app.state.stock["item"]'),
+             "cannot store an untracked shared state alias"),
+            (NESTED_ALIAS.replace('local = [request.app.state.stock["item"]]',
+                                  'local = []\n    local.append(request.app.state.stock["item"])'),
+             "unresolved call with shared state argument"),
+        ):
+            with self.subTest(diagnostic=diagnostic):
+                write(self.root, {"main.py": source})
+                with self.assertRaisesRegex(DeclarationError, rf"main\.py:\d+:\d+: {diagnostic}"):
+                    effect_at(self.root, "main", "app")
 
 
 async def reservation_race(app):
@@ -357,6 +463,43 @@ def compare_checks(root):
     print("Reference cancellation and effects before unwind: 2/2 match.")
 
 
+async def observe_stale_writes(reference):
+    ready = asyncio.Event()
+    reached = 0
+
+    async def checkpoint(delay):
+        nonlocal reached
+        assert delay == 0
+        reached += 1
+        if reached == 2:
+            ready.set()
+        await ready.wait()
+
+    reference.checkpoint = checkpoint
+    replies = await asyncio.wait_for(
+        asyncio.gather(*(asgi_response(reference.app, "POST", "/") for _ in range(2))), 5,
+    )
+    assert all(status == 200 and json.loads(body) == 4 for status, _, body in replies), replies
+    return reference.app.state.stock["item"]
+
+
+def compare_alias_review(root):
+    cases = (
+        (CONDITIONAL_ALIAS, 4),
+        (CONTEXT_ALIAS, 4),
+        (CONTEXT_ALIAS.replace("stock = provide_request(request).app.state.stock",
+                               "stock = provide_app(request).state.stock"), 4),
+        (NESTED_ALIAS, [4]),
+    )
+    for index, (source, expected) in enumerate(cases):
+        # A fresh source path keeps each module independent, including its bytecode cache.
+        folder = root / str(index)
+        write(folder, {"main.py": source})
+        reference = load_reference(folder / "main.py", f"_effect_review_case_{index}")
+        assert asyncio.run(observe_stale_writes(reference)) == expected
+    print("P1 alias review reference races reproduced: 4/4.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", action="store_true")
@@ -369,6 +512,7 @@ def main():
         compare_reservations()
         with tempfile.TemporaryDirectory() as directory:
             compare_checks(Path(directory))
+            compare_alias_review(Path(directory))
         if args.external is not None:
             plan, _ = effect_at(args.external, "main", "app")
             route = route_at(plan, "/products/")
