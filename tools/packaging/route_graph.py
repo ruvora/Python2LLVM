@@ -19,12 +19,13 @@ from product import syntax_diagnostic
 
 
 METHODS = frozenset({"get", "post", "put", "patch", "delete"})
-EXTERNAL_MODULES = frozenset({"fastapi", "fastapi.status", "pydantic", "typing"})
+EXTERNAL_MODULES = frozenset({"asyncio", "fastapi", "fastapi.status", "pydantic", "typing"})
 HTTP_STATUS = {f"{status.value}_{status.name}": status.value for status in HTTPStatus}
 BINDERS = {
     f"fastapi.{name}": name.lower() for name in ("Path", "Query", "Header", "Cookie", "Body", "Depends")
 }
 EXTERNAL_MEMBERS = {
+    "asyncio": frozenset({"sleep"}),
     "fastapi": frozenset({"APIRouter", "FastAPI", "HTTPException", "Request", "Response", "status"}
                          | {name.removeprefix("fastapi.") for name in BINDERS}),
     "pydantic": frozenset({"BaseModel", "ConfigDict", "Field"}),
@@ -206,6 +207,7 @@ class Scope:
     names: dict = field(default_factory=dict)
     lines: tuple[str, ...] = ()
     initializers: dict[str, ast.expr] = field(default_factory=dict)
+    storage: dict[str, Symbol] = field(default_factory=dict)
 
     def location(self, node):
         line, offset = getattr(node, "lineno", 1), getattr(node, "col_offset", 0)
@@ -252,6 +254,21 @@ class LocalModule:
     loading: bool = True
 
 
+@dataclass(frozen=True)
+class StateSource:
+    symbol: Symbol
+    expression: ast.expr
+    scope: Scope
+    application: Symbol | None = None
+
+
+@dataclass(frozen=True)
+class StateMember:
+    symbol: Symbol
+    storage: Symbol
+    annotation: TypeRef | None
+
+
 @dataclass
 class Router:
     is_app: bool
@@ -261,7 +278,8 @@ class Router:
     dependencies: tuple[Binding, ...]
     framework_routes: tuple[FrameworkRoute, ...] = ()
     entries: list = field(default_factory=list)
-    state: set[str] = field(default_factory=set)
+    state: dict[str, StateMember] = field(default_factory=dict)
+    instance: Symbol | None = None
 
 
 @dataclass(frozen=True)
@@ -353,9 +371,13 @@ class Analyzer:
         self.modules = {}
         self.files = set()
         self.factories = set()
+        self.factory_instances = {}
         self.flat_import_styles = {}
         self.models = {}
         self.functions = {}
+        self.state_sources = {}
+        self.state_annotations = []
+        self.selected_app = None
 
     def module_path(self, name):
         path = self.root.joinpath(*name.split("."))
@@ -466,7 +488,25 @@ class Analyzer:
                 value = self.load(f"{name}.{alias.name}", scope, alias)
             else:
                 value = self.member(base, alias.name, scope, alias)
-            scope.bind(alias.asname or alias.name, value, alias)
+            local = alias.asname or alias.name
+            scope.bind(local, value, alias)
+            if isinstance(base, LocalModule) and alias.name in base.scope.storage:
+                scope.storage[local] = base.scope.storage[alias.name]
+
+    def storage_origin(self, node, scope):
+        if isinstance(node, ast.Name):
+            while scope is not None:
+                if node.id in scope.names or node.id in scope.locals:
+                    return scope.storage.get(node.id)
+                scope = scope.outer
+        elif isinstance(node, ast.Attribute):
+            try:
+                module = self.reference(node.value, scope)
+            except DeclarationError:
+                return None
+            if isinstance(module, LocalModule):
+                return module.scope.storage.get(node.attr)
+        return None
 
     def reference(self, node, scope):
         if isinstance(node, ast.Name):
@@ -648,7 +688,8 @@ class Analyzer:
             if name not in {"prefix", "root_path", "redirect_slashes", "dependencies"} | docs_options:
                 self.metadata(value, scope)
         framework_routes = self.framework_routes(keywords, scope) if is_app else ()
-        return Router(is_app, prefix, root, redirect, dependencies, framework_routes)
+        instance = scope.symbol(f"<app@{node.lineno}:{node.col_offset}>", node) if is_app else None
+        return Router(is_app, prefix, root, redirect, dependencies, framework_routes, instance=instance)
 
     def framework_routes(self, keywords, scope):
         paths = {}
@@ -830,18 +871,27 @@ class Analyzer:
 
     def assign(self, node, scope):
         targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        annotation = None
         if isinstance(node, ast.AnnAssign):
-            self.hint(node.annotation, scope)
+            annotation = self.hint(node.annotation, scope).type_ref
             if node.value is None:
                 if not isinstance(node.target, ast.Name):
                     scope.fail(node.target, "unsupported dynamic assignment or registration")
                 return
         allow_factory = all(isinstance(target, ast.Name) for target in targets)
         value = self.value(node.value, scope, allow_factory=allow_factory)
+        origin = self.storage_origin(node.value, scope)
         for target in targets:
             if isinstance(target, ast.Name):
                 scope.bind(target.id, value, target)
                 scope.initializers[target.id] = node.value
+                if origin is None and (value is OPAQUE or value is None or type(value) in {int, float, bool, str}):
+                    origin = scope.symbol(target.id, target)
+                    self.state_sources[origin] = StateSource(origin, node.value, scope)
+                if origin is not None:
+                    scope.storage[target.id] = origin
+                    if annotation is not None:
+                        self.state_annotations.append((origin, annotation, scope.location(target)))
                 continue
             if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Attribute)
                     and target.value.attr == "state"):
@@ -849,7 +899,11 @@ class Analyzer:
                 if isinstance(app, Router) and app.is_app and target.attr not in app.state:
                     if isinstance(value, Router):
                         scope.fail(target, "cannot store a router in application state")
-                    app.state.add(target.attr)
+                    symbol = Symbol(f"{app.instance.name}.state.{target.attr}", scope.location(target))
+                    if origin is None:
+                        origin = symbol
+                        self.state_sources[origin] = StateSource(origin, node.value, scope, app.instance)
+                    app.state[target.attr] = StateMember(symbol, origin, annotation)
                     continue
             scope.fail(target, "unsupported dynamic assignment or registration")
 
@@ -885,8 +939,11 @@ class Analyzer:
             enclosing.fail(node, "recursive application factories are unsupported")
         self.factories.add(function.symbol)
         try:
+            index = self.factory_instances.get(function.symbol, 0)
+            self.factory_instances[function.symbol] = index + 1
+            namespace = f"{node.name}[{index}]" if index else node.name
             scope = Scope(enclosing.file, enclosing.module, enclosing.package,
-                          f"{enclosing.namespace}{node.name}.", enclosing, static_names(node.body),
+                          f"{enclosing.namespace}{namespace}.", enclosing, static_names(node.body),
                           lines=enclosing.lines)
             self.statements(node.body[:-1], scope)
             returned = node.body[-1].value
@@ -918,6 +975,7 @@ class Analyzer:
             value = self.factory(value)
         if not isinstance(value, Router) or not value.is_app:
             entry.fail(None, f"{requested!r} must be a statically resolved FastAPI application or factory")
+        self.selected_app = value
         routes = tuple(self.flatten(value))
         for route in routes:
             if not route.path:

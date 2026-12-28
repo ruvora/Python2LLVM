@@ -146,6 +146,30 @@ def inspect_service(project, emit):
                 {"method": route.method, "path": route.path, **asdict(compile_service_boundary(route, analyzer))}
                 for route in graph.routes
             ]}
+        elif emit == "dependencies":
+            from dependency_cache import compile_dependency_cache
+            from dependency_graph import compile_dependency_graph
+
+            dependencies = []
+            for route in graph.routes:
+                dependency_graph = compile_dependency_graph(route, analyzer)
+                cache = compile_dependency_cache(dependency_graph)
+                dependencies.append({
+                    "method": route.method, "path": route.path, **asdict(dependency_graph),
+                    "cache": {
+                        "slots": [asdict(slot) for slot in cache.slots],
+                        "uses": [{"path": use.occurrence.path, "slot": use.slot} for use in cache.uses],
+                    },
+                })
+            output = {"entry": graph.entry, "dependencies": dependencies}
+        elif emit == "state":
+            from service_state import compile_state_plan
+
+            output = {"entry": graph.entry, "state": asdict(compile_state_plan(graph, analyzer))}
+        elif emit == "effects":
+            from service_effects import compile_execution_plan
+
+            output = {"entry": graph.entry, "effects": asdict(compile_execution_plan(graph, analyzer))}
         else:
             output = asdict(graph)
             del output["models"]
@@ -290,7 +314,9 @@ def main():
     if development_inspector:
         inspect = commands.add_parser("inspect", allow_abbrev=False)
         inspect.add_argument("--project", type=Path, required=True)
-        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings", "responses", "ownership"), required=True)
+        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings", "responses", "ownership",
+                                                "dependencies", "state", "effects"),
+                             required=True)
     args = parser.parse_args()
     if args.version == (args.command is not None):
         parser.error("select --version, check, build or inspect" if development_inspector

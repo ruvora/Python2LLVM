@@ -372,6 +372,167 @@ checks, V175 owned bytes and the HTTP host ABI. Actual failure injection,
 sanitizers, and Native resource cleanup remain a4 evidence. Socket delivery
 and transport completion remain distinct from application body acceptance.
 
+## a3-1 dependency graph
+
+`inspect --emit=dependencies` shows the statically resolved callable
+signatures and dependency occurrences for each application route. Each
+signature retains its function symbol, Sync or Async mode, declared return
+type and input sources. Input classification uses the including route's path
+captures, so the same dependency parameter can bind from a path on one route
+and from a query on another.
+
+The route's inherited and decorator dependencies precede its signature
+dependencies. The graph records children before their parent in the order
+required by the FastAPI solver. A route-local path of child indices identifies
+each occurrence by its place in the tree. Two references to one function keep
+distinct paths, input destinations, source locations and `use_cache` flags.
+The signatures share the function declaration symbol. A decorator dependency
+has no argument destination.
+
+This stage resolves project functions and diagnoses unresolved calls, cycles
+and yield dependencies. It records the solver's traversal order. The fixed
+FastAPI reference checks the effective
+dependency trees of A7-B, A8-A and A8-B and observes a separate nested fixture
+with repeated calls, router inclusions and source aliases.
+
+## a3-2 request dependency cache
+
+The dependency inspector lists a route's cache slots and maps each occurrence
+to its slot. A slot carries callable identity and the declared return type
+when available. For the supported ordinary function dependencies, the pinned
+FastAPI key is the callable, an empty security scope list and an empty
+computed scope. The compiler uses the resolved function symbol for the
+callable. An import alias reuses that symbol and a same-named function from
+another module receives its own slot. Security dependencies, explicit
+dependency scopes, dynamic overrides and yield dependencies require separate
+contracts.
+
+Each request starts with empty slots. For every occurrence, resolve children
+and bind the callable's own inputs before checking the slot. A valid cached
+value is reused only when the occurrence has `use_cache=True`. A successful
+callback fills an empty slot regardless of its `use_cache` flag. A bypass
+with a populated slot uses the new result for that occurrence and preserves
+the existing slot. A valid null result still initializes its slot.
+
+Validation failures skip the affected callback and leave its slot unchanged.
+Sibling occurrences are still visited and their validation issues are
+aggregated in solver order. An exception from the callback aborts resolution
+before that occurrence publishes a result. Only successful dependency
+resolution exposes argument bindings to the endpoint.
+
+The request owns the holder for each published slot. Injected occurrences
+borrow the slot's value, with no independent obligation to release the slot.
+A bypass result that goes to an argument has a separate temporary holder. A
+discarded bypass result has no consumer. The request must end its dependent
+borrows before cleaning initialized holders, including on validation failure,
+exception or cancellation. Lowering must resolve whether each holder owns a
+value or preserves a borrow from another owner. These obligations also apply
+when a callback returns a value derived from one of its own dependencies.
+
+The development evaluator uses caller-supplied binding and invocation hooks.
+Pull request CI compares the cache keys, values, call order, validation
+failures and exceptions with pinned FastAPI. Its request-isolation test
+interleaves reference evaluator requests. Native storage, the final
+ownership proof and execution under the HTTP host follow in later stages.
+
+## a3-3 application and module state
+
+`inspect --emit=state` exposes the selected app identity, state field
+declarations, canonical storage symbols, initialization recipes and resolved
+access sites. Import aliases and simple assignments of an existing storage
+reference retain the same symbol. Separate calls to a factory create separate
+app identities and factory storage. A module has one set of module-owned
+slots in the same loaded module context. Request dependency caches have
+request lifetime and cannot tear down either category of shared storage.
+
+The front end records static initializers as it follows module imports and
+factory calls. The state plan preserves that order for the selected roots.
+It admits static Native literals, homogeneous lists and string-keyed
+mappings, and statically resolved model constructors with named inputs.
+Existing model schemas validate the initial records. Factory storage and
+module-level app fields have app lifetime. The plan lists cleanup in reverse
+initialization order and separates app shutdown from module-context shutdown.
+Construction failure unwinds the initialized portion,
+using a2's aggregate ownership rule for partially built values, and leaves
+already initialized module storage under its existing owner.
+
+State types come from static initialization, declarations, a resolved
+dependency returning an alias, and supported typed item writes and list
+appends. An empty container can carry an unresolved type obligation until the
+source provides evidence. Such a slot blocks state materialization. A8-A's
+empty card mapping is resolved from the provider's return annotation and
+checked against the writes. Runtime requests supply values for the resolved
+types. They do not determine the storage types.
+
+The supported access forms include statically named app-state fields,
+resolved module globals, dictionary reads, updates and deletes, and list
+reads, iteration and append. The analysis diagnoses dynamic app-state keys,
+incompatible item types, whole-slot rebinding, nested mutations it cannot
+resolve, and ambiguous aliases that reach an access. Dictionary keys supplied
+by a request are supported when their type is established. At lowering a
+shared-state write must establish the new value's storage lifetime before
+publishing it and release the retired value according to the verified ownership
+contract.
+
+Conditional results preserve an alias when both alternatives refer to the
+same storage. Ambiguous shared aliases receive a source diagnostic. A return
+annotation can refine the value type while preserving its storage or Request
+and App provenance. The annotation alone cannot establish a framework
+context. A local container can hold an existing shared member by reference.
+Indirect access through an untracked composite and storage of borrowed
+members into untracked containers receive source diagnostics.
+
+The development evaluator materializes compiled initial state. Tests mount
+that state in independent CPython instances of the original applications
+and compare exact responses and sequential state transitions with reference
+instances initialized from their original source. A separate
+fixture exercises import aliases and two factory instances sharing only
+module state. The tests also inject an initialization failure in the
+development evaluator. Native stores and their lifetime proofs follow in
+a4 and a5.
+
+## a3-4 execution effects and concurrency
+
+`inspect --emit=effects` combines the state plan and dependency cache with
+per-function effect summaries. It retains the order of shared accesses and
+resolved calls in branches and loops. A return or exception terminates
+that path. Calling a synchronous helper inherits its effects at the call
+site. Awaiting a directly resolved async helper inherits the suspensions in
+its body, including those reached through other helpers. The development
+fixture uses literal `asyncio.sleep(0)` as a reference checkpoint. Its
+Native implementation is a lowering obligation.
+
+On each possible path the analysis tracks observed storage. A subsequent
+suspension prevents proving a shared update uninterrupted if it can use a
+prior observation of that storage. The analysis conservatively includes
+potentially aliased storage referenced by initialization recipes and does
+not distinguish keys within one shared mapping. A branch that returns
+before writing cannot carry an interruption into a sibling branch. Unknown
+calls, unsupported awaitables and blocking calls leave located obligations.
+
+The route plan considers dependency occurrences in solver order, including
+child effects before a possible cache hit. The reference invocation checks
+dependency and endpoint input issues before invoking the endpoint. A raised
+dependency aborts the call chain. Await checkpoints record writes that may
+already have committed. Cancellation unwinds the suspended call and request
+resources, preserving already applied shared writes. The a2 ownership
+contract supplies the request cleanup edges for lowering.
+
+FastAPI-scheduled synchronous calls have worker-thread boundaries in the
+reference effect model. A synchronous call is eligible for serialization
+only within the proven subset, including that its observed storage cannot
+be changed by another request. Potential worker-thread writers leave a
+concurrency obligation on overlapping stores. A7-B's reservation can prove
+an uninterrupted update under the single request executor. The analysis
+records A8-A and A8-B's CRUD and list effects and retains the relevant sync
+equivalence obligations for later verification.
+
+Pull request CI drives three overlapping reservation requests, compares
+dependency failure and exception paths, and observes cancellation before
+and after a shared write using the pinned FastAPI exit stacks. These are
+plan and reference checks. a4 must verify actual emitted calls, state
+borrows across suspension, and cancellation edges in VerifiedMir.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |
