@@ -63,6 +63,8 @@ jobs:
           if test -d .ci-fixtures/a8b; then external=(--external .ci-fixtures/a8b); fi
           python3 -B benchmarks/fixtures/fastapi/check_service_ir.py \
             --compiler crates/native/target/debug/pyrustc-native "${external[@]}"
+          python3 -B benchmarks/fixtures/fastapi/check_native_binding.py \
+            --compiler crates/native/target/debug/pyrustc-native "${external[@]}"
       - name: Compare with pinned FastAPI and Pydantic
         if: github.event_name == 'pull_request'
         run: |

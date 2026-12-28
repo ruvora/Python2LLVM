@@ -561,6 +561,31 @@ This proof covers the selected handler and adapter. Native HTTP binding,
 dependency and state execution, response encoding, coroutine cleanup and
 service object emission remain separate a4 steps.
 
+### Native request binding (a4-2)
+
+Service lowering compiles the HTTP and body descriptors into ordered argument
+slots, with Native scalar, optional, list and record shapes. The binding
+entry point takes decoded path captures and borrows the raw query, header and
+body input. It checks JSON syntax before binding parameters, decodes the body
+once, and consumes the resulting values without encoding an intermediate JSON
+document. A validation failure returns ordered issues and discards the
+partially initialized argument slots.
+
+The Native compiler's development harness, `bind-service INDEX`, runs this
+binder. It reads a service plan followed by a JSON array of request views, with
+raw bytes represented as byte arrays in the harness protocol. The production
+transport interface can pass those bytes as slices. The validation result
+contains issue code, location, input and context. HTTP error presentation is
+handled during response lowering.
+
+`inspect-service --records INDEX` lowers the route's record constructors
+through Native HIR and VerifiedMir, with dependency-ordered class IDs and the
+existing Native memory verifier. `--leaf INDEX` checks the direct call
+against the scalar output types of the binder. These proofs cover constructor
+and scalar-call lowering. The binding engine currently runs in compiled Rust.
+The handoff from owned arguments to emitted constructors and endpoint code,
+host ABI wiring, and recovery from allocation failure remain to be verified.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |

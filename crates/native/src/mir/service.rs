@@ -7,6 +7,9 @@ use rustpython_parser::ast::{self as py, Ranged};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+pub mod binding;
+mod materialize;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct BlockId(usize);
 
@@ -34,17 +37,44 @@ pub struct ControlFlow<'a> {
     blocks: Vec<Block<'a>>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct RouteMir<'a> {
     endpoint: CallableId,
     dependency_slots: Vec<CallableId>,
     request: ControlFlow<'a>,
     construction: ControlFlow<'a>,
+    #[serde(skip)]
+    binding: binding::BindingProgram<'a>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct ServiceMir<'a> {
     routes: Vec<RouteMir<'a>>,
+}
+
+impl ServiceMir<'_> {
+    pub fn bind_request(
+        &self,
+        route: usize,
+        request: binding::RequestView<'_>,
+    ) -> Result<binding::BoundArguments, binding::Rejection> {
+        let route = self
+            .routes
+            .get(route)
+            .ok_or_else(|| binding::Rejection::unsupported("service route index out of range"))?;
+        route.binding.bind(request)
+    }
+}
+
+pub fn lower_body_materializers(
+    service: &Service,
+    route: usize,
+) -> Result<super::VerifiedMir, String> {
+    let route = service
+        .routes
+        .get(route)
+        .ok_or("service route index out of range")?;
+    materialize::lower(&route.boundary.body.models)
 }
 
 pub fn lower(service: &Service) -> Result<ServiceMir<'_>, String> {
@@ -54,10 +84,30 @@ pub fn lower(service: &Service) -> Result<ServiceMir<'_>, String> {
         .enumerate()
         .map(|(index, function)| (&function.flow.symbol, CallableId(index)))
         .collect();
+    let model_ids: BTreeMap<_, _> = service
+        .models
+        .iter()
+        .map(|model| (&model.symbol, model))
+        .collect();
+    if model_ids.len() != service.models.len() {
+        return Err("duplicate service model declaration".into());
+    }
     let routes = service
         .routes
         .iter()
         .map(|route| {
+            if route
+                .boundary
+                .body
+                .models
+                .iter()
+                .any(|schema| model_ids.get(&schema.symbol) != Some(&schema))
+            {
+                return Err(format!(
+                    "{}: body schema disagrees with model declaration",
+                    route.source
+                ));
+            }
             let endpoint = ids[&route.boundary.endpoint];
             let dependency_slots = route
                 .effects
@@ -77,6 +127,7 @@ pub fn lower(service: &Service) -> Result<ServiceMir<'_>, String> {
                 dependency_slots,
                 request,
                 construction,
+                binding: binding::BindingProgram::lower(&route.boundary)?,
             })
         })
         .collect::<Result<_, String>>()?;
@@ -258,19 +309,10 @@ pub fn lower_scalar_leaf(service: &Service, index: usize) -> Result<super::Verif
             "scalar leaf requires a closed synchronous endpoint without dependencies or shared effects",
         ));
     }
-    let expected_params = boundary
-        .arguments
-        .iter()
-        .map(|arg| {
-            let ty = arg.type_ref.as_ref().and_then(|ty| scalar(&ty.kind));
-            if !matches!(arg.source.as_str(), "path" | "query" | "header" | "cookie") {
-                return Err(fail(
-                    "scalar leaf requires pre-bound scalar HTTP parameters",
-                ));
-            }
-            ty.ok_or_else(|| fail("scalar leaf requires pre-bound scalar HTTP parameters"))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
+    let expected_params = binding::BindingProgram::lower(boundary)?
+        .scalar_argument_types()
+        .filter(|types| types.len() == boundary.arguments.len())
+        .ok_or_else(|| fail("scalar leaf requires pre-bound scalar HTTP parameters"))?;
     let expected_result = signature
         .return_type
         .as_ref()
@@ -346,7 +388,7 @@ pub fn lower_scalar_leaf(service: &Service, index: usize) -> Result<super::Verif
                 function: callee,
                 args: hir::CallArguments {
                     source_order,
-                    parameter_order: None,
+                    parameter_order: Some((0..boundary.arguments.len()).collect()),
                 },
             },
         })],

@@ -103,8 +103,13 @@ fn execute() -> Result<(), String> {
     use std::time::Instant;
 
     let mut command = std::env::args_os().skip(1);
-    if command.next().is_some_and(|command| command == "inspect-service") {
-        return inspect_service(command);
+    if let Some(operation) = command.next() {
+        if operation == "inspect-service" {
+            return inspect_service(command);
+        }
+        if operation == "bind-service" {
+            return bind_service(command);
+        }
     }
     let Some(args) = parse()? else {
         return Ok(());
@@ -175,27 +180,58 @@ fn execute() -> Result<(), String> {
 }
 
 fn inspect_service(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<(), String> {
-    let leaf = match args.next() {
+    let proof = match args.next() {
         None => None,
-        Some(option) if option == "--leaf" => Some(args.next()
+        Some(option) if option == "--leaf" || option == "--records" => Some((option, args.next()
             .and_then(|index| index.to_str()?.parse::<usize>().ok())
-            .ok_or("--leaf requires a zero-based route index")?),
-        Some(_) => return Err("usage: pyrustc-native inspect-service [--leaf INDEX]".into()),
+            .ok_or("expected a zero-based route index")?)),
+        Some(_) => return Err("usage: pyrustc-native inspect-service [--leaf INDEX | --records INDEX]".into()),
     };
     if args.next().is_some() {
-        return Err("usage: pyrustc-native inspect-service [--leaf INDEX]".into());
+        return Err("usage: pyrustc-native inspect-service [--leaf INDEX | --records INDEX]".into());
     }
     let service = pyrustc_native::hir::service::Service::read(std::io::stdin().lock())?;
     let control_flow = mir::service::lower(&service)?;
-    let verified_leaf = leaf.map(|index| {
-        mir::service::lower_scalar_leaf(&service, index).map(|mir| format!("{mir:#?}"))
-    }).transpose()?;
+    let (verified_leaf, verified_records) = match proof {
+        Some((option, index)) if option == "--leaf" => (
+            Some(format!("{:#?}", mir::service::lower_scalar_leaf(&service, index)?)), None,
+        ),
+        Some((_, index)) => (
+            None, Some(format!("{:#?}", mir::service::lower_body_materializers(&service, index)?)),
+        ),
+        None => (None, None),
+    };
     let result = serde_json::json!({
         "hir": service,
         "control_flow": control_flow,
         "verified_leaf": verified_leaf,
+        "verified_records": verified_records,
     });
     serde_json::to_writer(std::io::stdout().lock(), &result).map_err(|error| error.to_string())
+}
+
+fn bind_service(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<(), String> {
+    use pyrustc_native::hir::service::Service;
+    use pyrustc_native::mir::service::binding::Request;
+    use serde::Deserialize;
+    use serde_json::json;
+
+    let route = args.next().and_then(|value| value.to_str()?.parse::<usize>().ok())
+        .ok_or("usage: pyrustc-native bind-service INDEX")?;
+    if args.next().is_some() {
+        return Err("usage: pyrustc-native bind-service INDEX".into());
+    }
+    let mut input = serde_json::Deserializer::from_reader(std::io::stdin().lock());
+    let service = Service::deserialize(&mut input).map_err(|error| error.to_string())?;
+    service.check_references()?;
+    let control_flow = mir::service::lower(&service)?;
+    let requests = Vec::<Request>::deserialize(&mut input).map_err(|error| error.to_string())?;
+    input.end().map_err(|error| error.to_string())?;
+    let results = requests.iter().map(|request| match control_flow.bind_request(route, request.view()) {
+        Ok(bound) => json!({"arguments": bound.slots()}),
+        Err(error) => json!({"rejection": error}),
+    }).collect::<Vec<_>>();
+    serde_json::to_writer(std::io::stdout().lock(), &results).map_err(|error| error.to_string())
 }
 
 #[cfg(not(feature = "llvm"))]
@@ -451,6 +487,7 @@ fn build(
         metadata["native_string_record_dict_entry_stride"] = serde_json::json!(32);
         metadata["native_string_record_dict_hash_memo"] = serde_json::json!(emit.strrecord_dict_hash_memo);
     }
+    metadata.sort_all_objects();
     for (extension, content) in [
         (".hir", hir.to_owned()),
         (".mir", format!("{verified:#?}\n")),

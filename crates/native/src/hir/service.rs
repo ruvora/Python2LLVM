@@ -25,7 +25,7 @@ pub struct Symbol {
     pub source: Location,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, PartialEq)]
 pub struct TypeRef {
     pub kind: String,
     pub arguments: Vec<TypeRef>,
@@ -34,21 +34,21 @@ pub struct TypeRef {
     pub constraints: Vec<Constraint>,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, PartialEq)]
 pub struct Constraint {
     pub kind: String,
     pub value: serde_json::Number,
     pub source: Location,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, PartialEq)]
 pub struct Model {
     pub symbol: Symbol,
     pub fields: Vec<Field>,
     pub extra: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, PartialEq)]
 pub struct Field {
     pub name: String,
     pub source: Location,
@@ -63,7 +63,7 @@ pub struct Field {
     pub storage: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, PartialEq)]
 pub struct DefaultValue {
     pub source: Location,
     pub value: Value,
@@ -77,6 +77,52 @@ pub struct Argument {
     pub declared_at: Location,
     pub storage: String,
     pub dependency: Option<Value>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct HttpPlan {
+    pub parameters: Vec<HttpParameter>,
+    pub deferred: Vec<String>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum HttpSource {
+    Path,
+    Query,
+    Header,
+    Cookie,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct HttpParameter {
+    pub name: String,
+    pub source: HttpSource,
+    pub key: String,
+    pub type_ref: TypeRef,
+    pub default: Option<DefaultValue>,
+    pub repeated: bool,
+    pub strict: bool,
+    pub allow_inf_nan: bool,
+    pub declared_at: Location,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct BodyPlan {
+    pub parameters: Vec<BodyParameter>,
+    pub embedded: bool,
+    pub models: Vec<Model>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct BodyParameter {
+    pub name: String,
+    pub key: String,
+    pub type_ref: TypeRef,
+    pub default: Option<DefaultValue>,
+    pub strict: bool,
+    pub allow_inf_nan: bool,
+    pub declared_at: Location,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -103,9 +149,8 @@ pub struct Boundary {
     pub arguments: Vec<Argument>,
     pub returns: Vec<ReturnSlot>,
     pub response: Response,
-    // These operation-specific descriptors are consumed by subsequent lowering.
-    pub http: Value,
-    pub body: Value,
+    pub http: HttpPlan,
+    pub body: BodyPlan,
     pub borrow_roots: Vec<String>,
     #[serde(skip_serializing)]
     pub construction: Flow,
@@ -343,7 +388,7 @@ impl Service {
         Ok(service)
     }
 
-    fn check_references(&self) -> Result<(), String> {
+    pub fn check_references(&self) -> Result<(), String> {
         if self.version != 1 {
             return Err(format!(
                 "unsupported service IR input version {}",

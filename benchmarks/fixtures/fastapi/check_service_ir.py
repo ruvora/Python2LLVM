@@ -88,7 +88,8 @@ def calculate(value: int, extra: int) -> int:
         assert lowered["hir"]["root_path"] == "/edge"
         assert not lowered["hir"]["redirect_slashes"]
         proof = lowered["verified_leaf"]
-        assert "VerifiedMir" in proof and "<service:calculate>" in proof and "Call" in proof and "17" in proof
+        assert "VerifiedMir" in proof and "<service:calculate>" in proof and "operation: Call(" in proof and "17" in proof
+        assert "Raise(CallBinding)" not in proof
         changed = source.replace("calculate", "renamed").replace("17", "87").replace("/amount/", "/total/")
         write(root, {"main.py": changed})
         modified = lower(compiler, input_for(root, "main", "app"), "--leaf", "0")
