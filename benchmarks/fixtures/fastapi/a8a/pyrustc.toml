@@ -8,3 +8,6 @@ entry = "main:create_catalog"
 [build]
 profile = "native"
 target = "x86_64-unknown-linux-gnu"
+
+[service]
+concurrency = "sequential"

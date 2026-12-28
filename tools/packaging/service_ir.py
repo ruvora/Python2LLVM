@@ -6,8 +6,8 @@ from request_ownership import compile_service_boundary
 from service_effects import compile_execution_plan
 
 
-def compiler_input(graph, analyzer):
-    execution = compile_execution_plan(graph, analyzer)
+def compiler_input(graph, analyzer, *, concurrency="preserve"):
+    execution = compile_execution_plan(graph, analyzer, concurrency=concurrency)
     routes = []
     for route, effects in zip(graph.routes, execution.routes, strict=True):
         boundary = compile_service_boundary(route, analyzer)
@@ -21,6 +21,7 @@ def compiler_input(graph, analyzer):
     return {
         "version": 1,
         "entry": graph.entry,
+        "concurrency": concurrency,
         "root_path": graph.root_path,
         "redirect_slashes": graph.redirect_slashes,
         "framework_routes": [asdict(route) for route in graph.framework_routes],

@@ -298,12 +298,14 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
         })
         .collect::<Result<Vec<_>, _>>()?;
     let mut reports = Vec::with_capacity(requests.len());
+    let gate = handoff::SequentialGate::default();
     for (index, request) in requests.iter().enumerate() {
         let application = &applications[index % applications.len()].0;
         unsafe { reset(0) };
         let before = unsafe { calls() };
-        let outcome =
-            unsafe { entry.invoke_with_state(call, request.view(), module.0, application.0) };
+        let outcome = unsafe {
+            entry.invoke_with_state(call, request.view(), module.0, application.0, Some(&gate))
+        };
         let entered = unsafe { calls() }.wrapping_sub(before);
         let allocation_sites = unsafe { attempts() };
         if unsafe { (!has_module && !has_app && live() != 0) || faults() != 0 } {
@@ -326,8 +328,16 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
                 if sweep && status == 0 {
                     for point in 1..=allocation_sites {
                         unsafe { reset(point) };
-                        let (status, failed) = unsafe { entry.invoke(call, request.view()) }
-                            .map_err(|_| "allocation sweep changed the validated request")?;
+                        let (status, failed) = unsafe {
+                            entry.invoke_with_state(
+                                call,
+                                request.view(),
+                                module.0,
+                                application.0,
+                                Some(&gate),
+                            )
+                        }
+                        .map_err(|_| "allocation sweep changed the validated request")?;
                         if status != 8 || unsafe { live() != 0 || faults() != 0 } {
                             return Err(format!(
                                 "generated allocation failure {point} violated cleanup or status"

@@ -4,7 +4,7 @@ use super::binding::{
     ArgumentValue, BindingProgram, Issue, LocationItem, PathValue, Rejection, RequestView,
 };
 use super::materialize;
-use crate::hir::service::{Service, Symbol};
+use crate::hir::service::{Concurrency, Service, Symbol};
 use crate::mir::VerifiedMir;
 use crate::{CompileOptions, Language, ListElement, SemanticType as Ty, Span, hir, parse_source};
 use rustpython_parser::{
@@ -13,6 +13,7 @@ use rustpython_parser::{
 };
 use std::collections::BTreeMap;
 use std::ptr;
+use std::sync::Mutex;
 
 pub const ADAPTER: &str = "<service-entry>";
 
@@ -49,6 +50,10 @@ pub type NativeEntryPoint = unsafe extern "C" fn(
     *mut std::ffi::c_void,
 ) -> i32;
 
+/// Shared by every route using the same sequential service state.
+#[derive(Default)]
+pub struct SequentialGate(Mutex<()>);
+
 pub(super) enum Input {
     Leaf(Ty),
     Record { symbol: Symbol, fields: Vec<Input> },
@@ -62,6 +67,7 @@ pub struct NativeEntry<'a> {
     pub(super) inputs: Vec<Input>,
     pub(super) path_captures: Vec<String>,
     pub(crate) state: super::state::Classes,
+    pub(super) concurrency: Concurrency,
 }
 
 impl NativeEntry<'_> {
@@ -89,20 +95,22 @@ impl NativeEntry<'_> {
         entry: NativeEntryPoint,
         request: RequestView<'_>,
     ) -> Result<(i32, OutputSlot), Rejection> {
-        unsafe { self.invoke_with_state(entry, request, ptr::null_mut(), ptr::null_mut()) }
+        unsafe { self.invoke_with_state(entry, request, ptr::null_mut(), ptr::null_mut(), None) }
     }
 
     /// # Safety
     ///
     /// Use an entry emitted from this Native plan. Each non-null state handle
     /// must be live and exclusively loaned to this call, with the matching
-    /// lifetime and factory layout from the same generated module.
+    /// lifetime and factory layout from the same generated module. For a
+    /// sequential service, all routes sharing these handles use the same gate.
     pub unsafe fn invoke_with_state(
         &self,
         entry: NativeEntryPoint,
         request: RequestView<'_>,
         module: *mut std::ffi::c_void,
         application: *mut std::ffi::c_void,
+        sequential_gate: Option<&SequentialGate>,
     ) -> Result<(i32, OutputSlot), Rejection> {
         if self.state.module.is_some() == module.is_null()
             || self.state.application.is_some() == application.is_null()
@@ -111,6 +119,16 @@ impl NativeEntry<'_> {
                 "missing or unexpected shared state frame",
             ));
         }
+        let _permit = if self.concurrency == Concurrency::Sequential {
+            let gate = sequential_gate.ok_or_else(|| {
+                Rejection::unsupported("sequential service requires its shared execution gate")
+            })?;
+            Some(gate.0.lock().map_err(|_| {
+                Rejection::unsupported("sequential service execution gate was poisoned")
+            })?)
+        } else {
+            None
+        };
         let path = request.path;
         let bound = self.binding.bind(request)?;
         if self.inputs.len() != bound.slots().len() {
@@ -504,5 +522,6 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         inputs,
         path_captures: Vec::new(),
         state: Default::default(),
+        concurrency: service.concurrency,
     })
 }

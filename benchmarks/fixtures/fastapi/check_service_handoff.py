@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 from check_model_schema import INVENTORY, load_reference
-from check_route_graph import write
+from check_route_graph import run_inspector, write
 from oracle import asgi_response
 from route_graph import service_analyzer
 from service_ir import compiler_input
@@ -124,7 +124,7 @@ def create_app() -> FastAPI:
     return app
 
 @router.post("/decrement/{amount}")
-async def decrement(request: Request, amount: int) -> int:
+def decrement(request: Request, amount: int) -> int:
     inventory = request.app.state.inventory
     previous = inventory["units"]
     inventory["units"] = previous - amount
@@ -137,7 +137,14 @@ async def decrement(request: Request, amount: int) -> int:
 def exercise_state(compiler, root):
     write(root, {"main.py": SCOPED_STATE})
     analyzer, graph = service_analyzer(root, "main", "create_app")
-    plan = compiler_input(graph, analyzer)
+    status = run_inspector(root, "main:create_app", emit="service-plan",
+                           service_settings={"concurrency": "sequential"})
+    assert status.returncode == 0, status.stderr
+    plan = json.loads(status.stdout)
+    assert plan["concurrency"] == "sequential"
+    invalid = run_inspector(root, "main:create_app", emit="service-plan",
+                            service_settings={"concurrency": "unknown"})
+    assert invalid.returncode == 2 and "service.concurrency" in invalid.stderr
     source = load_reference(root / "main.py", "_service_scoped_state_reference")
     apps = [source.create_app(), source.create_app()]
     expected = (51, 52, 43, 34)
@@ -148,6 +155,12 @@ def exercise_state(compiler, root):
         requests.append({"path": path, "query": [], "headers": [], "body": []})
         status, _, wire = asyncio.run(asgi_response(apps[index % 2], "POST", target, b"", ()))
         assert status == 200 and json.loads(wire) == expected[index]
+    rejected = subprocess.run(
+        [str(compiler), "service-probe", "0"],
+        input=json.dumps(compiler_input(graph, analyzer)) + "\n" + json.dumps(requests),
+        capture_output=True, encoding="utf-8", check=False,
+    )
+    assert rejected.returncode != 0 and "sync_equivalence" in rejected.stderr, rejected
     result = subprocess.run(
         [str(compiler), "service-probe", "0", "--two-apps", "--sweep-state"],
         input=json.dumps(plan) + "\n" + json.dumps(requests),

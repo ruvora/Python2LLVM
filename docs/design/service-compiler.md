@@ -628,6 +628,29 @@ serial order yields a different observable result. This interleaving was
 reproduced against the unmodified fixture with a line trace controlling the
 worker's progress.
 
+Native service projects default to `preserve`. An application can explicitly
+choose the following project-wide contract:
+
+```toml
+[service]
+concurrency = "sequential"
+```
+
+With this setting, handlers and dependencies accessing the same service
+state execute on a common sequential request executor. The setting removes
+the FastAPI sync worker boundary from the execution plan. Actual suspension,
+unresolved effects and unproven storage remain subject to compiler checks.
+The default requires proof of equivalence for sync access to shared mutable
+state. A7-B continues to use the default and retains its concurrent
+reservation contract.
+
+A8-A and the pinned external A8-B source use separate project settings for
+the sequential comparison. The A8-A overlap remains a regression against
+the default policy. The Native handoff enforces a common gate for routes
+using the same sequential state. Public `check` and `build` currently reject
+this setting until the common HTTP host can enforce it. The policy is
+available in the effect and service-plan inspectors.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |

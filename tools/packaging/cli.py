@@ -45,6 +45,7 @@ class Project:
     console: ConsoleEntry | None
     optimization: int
     service_module: str | None
+    concurrency: str
 
 
 def console_entry(root, name, source_root):
@@ -68,7 +69,7 @@ def load_project(manifest, *, inspect_routes=False):
     manifest = manifest.resolve()
     root = manifest.parent
     data = read_toml(manifest)
-    keys(data, "project file", ["schema_version", "project", "build"], ["dependencies"])
+    keys(data, "project file", ["schema_version", "project", "build"], ["dependencies", "service"])
     schema(data, "project file")
     project = data["project"]
     build = data["build"]
@@ -81,6 +82,15 @@ def load_project(manifest, *, inspect_routes=False):
         raise ProjectError("project.kind: expected cli or service")
     if profile not in {"native", "hybrid"}:
         raise ProjectError(f"build.profile: unsupported profile {profile!r}; expected native or hybrid")
+    concurrency = "preserve"
+    if "service" in data:
+        if kind != "service" or profile != "native":
+            raise ProjectError("[service] requires a Native service project")
+        settings = data["service"]
+        keys(settings, "service", ["concurrency"], [])
+        concurrency = string(settings["concurrency"], "service.concurrency")
+        if concurrency not in {"preserve", "sequential"}:
+            raise ProjectError("service.concurrency: expected preserve or sequential")
     if build["target"] != TARGET:
         raise ProjectError(f"build.target: expected {TARGET}")
     optimization = build.get("optimization", 2)
@@ -114,7 +124,7 @@ def load_project(manifest, *, inspect_routes=False):
     if locked.inventory and profile != "hybrid":
         raise ProjectError("lockfile.inventory requires the Hybrid profile")
     return Project(manifest, entry, frozenset({manifest, entry} | locked.inputs),
-                   kind, profile, locked, entry_object, console, optimization, service_module)
+                   kind, profile, locked, entry_object, console, optimization, service_module, concurrency)
 
 
 def inspect_service(project, emit):
@@ -169,11 +179,12 @@ def inspect_service(project, emit):
         elif emit == "effects":
             from service_effects import compile_execution_plan
 
-            output = {"entry": graph.entry, "effects": asdict(compile_execution_plan(graph, analyzer))}
+            output = {"entry": graph.entry, "concurrency": project.concurrency,
+                      "effects": asdict(compile_execution_plan(graph, analyzer, concurrency=project.concurrency))}
         elif emit == "service-plan":
             from service_ir import compiler_input
 
-            output = compiler_input(graph, analyzer)
+            output = compiler_input(graph, analyzer, concurrency=project.concurrency)
         else:
             output = asdict(graph)
             del output["models"]
@@ -204,6 +215,8 @@ def verify_service_entry(project):
 
 
 def compile_app(installation, project, command, output, cache_dir):
+    if project.concurrency == "sequential":
+        raise Unsupported(f"{project.manifest}: sequential execution requires the generalized Native host")
     if project.entry_object is not None:
         verify_service_entry(project)
     hybrid = project.profile == "hybrid"

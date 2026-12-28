@@ -28,14 +28,16 @@ def write(root, files):
         path.write_text(source, encoding="utf-8")
 
 
-def run_inspector(root, entry, *, emit="routes", **overrides):
+def run_inspector(root, entry, *, emit="routes", service_settings=None, **overrides):
     fields = {"kind": "service", "entry": entry, "name": "route-test"}
     fields.update(overrides)
     config = root / "pyrustc.toml"
     config.write_text(
         "schema_version = 1\n[project]\n"
         + "".join(f"{key} = {json.dumps(value)}\n" for key, value in fields.items())
-        + '[build]\nprofile = "native"\ntarget = "x86_64-unknown-linux-gnu"\n',
+        + '[build]\nprofile = "native"\ntarget = "x86_64-unknown-linux-gnu"\n'
+        + ("" if service_settings is None else "[service]\n" +
+           "".join(f"{key} = {json.dumps(value)}\n" for key, value in service_settings.items())),
         encoding="utf-8",
     )
     return subprocess.run(

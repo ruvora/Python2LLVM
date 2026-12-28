@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import threading
 import types
 import unittest
 
@@ -500,6 +501,79 @@ def compare_alias_review(root):
     print("P1 alias review reference races reproduced: 4/4.")
 
 
+async def observe_catalog_orders(app_factory, replace_card):
+    target = "/api/v1/cards/x"
+    headers = ((b"content-type", b"application/json"),)
+    replacement = b'{"details":{"label":"new"},"count":2}'
+
+    async def catalog():
+        app = app_factory()
+        status, _, _ = await asgi_response(
+            app, "POST", target, b'{"details":{"label":"old"},"count":1}', headers,
+        )
+        assert status == 201
+        return app
+
+    async def request(app, method):
+        status, _, body = await asgi_response(
+            app, method, target, replacement if method == "PUT" else b"",
+            headers if method == "PUT" else (),
+        )
+        return status, body
+
+    reached, release = threading.Event(), threading.Event()
+    lines, start = inspect.getsourcelines(replace_card)
+    write_line = start + next(i for i, line in enumerate(lines) if "cards[key] = payload" in line)
+
+    def trace(frame, event, _):
+        if frame.f_code is replace_card.__code__ and event == "line" and frame.f_lineno == write_line:
+            reached.set()
+            if not release.wait(15):
+                raise TimeoutError("PUT waited for DELETE")
+        return trace
+
+    app = await catalog()
+    previous_trace = threading.gettrace()
+    threading.settrace_all_threads(trace)
+    put = asyncio.create_task(request(app, "PUT"))
+    try:
+        assert await asyncio.to_thread(reached.wait, 10)
+        delete, _ = await request(app, "DELETE")
+    finally:
+        release.set()
+        threading.settrace_all_threads(previous_trace)
+        put, _ = await put
+    get, body = await request(app, "GET")
+    assert (put, delete, get) == (200, 204, 200)
+    assert json.loads(body) == {"key": "x", "label": "new", "count": 2}
+    for order, expected in ((("PUT", "DELETE"), (200, 204)), (("DELETE", "PUT"), (204, 404))):
+        app = await catalog()
+        statuses = [(await request(app, method))[0] for method in order]
+        assert tuple(statuses) == expected
+        assert (await request(app, "GET"))[0] == 404
+
+
+def compare_catalog_policy():
+    root = FIXTURES / "a8a"
+    saved = {name: sys.modules.pop(name, None) for name in ("main", "models", "routes")}
+    sys.path.insert(0, str(root))
+    try:
+        reference = load_reference(root / "main.py", "_effects_catalog_policy")
+        asyncio.run(observe_catalog_orders(reference.create_catalog, sys.modules["routes"].replace_card))
+    finally:
+        sys.path.pop(0)
+        for name, module in saved.items():
+            sys.modules.pop(name, None)
+            if module is not None:
+                sys.modules[name] = module
+    analyzer, graph = service_analyzer(root, "main", "create_catalog")
+    preserve = compile_execution_plan(graph, analyzer)
+    sequential = compile_execution_plan(graph, analyzer, concurrency="sequential")
+    assert any(route.obligations for route in preserve.routes)
+    assert all(not route.obligations for route in sequential.routes)
+    print("A8-A reference interleaving differs from both sequential orders; explicit policy verified.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", action="store_true")
@@ -510,16 +584,22 @@ def main():
         return 1
     if args.reference:
         compare_reservations()
+        compare_catalog_policy()
         with tempfile.TemporaryDirectory() as directory:
             compare_checks(Path(directory))
             compare_alias_review(Path(directory))
         if args.external is not None:
-            plan, _ = effect_at(args.external, "main", "app")
+            analyzer, graph = service_analyzer(args.external, "main", "app")
+            plan = compile_execution_plan(graph, analyzer)
             route = route_at(plan, "/products/")
             assert [slot.name for slot in route.writes] == ["main:products"]
             assert any(event.kind == "sync_equivalence" for event in route.obligations)
             assert len(route_at(plan, "/products/", "GET").reads) == 1
-            print("Original A8-B shared list read and append effects verified.")
+            sequential = compile_execution_plan(graph, analyzer, concurrency="sequential")
+            assert all(not route.obligations for route in sequential.routes)
+            assert route_at(sequential, "/products/").writes == route.writes
+            assert route_at(sequential, "/products/", "GET").reads == route_at(plan, "/products/", "GET").reads
+            print("Original A8-B shared list read and append effects verified under both policies.")
     return 0
 
 

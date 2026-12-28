@@ -327,6 +327,8 @@ pub struct Route {
 pub struct Service {
     pub version: u32,
     pub entry: String,
+    #[serde(default)]
+    pub concurrency: Concurrency,
     pub root_path: String,
     pub redirect_slashes: bool,
     pub framework_routes: Vec<Value>,
@@ -336,6 +338,14 @@ pub struct Service {
     pub state: State,
     pub functions: Vec<FunctionEffects>,
     pub routes: Vec<Route>,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Concurrency {
+    #[default]
+    Preserve,
+    Sequential,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
