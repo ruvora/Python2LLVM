@@ -1,0 +1,209 @@
+# FastAPI service compiler design for v1.1.0
+
+This document records the a0 source audit and the implementation contract for
+v1.1.0. The source audit used `main` at
+`4b48daae721b797c8a0f69299b0afa3ec11ccbc0`. V180-r1, published as
+v1.0.0, is the release baseline. The new compiler path described here is
+planned work.
+
+## Current service path and migration
+
+The public CLI reads the project, chooses a service plan, runs role-specific
+adapters, builds Native leaf objects, and links a service executable. Static
+analysis and LLVM code generation already exist. The service-specific code around
+those steps determines which applications can use them.
+
+| Point audited | Current responsibility | v1.1.0 decision |
+| --- | --- | --- |
+| [cli.py](../../tools/packaging/cli.py) | Project and profile resolution, service dispatch, cache and publication | Keep the public contract. Both `check` and `build` will use the same service front end. Track sources, plan-relevant inputs, LLVM helpers and the linked host in cache eligibility. Preserve the previous executable on failure. |
+| [service.py](../../tools/packaging/service.py) and [service_contract.py](../../tools/packaging/service_contract.py) | Select a composed app or an inventory factory, require inventory router aliases and a shared dependency, check role names, compare the composed shell and check route overlap | Isolate these checks for the legacy examples. The new path resolves declarations, actual symbols, module edges and router inclusion order. Remove legacy selection from the new path. |
+| [Service adapters](../../tools/build-support/v180-r1/host-source/scripts/) | The stock adapter extracts inventory handlers. The order adapter extracts models and projection. Context, authorization, headers, streams, lookups and lifespan each have role-specific analysis and lowering. | Migrate the inventory adapter end to end. Convert the supported cross-app behavior into compiler rules. Keep the existing A7-A adapters for its full regression fixture until equivalent coverage exists. |
+| [Guest compilation and link](../../tools/packaging/service.py) | Write `verified-leaf.py`, compile it, adapt the emitted LLVM text, combine companion objects and produce A7-A-specific unsupported-route entries | Emit the entry and helpers from verified compiler representations. Generate route data from declarations. Retain LLVM verification, compiler-owned support libraries, section collection and atomic publication. Eliminate the role adapters and LLVM text patching on the new path. |
+| [Service bundle](../../tools/packaging/service_bundle.py) and [host build script](../../tools/build-support/v180-r1/build-v178-http-host.sh) | Package the legacy shell, scripts and two host archives. Select C entries and features when building those hosts. | Preserve the release snapshot. Package one prebuilt host for the new path. It must be linkable without rebuilding against application sources. |
+| [A7-A host entry](../../crates/web-runtime/native-http/http_a5_a7a.c) and [integrated dispatch](../../crates/web-runtime/src/native_http_integrated.rs) | Register explicit role symbols, paths, prefix flags and Buffered/Timer/Stream modes. Invoke app-specific stream and lifetime hooks. | Generalize routing and lifecycle registration through compiler-emitted data. Reuse the transport and event-loop primitives. Keep app execution and state in the compiled guest. |
+| [Order decoder](../../crates/web-runtime/src/native_http_order.rs) and [order adapter](../../tools/build-support/v180-r1/host-source/scripts/build-v178-http-a3-order.py) | Bind the approved order schema and adapt the order response | Generate application-independent binding and projection from schema information. Reuse compatible token, encoding and ownership primitives. |
+| [Native project loader](../../crates/native/src/project.rs) | Resolve unconditional flat imports and preserve source provenance. It currently rejects packages and relative imports. | Reuse parsing, declaration identity and source mapping where applicable. Extend static resolution for project-local regular packages, explicitly resolved relative imports and package-qualified service entries. Resolve the project root explicitly. |
+| [MIR verification](../../crates/native/src/mir/verify.rs), [HTTP coroutine lowering](../../crates/native/src/mir/http_host.rs) and [HTTP ABI](../../crates/web-runtime/native-http/pyr_http_v1.h) | Verify types, control flow and ownership. Lower the bounded HTTP await subset and define request-frame ownership across the transport boundary. | Keep these boundaries. Bring generated request control flow into VerifiedMir and test lifetime edges there. Add a versioned app descriptor if required, independently of the existing frame ABI. |
+
+## Compile-time flow
+
+```text
+Python modules -> static symbol resolution -> Route Graph, Model Schema, Dependency Graph
+    -> checked Service Plan -> HIR -> MIR -> VerifiedMir -> LLVM object
+    -> linked Native ELF with the prebuilt HTTP host
+```
+
+The front end resolves framework APIs from import bindings, including aliases.
+For example, a local function named `Depends` cannot become a FastAPI dependency
+by spelling alone. The graph retains resolved module and symbol identities,
+source spans, inclusion sites, and declaration and registration order. The
+compiler reads the application without importing it or executing its factory
+during a build. Python compiles each source AST to validate syntax and symbol
+rules without running the code object. Static factory analysis uses lexical
+bindings, including local imports and annotation-only declarations. A use of a
+local binding before initialization is outside the supported declaration subset,
+including when a Python version could defer evaluation of a type annotation.
+Source-defined startup and factory effects execute in the compiled application,
+subject to the supported initialization contract.
+
+The Service Plan describes typed arguments, dependency calls, endpoint
+invocation, response projection, error exits and resource cleanup. Its verifier
+checks graph consistency, binding coverage, effects and the admissibility of the
+request sequence. Lowering expresses the sequence and its failures in MIR.
+VerifiedMir checks the resulting types, control flow, borrowing and ownership.
+LLVM verification checks the emitted IR. There is no runtime plan interpreter.
+
+## a1 development inspector
+
+Run the inspector from the source checkout on the supported Linux build host.
+The same Python entry point can be run directly during front-end development.
+
+```bash
+tools/packaging/pyrustc inspect --project benchmarks/fixtures/fastapi/a8a/pyrustc.toml --emit=routes
+python -B tools/packaging/cli.py inspect --project examples/inventory-service/pyrustc.toml --emit=routes
+```
+
+The route array is in effective registration order. Each entry contains a
+resolved endpoint, the declaration and inclusion locations, parameter and
+dependency declarations, and the response model and status where specified.
+An explicit `response_model=None` remains distinguishable from an omitted
+response model. The inspector resolves static `Annotated` aliases before
+recording binding metadata. A user symbol named like a framework API has its
+own identity. The inspector accepts package-qualified entries under the project
+root. For the flat service layout it also supports project-relative sibling
+imports of the form `from .module import name`, with a diagnostic for mixing
+absolute and project-relative imports of the same flat module.
+
+Router inclusion is represented as a link while declarations are analyzed.
+Each inclusion checks for cycles and validates the child's existing paths
+against the explicit prefix at the call, even for routers outside the final
+application. The parent's prefix does not repair an invalid empty child path
+at that call.
+Flattening observes later static additions to an included router, as in the
+pinned FastAPI version. Matching tries the first full match in that order. If
+there is no full match, the first method mismatch supplies 405 and its
+`Allow` value. Slash redirects are considered after full and partial matches.
+The graph lists OpenAPI, Swagger UI, Swagger OAuth redirect and ReDoc routes
+separately as framework reservations when enabled by the app's literal
+settings. They participate in matching before application routes, including
+GET and HEAD, and expose the reservation without assigning a user endpoint.
+They do not provide a Native implementation of the documentation response.
+Matching also covers the root path, string and integer converters, and a
+single decode of the HTTP request path. The API is a
+development interface. The shipped installer and the legacy `check` and
+`build` paths do not consume the new graph.
+
+Successful inspection describes the initial application route declarations.
+The Service Plan must reject dynamic registration from endpoint or dependency
+code, including indirect framework effects that cannot be verified. The JSON
+view carries display strings for types and defaults. For a2 and a3, pass
+resolved declaration IDs, structured types, typed defaults, model schemas and
+dependency call metadata to compiler stages. They should not parse the
+inspector's display strings.
+
+The [route-graph suite](../../benchmarks/fixtures/fastapi/check_route_graph.py)
+checks the ordered graph, renamed modules and declarations, route additions
+and removals, alias resolution, and located errors. CI runs the standard-library
+unit suite. With the locked dependencies below, the suite also compares the
+matcher with real CPython TCP requests and checks initialization and framework
+reservations against the pinned FastAPI runtime.
+
+```bash
+python -B benchmarks/fixtures/fastapi/check_route_graph.py --external /path/to/fastapi-pydantic-demo --tcp
+```
+
+## Supported contract for implementation
+
+| Area | Contract | Compile-time exclusion |
+| --- | --- | --- |
+| App and modules | Module-level FastAPI instance or supported zero-argument factory. Static aliases and regular local packages, including proven relative imports. Static declarations and supported initialization run once in program order. | Dynamic imports and registration, cyclic or ambiguous imports, reflection, conditional registration with unresolved values. |
+| Routes | GET, POST, PUT, PATCH and DELETE, static segments, supported path parameters, multiple routers and literal prefixes. Preserve registration order, first full match, partial-match handling, slash redirects and one URL decode. Compare 404, 405 and the actual `Allow` value. | Unresolved patterns or converters, runtime route changes, custom route classes, sub-app mounts. Framework-provided documentation endpoints are outside the declared application route surface. Document that surface for each release fixture, including when FastAPI enables its documentation routes by default. |
+| Bindings and models | Static Path, Query, Header, Cookie and JSON body bindings. Ordered BaseModel fields, nested models, supported lists, Optional, defaults, aliases, the supported `extra` policies and declarative Field constraints. Pin the dependency versions used for coercion and ordered error payloads, including `loc`, `type`, `msg`, `input` and `ctx` where present. | Multipart, arbitrary schemas or decorators, model mutation at runtime, dynamic default factories, custom validators whose behavior cannot be represented. Native integers have the existing i64 domain. Define the public boundary and verify it in a2 before enabling the corresponding binder. |
+| Values and JSON responses | Statically known Native scalar and aggregate types, including finite f64 for the A8-B cases, owned models and lists, and statically inferable JSON return shapes. Support the fixture's distinct record and error-object returns, plus a model nested inside a JSON object. Apply response-model projection before publication and preserve explicit HTTPException status and detail. | Arbitrary runtime objects or unbounded return shapes, generic casts, arbitrary Response subclasses, and generalized Decimal, middleware and streaming features beyond the declared new-path scope. |
+| Dependencies and state | Resolve nested `Depends` occurrences in their effective call order. Compute cache keys from the supported FastAPI semantics. A call with `use_cache=False` can fill an empty slot and must preserve an already cached value. Keep typed app and request state at their respective lifetimes. | Dynamic overrides, unproven effects, arbitrary yield-based scopes on the new path, runtime state keys and unsupported concurrent mutation. Legacy A7-A scope and lifespan behavior remains covered by its own regression. |
+| Calls and suspension | Direct typed synchronous calls whose effects permit execution on the request executor. Lower the approved static await patterns with explicit normal, failure and cancellation edges. Verify shared mutation does not suspend between checks and updates where the reference requires atomic behavior. | Blocking synchronous I/O, general asyncio, an implicit thread pool, arbitrary tasks and unsupported suspension patterns. |
+| Hosting | Debian 12 Linux x86-64 and the released loopback deployment contract. The common host consumes ordered route data, HTTP frames and events. Runtime libraries come from the declared installation. | V181 external IPv4 binding, unrelated optimization work, or an implicit Native-to-Hybrid transition. |
+
+Unsupported static constructs must identify the originating file, line and
+column. They fail through the public source-error contract. A planned route is
+eligible only when all of its relevant declarations, handlers and effects are
+supported. The support matrix must distinguish user-declared routes from
+framework-generated documentation routes.
+
+### Transport and ownership
+
+- Emit references to request callbacks and initialization hooks in immutable
+  application data. The host receives the compiled table and schedules frames
+  without named endpoint roles or per-application delay and stream switches.
+- Keep the frame ownership contract in ABI v1. On `write_body(OK)` the host
+  owns the buffer. On `WAIT` or error the caller retains it. Last-body
+  acceptance and transport completion are distinct events. Request frame
+  cancellation and release are each delivered at most once per live generation.
+- A startup failure unwinds resources acquired before the failure. Each
+  request edge releases initialized values and held resources according to the
+  phase of the original request. Once a response head has been published, an
+  error follows the transport and cleanup path for that publication.
+
+## Validation applications
+
+| App | Role and evidence |
+| --- | --- |
+| A7-A | Preserve the approved v1.0.0 order-service behavior and performance on the isolated legacy path. Use its generic-compatible operations as additional tests without requiring a full A7-A port for this release. |
+| A7-B | Migrate the unchanged inventory app to the new path. Verify both routers, request-cache behavior, response projection, concurrent reservations and final stock. Exercise the expected 404, 409 and 422 paths. |
+| A8-A | [New multi-module catalog fixture](../../benchmarks/fixtures/fastapi/a8a/). Tests a renamed factory, static and parameter routes, router prefixes, state through Depends, 201/204/404/405/409/422, nested models, alias and default handling, and removal of an internal response field. |
+| A8-B | [External product catalog at the selected revision](https://github.com/Vishnu02071999/fastapi-pydantic-demo/tree/1dfcb3f7d00ec82366a73eb02bb7bc5e00a9049e), MIT, `main:app`. Compile the unmodified `main.py` and `models.py`. Test initial and final catalog order, insertion, mixed return shapes, float validation, path validation and slash redirects. The upstream missing-product response is HTTP 200 with an error object. Its original MIT notice must accompany any redistribution of its source. |
+
+A8-B is a small demonstration application from another project. Its
+on-disk source can be pinned and its service run without a database. In this
+release only A8-A, A8-B, and A7-B are required to build through the new path.
+No application-specific code may be used to make any of those builds pass.
+
+The [reference transcript](../../benchmarks/fixtures/fastapi/oracle-linux.jsonl)
+records 13 A8-A and 11 A8-B cases over loopback TCP. It was reproduced
+byte-for-byte on Debian 12 Linux x86-64 using CPython 3.14.8, FastAPI
+0.167.0, Pydantic 2.14.4, Pydantic Core 2.50.5, Starlette 1.10.0 and Uvicorn
+0.56.0. The runner asserts status and case-specific behavior, including selected
+headers and validation field order. The transcript also records complete JSON
+error objects for later differential checks. This is a CPython reference, and
+Native execution and performance remain release work.
+
+To reproduce with Linux x86-64 CPython 3.14.8, obtain the external source at the
+linked revision, then run from the repository root in a clean Python environment.
+
+```bash
+python -m pip install --require-hashes -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
+python -B benchmarks/fixtures/fastapi/oracle.py benchmarks/fixtures/fastapi/a8a /path/to/fastapi-pydantic-demo
+```
+
+## Implementation and approvals
+
+| Stage | Acceptance evidence |
+| --- | --- |
+| a0 | Document app-specific gates and planned migration, define the support contract, and capture the A8 CPython reference with pinned source and dependencies. |
+| a1 | Produce an inspectable Route Graph from original modules and source spans. Rename a factory, endpoint and module, then add and remove routes. Verify ordered registration, prefix joins, lookup and diagnostic cases against the reference before wiring production dispatch. |
+| a2 | Generate binders and projections for unseen schemas. Verify absent, null, default and aliased fields, nested errors and ordered 422 output, partial initialization cleanup and no successful request round trip through an intermediate JSON document. |
+| a3 | Record dependency occurrence order, cache hits and non-cached calls. Verify failure before endpoint invocation, request-state isolation and concurrent stock outcomes. |
+| a4 | Lower the checked plan to VerifiedMir and LLVM from the common compiler. Verify one endpoint execution on the invoking edge, no execution on rejected requests, and exactly-once transfer and cleanup on normal, error, cancel and allocation-failure edges. Count zero app-generated Rust sources, external `rustc` and Cargo app calls, app-specific adapters, and post-emission LLVM text edits. |
+| a5 | Link A7-B and both A8 applications with the identical prebuilt host archive. Exercise CPython differential checks over TCP, including raw status and relevant headers, complete validation objects and final application state. Verify the unchanged A7-A path. Add a held-out source variation after implementation. |
+| r1 | Run affected safety, semantic, packaging and performance gates. Build via the public CLI offline and run the ELF in the declared Linux environment without CPython. |
+
+Release requires independent evidence for declaration analysis, schema binding
+and projection, dependency state, direct VerifiedMir-to-LLVM code generation,
+the shared host, the two A8 app builds, TCP and state equivalence, ownership
+safety, performance, and offline deployment. Compare equivalent Rust services
+using the existing 95% confidence interval rules. The CPU-efficiency and valid
+throughput lower bounds must reach 90%. The maximum RSS and p95 upper bounds
+must stay within 120%. Against v1.0.0, retain upper bounds of 105% for CPU time
+and 110% for maximum RSS. Compare workloads under matched connection and
+arrival conditions and record startup and drained RSS separately. Reuse earlier
+evidence as `EQUIVALENT` only for unchanged executables, transitive runtime and
+measurement conditions. Final performance runs occur during r1.
+
+For a2, preserve statically known response alternatives at each return edge and
+generate their JSON projections without introducing a general heterogeneous
+dictionary. For a3, verify the separate initialization and mutation boundaries
+of A8-A's app state and A8-B's module globals. Limit serialized sync execution
+to cases where its observable concurrency behavior is equivalent. For a5,
+record raw response bodies and relevant header bytes in addition to normalized
+JSON. In particular check the zero-byte 204 body, the full 307 Location header,
+and JSON field order and encoding under the agreed reference settings.

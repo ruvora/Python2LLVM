@@ -1,6 +1,6 @@
 import argparse
 import ast
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import json
 import os
 from pathlib import Path
@@ -44,6 +44,7 @@ class Project:
     entry_object: str | None
     console: ConsoleEntry | None
     optimization: int
+    service_module: str | None
 
 
 def console_entry(root, name, source_root):
@@ -63,7 +64,7 @@ def console_entry(root, name, source_root):
     return resolve(directory, str(filename), "project.entry"), ConsoleEntry(directory, name)
 
 
-def load_project(manifest):
+def load_project(manifest, *, inspect_routes=False):
     manifest = manifest.resolve()
     root = manifest.parent
     data = read_toml(manifest)
@@ -87,13 +88,17 @@ def load_project(manifest):
         raise ProjectError("build.optimization: expected 0 or 2")
     name = string(project["entry"], "project.entry")
     entry_object = None
+    service_module = None
     console = None
     if kind == "service":
         parts = name.split(":")
-        if len(parts) != 2 or any(not MODULE.fullmatch(part) for part in parts):
+        module_parts = parts[0].split(".") if inspect_routes else [parts[0]]
+        if len(parts) != 2 or any(not MODULE.fullmatch(part) for part in (*module_parts, parts[1])):
             raise ProjectError("project.entry: expected module:object for a service")
-        module, entry_object = parts
-        name = f"{module}.py"
+        service_module, entry_object = parts
+        module_path = Path(*module_parts)
+        package = module_path / "__init__.py"
+        name = str(package if inspect_routes and (root / package).is_file() else module_path.with_suffix(".py"))
     if kind == "cli" and ":" in name:
         if profile != "hybrid":
             raise ProjectError("a console module:function entry requires the Hybrid profile")
@@ -102,13 +107,27 @@ def load_project(manifest):
         if "source_root" in project:
             raise ProjectError("project.source_root requires a console module:function entry")
         entry = resolve(root, name, "project.entry")
-    if entry.suffix != ".py" or ((profile == "native" or kind == "service") and entry.parent != root):
+    if entry.suffix != ".py" or (not inspect_routes and (profile == "native" or kind == "service")
+                                and entry.parent != root):
         raise ProjectError("project.entry: expected a Python file in the supported project directory")
     locked = load_lock(root, data["dependencies"]) if "dependencies" in data else LockedSources()
     if locked.inventory and profile != "hybrid":
         raise ProjectError("lockfile.inventory requires the Hybrid profile")
     return Project(manifest, entry, frozenset({manifest, entry} | locked.inputs),
-                   kind, profile, locked, entry_object, console, optimization)
+                   kind, profile, locked, entry_object, console, optimization, service_module)
+
+
+def inspect_service(project):
+    from route_graph import DeclarationError, analyze_routes
+
+    if project.kind != "service" or project.profile != "native":
+        raise ProjectError("route inspection requires a Native service project")
+    try:
+        graph = analyze_routes(project.manifest.parent, project.service_module, project.entry_object)
+    except DeclarationError as error:
+        raise Unsupported(str(error)) from error
+    project.locked.verify()
+    print(json.dumps(asdict(graph), indent=2))
 
 
 def verify_service_entry(project):
@@ -241,10 +260,16 @@ def main():
         if name == "build":
             sub.add_argument("-o", "--output", type=Path, required=True)
             sub.add_argument("--cache-dir", type=Path)
+    installation = Path(__file__).resolve().parent
+    development_inspector = (installation / "route_graph.py").is_file()
+    if development_inspector:
+        inspect = commands.add_parser("inspect", allow_abbrev=False)
+        inspect.add_argument("--project", type=Path, required=True)
+        inspect.add_argument("--emit", choices=("routes",), required=True)
     args = parser.parse_args()
     if args.version == (args.command is not None):
-        parser.error("select --version, check or build")
-    installation = Path(__file__).resolve().parent
+        parser.error("select --version, check, build or inspect" if development_inspector
+                     else "select --version, check or build")
     try:
         if args.version:
             release = json.loads((installation / "release.json").read_text(encoding="utf-8"))
@@ -255,12 +280,15 @@ def main():
             print(result.stdout.strip())
         else:
             try:
-                project = load_project(args.project)
+                project = load_project(args.project, inspect_routes=args.command == "inspect")
             except ProjectError as error:
                 path = f"{args.project.resolve()}: "
                 raise ProjectError(path + str(error).removeprefix(path)) from error
-            compile_app(installation, project, args.command, getattr(args, "output", None),
-                        getattr(args, "cache_dir", None))
+            if args.command == "inspect":
+                inspect_service(project)
+            else:
+                compile_app(installation, project, args.command, getattr(args, "output", None),
+                            getattr(args, "cache_dir", None))
     except SourceError as error:
         print(f"P180-S01 {error}", file=sys.stderr)
         return 1

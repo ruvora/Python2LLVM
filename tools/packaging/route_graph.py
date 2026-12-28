@@ -1,0 +1,817 @@
+"""Static FastAPI declaration analysis used by the development inspector."""
+
+import ast
+from dataclasses import dataclass, field, replace
+from http import HTTPStatus
+from io import BytesIO
+import re
+import tokenize
+from urllib.parse import quote, unquote
+
+from lockfile import MODULE
+from product import syntax_diagnostic
+
+
+METHODS = frozenset({"get", "post", "put", "patch", "delete"})
+EXTERNAL_MODULES = frozenset({"fastapi", "fastapi.status", "pydantic", "typing"})
+HTTP_STATUS = {f"{status.value}_{status.name}": status.value for status in HTTPStatus}
+BINDERS = {
+    f"fastapi.{name}": name.lower() for name in ("Path", "Query", "Header", "Cookie", "Body", "Depends")
+}
+EXTERNAL_MEMBERS = {
+    "fastapi": frozenset({"APIRouter", "FastAPI", "HTTPException", "Request", "Response", "status"}
+                         | {name.removeprefix("fastapi.") for name in BINDERS}),
+    "pydantic": frozenset({"BaseModel", "ConfigDict", "Field"}),
+    "typing": frozenset({"Annotated", "Any", "Callable", "ClassVar", "Dict", "List", "Literal", "Mapping",
+                        "Optional", "Sequence", "Tuple", "TypeAlias", "Union"}),
+    "fastapi.status": frozenset(f"HTTP_{name}" for name in HTTP_STATUS),
+}
+ROUTE_METADATA = frozenset({
+    "tags", "name", "summary", "description", "response_description", "operation_id",
+    "deprecated", "include_in_schema",
+})
+PARAMETER = re.compile(r"\{([A-Za-z_][A-Za-z_0-9]*)(?::([^{}]+))?\}")
+CONVERTERS = {"str": "[^/]+", "int": "[0-9]+"}
+MISSING = object()
+UNINITIALIZED = object()
+OPAQUE = object()
+
+
+@dataclass(frozen=True)
+class Location:
+    file: str
+    line: int
+    column: int
+
+    def __str__(self):
+        return f"{self.file}:{self.line}:{self.column}"
+
+
+class DeclarationError(Exception):
+    def __init__(self, location, message):
+        super().__init__(f"{location}: {message}")
+
+
+@dataclass(frozen=True)
+class Symbol:
+    name: str
+    source: Location
+
+
+@dataclass(frozen=True)
+class Binding:
+    kind: str
+    source: Location
+    expression: str
+    target: Symbol | None = None
+    use_cache: bool = True
+
+
+@dataclass(frozen=True)
+class Parameter:
+    name: str
+    kind: str
+    annotation: str | None
+    default: str | None
+    binding: Binding | None
+    source: Location
+
+
+@dataclass(frozen=True)
+class Route:
+    method: str
+    path: str
+    endpoint: Symbol
+    asynchronous: bool
+    parameters: tuple[Parameter, ...]
+    dependencies: tuple[Binding, ...]
+    response_model: str | None
+    return_annotation: str | None
+    status_code: int | None
+    source: Location
+    inclusions: tuple[Location, ...] = ()
+
+
+@dataclass(frozen=True)
+class FrameworkRoute:
+    path: str
+    purpose: str
+    methods: tuple[str, ...] = ("GET", "HEAD")
+
+
+@dataclass(frozen=True)
+class Match:
+    status: int | None
+    route: Route | None = None
+    parameters: dict = field(default_factory=dict)
+    allow: str | None = None
+    location: str | None = None
+    framework_route: FrameworkRoute | None = None
+
+
+def compile_path(path):
+    parts = []
+    converters = {}
+    start = 0
+    for match in PARAMETER.finditer(path):
+        literal = path[start:match.start()]
+        name, converter = match.groups()
+        converter = converter or "str"
+        if "{" in literal or "}" in literal or converter not in CONVERTERS or name in converters:
+            raise ValueError(f"unsupported parameter declaration in path {path!r}")
+        parts.extend((re.escape(literal), f"(?P<{name}>{CONVERTERS[converter]})"))
+        converters[name] = converter
+        start = match.end()
+    remainder = path[start:]
+    if "{" in remainder or "}" in remainder:
+        raise ValueError(f"invalid parameter declaration in path {path!r}")
+    parts.append(re.escape(remainder))
+    return re.compile("^" + "".join(parts) + "$"), converters
+
+
+@dataclass(frozen=True)
+class RouteGraph:
+    entry: str
+    sources: tuple[str, ...]
+    routes: tuple[Route, ...]
+    root_path: str
+    redirect_slashes: bool
+    framework_routes: tuple[FrameworkRoute, ...] = ()
+
+    def match(self, method, target, *, server_root_path=""):
+        """Match a request against the framework reservations and initial application routes."""
+        raw_path, separator, query = target.partition("?")
+        if not raw_path.startswith("/"):
+            raise ValueError("expected an origin-form request target")
+        path = server_root_path + unquote(raw_path)
+        root = self.root_path or server_root_path
+
+        def route_path(full_path):
+            if root and (full_path == root or full_path.startswith(root + "/")):
+                return full_path[len(root):]
+            return full_path
+
+        patterns = [(route, *compile_path(route.path)) for route in (*self.framework_routes, *self.routes)]
+        matched_path = route_path(path)
+        partial = None
+        for route, pattern, converters in patterns:
+            matched = pattern.match(matched_path)
+            if matched is None:
+                continue
+            if isinstance(route, FrameworkRoute):
+                if method in route.methods:
+                    return Match(None, framework_route=route)
+            elif method == route.method:
+                parameters = {
+                    name: int(value) if converters[name] == "int" else value
+                    for name, value in matched.groupdict().items()
+                }
+                return Match(None, route, parameters)
+            if partial is None:
+                partial = route
+        if partial is not None:
+            if isinstance(partial, FrameworkRoute):
+                return Match(405, allow=", ".join(partial.methods), framework_route=partial)
+            return Match(405, partial, allow=partial.method)
+        if self.redirect_slashes and matched_path != "/":
+            alternate = path.rstrip("/") if matched_path.endswith("/") else path + "/"
+            if any(pattern.match(route_path(alternate)) for _, pattern, _ in patterns):
+                return Match(307, location=quote(alternate + separator + query, safe=":/%#?=@[]!$&'()*+,;"))
+        return Match(404)
+
+
+@dataclass(frozen=True)
+class External:
+    name: str
+
+
+@dataclass(frozen=True)
+class TypeHint:
+    text: str
+    binding: Binding | None = None
+
+
+@dataclass
+class Scope:
+    file: str
+    module: str
+    package: str
+    namespace: str
+    outer: "Scope | None" = None
+    locals: frozenset[str] = frozenset()
+    names: dict = field(default_factory=dict)
+    lines: tuple[str, ...] = ()
+
+    def location(self, node):
+        line, offset = getattr(node, "lineno", 1), getattr(node, "col_offset", 0)
+        if line <= len(self.lines):
+            offset = len(self.lines[line - 1].encode("utf-8")[:offset].decode("utf-8"))
+        return Location(self.file, line, offset + 1)
+
+    def fail(self, node, message):
+        raise DeclarationError(self.location(node), message)
+
+    def lookup(self, name):
+        if name in self.names:
+            return self.names[name]
+        if name in self.locals:
+            return UNINITIALIZED
+        if self.outer is not None:
+            return self.outer.lookup(name)
+        return MISSING
+
+    def bind(self, name, value, node):
+        if name in self.names:
+            if self.names[name] is value and isinstance(value, LocalModule):
+                return
+            self.fail(node, f"ambiguous or rebound declaration {name!r}")
+        self.names[name] = value
+
+    def symbol(self, name, node):
+        return Symbol(f"{self.module}:{self.namespace}{name}", self.location(node))
+
+
+@dataclass(frozen=True)
+class Function:
+    node: ast.FunctionDef | ast.AsyncFunctionDef
+    scope: Scope
+    symbol: Symbol
+    parameters: tuple[Parameter, ...]
+    returns: str | None
+
+
+@dataclass(frozen=True)
+class Model:
+    symbol: Symbol
+
+
+@dataclass
+class LocalModule:
+    scope: Scope
+    is_package: bool
+    loading: bool = True
+
+
+@dataclass
+class Router:
+    is_app: bool
+    prefix: str
+    root_path: str
+    redirect_slashes: bool
+    dependencies: tuple[Binding, ...]
+    framework_routes: tuple[FrameworkRoute, ...] = ()
+    entries: list = field(default_factory=list)
+    state: set[str] = field(default_factory=set)
+
+
+@dataclass(frozen=True)
+class Inclusion:
+    router: Router
+    prefix: str
+    dependencies: tuple[Binding, ...]
+    source: Location
+
+
+def contains_router(router, target):
+    pending, seen = [router], set()
+    while pending:
+        current = pending.pop()
+        if current is target:
+            return True
+        if id(current) not in seen:
+            seen.add(id(current))
+            pending.extend(entry.router for entry in current.entries if isinstance(entry, Inclusion))
+    return False
+
+
+def ident(value, scope, node):
+    if isinstance(value, External):
+        return value.name
+    if isinstance(value, (Function, Model)):
+        return value.symbol.name
+    if isinstance(value, TypeHint):
+        return value.text
+    if value is None or type(value) in {str, int, float, bool}:
+        return repr(value)
+    scope.fail(node, "expected a statically resolved type or symbol")
+
+
+def literal(node, expected, scope):
+    if not isinstance(node, ast.Constant) or type(node.value) is not expected:
+        scope.fail(node, f"expected a literal {expected.__name__}")
+    return node.value
+
+
+def options(call, supported, scope):
+    result = {}
+    for keyword in call.keywords:
+        if keyword.arg not in supported or keyword.arg in result:
+            scope.fail(keyword, f"unsupported or repeated declaration option {keyword.arg or '**'}")
+        result[keyword.arg] = keyword.value
+    return result
+
+
+def required_argument(call, keywords, name, scope):
+    keyword = keywords.pop(name, None)
+    if len(call.args) == 1 and keyword is None:
+        return call.args[0]
+    if not call.args and keyword is not None:
+        return keyword
+    scope.fail(call, f"expected exactly one {name!r} argument")
+
+
+def prefix_value(node, scope):
+    value = literal(node, str, scope)
+    if value and (not value.startswith("/") or value.endswith("/") or "{" in value or "}" in value):
+        scope.fail(node, "expected an empty prefix or a literal absolute prefix without a trailing slash")
+    return value
+
+
+def static_names(statements):
+    names = set()
+    for node in statements:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Import):
+            names.update(alias.asname or alias.name.split(".", 1)[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            names.update(alias.asname or alias.name for alias in node.names)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names.update(target.id for target in targets if isinstance(target, ast.Name))
+    return frozenset(names)
+
+
+class Analyzer:
+    def __init__(self, root):
+        self.root = root.resolve()
+        self.modules = {}
+        self.files = set()
+        self.factories = set()
+        self.flat_import_styles = {}
+
+    def module_path(self, name):
+        path = self.root.joinpath(*name.split("."))
+        package = path / "__init__.py"
+        if package.is_file():
+            return package
+        module = path.with_suffix(".py")
+        return module if module.is_file() else None
+
+    def load(self, name, scope, node):
+        if name in self.modules:
+            module = self.modules[name]
+            if module.loading:
+                scope.fail(node, f"cyclic import of {name!r}")
+            return module
+        parent_name, _, member = name.rpartition(".")
+        parent = None
+        if parent_name:
+            parent = self.modules.get(parent_name) or self.load(parent_name, scope, node)
+            if not parent.is_package:
+                scope.fail(node, f"{parent_name!r} is not a regular package")
+            if name in self.modules:
+                return self.load(name, scope, node)
+        path = self.module_path(name)
+        if path is None:
+            scope.fail(node, f"cannot resolve local module {name!r}")
+        is_package = path.name == "__init__.py"
+        path = path.resolve()
+        if not path.is_relative_to(self.root) or path in self.files:
+            scope.fail(node, f"ambiguous or out-of-project module {name!r}")
+        child = Scope(path.relative_to(self.root).as_posix(), name, name if is_package else parent_name, "")
+        module = LocalModule(child, is_package)
+        self.modules[name] = module
+        self.files.add(path)
+        data = path.read_bytes()
+        try:
+            tree = ast.parse(data, filename=child.file)
+            # The Python compiler also checks symbol rules such as duplicate parameters.
+            compile(tree, child.file, "exec", dont_inherit=True)
+            encoding, _ = tokenize.detect_encoding(BytesIO(data).readline)
+            child.lines = tuple(data.decode(encoding).splitlines())
+        except SyntaxError as error:
+            raise syntax_diagnostic(error) from error
+        self.statements(tree.body, child)
+        module.loading = False
+        if parent is not None:
+            if parent.scope.lookup(member) is not MISSING:
+                scope.fail(node, f"ambiguous package member {name!r}")
+            parent.scope.names[member] = module
+        return module
+
+    def imported(self, name, scope, node):
+        root = name.split(".", 1)[0]
+        if self.module_path(root) is not None:
+            if name == root and not scope.package:
+                self.flat_import(name, relative=False, scope=scope, node=node)
+            return self.load(name, scope, node)
+        if name in EXTERNAL_MODULES:
+            return External(name)
+        scope.fail(node, f"unsupported or unresolved import {name!r}")
+
+    def flat_import(self, name, *, relative, scope, node):
+        if self.flat_import_styles.setdefault(name, relative) != relative:
+            scope.fail(node, f"ambiguous absolute and project-relative imports of {name!r}")
+
+    def member(self, base, name, scope, node):
+        if isinstance(base, External):
+            if name in EXTERNAL_MEMBERS.get(base.name, ()):
+                return External(f"{base.name}.{name}")
+            scope.fail(node, f"unsupported framework or typing symbol {base.name}.{name}")
+        if isinstance(base, LocalModule):
+            value = base.scope.lookup(name)
+            if value is not MISSING:
+                return value
+        scope.fail(node, f"cannot resolve static member {name!r}")
+
+    def imports(self, node, scope):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                value = self.imported(alias.name, scope, alias)
+                name = alias.name.split(".", 1)[0]
+                if not alias.asname and alias.name != name:
+                    value = self.modules.get(name) if isinstance(value, LocalModule) else External(name)
+                scope.bind(alias.asname or name, value, alias)
+            return
+        name = node.module or ""
+        if node.level:
+            parts = scope.package.split(".") if scope.package else []
+            if node.level == 1 and not scope.package and name and "." not in name:
+                self.flat_import(name, relative=True, scope=scope, node=node)
+                base = self.load(name, scope, node)
+                self.from_members(base, name, node, scope)
+                return
+            if len(parts) < node.level:
+                scope.fail(node, "relative import is outside the project package")
+            name = ".".join(parts[:len(parts) - node.level + 1] + ([name] if name else []))
+        base = self.modules.get(name)
+        # A package initializer can import its own submodules while loading.
+        if base is None or not (base.loading and base.is_package and node.level and not node.module):
+            base = self.imported(name, scope, node)
+        self.from_members(base, name, node, scope)
+
+    def from_members(self, base, name, node, scope):
+        for alias in node.names:
+            if alias.name == "*":
+                scope.fail(alias, "ambiguous wildcard import")
+            if isinstance(base, LocalModule) and base.is_package and base.scope.lookup(alias.name) is MISSING:
+                value = self.load(f"{name}.{alias.name}", scope, alias)
+            else:
+                value = self.member(base, alias.name, scope, alias)
+            scope.bind(alias.asname or alias.name, value, alias)
+
+    def reference(self, node, scope):
+        if isinstance(node, ast.Name):
+            result = scope.lookup(node.id)
+            if result is UNINITIALIZED:
+                scope.fail(node, f"local declaration {node.id!r} is used before initialization")
+            if result is not MISSING:
+                return result
+            if node.id in {"bool", "bytes", "dict", "float", "int", "list", "object", "set", "str", "tuple"}:
+                return External(node.id)
+            scope.fail(node, f"unresolved declaration {node.id!r}")
+        if isinstance(node, ast.Attribute):
+            return self.member(self.reference(node.value, scope), node.attr, scope, node)
+        scope.fail(node, "expected a statically named declaration")
+
+    def binding(self, node, scope):
+        if not isinstance(node, ast.Call):
+            return None
+        value = self.reference(node.func, scope)
+        kind = BINDERS.get(value.name) if isinstance(value, External) else None
+        if kind is None:
+            return None
+        symbol, cache = None, True
+        if kind == "depends":
+            keywords = options(node, {"dependency", "use_cache"}, scope)
+            target = required_argument(node, keywords, "dependency", scope)
+            function = self.reference(target, scope)
+            if not isinstance(function, Function):
+                scope.fail(target or node, "Depends target must be a project function")
+            symbol = function.symbol
+            if "use_cache" in keywords:
+                cache = literal(keywords["use_cache"], bool, scope)
+        else:
+            for argument in node.args:
+                self.value(argument, scope)
+            for keyword in node.keywords:
+                if keyword.arg is None:
+                    scope.fail(keyword, "dynamic parameter options are unsupported")
+                self.value(keyword.value, scope)
+        return Binding(kind, scope.location(node), ast.unparse(node), symbol, cache)
+
+    def dependency_list(self, node, scope):
+        if isinstance(node, ast.Constant) and node.value is None:
+            return ()
+        if not isinstance(node, (ast.List, ast.Tuple)):
+            scope.fail(node, "expected a literal sequence of Depends declarations")
+        result = tuple(self.binding(entry, scope) for entry in node.elts)
+        if any(binding is None or binding.kind != "depends" for binding in result):
+            scope.fail(node, "expected a literal sequence of Depends declarations")
+        return result
+
+    def hint(self, node, scope):
+        if isinstance(node, ast.Subscript):
+            base = ident(self.reference(node.value, scope), scope, node.value)
+            arguments = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+            if base == "typing.Annotated":
+                if len(arguments) < 2:
+                    scope.fail(node, "Annotated requires a type and metadata")
+                hint = self.hint(arguments[0], scope)
+                binding = hint.binding
+                for metadata in arguments[1:]:
+                    current = self.binding(metadata, scope)
+                    if current is None:
+                        self.value(metadata, scope)
+                    else:
+                        binding = current
+                return TypeHint(f"{base}[{hint.text}, {', '.join(map(ast.unparse, arguments[1:]))}]", binding)
+            return TypeHint(f"{base}[{', '.join(self.hint(arg, scope).text for arg in arguments)}]")
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            return TypeHint(f"{self.hint(node.left, scope).text} | {self.hint(node.right, scope).text}")
+        value = node.value if isinstance(node, ast.Constant) else self.reference(node, scope)
+        return value if isinstance(value, TypeHint) else TypeHint(ident(value, scope, node))
+
+    def value(self, node, scope, *, allow_factory=False):
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, (ast.Name, ast.Attribute)):
+            return self.reference(node, scope)
+        if isinstance(node, (ast.Subscript, ast.BinOp)):
+            return self.hint(node, scope)
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            for entry in node.elts:
+                self.value(entry, scope)
+            return OPAQUE
+        if isinstance(node, ast.Dict):
+            for key, value in zip(node.keys, node.values):
+                if key is None:
+                    scope.fail(node, "dynamic mapping expansion is unsupported in declarations")
+                self.value(key, scope)
+                self.value(value, scope)
+            return OPAQUE
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            if isinstance(node.operand, ast.Constant) and type(node.operand.value) in {int, float}:
+                return ast.literal_eval(node)
+        if isinstance(node, ast.Call):
+            function = self.reference(node.func, scope)
+            if isinstance(function, External) and function.name in {"fastapi.FastAPI", "fastapi.APIRouter"}:
+                return self.router(function.name, node, scope)
+            if allow_factory and isinstance(function, Function) and not node.args and not node.keywords:
+                return self.factory(function)
+            if isinstance(function, Model) or (isinstance(function, External) and function.name
+                                               in {"pydantic.Field", "pydantic.ConfigDict"}):
+                for argument in node.args:
+                    self.value(argument, scope)
+                for keyword in node.keywords:
+                    if keyword.arg is None:
+                        scope.fail(keyword, "dynamic arguments are unsupported in declarations")
+                    self.value(keyword.value, scope)
+                return OPAQUE
+        scope.fail(node, "unsupported dynamic declaration or registration")
+
+    def router(self, constructor, node, scope):
+        is_app = constructor == "fastapi.FastAPI"
+        if node.args:
+            scope.fail(node, "router construction requires named options")
+        common = {"dependencies", "redirect_slashes", "tags", "deprecated", "include_in_schema"}
+        docs_options = {"openapi_url", "docs_url", "redoc_url", "swagger_ui_oauth2_redirect_url"}
+        allowed = {"title", "description", "version", "root_path"} | docs_options if is_app else {"prefix"}
+        keywords = options(node, common | allowed, scope)
+        prefix = prefix_value(keywords["prefix"], scope) if "prefix" in keywords else ""
+        root = prefix_value(keywords["root_path"], scope) if "root_path" in keywords else ""
+        redirect = literal(keywords["redirect_slashes"], bool, scope) if "redirect_slashes" in keywords else True
+        dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
+        for name, value in keywords.items():
+            if name not in {"prefix", "root_path", "redirect_slashes", "dependencies"} | docs_options:
+                self.metadata(value, scope)
+        framework_routes = self.framework_routes(keywords, scope) if is_app else ()
+        return Router(is_app, prefix, root, redirect, dependencies, framework_routes)
+
+    def framework_routes(self, keywords, scope):
+        paths = {}
+        for name, default in (
+            ("openapi_url", "/openapi.json"), ("docs_url", "/docs"),
+            ("swagger_ui_oauth2_redirect_url", "/docs/oauth2-redirect"), ("redoc_url", "/redoc"),
+        ):
+            option = keywords.get(name)
+            if option is None:
+                paths[name] = default
+            elif isinstance(option, ast.Constant) and option.value is None:
+                paths[name] = None
+            else:
+                path = literal(option, str, scope)
+                if path and (not path.startswith("/") or "{" in path or "}" in path):
+                    scope.fail(option, "expected a static absolute framework route path")
+                paths[name] = path
+        if not paths["openapi_url"]:
+            return ()
+        if not paths["docs_url"]:
+            paths["swagger_ui_oauth2_redirect_url"] = None
+        return tuple(FrameworkRoute(path, name) for name, path in paths.items() if path)
+
+    def metadata(self, node, scope):
+        try:
+            ast.literal_eval(node)
+        except (ValueError, TypeError):
+            scope.fail(node, "expected literal route metadata")
+
+    def parameters(self, node, scope):
+        result = []
+        args = node.args
+        if args.vararg or args.kwarg:
+            scope.fail(args.vararg or args.kwarg, "variadic endpoint parameters are unsupported")
+        positional = args.posonlyargs + args.args
+        defaults = [None] * (len(positional) - len(args.defaults)) + args.defaults
+        kinds = ["positional-only"] * len(args.posonlyargs) + ["positional-or-keyword"] * len(args.args)
+        kinds += ["keyword-only"] * len(args.kwonlyargs)
+        for arg, default, kind in zip(positional + args.kwonlyargs, defaults + args.kw_defaults, kinds):
+            hint = self.hint(arg.annotation, scope) if arg.annotation is not None else None
+            binding = self.binding(default, scope)
+            if default is not None and binding is None:
+                self.value(default, scope)
+            if hint and hint.binding:
+                if binding is not None:
+                    scope.fail(arg, "conflicting parameter bindings")
+                binding = hint.binding
+            result.append(Parameter(arg.arg, kind, hint.text if hint else None,
+                                    ast.unparse(default) if default is not None else None,
+                                    binding, scope.location(arg)))
+        return tuple(result)
+
+    def register(self, function, decorator, scope):
+        if not isinstance(decorator, ast.Call) or not isinstance(decorator.func, ast.Attribute):
+            scope.fail(decorator, "unsupported function decorator in service declarations")
+        router = self.reference(decorator.func.value, scope)
+        method = decorator.func.attr
+        if not isinstance(router, Router) or method not in METHODS:
+            scope.fail(decorator, "expected a supported route decorator on a resolved FastAPI router")
+        keywords = options(decorator, ROUTE_METADATA | {"path", "dependencies", "status_code", "response_model"}, scope)
+        path_node = required_argument(decorator, keywords, "path", scope)
+        path = literal(path_node, str, scope)
+        if path and not path.startswith("/"):
+            scope.fail(path_node, "route path must begin with '/'")
+        try:
+            compile_path(path)
+        except ValueError as error:
+            scope.fail(path_node, str(error))
+        dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
+        if "status_code" in keywords:
+            status = self.value(keywords["status_code"], scope)
+            if isinstance(status, External) and re.fullmatch(r"fastapi\.status\.HTTP_[1-5][0-9]{2}_[A-Z_]+", status.name):
+                # Accept only actual status constants from the supported table below.
+                status = HTTP_STATUS.get(status.name.removeprefix("fastapi.status.HTTP_"))
+            if type(status) is not int or not 100 <= status <= 599:
+                scope.fail(keywords["status_code"], "expected a static HTTP status code")
+        else:
+            status = None
+        for key, value in keywords.items():
+            if key in ROUTE_METADATA:
+                self.metadata(value, scope)
+        model = self.hint(keywords["response_model"], scope).text if "response_model" in keywords else None
+        router.entries.append(Route(method.upper(), path, function.symbol, isinstance(function.node, ast.AsyncFunctionDef),
+                                   function.parameters, dependencies, model, function.returns, status,
+                                   scope.location(decorator)))
+
+    def include(self, call, scope):
+        if not isinstance(call.func, ast.Attribute) or call.func.attr != "include_router":
+            scope.fail(call, "unsupported dynamic declaration or registration")
+        keywords = options(call, {"router", "prefix", "dependencies", "tags", "deprecated", "include_in_schema"}, scope)
+        parent = self.reference(call.func.value, scope)
+        child = self.reference(required_argument(call, keywords, "router", scope), scope)
+        if not isinstance(parent, Router) or not isinstance(child, Router) or child.is_app:
+            scope.fail(call, "include_router requires a resolved APIRouter instance")
+        prefix = prefix_value(keywords["prefix"], scope) if "prefix" in keywords else ""
+        if contains_router(child, parent):
+            scope.fail(call, "cyclic router inclusion")
+        # FastAPI checks the child's existing paths against this call's prefix
+        # before attaching the parent's own prefix to the live inclusion.
+        if not prefix and any(not route.path for route in self.flatten(child)):
+            scope.fail(call, "router inclusion cannot have both an empty prefix and an empty child path")
+        dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
+        for key, value in keywords.items():
+            if key not in {"prefix", "dependencies"}:
+                self.metadata(value, scope)
+        parent.entries.append(Inclusion(child, prefix, dependencies, scope.location(call)))
+
+    def model(self, node, scope):
+        if (node.decorator_list or node.keywords or len(node.bases) != 1
+                or self.reference(node.bases[0], scope) != External("pydantic.BaseModel")):
+            scope.fail(node, "expected a static Pydantic BaseModel declaration")
+        fields = Scope(scope.file, scope.module, scope.package, f"{scope.namespace}{node.name}.", scope,
+                       lines=scope.lines)
+        self.statements(node.body, fields, model=True)
+        return Model(scope.symbol(node.name, node))
+
+    def assign(self, node, scope, *, model=False):
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        if isinstance(node, ast.AnnAssign):
+            self.hint(node.annotation, scope)
+            if node.value is None:
+                if not isinstance(node.target, ast.Name):
+                    scope.fail(node.target, "unsupported dynamic assignment or registration")
+                return
+        allow_factory = not model and all(isinstance(target, ast.Name) for target in targets)
+        value = self.value(node.value, scope, allow_factory=allow_factory)
+        for target in targets:
+            if isinstance(target, ast.Name):
+                scope.bind(target.id, value, target)
+                continue
+            if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Attribute)
+                    and target.value.attr == "state"):
+                app = self.reference(target.value.value, scope)
+                if isinstance(app, Router) and app.is_app and target.attr not in app.state:
+                    if isinstance(value, Router):
+                        scope.fail(target, "cannot store a router in application state")
+                    app.state.add(target.attr)
+                    continue
+            scope.fail(target, "unsupported dynamic assignment or registration")
+
+    def statements(self, statements, scope, *, model=False):
+        for node in statements:
+            if isinstance(node, ast.Pass) or (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                                              and isinstance(node.value.value, str)):
+                continue
+            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                if model and (not isinstance(node, ast.AnnAssign) and
+                              not (len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+                                   and node.targets[0].id == "model_config")):
+                    scope.fail(node, "unsupported model class declaration")
+                if model and isinstance(node, ast.AnnAssign) and not isinstance(node.target, ast.Name):
+                    scope.fail(node, "expected a named model field")
+                self.assign(node, scope, model=model)
+            elif not model and isinstance(node, (ast.Import, ast.ImportFrom)):
+                self.imports(node, scope)
+            elif not model and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                returns = self.hint(node.returns, scope).text if node.returns is not None else None
+                function = Function(node, scope, scope.symbol(node.name, node), self.parameters(node, scope), returns)
+                for decorator in reversed(node.decorator_list):
+                    self.register(function, decorator, scope)
+                scope.bind(node.name, function, node)
+            elif not model and isinstance(node, ast.ClassDef):
+                scope.bind(node.name, self.model(node, scope), node)
+            elif not model and isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+                self.include(node.value, scope)
+            else:
+                scope.fail(node, "unsupported dynamic declaration or registration")
+
+    def factory(self, function):
+        node, enclosing = function.node, function.scope
+        args = node.args
+        if (not isinstance(node, ast.FunctionDef) or node.decorator_list or args.posonlyargs or args.args
+                or args.kwonlyargs or args.vararg or args.kwarg or not isinstance(node.body[-1], ast.Return)):
+            enclosing.fail(node, "expected a static zero-argument FastAPI factory with a final return")
+        if function.symbol in self.factories:
+            enclosing.fail(node, "recursive application factories are unsupported")
+        self.factories.add(function.symbol)
+        try:
+            scope = Scope(enclosing.file, enclosing.module, enclosing.package,
+                          f"{enclosing.namespace}{node.name}.", enclosing, static_names(node.body),
+                          lines=enclosing.lines)
+            self.statements(node.body[:-1], scope)
+            returned = node.body[-1].value
+            result = self.value(returned, scope, allow_factory=True) if returned is not None else None
+            if not isinstance(result, Router) or not result.is_app:
+                scope.fail(node.body[-1], "factory must return a statically resolved FastAPI application")
+            return result
+        finally:
+            self.factories.remove(function.symbol)
+
+    def flatten(self, router, prefix="", dependencies=(), inclusions=(), parents=()):
+        if id(router) in parents:
+            raise DeclarationError(inclusions[-1], "cyclic router inclusion")
+        prefix += router.prefix
+        dependencies += router.dependencies
+        for entry in router.entries:
+            if isinstance(entry, Inclusion):
+                yield from self.flatten(entry.router, prefix + entry.prefix, dependencies + entry.dependencies,
+                                        inclusions + (entry.source,), parents + (id(router),))
+                continue
+            path = prefix + entry.path
+            yield replace(entry, path=path, dependencies=dependencies + entry.dependencies, inclusions=inclusions)
+
+    def graph(self, module, requested):
+        origin = Scope("pyrustc.toml", "", "", "")
+        entry = self.load(module, origin, None).scope
+        value = entry.lookup(requested)
+        if isinstance(value, Function):
+            value = self.factory(value)
+        if not isinstance(value, Router) or not value.is_app:
+            entry.fail(None, f"{requested!r} must be a statically resolved FastAPI application or factory")
+        routes = tuple(self.flatten(value))
+        for route in routes:
+            if not route.path:
+                raise DeclarationError(route.source, "route path and all prefixes cannot be empty")
+            try:
+                compile_path(route.path)
+            except ValueError as error:
+                raise DeclarationError(route.source, str(error)) from error
+        return RouteGraph(f"{module}:{requested}", tuple(item.scope.file for item in self.modules.values()),
+                          routes, value.root_path, value.redirect_slashes, value.framework_routes)
+
+
+def analyze_routes(root, module, entry):
+    if not MODULE.fullmatch(entry) or any(not MODULE.fullmatch(part) for part in module.split(".")):
+        raise ValueError("expected a module:object service entry")
+    return Analyzer(root).graph(module, entry)
