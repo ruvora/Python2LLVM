@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+for argument in "$@"; do
+    case "$argument" in
+        src/backend/*.c)
+            exec /usr/bin/cc -fsanitize=address,undefined -fno-omit-frame-pointer "$@"
+            ;;
+    esac
+done
+exec /usr/bin/cc "$@"

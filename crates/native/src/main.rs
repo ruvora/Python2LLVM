@@ -113,6 +113,26 @@ fn execute() -> Result<(), String> {
         if operation == "bind-service" {
             return bind_service(command);
         }
+        #[cfg(feature = "llvm")]
+        if operation == "emit-service" {
+            let path = command.next().map(std::path::PathBuf::from)
+                .ok_or("usage: pyrustc-native emit-service DIRECTORY [-O0]")?;
+            let optimized = match command.next().as_deref().and_then(std::ffi::OsStr::to_str) {
+                Some("-O0") => false,
+                Some("-O2") | None => true,
+                _ => return Err("usage: pyrustc-native emit-service DIRECTORY [-O0]".into()),
+            };
+            let sanitize_address = match command.next().as_deref().and_then(std::ffi::OsStr::to_str) {
+                Some("--asan") => true,
+                None => false,
+                _ => return Err("usage: pyrustc-native emit-service DIRECTORY [-O0] [--asan]".into()),
+            };
+            if command.next().is_some() || !path.is_dir() {
+                return Err("emit-service requires an existing output directory".into());
+            }
+            let service = pyrustc_native::hir::service::Service::read(std::io::stdin().lock())?;
+            return pyrustc_native::backend::service_entry::emit_service(&service, &path, optimized, sanitize_address);
+        }
         if operation == "inspect-service-state" {
             if command.next().is_some() {
                 return Err("usage: pyrustc-native inspect-service-state".into());
@@ -133,10 +153,6 @@ fn execute() -> Result<(), String> {
         #[cfg(all(feature = "service-proof", target_os = "linux"))]
         if operation == "service-multi-probe" {
             return service_probe::run_routes(command);
-        }
-        #[cfg(all(feature = "service-tcp-proof", target_os = "linux"))]
-        if operation == "service-tcp-probe" {
-            return service_probe::run_tcp(command);
         }
     }
     let Some(args) = parse()? else {

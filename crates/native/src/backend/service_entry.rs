@@ -1,6 +1,7 @@
 //! Emit the synchronous request ABI around a verified Native direct call.
 
 use super::*;
+use crate::hir::service::Service;
 use crate::mir::service::handoff::{ADAPTER, NativeEntry};
 use crate::mir::service::state::{APP_FACTORY, MODULE_FACTORY};
 
@@ -36,6 +37,7 @@ pub(super) struct Export<'a> {
     entry: &'a NativeEntry,
     symbols: &'a RouteSymbols,
     count_calls: bool,
+    pub(super) sanitize_address: bool,
 }
 
 pub fn emit_object(
@@ -62,6 +64,26 @@ pub fn emit_route(
     optimized: bool,
     count_calls: bool,
 ) -> Result<Emitted, String> {
+    emit_route_object(
+        entry,
+        symbols,
+        object,
+        assembly,
+        optimized,
+        count_calls,
+        false,
+    )
+}
+
+fn emit_route_object(
+    entry: &NativeEntry,
+    symbols: &RouteSymbols,
+    object: &Path,
+    assembly: &Path,
+    optimized: bool,
+    count_calls: bool,
+    sanitize_address: bool,
+) -> Result<Emitted, String> {
     emit_unit(
         entry.verified(),
         "",
@@ -74,8 +96,219 @@ pub fn emit_route(
             entry,
             symbols,
             count_calls,
+            sanitize_address,
         }),
     )
+}
+
+pub fn emit_service(
+    service: &Service,
+    directory: &Path,
+    optimized: bool,
+    sanitize_address: bool,
+) -> Result<(), String> {
+    if service.routes.is_empty() {
+        return Err("Native service has no routes".into());
+    }
+    let entries = (0..service.routes.len())
+        .map(|index| crate::mir::service::handoff::lower(service, index))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut sharing = entries
+        .iter()
+        .filter(|entry| entry.state_scopes() != (false, false));
+    if let Some(first) = sharing.next()
+        && sharing.any(|entry| !first.shares_state_layout(entry))
+    {
+        return Err("Native service routes disagree on the shared storage layout".into());
+    }
+    let mut units = Vec::new();
+    let symbols: Vec<_> = (0..entries.len())
+        .map(|index| RouteSymbols::new(Some(index)))
+        .collect();
+    for (index, (entry, symbols)) in entries.iter().zip(&symbols).enumerate() {
+        let filename = directory.join(format!("route-{index}.o"));
+        let assembly = directory.join(format!("route-{index}.s"));
+        units.push(emit_route_object(
+            entry,
+            symbols,
+            &filename,
+            &assembly,
+            optimized,
+            false,
+            sanitize_address,
+        )?);
+    }
+    let metadata = serde_json::to_vec(&serde_json::json!({
+        "abi": 1, "root_path": service.root_path, "redirect_slashes": service.redirect_slashes,
+        "routes": service.routes.iter().zip(&entries).map(|(route, entry)| serde_json::json!({
+            "path": route.path, "method": route.method, "entry": entry.runtime(),
+        })).collect::<Vec<_>>(),
+    }))
+    .map_err(|error| error.to_string())?;
+    for (label, object) in support_objects(&units) {
+        std::fs::write(directory.join(format!("support-{label}.o")), object)
+            .map_err(|error| error.to_string())?;
+    }
+    emit_main(directory, &entries, &symbols, &metadata)
+}
+
+fn emit_main(
+    directory: &Path,
+    entries: &[NativeEntry],
+    symbols: &[RouteSymbols],
+    metadata: &[u8],
+) -> Result<(), String> {
+    unsafe {
+        let llvm = Module::new("service-host-main", false)?;
+        let byte_data = llvm.immutable_bytes_global(c"service.table.data", metadata, 1);
+        let callback_type = llvm.aggregate(&mut [llvm.ptr(); 6]);
+        let mut rows = Vec::with_capacity(entries.len());
+        let reference = |name: &CStr, required: bool| {
+            if required {
+                llvm.define(
+                    name,
+                    LLVMVoidTypeInContext(llvm.context),
+                    &mut [],
+                    false,
+                    false,
+                )
+                .function
+            } else {
+                LLVMConstNull(llvm.ptr())
+            }
+        };
+        for (entry, symbols) in entries.iter().zip(symbols) {
+            let (module, application) = entry.state_scopes();
+            let mut values = [
+                reference(&symbols.entry, true),
+                reference(&symbols.drop_body, *entry.result() == Ty::Bytes),
+                reference(&symbols.module_new, module),
+                reference(&symbols.module_drop, module),
+                reference(&symbols.application_new, application),
+                reference(&symbols.application_drop, application),
+            ];
+            rows.push(LLVMConstNamedStruct(
+                callback_type,
+                values.as_mut_ptr(),
+                values.len() as u32,
+            ));
+        }
+        let callback_table = LLVMAddGlobal(
+            llvm.module,
+            LLVMArrayType2(callback_type, rows.len() as u64),
+            c"service.table.callbacks".as_ptr(),
+        );
+        LLVMSetInitializer(
+            callback_table,
+            LLVMConstArray2(callback_type, rows.as_mut_ptr(), rows.len() as u64),
+        );
+        LLVMSetGlobalConstant(callback_table, 1);
+        LLVMSetLinkage(callback_table, LLVMLinkage::LLVMPrivateLinkage);
+
+        let host = llvm.define(
+            c"pyr_service_run",
+            llvm.int(32),
+            &mut [
+                llvm.int(32),
+                llvm.ptr(),
+                llvm.ptr(),
+                llvm.int(64),
+                llvm.ptr(),
+                llvm.int(64),
+            ],
+            false,
+            false,
+        );
+        let main = llvm.define(
+            c"main",
+            llvm.int(32),
+            &mut [llvm.int(32), llvm.ptr()],
+            false,
+            false,
+        );
+        llvm.at(llvm.block(main, c"entry"));
+        let result = llvm.call(
+            host,
+            &mut [
+                LLVMGetParam(main.function, 0),
+                LLVMGetParam(main.function, 1),
+                callback_table,
+                llvm.c_int(64, entries.len() as i64),
+                byte_data,
+                llvm.c_int(64, metadata.len() as i64),
+            ],
+        );
+        LLVMBuildRet(llvm.builder, result);
+        llvm.verify()?;
+        llvm.emit_file(
+            &directory.join("main.o"),
+            LLVMCodeGenFileType::LLVMObjectFile,
+        )
+    }
+}
+
+pub fn support_objects(units: &[Emitted]) -> Vec<(&'static str, &'static [u8])> {
+    let supported = |feature: fn(&Emitted) -> bool| units.iter().any(feature);
+    let refs = supported(|unit| unit.ref_list_support);
+    let memo = supported(|unit| unit.strrecord_dict_hash_memo);
+    let compound = supported(|unit| unit.compound_record_dict_support);
+    [
+        (
+            supported(|unit| unit.string_support),
+            "strings",
+            if supported(|unit| unit.explicit_error_message) {
+                error_string_support_object(refs)
+            } else if refs {
+                ref_string_support_object()
+            } else {
+                string_support_object()
+            },
+        ),
+        (
+            supported(|unit| unit.list_support),
+            "lists",
+            list_support_object(),
+        ),
+        (refs, "reference-lists", ref_elements_support_object()),
+        (
+            supported(|unit| unit.record_list_support),
+            "record-lists",
+            record_list_support_object(),
+        ),
+        (
+            supported(|unit| unit.dict_support),
+            "dicts",
+            dict_support_object(),
+        ),
+        (
+            supported(|unit| unit.strdict_support),
+            "string-dicts",
+            strdict_support_object(),
+        ),
+        (
+            supported(|unit| unit.record_dict_support),
+            "record-dicts",
+            record_dict_support_object(false, memo, compound),
+        ),
+        (
+            supported(|unit| unit.strrecord_dict_support),
+            "string-record-dicts",
+            record_dict_support_object(true, memo, compound),
+        ),
+        (
+            supported(|unit| unit.bytes_support),
+            "bytes",
+            bytes_support_object(),
+        ),
+        (
+            supported(|unit| unit.json_scalar_output_support),
+            "json-output",
+            json_scalar_output_support_object(),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(needed, label, object)| needed.then_some((label, object)))
+    .collect()
 }
 
 pub(super) unsafe fn emit(
@@ -89,6 +322,7 @@ pub(super) unsafe fn emit(
         entry,
         symbols,
         count_calls,
+        ..
     } = export;
     let functions = entry.verified().functions();
     let (id, adapter) = functions

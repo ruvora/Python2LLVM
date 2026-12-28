@@ -36,11 +36,25 @@ jobs:
               python -m pip --disable-pip-version-check --no-cache-dir install --require-hashes -q \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
               rustup toolchain install nightly-2026-12-03 --profile minimal
-              cargo +nightly-2026-12-03 build --locked --features service-tcp-proof --manifest-path crates/native/Cargo.toml
+              cargo +nightly-2026-12-03 build --locked --features service-proof --manifest-path crates/native/Cargo.toml
               set --
               if test -d .ci-fixtures/a8b; then set -- --external .ci-fixtures/a8b; fi
               python -B benchmarks/fixtures/fastapi/check_service_handoff.py \
-                --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" --tcp "$@"
+                --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" "$@"
+              if test -d .ci-fixtures/a8b; then
+                cargo +nightly-2026-12-03 rustc --locked --no-default-features --features service-runtime \
+                  --manifest-path crates/native/Cargo.toml --lib --crate-type staticlib
+                python -B benchmarks/fixtures/fastapi/check_service_product.py \
+                  --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" \
+                  --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" \
+                  --external .ci-fixtures/a8b --work "$(mktemp -d)"
+                install -m 755 crates/native/tests/service-sanitizer-cc /tmp/service-sanitizer-cc
+                CC=/tmp/service-sanitizer-cc CARGO_TARGET_DIR="$CARGO_TARGET_DIR/sanitized" \
+                  cargo +nightly-2026-12-03 build --locked --manifest-path crates/native/Cargo.toml
+                python -B benchmarks/fixtures/fastapi/check_service_safety.py \
+                  --compiler "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" \
+                  --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" --external .ci-fixtures/a8b
+              fi
             '
 
   cargo-metadata:

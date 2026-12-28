@@ -8,7 +8,8 @@ import shutil
 import sys
 import tempfile
 
-from product import ENGINE, HYBRID_ENGINE, SERVICE_FILES, TARGET, VERSION, build_platform, digest, run
+from product import (ENGINE, GENERAL_SERVICE_HOST, GENERAL_SERVICE_MODULES, HYBRID_ENGINE,
+                     SERVICE_FILES, TARGET, VERSION, build_platform, digest, run)
 
 
 MANIFEST = "release.json"
@@ -41,7 +42,8 @@ def verify(root):
     service = extra - hybrid
     if hybrid and HYBRID_ENGINE not in hybrid:
         raise ValueError("Hybrid payload is missing its compiler")
-    if service and service != SERVICE_FILES:
+    generalized = {GENERAL_SERVICE_HOST, *(f"{module}.py" for module in GENERAL_SERVICE_MODULES)}
+    if service not in (set(), SERVICE_FILES, generalized, SERVICE_FILES | generalized):
         raise ValueError("invalid service payload file list")
     for name, expected in files.items():
         path = root / name

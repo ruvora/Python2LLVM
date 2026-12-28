@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Clone, Debug, Serialize, PartialEq)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum ArgumentValue {
     Null,
@@ -113,7 +113,7 @@ impl BoundArguments {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 enum Scalar {
     Bool,
     Int,
@@ -121,6 +121,7 @@ enum Scalar {
     String,
 }
 
+#[derive(Serialize, Deserialize)]
 enum Shape {
     Scalar(Scalar),
     Optional(Box<Type>),
@@ -128,24 +129,27 @@ enum Shape {
     Record(usize),
 }
 
+#[derive(Serialize, Deserialize)]
 struct Type {
     shape: Shape,
     constraints: Vec<Constraint>,
 }
 
+#[derive(Serialize, Deserialize)]
 struct Field {
     key: String,
     ty: Type,
     default: Option<ArgumentValue>,
 }
 
+#[derive(Serialize, Deserialize)]
 struct Record {
     symbol: Symbol,
     fields: Vec<Field>,
     forbid_extra: bool,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 struct Options {
     strict: bool,
     allow_inf_nan: bool,
@@ -160,18 +164,21 @@ impl Default for Options {
     }
 }
 
+#[derive(Serialize, Deserialize)]
 struct Parameter {
     slot: usize,
     field: Field,
     options: Options,
 }
 
+#[derive(Serialize, Deserialize)]
 struct HttpBinding {
     source: HttpSource,
     repeated: bool,
     parameter: Parameter,
 }
 
+#[derive(Serialize, Deserialize)]
 pub struct BindingProgram {
     slots: Vec<String>,
     http: Vec<HttpBinding>,

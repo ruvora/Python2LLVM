@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import shutil
 
-from product import ENGINE, HYBRID_ENGINE, TARGET, VERSION, digest
+from product import ENGINE, GENERAL_SERVICE_HOST, GENERAL_SERVICE_MODULES, HYBRID_ENGINE, TARGET, VERSION, digest
 from service_bundle import install_service_tools
 
 
@@ -40,6 +40,7 @@ def main():
     parser.add_argument("--hybrid-sysroot", type=Path)
     parser.add_argument("--service-workspace", type=Path)
     parser.add_argument("--service-hosts", type=Path)
+    parser.add_argument("--generalized-service-host", type=Path)
     args = parser.parse_args()
     if not VERSION.fullmatch(args.version):
         parser.error("invalid product version")
@@ -65,6 +66,9 @@ def main():
     ]
     if args.hybrid_compiler:
         inputs.extend(hybrid_files(args.hybrid_compiler, args.hybrid_sysroot))
+    if args.generalized_service_host:
+        inputs.append((GENERAL_SERVICE_HOST, args.generalized_service_host, 0o644))
+        inputs.extend((f"{module}.py", here / f"{module}.py", 0o644) for module in GENERAL_SERVICE_MODULES)
     for name, source, mode in inputs:
         destination = payload / name
         destination.parent.mkdir(parents=True, exist_ok=True)

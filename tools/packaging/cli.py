@@ -14,7 +14,7 @@ from lockfile import (
     resolve, schema, string,
 )
 from product import HYBRID_ENGINE, TARGET, SourceError, build_platform, digest, run, syntax_diagnostic
-from service import ServiceUnsupported, compile_service, plan_service
+from service import ServiceUnsupported, compile_service, plan_general_service, plan_service, service_inputs
 
 
 DIAGNOSTIC = re.compile(r"^.+:\d+:\d+: (E\d{4}\b|SyntaxError:)", re.MULTILINE)
@@ -215,20 +215,38 @@ def verify_service_entry(project):
 
 
 def compile_app(installation, project, command, output, cache_dir):
-    if project.concurrency == "sequential":
-        raise Unsupported(f"{project.manifest}: sequential execution requires the generalized Native host")
     if project.entry_object is not None:
         verify_service_entry(project)
     hybrid = project.profile == "hybrid"
     service = project.kind == "service"
     if service and hybrid:
         raise Unsupported(f"{project.entry}: Hybrid service builds are unavailable in this preview")
-    if service and not (installation / "service/composed-shell.py").is_file():
+    legacy_services = (installation / "service/composed-shell.py").is_file()
+    general_services = (installation / "service/generalized.a").is_file()
+    if service and not (legacy_services or general_services):
         raise Unsupported(f"{project.entry}: Native service builds require the HTTP toolchain")
+    if service and project.concurrency == "sequential" and not general_services:
+        raise Unsupported(f"{project.manifest}: sequential execution requires the generalized Native host")
     if hybrid and not (installation / HYBRID_ENGINE).is_file():
         raise Unsupported(f"{project.entry}: Hybrid project builds require a Hybrid-enabled installation")
     build_platform(http=service)
-    plan = plan_service(installation, project.entry, project.entry_object) if service else None
+    plan = None
+    if service and general_services:
+        try:
+            plan = plan_general_service(project.manifest.parent, project.service_module,
+                                        project.entry_object, project.concurrency)
+        except ServiceUnsupported as error:
+            if project.concurrency != "preserve" or not legacy_services:
+                raise
+            try:
+                legacy = plan_service(installation, project.entry, project.entry_object)
+            except ServiceUnsupported:
+                raise error from None
+            if not legacy[0]:
+                raise
+            plan = legacy
+    elif service:
+        plan = plan_service(installation, project.entry, project.entry_object)
     if command == "check":
         if service:
             with tempfile.TemporaryDirectory(prefix="pyrustc-check-") as directory:
@@ -248,7 +266,7 @@ def compile_app(installation, project, command, output, cache_dir):
         executable = stage / "app"
         cache_status = None
         if cache_dir is not None:
-            inputs = project.inputs | (plan[2].keys() if plan else set())
+            inputs = project.inputs | (service_inputs(plan).keys() if plan else set())
             cache_status, result = traced_build(
                 installation, project.manifest, cache_dir.resolve(), stage,
                 executable, project.profile, project.optimization, inputs,
@@ -275,7 +293,7 @@ def compile_app(installation, project, command, output, cache_dir):
             if stream.read(4) != b"\x7fELF" or not os.access(executable, os.X_OK):
                 raise ValueError("build did not produce an executable ELF")
         project.locked.verify()
-        if plan and any(digest(path) != expected for path, expected in plan[2].items()):
+        if plan and any(digest(path) != expected for path, expected in service_inputs(plan).items()):
             raise ServiceUnsupported("service source changed during compilation")
         os.replace(executable, output)
     if cache_status:

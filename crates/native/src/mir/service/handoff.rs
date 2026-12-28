@@ -12,6 +12,7 @@ use rustpython_parser::{
     Parse,
     ast::{self as py, Ranged},
 };
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::ptr;
 use std::sync::Mutex;
@@ -78,6 +79,7 @@ pub type NativeEntryPoint = unsafe extern "C" fn(
 #[derive(Default)]
 pub struct SequentialGate(Mutex<()>);
 
+#[derive(Serialize, Deserialize)]
 pub(super) enum Input {
     Leaf(Ty),
     Record { symbol: Symbol, fields: Vec<Input> },
@@ -86,11 +88,17 @@ pub(super) enum Input {
 pub struct NativeEntry {
     pub(super) verified: VerifiedMir,
     pub(crate) endpoint: String,
-    pub(crate) result: Ty,
+    pub(crate) state: super::state::Classes,
+    pub(super) runtime: RuntimeEntry,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct RuntimeEntry {
+    pub(super) result: Ty,
     pub(super) binding: BindingProgram,
     pub(super) inputs: Vec<Input>,
     pub(super) path_captures: Vec<String>,
-    pub(crate) state: super::state::Classes,
+    pub(super) state: (bool, bool),
     pub(super) concurrency: Concurrency,
     pub(super) response_status: u16,
     pub(super) http: Vec<(u16, String)>,
@@ -102,14 +110,15 @@ impl NativeEntry {
     }
 
     pub fn result(&self) -> &Ty {
-        &self.result
+        self.runtime.result()
     }
 
     pub fn state_scopes(&self) -> (bool, bool) {
-        (
-            self.state.module.is_some(),
-            self.state.application.is_some(),
-        )
+        self.runtime.state_scopes()
+    }
+
+    pub fn runtime(&self) -> &RuntimeEntry {
+        &self.runtime
     }
 
     /// Compare the complete record layout of the shared storage prefix.
@@ -142,6 +151,20 @@ impl NativeEntry {
                     .reference_list_layouts(other.verified.functions().len())
                     .field_list
             && self.verified.packed_dict_values() == other.verified.packed_dict_values()
+    }
+}
+
+impl RuntimeEntry {
+    pub fn result(&self) -> &Ty {
+        &self.result
+    }
+
+    pub fn state_scopes(&self) -> (bool, bool) {
+        self.state
+    }
+
+    pub fn response_status(&self) -> u16 {
+        self.response_status
     }
 
     pub fn project_response(
@@ -228,9 +251,7 @@ impl NativeEntry {
         application: *mut std::ffi::c_void,
         sequential_gate: Option<&SequentialGate>,
     ) -> Result<(i32, OutputSlot), Rejection> {
-        if self.state.module.is_some() == module.is_null()
-            || self.state.application.is_some() == application.is_null()
-        {
+        if self.state.0 == module.is_null() || self.state.1 == application.is_null() {
             return Err(Rejection::unsupported(
                 "missing or unexpected shared state frame",
             ));
@@ -528,7 +549,8 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
         .iter()
         .find(|signature| signature.symbol == *endpoint)
         .ok_or_else(|| fail("missing endpoint signature"))?;
-    if !effects.cache.uses.is_empty()
+    if signature.asynchronous
+        || !effects.cache.uses.is_empty()
         || !effects.reads.is_empty()
         || !effects.writes.is_empty()
         || signature
@@ -538,8 +560,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
     {
         return super::dependencies::lower(service, route);
     }
-    if signature.asynchronous
-        || !effects.serial_sync.contains(endpoint)
+    if !effects.serial_sync.contains(endpoint)
         || !effects.cache.uses.is_empty()
         || !effects.reads.is_empty()
         || !effects.writes.is_empty()
@@ -742,13 +763,16 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
     Ok(NativeEntry {
         verified,
         endpoint: name.into(),
-        result,
-        binding,
-        inputs,
-        path_captures: Vec::new(),
         state: Default::default(),
-        concurrency: service.concurrency,
-        response_status: boundary.response.status,
-        http,
+        runtime: RuntimeEntry {
+            result,
+            binding,
+            inputs,
+            path_captures: Vec::new(),
+            state: (false, false),
+            concurrency: service.concurrency,
+            response_status: boundary.response.status,
+            http,
+        },
     })
 }

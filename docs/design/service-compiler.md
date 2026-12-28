@@ -647,9 +647,10 @@ reservation contract.
 A8-A and the pinned external A8-B source use separate project settings for
 the sequential comparison. The A8-A overlap remains a regression against
 the default policy. The Native handoff enforces a common gate for routes
-using the same sequential state. Public `check` and `build` currently reject
-this setting until the common HTTP host can enforce it. The policy is
-available in the effect and service-plan inspectors.
+using the same sequential state. Public `check` and `build` accept the policy
+when the installation provides the prebuilt generalized host. An installation
+with the legacy host reports a diagnostic for this setting. The policy is
+also available in the effect and service-plan inspectors.
 
 ### Native response bytes (a4-4 checkpoint)
 
@@ -685,12 +686,29 @@ unique exports into one ELF. It checks that each stateful route agrees on
 the shared storage layout, then uses one module and application frame for
 the request sequence. The probes check creation, reads, updates, deletions,
 reservation and inventory, and external product append across route
-boundaries. The TCP probe also feeds generated responses through the common
-buffered HTTP transport. It covers A8-A and A8-B lifecycle sequences and
-redirects, and runs the three A7-B reservations over concurrent connections.
-The TCP proof program compiles and loads route objects at startup for
-verification. A compiler-free deployable executable still needs the
-installation linker and the prebuilt service host entry point.
+boundaries.
+
+### Native linking, deployment, and transport safety
+
+Public `check` and `build` analyze the source and emit LLVM objects for the
+verified routes and their callback table. The installed linker adds the one
+prebuilt generalized HTTP host archive. The executable contains compiled
+binding tables and route addresses. At startup it loads those tables, initializes
+the shared state, and binds the common HTTP transport. The host takes
+ownership of the generated response allocation and releases it after the
+transport drops the final body reference.
+
+The installed CLI tests exercise A8-A CRUD and redirects, A8-B lookup and
+creation, and three concurrent A7-B reservations. The build trace checks calls
+to application-build tools and file creation. The reference applications
+build without generated Rust, Cargo, or rustc during application compilation.
+The standalone Linux ELF needs glibc and its ordinary system libraries.
+
+The safety check instruments generated service objects with AddressSanitizer,
+compiles the Native C support with AddressSanitizer and UndefinedBehaviorSanitizer,
+and runs the executable with LeakSanitizer enabled. Its TCP cases include
+incomplete incoming requests and a reset during a larger response.
+The standalone C entry ignores SIGPIPE so a peer reset remains a connection-level event.
 
 Exact scalar model constructors in original endpoints and dependencies
 resolve by declaration identity, including an imported or assigned alias.

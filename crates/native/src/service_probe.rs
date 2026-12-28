@@ -173,73 +173,10 @@ fn link_module(
     ])
     .args(objects)
     .arg(allocator);
-    let supported = |feature: fn(&backend::Emitted) -> bool| units.iter().any(feature);
-    let refs = supported(|unit| unit.ref_list_support);
-    let memo = supported(|unit| unit.strrecord_dict_hash_memo);
-    let compound = supported(|unit| unit.compound_record_dict_support);
-    for (needed, label, contents) in [
-        (
-            supported(|unit| unit.string_support),
-            "strings",
-            if supported(|unit| unit.explicit_error_message) {
-                backend::error_string_support_object(refs)
-            } else if refs {
-                backend::ref_string_support_object()
-            } else {
-                backend::string_support_object()
-            },
-        ),
-        (
-            supported(|unit| unit.list_support),
-            "lists",
-            backend::list_support_object(),
-        ),
-        (
-            refs,
-            "reference-lists",
-            backend::ref_elements_support_object(),
-        ),
-        (
-            supported(|unit| unit.record_list_support),
-            "record-lists",
-            backend::record_list_support_object(),
-        ),
-        (
-            supported(|unit| unit.dict_support),
-            "dicts",
-            backend::dict_support_object(),
-        ),
-        (
-            supported(|unit| unit.strdict_support),
-            "string-dicts",
-            backend::strdict_support_object(),
-        ),
-        (
-            supported(|unit| unit.record_dict_support),
-            "record-dicts",
-            backend::record_dict_support_object(false, memo, compound),
-        ),
-        (
-            supported(|unit| unit.strrecord_dict_support),
-            "string-record-dicts",
-            backend::record_dict_support_object(true, memo, compound),
-        ),
-        (
-            supported(|unit| unit.bytes_support),
-            "bytes",
-            backend::bytes_support_object(),
-        ),
-        (
-            supported(|unit| unit.json_scalar_output_support),
-            "json-output",
-            backend::json_scalar_output_support_object(),
-        ),
-    ] {
-        if needed {
-            let path = work.join(format!("{label}.o"));
-            fs::write(&path, contents).map_err(|error| error.to_string())?;
-            link.arg(path);
-        }
+    for (label, contents) in service_entry::support_objects(units) {
+        let path = work.join(format!("{label}.o"));
+        fs::write(&path, contents).map_err(|error| error.to_string())?;
+        link.arg(path);
     }
     let linked = link
         .args(["-lm", "-o"])
@@ -279,20 +216,6 @@ struct LinkedRoutes {
     entries: BTreeMap<usize, handoff::NativeEntry>,
     symbols: BTreeMap<usize, service_entry::RouteSymbols>,
     gate: handoff::SequentialGate,
-}
-
-// The TCP probe places the whole instance behind one mutex. Native calls,
-// allocation counters and destruction are exclusive to that instance,
-// including when the transport moves its handler between threads.
-#[cfg(feature = "service-tcp-proof")]
-unsafe impl Send for LinkedRoutes {}
-
-#[cfg(feature = "service-tcp-proof")]
-#[path = "service_tcp_probe.rs"]
-mod tcp;
-#[cfg(feature = "service-tcp-proof")]
-pub(super) fn run_tcp(args: impl Iterator<Item = OsString>) -> Result<(), String> {
-    tcp::run_tcp_impl(args)
 }
 
 impl LinkedRoutes {
@@ -374,11 +297,16 @@ impl LinkedRoutes {
         } else {
             std::ptr::null_mut()
         };
-        let outcome =
-            unsafe { entry.invoke_with_state(call, request, module, app, Some(&self.gate)) };
+        let outcome = unsafe {
+            entry
+                .runtime()
+                .invoke_with_state(call, request, module, app, Some(&self.gate))
+        };
         match outcome {
             Ok((status, mut output)) => {
-                let response = entry.project_response(status, &output, unsafe { output.body() });
+                let response = entry
+                    .runtime()
+                    .project_response(status, &output, unsafe { output.body() });
                 if *entry.result() == Ty::Bytes {
                     let release: unsafe extern "C" fn(*mut OutputSlot) =
                         unsafe { std::mem::transmute(self.library.symbol(&names.drop_body)?) };
@@ -512,12 +440,20 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
         unsafe { reset(0) };
         let before = unsafe { calls() };
         let outcome = unsafe {
-            entry.invoke_with_state(call, request.view(), module.0, application.0, Some(&gate))
+            entry.runtime().invoke_with_state(
+                call,
+                request.view(),
+                module.0,
+                application.0,
+                Some(&gate),
+            )
         };
         let entered = unsafe { calls() }.wrapping_sub(before);
         let allocation_sites = unsafe { attempts() };
         let outcome = outcome.map(|(status, mut output)| {
-            let response = entry.project_response(status, &output, unsafe { output.body() });
+            let response = entry
+                .runtime()
+                .project_response(status, &output, unsafe { output.body() });
             if let Some(release) = drop_body {
                 unsafe { release(&mut output) };
             }
@@ -547,7 +483,7 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
                     for point in 1..=allocation_sites {
                         unsafe { reset(point) };
                         let (status, failed) = unsafe {
-                            entry.invoke_with_state(
+                            entry.runtime().invoke_with_state(
                                 call,
                                 request.view(),
                                 module.0,

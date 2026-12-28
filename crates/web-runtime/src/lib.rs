@@ -217,6 +217,26 @@ pub fn buffered_transport_response(
     }
     Ok(Reply::Buffered(response))
 }
+
+pub fn owned_transport_response<T: AsRef<[u8]> + Send + 'static>(
+    status: u16,
+    body: T,
+    headers: &[(&str, &[u8])],
+) -> TransportResult<Reply> {
+    let protocol = |error: &dyn std::fmt::Display| TransportError::Protocol(error.to_string());
+    let status = StatusCode::from_u16(status).map_err(|error| protocol(&error))?;
+    let mut fields = hyper::HeaderMap::with_capacity(headers.len());
+    for &(name, value) in headers {
+        let name = HeaderName::try_from(name).map_err(|error| protocol(&error))?;
+        if matches!(name.as_str(), "content-length" | "transfer-encoding") {
+            return Err(TransportError::Protocol("HTTP transport owns response framing".into()));
+        }
+        fields.append(name, HeaderValue::from_bytes(value).map_err(|error| protocol(&error))?);
+    }
+    Ok(Reply::OwnedBuffered(transport::OwnedBufferedResponse {
+        status, headers: fields, body: WireBytes::from_owner(body),
+    }))
+}
 pub fn response_status(response: Response) -> PyResult<i64> {
     Ok(i64::from(response.0.status))
 }
@@ -538,6 +558,12 @@ async fn process_request(
     let head = parts.method == hyper::Method::HEAD;
     let result = handler.call(request, deferred).await.and_then(|reply| match reply {
         Reply::Buffered(response) => wire_response(response),
+        Reply::OwnedBuffered(response) => {
+            let mut wire = WireResponse::new(WireBody::full(response.body));
+            *wire.status_mut() = response.status;
+            *wire.headers_mut() = response.headers;
+            Ok(wire)
+        }
         Reply::Streaming(response) => transport::wire_stream(response, head),
     });
     match result {

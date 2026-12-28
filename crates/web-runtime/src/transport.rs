@@ -111,7 +111,13 @@ pub trait NativeHttpHost {
 }
 pub enum Reply {
     Buffered(Response),
+    OwnedBuffered(OwnedBufferedResponse),
     Streaming(StreamingResponse),
+}
+pub struct OwnedBufferedResponse {
+    pub(super) status: StatusCode,
+    pub(super) headers: hyper::HeaderMap,
+    pub(super) body: WireBytes,
 }
 pub struct StreamingResponse {
     status: u16,

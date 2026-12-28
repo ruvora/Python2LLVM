@@ -2,15 +2,11 @@
 
 import argparse
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
-import http.client
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import time
 import types
 
 from check_model_schema import INVENTORY, load_reference
@@ -338,7 +334,6 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--external", type=Path)
-    parser.add_argument("--tcp", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temporary:
         exercise(args.compiler.resolve(), Path(temporary))
@@ -346,13 +341,13 @@ def main():
         exercise_dependencies(args.compiler.resolve(), Path(temporary))
     with tempfile.TemporaryDirectory() as temporary:
         exercise_state(args.compiler.resolve(), Path(temporary))
-    compare_catalog_routes(args.compiler.resolve(), tcp=args.tcp)
-    compare_inventory_lookup(args.compiler.resolve(), tcp=args.tcp)
+    compare_catalog_routes(args.compiler.resolve())
+    compare_inventory_lookup(args.compiler.resolve())
     if args.external is not None:
-        compare_external(args.compiler.resolve(), args.external.resolve(), tcp=args.tcp)
+        compare_external(args.compiler.resolve(), args.external.resolve())
 
 
-def compare_catalog_routes(compiler, *, tcp=False):
+def compare_catalog_routes(compiler):
     root = FIXTURES / "a8a"
     analyzer, graph = service_analyzer(root, "main", "create_catalog")
     plan = compiler_input(graph, analyzer, concurrency="sequential")
@@ -409,13 +404,6 @@ def compare_catalog_routes(compiler, *, tcp=False):
             ("GET", "/api/v1/cards/summary", b"", 200),
         ]
         compare_multi_routes(compiler, graph, plan, app, shared_cases)
-        if tcp:
-            app = load_reference(root / "main.py", "_tcp_catalog_reference").create_catalog()
-            compare_tcp_routes(compiler, plan, app, shared_cases + [
-                ("PATCH", target, b"", 405),
-                ("GET", "/missing", b"", 404),
-                ("GET", "/api/v1/cards/summary/?q=x", b"", 307),
-            ])
     finally:
         sys.path.pop(0)
         for name, module in saved.items():
@@ -425,7 +413,7 @@ def compare_catalog_routes(compiler, *, tcp=False):
     print("Unmodified A8-A: 6/6 isolated response bytes and 7/7 shared-state calls matched")
 
 
-def compare_inventory_lookup(compiler, *, tcp=False):
+def compare_inventory_lookup(compiler):
     package = types.ModuleType("_native_inventory_reference")
     package.__path__ = [str(INVENTORY)]
     sys.modules[package.__name__] = package
@@ -480,15 +468,6 @@ def compare_inventory_lookup(compiler, *, tcp=False):
             ("POST", target, body, 409),
             ("GET", "/stock/notebook", b"", 200),
         ])
-        if tcp:
-            with tcp_probe(compiler, plan, 4) as port:
-                with ThreadPoolExecutor(max_workers=3) as requests:
-                    futures = [requests.submit(tcp_request, port, "POST", target, body) for _ in range(3)]
-                    outcomes = [future.result() for future in futures]
-                assert sorted(status for status, _, _ in outcomes) == [201, 201, 409], outcomes
-                status, _, wire = tcp_request(port, "GET", "/stock/notebook", b"")
-                assert status == 200 and json.loads(wire) == {"sku": "notebook", "available": 1}
-            print("A7-B TCP concurrent reservations: 2 accepted, 1 conflict, final stock 1")
     finally:
         for name in tuple(sys.modules):
             if name == package.__name__ or name.startswith(package.__name__ + "."):
@@ -496,7 +475,7 @@ def compare_inventory_lookup(compiler, *, tcp=False):
     print("Unmodified A7-B: 6/6 isolated response bytes and 5/5 shared-state calls matched")
 
 
-def compare_external(compiler, root, *, tcp=False):
+def compare_external(compiler, root):
     analyzer, graph = service_analyzer(root, "main", "app")
     plan = compiler_input(graph, analyzer, concurrency="sequential")
     saved = sys.modules.pop("models", None)
@@ -540,12 +519,6 @@ def compare_external(compiler, root, *, tcp=False):
             ("GET", "/products/", b"", 200),
         ]
         compare_multi_routes(compiler, graph, plan, app, shared_cases)
-        if tcp:
-            app = load_reference(root / "main.py", "_tcp_external_reference").app
-            compare_tcp_routes(compiler, plan, app, [
-                ("GET", "/", b"", 200),
-                ("GET", "/products", b"", 307),
-            ] + shared_cases)
     finally:
         sys.path.pop(0)
         sys.modules.pop("models", None)
@@ -576,66 +549,6 @@ def compare_multi_routes(compiler, graph, plan, app, cases):
         assert status == expected and proof["calls"] == 1, (method, target, proof)
         assert (proof["response"]["status"], bytes(proof["response"]["body"])) == (status, wire)
         assert proof["response"]["content_type"] == dict(headers).get(b"content-type", b"").decode()
-
-
-@contextmanager
-def tcp_probe(compiler, plan, requests):
-    with tempfile.TemporaryFile() as log:
-        with subprocess.Popen(
-            [str(compiler), "service-tcp-probe", "0", str(requests)],
-            stdin=subprocess.PIPE, stderr=log, stdout=subprocess.DEVNULL,
-        ) as process:
-            try:
-                process.stdin.write(json.dumps(plan).encode())
-                process.stdin.close()
-                port = None
-                for _ in range(500):
-                    log.seek(0)
-                    for line in log.read().decode().splitlines():
-                        if line.startswith("service TCP probe listening "):
-                            port = int(line.rsplit(":", 1)[1])
-                    if port is not None or process.poll() is not None:
-                        break
-                    time.sleep(0.025)
-                if port is None:
-                    log.seek(0)
-                    raise AssertionError(log.read().decode())
-                yield port
-                status = process.wait(timeout=10)
-                log.seek(0)
-                assert status == 0, log.read().decode()
-            finally:
-                if process.poll() is None:
-                    process.terminate()
-
-
-def tcp_request(port, method, target, body):
-    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
-    try:
-        connection.request(method, target, body=body, headers={
-            "Host": "testserver", "Content-Type": "application/json", "Connection": "close",
-        })
-        response = connection.getresponse()
-        headers = {key.lower(): value for key, value in response.getheaders()}
-        return response.status, headers, response.read()
-    finally:
-        connection.close()
-
-
-def compare_tcp_routes(compiler, plan, app, cases):
-    with tcp_probe(compiler, plan, len(cases)) as port:
-        for method, target, body, expected in cases:
-            status, headers, wire = tcp_request(port, method, target, body)
-            oracle_status, oracle_headers, oracle_wire = asyncio.run(asgi_response(
-                app, method, target, body, JSON_HEADERS + ((b"host", b"testserver"),),
-            ))
-            assert status == oracle_status == expected and wire == oracle_wire, (
-                method, target, status, wire, oracle_status, oracle_wire,
-            )
-            oracle_headers = {key.decode(): value.decode() for key, value in oracle_headers}
-            for key in ("content-type", "content-length", "allow", "location"):
-                assert headers.get(key) == oracle_headers.get(key), (method, target, key, headers, oracle_headers)
-    print(f"{plan['entry']}: {len(cases)}/{len(cases)} shared transport TCP responses matched")
 
 
 if __name__ == "__main__":

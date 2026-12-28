@@ -2773,6 +2773,22 @@ fn emit_unit(
                 llvm.narrow_unsigned_remainders();
             }
         }
+        if service.as_ref().is_some_and(|export| export.sanitize_address) {
+            let name = c"sanitize_address";
+            let kind = LLVMGetEnumAttributeKindForName(name.as_ptr(), name.to_bytes().len());
+            if kind == 0 {
+                return Err("LLVM AddressSanitizer attribute is unavailable".into());
+            }
+            let attribute = LLVMCreateEnumAttribute(llvm.context, kind, 0);
+            let mut function = LLVMGetFirstFunction(llvm.module);
+            while !function.is_null() {
+                if LLVMIsDeclaration(function) == 0 {
+                    LLVMAddAttributeAtIndex(function, u32::MAX, attribute);
+                }
+                function = LLVMGetNextFunction(function);
+            }
+            llvm.passes(c"asan")?;
+        }
         llvm.verify()
             .map_err(|error| format!("LLVM verification after optimization: {error}"))?;
         let optimized_llvm = message(LLVMPrintModuleToString(llvm.module));

@@ -20,6 +20,13 @@ SERVICE_FILES = frozenset({
     "service/composed-shell.py", "service/composed.a", "service/inventory.a", "service/entry.c",
     *(f"service/scripts/{name}" for name in HTTP_LOWERERS),
 })
+GENERAL_SERVICE_MODULES = (
+    "dependency_cache", "dependency_graph", "http_parameters", "json_body", "model_schema",
+    "ownership_flow", "request_ownership", "response_projection", "response_shapes",
+    "route_graph", "service_effects", "service_ir", "service_state", "state_initialization",
+    "validation_errors",
+)
+GENERAL_SERVICE_HOST = "service/generalized.a"
 
 
 class SourceError(Exception):

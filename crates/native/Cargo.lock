@@ -570,6 +570,7 @@ dependencies = [
 name = "pyrustc-native"
 version = "0.176.0"
 dependencies = [
+ "libc",
  "llvm-sys",
  "pyrustc-web-runtime",
  "rustpython-ast",

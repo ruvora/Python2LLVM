@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from collections.abc import Callable
 from functools import partial
 import hashlib
+import json
 import os
 import re
 import runpy
@@ -18,6 +19,12 @@ class Guest:
     source: str
     adapt: Callable[[str], str]
     timer: str | None = None
+
+
+@dataclass(frozen=True)
+class GeneralServicePlan:
+    wire: bytes
+    inputs: dict
 
 
 def service_sources(entry, symbol):
@@ -194,6 +201,28 @@ def combine_support(support, candidate):
             raise ValueError("incompatible reference-list helpers")
 
 
+def plan_general_service(root, module, symbol, concurrency):
+    from route_graph import DeclarationError, service_analyzer
+    from service_ir import compiler_input
+
+    try:
+        analyzer, graph = service_analyzer(root, module, symbol)
+        plan = compiler_input(graph, analyzer, concurrency=concurrency)
+    except DeclarationError as error:
+        raise ServiceUnsupported(str(error)) from error
+    inputs = {}
+    for name, source in analyzer.source_text.items():
+        path = local_file(root, name)
+        if path.read_text(encoding="utf-8") != source:
+            raise ServiceUnsupported(f"{path}: service source changed during analysis")
+        inputs[path] = digest(path)
+    return GeneralServicePlan(json.dumps(plan, ensure_ascii=False).encode("utf-8"), inputs)
+
+
+def service_inputs(plan):
+    return plan.inputs if isinstance(plan, GeneralServicePlan) else plan[2]
+
+
 def plan_service(installation, entry, symbol):
     root = installation / "service"
     scripts = root / "scripts"
@@ -215,6 +244,24 @@ def plan_service(installation, entry, symbol):
 
 
 def compile_service(installation, plan, stage, executable, optimization):
+    if isinstance(plan, GeneralServicePlan):
+        engine = installation / "bin/pyrustc-native"
+        result = subprocess.run(
+            [engine, "emit-service", str(stage), f"-O{optimization}"],
+            input=plan.wire, capture_output=True,
+            env={"PATH": "/usr/bin:/bin", "LD_LIBRARY_PATH": str(installation / "lib"), "LC_ALL": "C"},
+            cwd=stage, check=False,
+        )
+        if result.returncode:
+            raise ServiceUnsupported(result.stderr.decode("utf-8", errors="replace").strip()
+                                     or "could not lower Native routes")
+        if executable:
+            tool("cc", "-Wl,--gc-sections", *sorted(stage.glob("*.o")),
+                 installation / "service/generalized.a", "-ldl", "-lpthread", "-lm",
+                 "-o", executable, phase="Native service link failed")
+        if any(digest(path) != expected for path, expected in plan.inputs.items()):
+            raise ServiceUnsupported("service source changed during compilation")
+        return
     composed, sources, inputs, guests = plan
     root = installation / "service"
     scripts = root / "scripts"

@@ -756,13 +756,16 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
     Ok(handoff::NativeEntry {
         verified,
         endpoint: handler.name.clone(),
-        result,
-        binding: BindingProgram::lower(boundary)?,
-        inputs,
-        path_captures: captures.into_keys().collect(),
         state: classes,
-        concurrency: service.concurrency,
-        response_status: boundary.response.status,
-        http,
+        runtime: handoff::RuntimeEntry {
+            result,
+            binding: BindingProgram::lower(boundary)?,
+            inputs,
+            path_captures: captures.into_keys().collect(),
+            state: (classes.module.is_some(), classes.application.is_some()),
+            concurrency: service.concurrency,
+            response_status: boundary.response.status,
+            http,
+        },
     })
 }
