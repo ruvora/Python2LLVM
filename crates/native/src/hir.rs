@@ -2471,6 +2471,12 @@ fn function_body(
 }
 
 pub fn lower(suite: &[py::Stmt], options: CompileOptions) -> Result<Program, Diagnostic> {
+    lower_with_records(suite, options, Vec::new())
+}
+
+pub(crate) fn lower_with_records(
+    suite: &[py::Stmt], options: CompileOptions, records: Vec<Record>,
+) -> Result<Program, Diagnostic> {
     let mut globals = BTreeSet::new();
     collect_bindings(suite, &mut globals);
     let mut writes = BTreeSet::new();
@@ -2480,18 +2486,20 @@ pub fn lower(suite: &[py::Stmt], options: CompileOptions) -> Result<Program, Dia
     {
         collect_bindings(std::slice::from_ref(stmt), &mut writes);
     }
+    let constructors = (0..records.len()).map(|_| None).collect();
+    let mut class_methods: Vec<BTreeMap<String, MethodDefinition<'_>>> =
+        (0..records.len()).map(|_| BTreeMap::new()).collect();
     let mut module = Module {
         options,
         signatures: BTreeMap::new(),
-        records: Vec::new(),
-        constructors: Vec::new(),
+        records,
+        constructors,
         methods: BTreeMap::new(),
         default_roots: Vec::new(),
     };
     let mut entry = Body::new(BTreeSet::new(), globals.clone(), Ty::None, true);
     let mut entry_body = Vec::new();
     let mut functions = Vec::new();
-    let mut class_methods: Vec<BTreeMap<String, MethodDefinition<'_>>> = Vec::new();
     let mut defs = BTreeSet::new();
     for stmt in suite {
         match stmt {

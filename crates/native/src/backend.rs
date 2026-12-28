@@ -2372,6 +2372,19 @@ pub fn emit_project(
     object: &Path,
     assembly: &Path,
 ) -> Result<Emitted, String> {
+    emit_unit(plan, source, path, origins, optimized, object, assembly, None)
+}
+
+fn emit_unit(
+    plan: &VerifiedMir,
+    source: &str,
+    path: &str,
+    origins: &[crate::SourceOrigin],
+    optimized: bool,
+    object: &Path,
+    assembly: &Path,
+    service: Option<(&crate::mir::service::handoff::NativeEntry<'_>, bool)>,
+) -> Result<Emitted, String> {
     // LLVM handles never leave this function and all application operands have
     // been checked by the MIR verifier before this unsafe interface is entered.
     unsafe {
@@ -2587,6 +2600,9 @@ pub fn emit_project(
             }
             .generate()?;
         }
+        if let Some((entry, count_calls)) = service {
+            service_entry::emit(&llvm, entry, &targets, count_calls)?;
+        }
         let string_support = llvm.reference_lists || [
             c"pyr_native_string_concat",
             c"pyr_native_string_copy",
@@ -2620,6 +2636,7 @@ pub fn emit_project(
             c"pyr_native_list_retain",
             c"pyr_native_list_reserve_one",
             c"pyr_native_list_slice",
+            c"pyr_native_service_list_copy",
         ]
         .iter()
         .any(|name| !LLVMGetNamedFunction(llvm.module, name.as_ptr()).is_null());
@@ -2700,7 +2717,8 @@ pub fn emit_project(
                     .collect(),
             }
         });
-        llvm.main_function(
+        if service.is_none() {
+            llvm.main_function(
             targets.last().copied().flatten().unwrap(),
             entry_fallible,
             path,
@@ -2715,7 +2733,8 @@ pub fn emit_project(
             plan.entry().explicit_error_message,
             strdict_support,
             strrecord_dict_support,
-        )?;
+            )?;
+        }
         llvm.verify()
             .map_err(|error| format!("LLVM verification before optimization: {error}"))?;
         let original = message(LLVMPrintModuleToString(llvm.module));
@@ -2773,3 +2792,4 @@ pub fn emit_project(
     }
 }
 pub mod external_receive;
+pub mod service_entry;

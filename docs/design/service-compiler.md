@@ -578,13 +578,27 @@ transport interface can pass those bytes as slices. The validation result
 contains issue code, location, input and context. HTTP error presentation is
 handled during response lowering.
 
-`inspect-service --records INDEX` lowers the route's record constructors
-through Native HIR and VerifiedMir, with dependency-ordered class IDs and the
-existing Native memory verifier. `--leaf INDEX` checks the direct call
-against the scalar output types of the binder. These proofs cover constructor
-and scalar-call lowering. The binding engine currently runs in compiled Rust.
-The handoff from owned arguments to emitted constructors and endpoint code,
-host ABI wiring, and recovery from allocation failure remain to be verified.
+`inspect-service --records INDEX` verifies model constructors in dependency
+order. For a closed synchronous endpoint, the handoff lowers the original
+function with its resolved parameter types and emits a verified adapter that
+constructs nested records and calls the function once. The binding frame
+supplies machine words and borrowed UTF-8 or scalar-list buffers to the exported
+entry. Generated code builds shared Native lists and releases each initialized
+list on either exit. VerifiedMir handles ownership inside the constructors and
+the endpoint. A rejected bind returns before entering the exported function.
+
+The handoff currently covers scalar arguments, strings, optional scalars or
+strings, lists of int/bool/float, and nested required records. The leaf returns a
+scalar. Mixed reference-list layouts, optional records, dependency state,
+coroutines and HTTP publication have separate lowering boundaries.
+
+On Linux the `service-proof` development feature builds and executes one
+generated ELF module per fixture route and compares results with pinned
+CPython, FastAPI and Pydantic. Test-only symbols count actual endpoint entry and
+wrap allocations in the generated module, including its linked Native helpers.
+The sweep tests each observed Native allocation point and checks that the
+module retains no live allocations. The Rust binder's allocator is outside
+that sweep. The probe's JSON envelope is only used to drive the tests.
 
 ## Supported contract for implementation
 

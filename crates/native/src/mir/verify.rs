@@ -1627,9 +1627,19 @@ fn verify_infallible_field_initializations(
 
 pub(super) fn freeze(
     language: Language,
+    functions: Vec<Function>,
+    records: Vec<hir::Record>,
+    entry: Function,
+) -> Result<VerifiedMir, Diagnostic> {
+    freeze_with_export(language, functions, records, entry, None)
+}
+
+pub(super) fn freeze_with_export(
+    language: Language,
     mut functions: Vec<Function>,
     records: Vec<hir::Record>,
     mut entry: Function,
+    export: Option<usize>,
 ) -> Result<VerifiedMir, Diagnostic> {
     let field_modes = record_field_modes(&records)?;
     let mut field_classes = field_record_classes(&records);
@@ -1777,6 +1787,7 @@ pub(super) fn freeze(
         effects.push(analysis::summarize_effects(function, blocks, &effects));
     }
     let mut pending = vec![functions.len()];
+    pending.extend(export);
     let mut live_functions = BTreeSet::new();
     let mut services = BTreeSet::new();
     while let Some(index) = pending.pop() {

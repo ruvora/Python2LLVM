@@ -49,6 +49,20 @@ int pyr_native_list_init(PyrList *list, uint64_t count, uint64_t stride) {
     return 0;
 }
 
+/* A request frame borrows scalar bytes. Publish a shared Native list only
+ * after its data and header are initialized. */
+int pyr_native_service_list_copy(PyrList **out, const void *data, uint64_t count, uint64_t stride) {
+    int status = pyr_native_list_new(out, count, stride, 1);
+    if (status) {
+        return status;
+    }
+    if (count) {
+        memcpy((*out)->data, data, (size_t)(count * stride));
+    }
+    (*out)->len = count;
+    return 0;
+}
+
 void pyr_native_list_drop_buffer(PyrList *list) {
     if (list) {
         free(list->data);

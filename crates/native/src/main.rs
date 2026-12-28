@@ -1,6 +1,9 @@
 use pyrustc_native::{CompileOptions, Language, ProjectSources, analyze_project, mir};
 use std::path::PathBuf;
 
+#[cfg(all(feature = "service-proof", target_os = "linux"))]
+mod service_probe;
+
 const HELP: &str = "pyrustc-native <check|inspect|build> <source.py> [options]\n\
   --language=native          Default. Python syntax with checked signed i64 integers.\n\
   --language=python-subset  Preserve supported Python 3.14 semantics and prove integer ranges.\n\
@@ -109,6 +112,10 @@ fn execute() -> Result<(), String> {
         }
         if operation == "bind-service" {
             return bind_service(command);
+        }
+        #[cfg(all(feature = "service-proof", target_os = "linux"))]
+        if operation == "service-probe" {
+            return service_probe::run(command);
         }
     }
     let Some(args) = parse()? else {

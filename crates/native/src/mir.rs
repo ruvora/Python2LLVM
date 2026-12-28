@@ -1469,6 +1469,10 @@ fn nested_container_types<'a>(unit: impl Iterator<Item = &'a Function> + 'a)
 }
 
 pub fn lower(program: hir::Program) -> Result<VerifiedMir, Diagnostic> {
+    lower_with_export(program, None)
+}
+
+fn lower_with_export(program: hir::Program, export: Option<&str>) -> Result<VerifiedMir, Diagnostic> {
     let lower_functions = |classes: &BTreeSet<usize>| {
         let lower_function = |hir: &hir::Function| {
             let mut builder = Builder::new(hir);
@@ -1501,7 +1505,13 @@ pub fn lower(program: hir::Program) -> Result<VerifiedMir, Diagnostic> {
     if !classes.is_empty() {
         (functions, entry) = lower_functions(&classes)?;
     }
-    verify::freeze(program.language, functions, program.records, entry)
+    if let Some(name) = export {
+        let index = functions.iter().position(|function| function.name == name)
+            .ok_or_else(|| Diagnostic::new("E1610 InvalidMir", Span(0), "service export is missing"))?;
+        verify::freeze_with_export(program.language, functions, program.records, entry, Some(index))
+    } else {
+        verify::freeze(program.language, functions, program.records, entry)
+    }
 }
 
 fn order_callees_first(functions: &mut Vec<Function>, entry: &mut Function) -> Result<(), Diagnostic> {

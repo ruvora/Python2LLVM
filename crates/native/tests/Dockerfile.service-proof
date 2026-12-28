@@ -1,0 +1,6 @@
+ARG TOOLCHAIN=python2llvm-service-toolchain:ci
+FROM python@sha256:44e000a07b48bef1517a2b14adc93c17af728ca98858b5e24c6e1b18de1b2ef2 AS reference
+FROM ${TOOLCHAIN}
+COPY --from=reference /usr/local/bin/ /usr/local/bin/
+COPY --from=reference /usr/local/lib/ /usr/local/lib/
+RUN ldconfig

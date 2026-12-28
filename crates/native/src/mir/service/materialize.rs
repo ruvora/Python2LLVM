@@ -5,7 +5,11 @@ use crate::hir::service::{Location, Model, Symbol, TypeRef};
 use crate::{Language, ListElement, SemanticType as Ty, Span, hir, mir};
 use std::collections::{BTreeMap, BTreeSet};
 
-fn lower_type(ty: &TypeRef, ids: &BTreeMap<&Symbol, usize>, site: &Location) -> Result<Ty, String> {
+pub(super) fn lower_type(
+    ty: &TypeRef,
+    ids: &BTreeMap<&Symbol, usize>,
+    site: &Location,
+) -> Result<Ty, String> {
     let unsupported = || format!("{site}: request field has no current Native storage layout");
     let ty = match (ty.kind.as_str(), ty.arguments.as_slice()) {
         ("bool", []) => Ty::Bool,
@@ -36,7 +40,7 @@ fn model_references(ty: &TypeRef, references: &mut BTreeSet<Symbol>) {
     }
 }
 
-fn constructors_in_order(models: &[Model]) -> Result<Vec<&Model>, String> {
+pub(super) fn constructors_in_order(models: &[Model]) -> Result<Vec<&Model>, String> {
     let mut pending: Vec<_> = models
         .iter()
         .map(|model| {
@@ -66,6 +70,30 @@ fn constructors_in_order(models: &[Model]) -> Result<Vec<&Model>, String> {
     Ok(constructors)
 }
 
+pub(super) fn record_layout(
+    model: &Model,
+    ids: &BTreeMap<&Symbol, usize>,
+    name: String,
+) -> Result<hir::Record, String> {
+    let fields = model
+        .fields
+        .iter()
+        .map(|field| {
+            lower_type(&field.type_ref, ids, &field.source).map(|ty| (field.name.clone(), ty))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let params = fields.iter().map(|(_, ty)| ty.clone()).collect();
+    let initializers = (0..fields.len())
+        .map(|index| (index, hir::FieldInit::Param(index)))
+        .collect();
+    Ok(hir::Record {
+        name,
+        fields,
+        params,
+        initializers,
+    })
+}
+
 pub(super) fn lower(models: &[Model]) -> Result<VerifiedMir, String> {
     let models = constructors_in_order(models)?;
     let ids: BTreeMap<_, _> = models
@@ -76,23 +104,9 @@ pub(super) fn lower(models: &[Model]) -> Result<VerifiedMir, String> {
     let mut records = Vec::with_capacity(models.len());
     let mut functions = Vec::with_capacity(models.len());
     for (class, model) in models.iter().enumerate() {
-        let fields = model
-            .fields
-            .iter()
-            .map(|field| {
-                lower_type(&field.type_ref, &ids, &field.source).map(|ty| (field.name.clone(), ty))
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        let params: Vec<_> = fields.iter().map(|(_, ty)| ty.clone()).collect();
-        let initializers = (0..fields.len())
-            .map(|index| (index, hir::FieldInit::Param(index)))
-            .collect();
-        records.push(hir::Record {
-            name: model.symbol.name.clone(),
-            fields,
-            params: params.clone(),
-            initializers,
-        });
+        let record = record_layout(model, &ids, model.symbol.name.clone())?;
+        let params = record.params.clone();
+        records.push(record);
         let span = Span(0);
         let result = Ty::Record(class);
         let source_order = params

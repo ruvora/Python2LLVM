@@ -9,6 +9,7 @@ license = "MIT"
 [features]
 default = ["llvm"]
 llvm = ["dep:llvm-sys"]
+service-proof = ["llvm"]
 
 [dependencies]
 rustpython-parser = "=0.4.0"

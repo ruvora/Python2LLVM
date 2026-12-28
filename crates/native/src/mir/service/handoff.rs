@@ -1,0 +1,417 @@
+//! Request-to-Native handoff for closed synchronous endpoints.
+
+use super::binding::{ArgumentValue, BindingProgram, Rejection, RequestView};
+use super::materialize;
+use crate::hir::service::{Service, Symbol};
+use crate::mir::VerifiedMir;
+use crate::{CompileOptions, Language, ListElement, SemanticType as Ty, Span, hir, parse_source};
+use rustpython_parser::{
+    Parse,
+    ast::{self as py, Ranged},
+};
+use std::collections::BTreeMap;
+use std::ptr;
+
+pub const ADAPTER: &str = "<service-entry>";
+
+#[repr(C)]
+pub struct InputSlot {
+    pub number: u64,
+    pub length: u64,
+    pub data: *const u8,
+    pub present: u64,
+}
+
+impl Default for InputSlot {
+    fn default() -> Self {
+        Self {
+            number: 0,
+            length: 0,
+            data: ptr::null(),
+            present: 0,
+        }
+    }
+}
+
+#[derive(Default)]
+#[repr(C)]
+pub struct OutputSlot {
+    pub bits: u64,
+    pub entered: u64,
+}
+
+pub type NativeEntryPoint = unsafe extern "C" fn(*mut OutputSlot, *const InputSlot) -> i32;
+
+enum Input {
+    Leaf(Ty),
+    Record { symbol: Symbol, fields: Vec<Input> },
+}
+
+pub struct NativeEntry<'a> {
+    verified: VerifiedMir,
+    pub(crate) endpoint: String,
+    pub(crate) result: Ty,
+    binding: BindingProgram<'a>,
+    inputs: Vec<Input>,
+}
+
+impl NativeEntry<'_> {
+    pub fn verified(&self) -> &VerifiedMir {
+        &self.verified
+    }
+
+    pub fn result(&self) -> &Ty {
+        &self.result
+    }
+
+    /// # Safety
+    ///
+    /// The entry point must be emitted from this exact plan. It must not
+    /// retain input slots or their borrowed data past the synchronous return.
+    pub unsafe fn invoke(
+        &self,
+        entry: NativeEntryPoint,
+        request: RequestView<'_>,
+    ) -> Result<(i32, OutputSlot), Rejection> {
+        let bound = self.binding.bind(request)?;
+        if self.inputs.len() != bound.slots().len() {
+            return Err(bad_slot());
+        }
+        let mut packet = Packet {
+            slots: Vec::new(),
+            arrays: Vec::new(),
+        };
+        for (input, (_, argument)) in self.inputs.iter().zip(bound.slots()) {
+            packet.pack(input, argument)?;
+        }
+        let mut output = OutputSlot::default();
+        // The packet and the typed argument frame both outlive the generated call.
+        let status = unsafe { entry(&mut output, packet.slots.as_ptr()) };
+        drop(bound);
+        Ok((status, output))
+    }
+}
+
+struct Packet {
+    slots: Vec<InputSlot>,
+    arrays: Vec<Vec<u8>>,
+}
+
+fn bad_slot() -> Rejection {
+    Rejection::unsupported("validated argument disagrees with Native handoff layout")
+}
+
+impl Packet {
+    fn pack(&mut self, input: &Input, value: &ArgumentValue) -> Result<(), Rejection> {
+        match (input, value) {
+            (Input::Leaf(ty), _) => {
+                let slot = self.leaf(ty, value)?;
+                self.slots
+                    .try_reserve(1)
+                    .map_err(|_| Rejection::unsupported("handoff slot allocation failed"))?;
+                self.slots.push(slot);
+            }
+            (
+                Input::Record { symbol, fields },
+                ArgumentValue::Record {
+                    model,
+                    fields: values,
+                },
+            ) if symbol == model && fields.len() == values.len() => {
+                for (field, value) in fields.iter().zip(values) {
+                    self.pack(field, value)?;
+                }
+            }
+            _ => return Err(bad_slot()),
+        }
+        Ok(())
+    }
+
+    fn leaf(&mut self, ty: &Ty, value: &ArgumentValue) -> Result<InputSlot, Rejection> {
+        let payload = match (ty, value) {
+            (Ty::Optional(_), ArgumentValue::Null) => return Ok(InputSlot::default()),
+            (Ty::Optional(inner), _) => return self.leaf(inner, value),
+            (ty, value) => (ty, value),
+        };
+        let mut slot = InputSlot {
+            present: 1,
+            ..InputSlot::default()
+        };
+        match payload {
+            (Ty::Int, ArgumentValue::I64(value)) => slot.number = *value as u64,
+            (Ty::Bool, ArgumentValue::Bool(value)) => slot.number = u64::from(*value),
+            (Ty::Float, ArgumentValue::F64(value)) => slot.number = value.to_bits(),
+            (Ty::Str, ArgumentValue::Str(value)) => {
+                slot.number = value.chars().count() as u64;
+                slot.length = value.len() as u64;
+                slot.data = value.as_ptr();
+            }
+            (Ty::List(element), ArgumentValue::List(values)) => {
+                let stride = element.bytes() as usize;
+                let bytes = values.len().checked_mul(stride).ok_or_else(bad_slot)?;
+                let mut buffer = Vec::new();
+                buffer
+                    .try_reserve_exact(bytes)
+                    .map_err(|_| Rejection::unsupported("handoff list allocation failed"))?;
+                for value in values {
+                    match (element, value) {
+                        (ListElement::Int, ArgumentValue::I64(value)) => {
+                            buffer.extend(value.to_ne_bytes())
+                        }
+                        (ListElement::Float, ArgumentValue::F64(value)) => {
+                            buffer.extend(value.to_ne_bytes())
+                        }
+                        (ListElement::Bool, ArgumentValue::Bool(value)) => {
+                            buffer.push(u8::from(*value))
+                        }
+                        _ => return Err(bad_slot()),
+                    }
+                }
+                self.arrays
+                    .try_reserve(1)
+                    .map_err(|_| Rejection::unsupported("handoff owner allocation failed"))?;
+                slot.number = values.len() as u64;
+                slot.length = bytes as u64;
+                slot.data = buffer.as_ptr();
+                self.arrays.push(buffer);
+            }
+            _ => return Err(bad_slot()),
+        }
+        Ok(slot)
+    }
+}
+
+fn construct(
+    ty: &Ty,
+    models: &[&Symbol],
+    records: &[hir::Record],
+    leaves: &mut Vec<Ty>,
+    span: Span,
+) -> Result<(Input, hir::Expression), String> {
+    let (input, kind) = match ty {
+        Ty::Record(id) => {
+            let mut inputs = Vec::new();
+            let mut source_order = Vec::new();
+            for field in &records[*id].params {
+                let (input, expr) = construct(field, models, records, leaves, span)?;
+                inputs.push(input);
+                source_order.push(expr);
+            }
+            (
+                Input::Record {
+                    symbol: models[*id].clone(),
+                    fields: inputs,
+                },
+                hir::Expr::Record {
+                    class: *id,
+                    args: hir::CallArguments {
+                        parameter_order: Some((0..source_order.len()).collect()),
+                        source_order,
+                    },
+                },
+            )
+        }
+        _ => {
+            let base = ty.optional_payload().unwrap_or(ty);
+            if !matches!(
+                base,
+                Ty::Int
+                    | Ty::Bool
+                    | Ty::Float
+                    | Ty::Str
+                    | Ty::List(ListElement::Int | ListElement::Bool | ListElement::Float)
+            ) || matches!(ty, Ty::Optional(inner) if matches!(inner.as_ref(), Ty::List(_)))
+            {
+                return Err("no verified synchronous handoff for this argument layout".into());
+            }
+            let id = leaves.len();
+            leaves.push(ty.clone());
+            (Input::Leaf(ty.clone()), hir::Expr::Read(hir::LocalId(id)))
+        }
+    };
+    Ok((
+        input,
+        hir::Expression {
+            ty: ty.clone(),
+            span,
+            kind,
+        },
+    ))
+}
+
+fn annotation(ty: &Ty, records: &[hir::Record]) -> String {
+    match ty {
+        Ty::Int => "int".into(),
+        Ty::Bool => "bool".into(),
+        Ty::Float => "float".into(),
+        Ty::Str => "str".into(),
+        Ty::None => "None".into(),
+        Ty::Record(index) => records[*index].name.clone(),
+        Ty::Optional(inner) => format!("{} | None", annotation(inner, records)),
+        Ty::List(element) => format!("list[{}]", annotation(&element.ty(), records)),
+        _ => unreachable!("only declared request annotations"),
+    }
+}
+
+pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, String> {
+    let route = service
+        .routes
+        .get(route_index)
+        .ok_or("service route index out of range")?;
+    let boundary = &route.boundary;
+    let endpoint = &boundary.endpoint;
+    let location = &endpoint.source;
+    let fail = |message| format!("{location}: {message}");
+    let effects = &route.effects;
+    let signature = effects
+        .cache
+        .signatures
+        .iter()
+        .find(|signature| signature.symbol == *endpoint)
+        .ok_or_else(|| fail("missing endpoint signature"))?;
+    if signature.asynchronous
+        || !effects.serial_sync.contains(endpoint)
+        || !effects.cache.uses.is_empty()
+        || !effects.reads.is_empty()
+        || !effects.writes.is_empty()
+        || !effects.obligations.is_empty()
+    {
+        return Err(fail("handoff requires a closed synchronous endpoint"));
+    }
+    let binding = BindingProgram::lower(boundary)?;
+    let models = materialize::constructors_in_order(&boundary.body.models)?;
+    let symbols = models.iter().map(|model| &model.symbol).collect::<Vec<_>>();
+    let ids = symbols
+        .iter()
+        .copied()
+        .enumerate()
+        .map(|(index, symbol)| (symbol, index))
+        .collect::<BTreeMap<_, _>>();
+    let records = models
+        .iter()
+        .enumerate()
+        .map(|(index, model)| {
+            materialize::record_layout(model, &ids, format!("_ServiceModel{index}"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let params = boundary
+        .arguments
+        .iter()
+        .map(|arg| {
+            let ty = arg
+                .type_ref
+                .as_ref()
+                .ok_or_else(|| fail("missing request argument type"))?;
+            if !matches!(
+                arg.source.as_str(),
+                "path" | "query" | "header" | "cookie" | "body"
+            ) {
+                return Err(fail("handoff requires only HTTP-bound arguments"));
+            }
+            materialize::lower_type(ty, &ids, &arg.declared_at)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let result = signature
+        .return_type
+        .as_ref()
+        .and_then(|ty| super::scalar(&ty.kind))
+        .ok_or_else(|| fail("handoff requires an annotated scalar return"))?;
+    let name = endpoint
+        .name
+        .split_once(':')
+        .map(|(_, name)| name)
+        .ok_or_else(|| fail("invalid endpoint symbol name"))?;
+    let text = service
+        .sources
+        .get(&location.file)
+        .ok_or_else(|| fail("missing endpoint source"))?;
+    let ast =
+        parse_source(text, &location.file).map_err(|error| error.located(&location.file, text))?;
+    let mut handler = ast
+        .into_iter()
+        .find_map(|stmt| {
+            let py::Stmt::FunctionDef(def) = stmt else {
+                return None;
+            };
+            (def.name.as_str() == name
+                && super::location_at(&location.file, text, usize::from(def.start())) == *location)
+                .then_some(def)
+        })
+        .ok_or_else(|| fail("expected matching top-level endpoint function"))?;
+    if !handler.args.posonlyargs.is_empty()
+        || !handler.args.kwonlyargs.is_empty()
+        || handler.args.vararg.is_some()
+        || handler.args.kwarg.is_some()
+        || handler.args.args.len() != params.len()
+    {
+        return Err(fail("unsupported endpoint signature for Native handoff"));
+    }
+    let span = Span(u32::from(handler.start()));
+    let mut leaves = Vec::new();
+    let mut inputs = Vec::new();
+    let mut arguments = Vec::new();
+    for ((arg, declared), ty) in handler
+        .args
+        .args
+        .iter_mut()
+        .zip(&boundary.arguments)
+        .zip(&params)
+    {
+        if arg.def.arg.as_str() != declared.name {
+            return Err(fail("endpoint parameters disagree with the binding plan"));
+        }
+        let (input, expression) = construct(ty, &symbols, &records, &mut leaves, span)?;
+        inputs.push(input);
+        arguments.push(expression);
+        // Defaults and binding metadata have been resolved by the binder. Only
+        // the source function body is lowered here, over its verified types.
+        arg.default = None;
+        arg.def.annotation = Some(Box::new(
+            py::Expr::parse(&annotation(ty, &records), "<binding type>")
+                .map_err(|error| error.to_string())?,
+        ));
+    }
+    handler.decorator_list.clear();
+    let mut program = hir::lower_with_records(
+        &[py::Stmt::FunctionDef(handler)],
+        CompileOptions {
+            language: Language::Native,
+            bridge_probe: false,
+        },
+        records,
+    )
+    .map_err(|error| error.located(&location.file, text))?;
+    let [original] = program.functions.as_slice() else {
+        return Err(fail("expected one endpoint"));
+    };
+    if original.params != params || original.result != result {
+        return Err(fail("endpoint type disagrees with the binding plan"));
+    }
+    program.functions.push(hir::Function {
+        name: ADAPTER.into(),
+        params: leaves.clone(),
+        locals: leaves,
+        result: result.clone(),
+        body: vec![hir::Statement::Return(hir::Expression {
+            ty: result.clone(),
+            span,
+            kind: hir::Expr::Call {
+                function: 0,
+                args: hir::CallArguments {
+                    parameter_order: Some((0..arguments.len()).collect()),
+                    source_order: arguments,
+                },
+            },
+        })],
+        recurrent_records: Vec::new(),
+    });
+    let verified = super::super::lower_with_export(program, Some(ADAPTER))
+        .map_err(|error| error.located(&location.file, text))?;
+    Ok(NativeEntry {
+        verified,
+        endpoint: name.into(),
+        result,
+        binding,
+        inputs,
+    })
+}

@@ -9,6 +9,29 @@ permissions:
   contents: read
 
 jobs:
+  service-handoff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build pinned Linux LLVM and CPython environment
+        run: |
+          docker build -t python2llvm-service-toolchain:ci \
+            -f tools/build-support/v180-r1/host-source/native/Dockerfile.toolchain crates/native/tests
+          docker build -t python2llvm-service-proof:ci \
+            -f crates/native/tests/Dockerfile.service-proof crates/native/tests
+      - name: Run generated service calls and allocation failure sweeps
+        run: |
+          docker run --rm --volume "$PWD:/source:ro" --workdir /source \
+            -e CARGO_TARGET_DIR=/tmp/python2llvm-target python2llvm-service-proof:ci sh -ec '
+              cargo build --locked --features service-proof --manifest-path crates/native/Cargo.toml
+              python -m pip --disable-pip-version-check --no-cache-dir --require-hashes -q \
+                -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
+              python -B benchmarks/fixtures/fastapi/check_service_handoff.py \
+                --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native"
+            '
+
   cargo-metadata:
     runs-on: ubuntu-24.04
     steps:
