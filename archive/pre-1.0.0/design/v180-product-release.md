@@ -72,7 +72,7 @@ lockfile = "pyrustc.lock"
 
 기존 Native 전송 호스트와 애플리케이션 AOT 경로를 재사용한다. 앱 기본 빌드의 Rust 소스 생성, `rustc` 호출, Cargo 호출은 각각 0회로 유지한다. 새로운 프로젝트 지원을 위해 앱별 전용 컴파일러 분기를 추가하지 않는다.
 
-제품 배포본 제작 시 [`tools/build/build-service-hosts.sh`](../../tools/build/build-service-hosts.sh)로 두 전송 호스트를 오프라인 사전 빌드한다. [`tools/packaging/make-bundle.py`](../../tools/packaging/make-bundle.py)의 `--service-workspace`와 `--service-hosts`에 각각 작업공간과 호스트 출력 디렉터리를 지정한다. 공개 앱 빌드는 설치본의 아카이브를 링크한다.
+제품 배포본 제작 시 [`tools/build/build-service-hosts.sh`](../../../tools/build/build-service-hosts.sh)로 두 전송 호스트를 오프라인 사전 빌드한다. [`tools/packaging/make-bundle.py`](../../../tools/packaging/make-bundle.py)의 `--service-workspace`와 `--service-hosts`에 각각 작업공간과 호스트 출력 디렉터리를 지정한다. 공개 앱 빌드는 설치본의 아카이브를 링크한다.
 
 Native 서비스에서 `PYRUSTC_HTTP_LOG=1`을 설정하면 표준 오류에 접수한 요청의 순번, 종료 분류, HTTP 상태를 기록한다. 요청 기록은 기본적으로 끄고, 켰을 때도 헤더·본문·경로와 쿼리의 값을 기록하지 않는다.
 

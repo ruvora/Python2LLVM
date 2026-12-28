@@ -4,6 +4,7 @@
 - [Release baseline](RELEASE-BASELINE.json), [package origin](RELEASE-ORIGIN.json), and [source provenance](SOURCE-PROVENANCE.json)
 - [Official restoration record](evidence/official-restoration.json) and [archived rebuild evidence](evidence/archived-rebuild.json)
 - [Source layout for the shipped ZIP](source-layout.md), [MIT license](../../../LICENSE), and [release licensing record](licensing.md)
+- [User guide at release](user-guide.md) and [v1.0.0 technical white paper](../../../docs/whitepaper/v1.0.0.md)
 - [Original archive entry point](https://github.com/ruvora/Python2LLVM/blob/v1.0.0/START-HERE.md)
 
 The preserved `START-HERE.md` retains the relative links from the original ZIP. Open the original archive entry point above to follow those links in the tagged layout. The links in this index also work in the current checkout.

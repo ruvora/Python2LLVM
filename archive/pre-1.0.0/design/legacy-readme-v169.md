@@ -49,7 +49,7 @@ pyrustc inspect examples/choose_max.py --emit typed-ir
 pyrustc inspect examples/choose_max.py --emit mir -o dist/choose_max.mir
 ```
 
-타입 기반 경로에서 `pyrustc check app.py --strict-ownership`을 사용하면 컨테이너의 공유와 반환 경계를 검사한다. 지역 컨테이너는 수명이 확인될 때 Rust 소유 값으로 생성한다. 공유와 소유권 전달은 `typing.Annotated`에 표시한다. [선택 소유권 검사](../../../docs/design/language-spec.md#선택-소유권-검사
+타입 기반 경로에서 `pyrustc check app.py --strict-ownership`을 사용하면 컨테이너의 공유와 반환 경계를 검사한다. 지역 컨테이너는 수명이 확인될 때 Rust 소유 값으로 생성한다. 공유와 소유권 전달은 `typing.Annotated`에 표시한다. [선택 소유권 검사](legacy-language-spec.md#선택-소유권-검사)
 
 소스에서 실행할 때는 Windows에서 `.\scripts\cargo.ps1 run --locked -p pyrustc --`, Linux에서 `sh scripts/cargo.sh run --locked -p pyrustc --` 뒤에 하위 명령을 붙인다. LLVM IR도 `inspect --emit llvm-ir`로 출력할 수 있다. [언어 계약](../../../docs/design/language-spec.md
 
