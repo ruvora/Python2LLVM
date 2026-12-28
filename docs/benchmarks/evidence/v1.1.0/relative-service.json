@@ -1,0 +1,21 @@
+{
+  "gates": {
+    "cpu": {
+      "interval": [
+        0.9499412501516438,
+        1.071032866703132
+      ],
+      "limit": 1.05,
+      "verdict": "UNRESOLVED"
+    },
+    "rss": {
+      "interval": [
+        1.0,
+        1.0
+      ],
+      "limit": 1.1,
+      "verdict": "PASS"
+    }
+  },
+  "samples": "d94fa46396faa46f1580da05d59645aa3cde441f6b8def8c531ad2f70d720c04"
+}
