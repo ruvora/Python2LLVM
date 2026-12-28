@@ -27,13 +27,18 @@ def build(compiler, host, source, module, entry, concurrency, output, *, fault_o
         stage = Path(place)
         subprocess.run([compiler, "emit-service", stage, "-O2", "--asan"],
                        input=json.dumps(plan).encode(), check=True)
+        has_c_support = any(stage.glob("support-*.o"))
         subprocess.run(["cc", "-no-pie", "-fsanitize=address,undefined", "-Wl,--gc-sections",
                         *sorted(stage.glob("*.o")), host, "-ldl", "-lpthread", "-lm", "-o", output],
                        check=True)
         if fault_output is not None:
             link_allocation_failure(stage, host, fault_output)
     symbols = subprocess.check_output(["nm", "-u", output], text=True)
-    assert "__asan_report_" in symbols and "__ubsan_handle_" in symbols, symbols
+    assert "__asan_report_" in symbols, symbols
+    # LLVM-generated code uses ASan. UBSan handlers are emitted by the C
+    # support objects when the generated service needs those helpers.
+    if has_c_support:
+        assert "__ubsan_handle_" in symbols, symbols
 
 
 def link_allocation_failure(stage, host, output):
