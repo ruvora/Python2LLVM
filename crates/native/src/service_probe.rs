@@ -48,6 +48,76 @@ unsafe extern "C" {
 
 struct Library(*mut c_void);
 
+struct State(*mut c_void, Option<unsafe extern "C" fn(*mut c_void)>);
+
+type Factory = unsafe extern "C" fn(*mut *mut c_void, *mut c_void) -> i32;
+type Reset = unsafe extern "C" fn(u64);
+type Count = unsafe extern "C" fn() -> u64;
+
+struct AllocationTrace {
+    reset: Reset,
+    attempts: Count,
+    live: Count,
+    faults: Count,
+}
+
+impl State {
+    fn new(
+        library: &Library,
+        names: Option<(&CStr, &CStr)>,
+        module: *mut c_void,
+        sweep: Option<&AllocationTrace>,
+    ) -> Result<(Self, u64), String> {
+        let Some((make, drop)) = names else {
+            return Ok((Self(std::ptr::null_mut(), None), 0));
+        };
+        let make: Factory = unsafe { std::mem::transmute(library.symbol(make)?) };
+        let drop = unsafe { std::mem::transmute(library.symbol(drop)?) };
+        let mut state = std::ptr::null_mut();
+        let checked = if let Some(trace) = sweep {
+            let baseline = unsafe { (trace.live)() };
+            unsafe { (trace.reset)(0) };
+            if unsafe { make(&mut state, module) } != 0 || state.is_null() {
+                return Err("could not measure successful Native state initialization".into());
+            }
+            let points = unsafe { (trace.attempts)() };
+            std::mem::drop(Self(state, Some(drop)));
+            if unsafe { (trace.live)() != baseline || (trace.faults)() != 0 } {
+                return Err("state initialization or shutdown changed live owners".into());
+            }
+            for point in 1..=points {
+                unsafe { (trace.reset)(point) };
+                state = std::ptr::null_mut();
+                if unsafe { make(&mut state, module) } != 8
+                    || !state.is_null()
+                    || unsafe { (trace.live)() != baseline || (trace.faults)() != 0 }
+                {
+                    return Err(format!(
+                        "Native startup allocation {point} failed to roll back"
+                    ));
+                }
+            }
+            unsafe { (trace.reset)(0) };
+            points
+        } else {
+            0
+        };
+        let status = unsafe { make(&mut state, module) };
+        if status != 0 || state.is_null() {
+            return Err(format!("Native state initialization failed: {status}"));
+        }
+        Ok((Self(state, Some(drop)), checked))
+    }
+}
+
+impl Drop for State {
+    fn drop(&mut self) {
+        if let Some(drop) = self.1 {
+            unsafe { drop(self.0) };
+        }
+    }
+}
+
 impl Library {
     fn open(path: &Path) -> Result<Self, String> {
         let path = CString::new(path.as_os_str().as_bytes()).map_err(|error| error.to_string())?;
@@ -117,6 +187,12 @@ fn native_module(entry: &handoff::NativeEntry<'_>, work: &Path) -> Result<Librar
             "record-lists",
             backend::record_list_support_object(),
         ),
+        (stats.dict_support, "dicts", backend::dict_support_object()),
+        (
+            stats.strdict_support,
+            "string-dicts",
+            backend::strdict_support_object(),
+        ),
         (
             stats.bytes_support,
             "bytes",
@@ -158,11 +234,22 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
         .next()
         .and_then(|value| value.to_str()?.parse::<usize>().ok())
         .ok_or("usage: pyrustc-native service-probe INDEX [--sweep-allocations]")?;
-    let sweep = match args.next() {
-        None => false,
-        Some(flag) if flag == "--sweep-allocations" && args.next().is_none() => true,
-        _ => return Err("usage: pyrustc-native service-probe INDEX [--sweep-allocations]".into()),
-    };
+    let mut sweep = false;
+    let mut sweep_state = false;
+    let mut two_apps = false;
+    for flag in args {
+        match flag.to_str() {
+            Some("--sweep-allocations") if !sweep => sweep = true,
+            Some("--sweep-state") if !sweep_state => sweep_state = true,
+            Some("--two-apps") if !two_apps => two_apps = true,
+            _ => {
+                return Err(
+                    "usage: pyrustc-native service-probe INDEX [--sweep-allocations] [--two-apps]"
+                        .into(),
+                );
+            }
+        }
+    }
     let mut input = serde_json::Deserializer::from_reader(std::io::stdin().lock());
     let service = Service::deserialize(&mut input).map_err(|error| error.to_string())?;
     service.check_references()?;
@@ -171,8 +258,6 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
     let entry = handoff::lower(&service, route)?;
     let work = Scratch::new()?;
     let library = native_module(&entry, &work.0)?;
-    type Reset = unsafe extern "C" fn(u64);
-    type Count = unsafe extern "C" fn() -> u64;
     // This module was emitted and linked above for this exact checked entry.
     let call: NativeEntryPoint =
         unsafe { std::mem::transmute(library.symbol(c"pyr_service_entry")?) };
@@ -182,14 +267,46 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
     let faults: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_probe_faults")?) };
     let calls: Count = unsafe { std::mem::transmute(library.symbol(c"pyr_service_probe_calls")?) };
 
+    let (has_module, has_app) = entry.state_scopes();
+    if sweep && (has_module || has_app) {
+        return Err("request allocation sweeps require a stateless fixture".into());
+    }
+    let trace = AllocationTrace {
+        reset,
+        attempts,
+        live,
+        faults,
+    };
+    let (module, module_points) = State::new(
+        &library,
+        has_module.then_some((c"pyr_service_module_new", c"pyr_service_module_drop")),
+        std::ptr::null_mut(),
+        sweep_state.then_some(&trace),
+    )?;
+    let app_names = has_app.then_some((
+        c"pyr_service_application_new",
+        c"pyr_service_application_drop",
+    ));
+    let applications = (0..(if two_apps { 2 } else { 1 }))
+        .map(|index| {
+            State::new(
+                &library,
+                app_names,
+                module.0,
+                (sweep_state && index == 0).then_some(&trace),
+            )
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     let mut reports = Vec::with_capacity(requests.len());
-    for request in &requests {
+    for (index, request) in requests.iter().enumerate() {
+        let application = &applications[index % applications.len()].0;
         unsafe { reset(0) };
         let before = unsafe { calls() };
-        let outcome = unsafe { entry.invoke(call, request.view()) };
+        let outcome =
+            unsafe { entry.invoke_with_state(call, request.view(), module.0, application.0) };
         let entered = unsafe { calls() }.wrapping_sub(before);
         let allocation_sites = unsafe { attempts() };
-        if unsafe { live() != 0 || faults() != 0 } {
+        if unsafe { (!has_module && !has_app && live() != 0) || faults() != 0 } {
             return Err(
                 "generated service left live allocations or released an unknown owner".into(),
             );
@@ -228,6 +345,20 @@ pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String
                 }));
             }
         }
+    }
+    let startup_failures =
+        module_points + applications.iter().map(|(_, points)| points).sum::<u64>();
+    if let Some(first) = reports.first_mut()
+        && sweep_state
+    {
+        first["startup_failures"] = json!(startup_failures);
+    }
+    drop(applications);
+    drop(module);
+    if unsafe { live() != 0 || faults() != 0 } {
+        return Err(
+            "Native service shutdown left live allocations or released an unknown owner".into(),
+        );
     }
     serde_json::to_writer(std::io::stdout().lock(), &reports).map_err(|error| error.to_string())
 }

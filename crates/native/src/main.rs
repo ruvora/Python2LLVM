@@ -113,6 +113,19 @@ fn execute() -> Result<(), String> {
         if operation == "bind-service" {
             return bind_service(command);
         }
+        if operation == "inspect-service-state" {
+            if command.next().is_some() {
+                return Err("usage: pyrustc-native inspect-service-state".into());
+            }
+            let service = pyrustc_native::hir::service::Service::read(std::io::stdin().lock())?;
+            let state = mir::service::state::lower(&service)?;
+            let report = serde_json::json!({
+                "module_class": state.module_class,
+                "application_class": state.application_class,
+                "verified": format!("{:#?}", state.verified),
+            });
+            return serde_json::to_writer(std::io::stdout().lock(), &report).map_err(|error| error.to_string());
+        }
         #[cfg(all(feature = "service-proof", target_os = "linux"))]
         if operation == "service-probe" {
             return service_probe::run(command);

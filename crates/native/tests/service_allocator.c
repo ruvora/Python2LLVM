@@ -13,9 +13,6 @@ static void *owners[4096];
 static uint64_t attempts, remaining, faults, fail_at;
 
 void pyr_probe_reset(uint64_t fail) {
-    if (remaining) {
-        abort();
-    }
     attempts = faults = 0;
     fail_at = fail;
 }

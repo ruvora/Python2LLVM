@@ -191,7 +191,22 @@ pub struct CallSignature {
     pub symbol: Symbol,
     pub asynchronous: bool,
     pub return_type: Option<TypeRef>,
-    pub inputs: Vec<Value>,
+    pub inputs: Vec<CallInput>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct CallInput {
+    pub parameter: CallParameter,
+    pub source: String,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct CallParameter {
+    pub name: String,
+    pub source: Location,
+    pub type_ref: Option<TypeRef>,
+    #[serde(flatten)]
+    pub metadata: BTreeMap<String, Value>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -235,9 +250,35 @@ pub struct FunctionEffects {
 #[derive(Debug, Deserialize, Serialize)]
 pub struct StateInitialization {
     pub symbol: Symbol,
-    pub lifetime: String,
+    pub lifetime: StateLifetime,
     pub type_ref: Option<TypeRef>,
-    pub initial: Value,
+    pub initial: InitialValue,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StateLifetime {
+    Module,
+    Application,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InitialKind {
+    Scalar,
+    Reference,
+    List,
+    Dict,
+    Model,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct InitialValue {
+    pub kind: InitialKind,
+    pub value: Value,
+    pub items: Vec<InitialValue>,
+    pub fields: Vec<(String, InitialValue)>,
+    pub declaration: Option<Symbol>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -250,8 +291,19 @@ pub struct State {
     pub module_shutdown: Vec<Symbol>,
     pub members: Vec<Value>,
     pub module_aliases: Vec<Value>,
-    pub accesses: Vec<Value>,
+    pub accesses: Vec<StateAccess>,
     pub calls: Vec<Value>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct StateAccess {
+    pub function: Symbol,
+    pub storage: Symbol,
+    pub operation: String,
+    pub source: Location,
+    pub syntax_end: (usize, usize),
+    #[serde(default)]
+    pub origin: bool,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

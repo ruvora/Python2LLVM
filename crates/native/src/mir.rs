@@ -663,6 +663,30 @@ impl Builder {
                     self.checked(ty, Fallible::DictRead(dict, key), at)
                 }
             }
+            Expr::DictGet { dict, key, default } => {
+                let dict = self.expression(dict)?;
+                let key = self.expression(key)?;
+                let default = self.expression(default)?;
+                let found = self.emit(Ty::Bool, Op::DictContains(dict, key, false));
+                let read = self.block(vec![]);
+                let merge = self.block(vec![ty.clone()]);
+                self.end(Term::If(
+                    found,
+                    Edge { target: read, args: vec![] },
+                    Edge { target: merge, args: vec![default] },
+                ));
+                self.current = Some(read);
+                let payload = ty.optional_payload().unwrap_or(&ty).clone();
+                let value = self.checked(payload, Fallible::DictRead(dict, key), at);
+                let value = if ty.optional_payload().is_some() {
+                    self.emit(ty, Op::OptionalValue(value))
+                } else {
+                    value
+                };
+                self.jump(merge, vec![value]);
+                self.current = Some(merge);
+                self.function.blocks[merge.0].params[0]
+            }
             Expr::StringIndex(value, index) => {
                 let value = self.expression(value)?;
                 let index = self.expression(index)?;
@@ -1473,6 +1497,10 @@ pub fn lower(program: hir::Program) -> Result<VerifiedMir, Diagnostic> {
 }
 
 fn lower_with_export(program: hir::Program, export: Option<&str>) -> Result<VerifiedMir, Diagnostic> {
+    lower_with_exports(program, export.as_slice())
+}
+
+fn lower_with_exports(program: hir::Program, exports: &[&str]) -> Result<VerifiedMir, Diagnostic> {
     let lower_functions = |classes: &BTreeSet<usize>| {
         let lower_function = |hir: &hir::Function| {
             let mut builder = Builder::new(hir);
@@ -1505,12 +1533,14 @@ fn lower_with_export(program: hir::Program, export: Option<&str>) -> Result<Veri
     if !classes.is_empty() {
         (functions, entry) = lower_functions(&classes)?;
     }
-    if let Some(name) = export {
-        let index = functions.iter().position(|function| function.name == name)
-            .ok_or_else(|| Diagnostic::new("E1610 InvalidMir", Span(0), "service export is missing"))?;
-        verify::freeze_with_export(program.language, functions, program.records, entry, Some(index))
-    } else {
+    if exports.is_empty() {
         verify::freeze(program.language, functions, program.records, entry)
+    } else {
+        let roots = exports.iter().map(|&name| {
+            functions.iter().position(|function| function.name == name)
+                .ok_or_else(|| Diagnostic::new("E1610 InvalidMir", Span(0), "service export is missing"))
+        }).collect::<Result<Vec<_>, _>>()?;
+        verify::freeze_with_exports(program.language, functions, program.records, entry, &roots)
     }
 }
 

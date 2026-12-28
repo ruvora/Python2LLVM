@@ -2601,7 +2601,7 @@ fn emit_unit(
             .generate()?;
         }
         if let Some((entry, count_calls)) = service {
-            service_entry::emit(&llvm, entry, &targets, count_calls)?;
+            service_entry::emit(&llvm, entry, &targets, count_calls, heap, &record_field_releases)?;
         }
         let string_support = llvm.reference_lists || [
             c"pyr_native_string_concat",

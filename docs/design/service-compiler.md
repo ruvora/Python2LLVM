@@ -600,6 +600,26 @@ The sweep tests each observed Native allocation point and checks that the
 module retains no live allocations. The Rust binder's allocator is outside
 that sweep. The probe's JSON envelope is only used to drive the tests.
 
+### Native dependency and state lowering (a4-3)
+
+The compiler lowers resolved dependency occurrences to direct calls and
+typed locals. A fresh invocation owns its dependency results and its request
+state. Children are scheduled before parents, including on a parent cache
+hit. A bypass can initialize an empty slot. A later bypass keeps the first
+cached value. Resolved declaration IDs distinguish same-name dependencies.
+
+State recipes lower to dependency-ordered Native model layouts and separate
+module and application factories. Generated code receives a borrowed handle
+for each live scope. The Linux probe exercises two application instances
+sharing one module and validates startup rollback and final release. The
+original A7-B, A8-A and A8-B initialization plans are checked by VerifiedMir.
+
+The executable checkpoint connects closed scalar-return handlers with
+request-local dependencies and proven non-suspending shared state access.
+Native binding of provider-owned HTTP inputs and the application's structured
+response paths are still in progress. Unresolved execution effects block
+the handoff.
+
 ## Supported contract for implementation
 
 | Area | Contract | Compile-time exclusion |

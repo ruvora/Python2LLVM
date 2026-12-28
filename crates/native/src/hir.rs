@@ -126,6 +126,11 @@ pub enum Expr {
     Dict(Vec<(Expression, Expression)>),
     DictLength(Box<Expression>),
     DictRead(Box<Expression>, Box<Expression>),
+    DictGet {
+        dict: Box<Expression>,
+        key: Box<Expression>,
+        default: Box<Expression>,
+    },
     DictContains(Box<Expression>, Box<Expression>, bool),
     StringIndex(Box<Expression>, Box<Expression>),
     Slice {
@@ -1155,6 +1160,33 @@ impl Body {
         let at = span(call);
         if let py::Expr::Attribute(method) = &*call.func {
             let receiver = self.expr(module, &method.value)?;
+            if let Ty::Dict(layout) = receiver.ty
+                && method.attr.as_str() == "get"
+            {
+                let value_ty = layout.ty();
+                if !value_ty.scalar() {
+                    return Err(unsupported(call, "native dict.get currently requires scalar values"));
+                }
+                let (key, default) = match (call.args.as_slice(), call.keywords.as_slice()) {
+                    ([key], []) => (key, constant(at, Constant::None)),
+                    ([key, default], []) => (key, self.expr(module, default)?),
+                    _ => return Err(unsupported(call, "dict.get takes a key and optional positional default")),
+                };
+                let key = self.dict_key(module, key, &layout.key())?;
+                let ty = if default.ty == value_ty {
+                    value_ty
+                } else if default.ty == Ty::None {
+                    Ty::Optional(Box::new(value_ty))
+                } else {
+                    return Err(mismatch(at, &value_ty, &default.ty));
+                };
+                let default = Self::coerce_optional(&ty, default);
+                return Ok(Expression {
+                    ty, span: at, kind: Expr::DictGet {
+                        dict: Box::new(receiver), key: Box::new(key), default: Box::new(default),
+                    },
+                });
+            }
             if let Ty::Record(class) = receiver.ty {
                 let signature = module.methods.get(&(class, method.attr.to_string()))
                     .ok_or_else(|| unsupported(method, "no exact instance method for this receiver"))?;

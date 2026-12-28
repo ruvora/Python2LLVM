@@ -40,19 +40,25 @@ pub struct OutputSlot {
     pub entered: u64,
 }
 
-pub type NativeEntryPoint = unsafe extern "C" fn(*mut OutputSlot, *const InputSlot) -> i32;
+pub type NativeEntryPoint = unsafe extern "C" fn(
+    *mut OutputSlot,
+    *const InputSlot,
+    *mut std::ffi::c_void,
+    *mut std::ffi::c_void,
+) -> i32;
 
-enum Input {
+pub(super) enum Input {
     Leaf(Ty),
     Record { symbol: Symbol, fields: Vec<Input> },
 }
 
 pub struct NativeEntry<'a> {
-    verified: VerifiedMir,
+    pub(super) verified: VerifiedMir,
     pub(crate) endpoint: String,
     pub(crate) result: Ty,
-    binding: BindingProgram<'a>,
-    inputs: Vec<Input>,
+    pub(super) binding: BindingProgram<'a>,
+    pub(super) inputs: Vec<Input>,
+    pub(crate) state: super::state::Classes,
 }
 
 impl NativeEntry<'_> {
@@ -64,6 +70,13 @@ impl NativeEntry<'_> {
         &self.result
     }
 
+    pub fn state_scopes(&self) -> (bool, bool) {
+        (
+            self.state.module.is_some(),
+            self.state.application.is_some(),
+        )
+    }
+
     /// # Safety
     ///
     /// The entry point must be emitted from this exact plan. It must not
@@ -73,6 +86,28 @@ impl NativeEntry<'_> {
         entry: NativeEntryPoint,
         request: RequestView<'_>,
     ) -> Result<(i32, OutputSlot), Rejection> {
+        unsafe { self.invoke_with_state(entry, request, ptr::null_mut(), ptr::null_mut()) }
+    }
+
+    /// # Safety
+    ///
+    /// Use an entry emitted from this Native plan. Each non-null state handle
+    /// must be live and exclusively loaned to this call, with the matching
+    /// lifetime and factory layout from the same generated module.
+    pub unsafe fn invoke_with_state(
+        &self,
+        entry: NativeEntryPoint,
+        request: RequestView<'_>,
+        module: *mut std::ffi::c_void,
+        application: *mut std::ffi::c_void,
+    ) -> Result<(i32, OutputSlot), Rejection> {
+        if self.state.module.is_some() == module.is_null()
+            || self.state.application.is_some() == application.is_null()
+        {
+            return Err(Rejection::unsupported(
+                "missing or unexpected shared state frame",
+            ));
+        }
         let bound = self.binding.bind(request)?;
         if self.inputs.len() != bound.slots().len() {
             return Err(bad_slot());
@@ -86,7 +121,7 @@ impl NativeEntry<'_> {
         }
         let mut output = OutputSlot::default();
         // The packet and the typed argument frame both outlive the generated call.
-        let status = unsafe { entry(&mut output, packet.slots.as_ptr()) };
+        let status = unsafe { entry(&mut output, packet.slots.as_ptr(), module, application) };
         drop(bound);
         Ok((status, output))
     }
@@ -181,7 +216,7 @@ impl Packet {
     }
 }
 
-fn construct(
+pub(super) fn construct(
     ty: &Ty,
     models: &[&Symbol],
     records: &[hir::Record],
@@ -239,7 +274,7 @@ fn construct(
     ))
 }
 
-fn annotation(ty: &Ty, records: &[hir::Record]) -> String {
+pub(super) fn annotation(ty: &Ty, records: &[hir::Record]) -> String {
     match ty {
         Ty::Int => "int".into(),
         Ty::Bool => "bool".into(),
@@ -249,6 +284,11 @@ fn annotation(ty: &Ty, records: &[hir::Record]) -> String {
         Ty::Record(index) => records[*index].name.clone(),
         Ty::Optional(inner) => format!("{} | None", annotation(inner, records)),
         Ty::List(element) => format!("list[{}]", annotation(&element.ty(), records)),
+        Ty::Dict(layout) => format!(
+            "dict[{}, {}]",
+            annotation(&layout.key(), records),
+            annotation(&layout.ty(), records)
+        ),
         _ => unreachable!("only declared request annotations"),
     }
 }
@@ -269,6 +309,16 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         .iter()
         .find(|signature| signature.symbol == *endpoint)
         .ok_or_else(|| fail("missing endpoint signature"))?;
+    if !effects.cache.uses.is_empty()
+        || !effects.reads.is_empty()
+        || !effects.writes.is_empty()
+        || signature
+            .inputs
+            .iter()
+            .any(|input| input.source == "context")
+    {
+        return super::dependencies::lower(service, route);
+    }
     if signature.asynchronous
         || !effects.serial_sync.contains(endpoint)
         || !effects.cache.uses.is_empty()
@@ -413,5 +463,6 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         result,
         binding,
         inputs,
+        state: Default::default(),
     })
 }

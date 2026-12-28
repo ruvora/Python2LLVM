@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::mir::service::handoff::{ADAPTER, NativeEntry};
+use crate::mir::service::state::{APP_FACTORY, MODULE_FACTORY};
 
 pub fn emit_object(
     entry: &NativeEntry<'_>,
@@ -26,6 +27,8 @@ pub(super) unsafe fn emit(
     entry: &NativeEntry<'_>,
     targets: &[Option<Callee>],
     count_calls: bool,
+    heap: Option<Heap>,
+    releases: &BTreeMap<usize, Callee>,
 ) -> Result<(), String> {
     let functions = entry.verified().functions();
     let (id, adapter) = functions
@@ -34,11 +37,33 @@ pub(super) unsafe fn emit(
         .find(|(_, function)| function.name == ADAPTER)
         .ok_or("verified service adapter is missing")?;
     let target = targets[id].ok_or("service adapter is not reachable")?;
-    if adapter.key_error_payload
-        || adapter.string_key_error
-        || adapter.explicit_error_message
-        || adapter.memory.result == ReturnAbi::CallerSlot
-    {
+    if let Some(class) = entry.state.module {
+        factory(
+            llvm,
+            entry,
+            targets,
+            heap,
+            releases,
+            class,
+            MODULE_FACTORY,
+            c"pyr_service_module_new",
+            c"pyr_service_module_drop",
+        )?;
+    }
+    if let Some(class) = entry.state.application {
+        factory(
+            llvm,
+            entry,
+            targets,
+            heap,
+            releases,
+            class,
+            APP_FACTORY,
+            c"pyr_service_application_new",
+            c"pyr_service_application_drop",
+        )?;
+    }
+    if adapter.explicit_error_message || adapter.memory.result == ReturnAbi::CallerSlot {
         return Err("unsupported Native handoff error or return ABI".into());
     }
     let counter = if count_calls {
@@ -75,7 +100,7 @@ pub(super) unsafe fn emit(
     let wrapper = llvm.define(
         c"pyr_service_entry",
         llvm.int(32),
-        &mut [llvm.ptr(), llvm.ptr()],
+        &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.ptr()],
         false,
         false,
     );
@@ -97,8 +122,15 @@ pub(super) unsafe fn emit(
         )
     });
 
-    let list_homes = adapter
+    let state_classes = [entry.state.module, entry.state.application];
+    let state_count = state_classes.iter().flatten().count();
+    let scalar_count = adapter
         .params
+        .len()
+        .checked_sub(state_count)
+        .ok_or("missing state parameters")?;
+    let params_without_state = &adapter.params[..scalar_count];
+    let list_homes = params_without_state
         .iter()
         .map(|ty| {
             if matches!(ty, Ty::List(_)) {
@@ -113,7 +145,7 @@ pub(super) unsafe fn emit(
 
     let slot_type = llvm.aggregate(&mut [llvm.int(64), llvm.int(64), llvm.ptr(), llvm.int(64)]);
     let mut params = Vec::with_capacity(adapter.params.len());
-    for (index, ty) in adapter.params.iter().enumerate() {
+    for (index, ty) in params_without_state.iter().enumerate() {
         let mut position = llvm.c_int(64, index as i64);
         let pointer = LLVMBuildGEP2(
             llvm.builder,
@@ -185,19 +217,56 @@ pub(super) unsafe fn emit(
                     "verified string parameter requires a different input representation".into(),
                 );
             }
-            llvm.pack_string_abi(value, repr, llvm.reference_lists)
+            llvm.pack_string_abi(
+                value,
+                repr,
+                adapter.string_key_error || llvm.reference_lists,
+            )
         } else {
             value
         };
         params.push(value);
     }
 
+    let expected = state_classes.into_iter().flatten().map(Ty::Record);
+    if !expected.eq(adapter.params[scalar_count..].iter().cloned()) {
+        return Err("incompatible verified state parameters".into());
+    }
+    for (index, class) in state_classes.into_iter().enumerate() {
+        if class.is_some() {
+            params.push(LLVMGetParam(wrapper.function, (2 + index) as u32));
+        }
+    }
+    if adapter.key_error_payload {
+        let key = LLVMBuildAlloca(llvm.builder, llvm.int(64), c"error.key".as_ptr());
+        params.push(key);
+    }
+    let string_key = adapter.string_key_error.then(|| {
+        let ty = llvm.value_type(&Ty::Str);
+        let key = LLVMBuildAlloca(llvm.builder, ty, c"error.string_key".as_ptr());
+        LLVMBuildStore(llvm.builder, LLVMConstNull(ty), key);
+        params.push(key);
+        key
+    });
     let call = llvm.call(target, &mut params);
     let (exit, value) = if adapter.effects.may_fail {
         (llvm.extract(call, 1), llvm.extract(call, 0))
     } else {
         (llvm.c_int(32, 0), call)
     };
+    if let Some(slot) = string_key {
+        let key = llvm.load(&Ty::Str, slot);
+        let owner = llvm.extract(key, strings::STRING_OWNER);
+        let failed = llvm.icmp(Int::LLVMIntEQ, exit, llvm.status(Fault::StringKey));
+        let owner = llvm.choose(failed, owner, LLVMConstNull(llvm.ptr()));
+        if llvm.reference_lists {
+            let claimed = llvm.icmp(Int::LLVMIntSLT, llvm.extract(key, 2), llvm.c_int(64, 0));
+            let owner = llvm.choose(claimed, owner, LLVMConstNull(llvm.ptr()));
+            llvm.list_ownership(c"pyr_native_ref_owner_drop", owner);
+        } else {
+            llvm.list_ownership(c"free", owner);
+        }
+    }
     let bits = match adapter.result {
         Ty::Int => value,
         Ty::Float => LLVMBuildBitCast(llvm.builder, value, llvm.int(64), c"return.bits".as_ptr()),
@@ -235,5 +304,82 @@ pub(super) unsafe fn emit(
         LLVMBuildStore(llvm.builder, entered, output);
     }
     LLVMBuildRet(llvm.builder, status);
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+unsafe fn factory(
+    llvm: &Module,
+    entry: &NativeEntry<'_>,
+    targets: &[Option<Callee>],
+    heap: Option<Heap>,
+    releases: &BTreeMap<usize, Callee>,
+    class: usize,
+    name: &str,
+    exported_new: &CStr,
+    exported_drop: &CStr,
+) -> Result<(), String> {
+    let (id, factory) = entry
+        .verified()
+        .functions()
+        .iter()
+        .enumerate()
+        .find(|(_, function)| function.name == name)
+        .ok_or("verified state factory is missing")?;
+    let callee = targets[id].ok_or("state factory is not reachable")?;
+    if factory.result != Ty::Record(class)
+        || factory.params.len() > 1
+        || factory.string_key_error
+        || factory.key_error_payload
+        || factory.explicit_error_message
+    {
+        return Err("unsupported verified state factory ABI".into());
+    }
+    let heap = heap.ok_or("state factory heap is missing")?;
+    let release = match factory.memory.result {
+        ReturnAbi::SharedHeap => releases
+            .get(&class)
+            .copied()
+            .or_else(|| heap.shared.map(|(_, release)| release))
+            .ok_or("missing shared state release")?,
+        ReturnAbi::OwnedHeap => heap.release,
+        _ => return Err("state factory must return an independently owned record".into()),
+    };
+    let new = llvm.define(
+        exported_new,
+        llvm.int(32),
+        &mut [llvm.ptr(), llvm.ptr()],
+        false,
+        false,
+    );
+    llvm.at(llvm.block(new, c"entry"));
+    let out = LLVMGetParam(new.function, 0);
+    let mut inputs = Vec::new();
+    if !factory.params.is_empty() {
+        inputs.push(LLVMGetParam(new.function, 1));
+    }
+    let result = llvm.call(callee, &mut inputs);
+    let (status, state) = if factory.effects.may_fail {
+        (llvm.extract(result, 1), llvm.extract(result, 0))
+    } else {
+        (llvm.c_int(32, 0), result)
+    };
+    let okay = llvm.icmp(Int::LLVMIntEQ, status, llvm.c_int(32, 0));
+    LLVMBuildStore(
+        llvm.builder,
+        llvm.choose(okay, state, LLVMConstNull(llvm.ptr())),
+        out,
+    );
+    LLVMBuildRet(llvm.builder, status);
+    let drop = llvm.define(
+        exported_drop,
+        LLVMVoidTypeInContext(llvm.context),
+        &mut [llvm.ptr()],
+        false,
+        false,
+    );
+    llvm.at(llvm.block(drop, c"entry"));
+    llvm.call(release, &mut [LLVMGetParam(drop.function, 0)]);
+    LLVMBuildRetVoid(llvm.builder);
     Ok(())
 }

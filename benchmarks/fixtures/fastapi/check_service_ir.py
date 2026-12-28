@@ -65,6 +65,16 @@ def check_app(compiler, root, module, entry):
                 assert block["edges"] == [
                     {**edge, "target": indices.get(edge["target"])} for edge in step["edges"]
                 ]
+    state = subprocess.run(
+        [str(compiler), "inspect-service-state"], input=json.dumps(plan),
+        capture_output=True, encoding="utf-8", check=False,
+    )
+    assert state.returncode == 0, state.stderr
+    verified_state = json.loads(state.stdout)
+    for scope in ("module", "application"):
+        has_storage = any(slot["lifetime"] == scope for slot in plan["state"]["initialization"])
+        assert (verified_state[f"{scope}_class"] is not None) == has_storage
+        assert (f"<service-{scope}-state>" in verified_state["verified"]) == has_storage
     return len(routes)
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from check_model_schema import load_reference
+from check_model_schema import INVENTORY, load_reference
 from check_route_graph import write
 from oracle import asgi_response
 from route_graph import service_analyzer
@@ -67,6 +67,118 @@ CASES = (
 
 JSON_HEADERS = ((b"content-type", b"application/json"),)
 
+DEPENDENCIES = """\
+from typing import Annotated
+from fastapi import Depends, FastAPI
+from dependencies import visit as first_visit
+from alternate import visit as same_name_elsewhere
+
+app = FastAPI()
+
+@app.get("/bypass-first")
+async def bypass_first(
+    first: Annotated[int, Depends(first_visit, use_cache=False)],
+    bypass: Annotated[int, Depends(first_visit, use_cache=False)],
+    cached: Annotated[int, Depends(first_visit)],
+) -> int:
+    return first * 100 + bypass * 10 + cached
+
+async def parent(child: Annotated[int, Depends(first_visit, use_cache=False)]) -> int:
+    return child
+
+@app.get("/nested")
+async def nested(
+    a: Annotated[int, Depends(parent)],
+    b: Annotated[int, Depends(parent)],
+    cached: Annotated[int, Depends(first_visit)],
+    latest: Annotated[int, Depends(first_visit, use_cache=False)],
+    other: Annotated[int, Depends(same_name_elsewhere)],
+) -> int:
+    return a * 10000 + b * 1000 + cached * 100 + latest * 10 + other
+"""
+
+SCOPED_STATE = """\
+from fastapi import APIRouter, FastAPI, Request
+
+router = APIRouter()
+ledger = {"visits": 0}
+
+def create_app() -> FastAPI:
+    app = FastAPI()
+    app.state.inventory = {"units": 5}
+    app.include_router(router)
+    return app
+
+@router.post("/decrement/{amount}")
+async def decrement(request: Request, amount: int) -> int:
+    inventory = request.app.state.inventory
+    previous = inventory["units"]
+    inventory["units"] = previous - amount
+    count = ledger["visits"] + 1
+    ledger["visits"] = count
+    return previous * 10 + count
+"""
+
+
+def exercise_state(compiler, root):
+    write(root, {"main.py": SCOPED_STATE})
+    analyzer, graph = service_analyzer(root, "main", "create_app")
+    plan = compiler_input(graph, analyzer)
+    source = load_reference(root / "main.py", "_service_scoped_state_reference")
+    apps = [source.create_app(), source.create_app()]
+    expected = (51, 52, 43, 34)
+    requests = []
+    for index, amount in enumerate((1, 2, 1, 1)):
+        target = f"/decrement/{amount}"
+        path = graph.match("POST", target).parameters
+        requests.append({"path": path, "query": [], "headers": [], "body": []})
+        status, _, wire = asyncio.run(asgi_response(apps[index % 2], "POST", target, b"", ()))
+        assert status == 200 and json.loads(wire) == expected[index]
+    result = subprocess.run(
+        [str(compiler), "service-probe", "0", "--two-apps", "--sweep-state"],
+        input=json.dumps(plan) + "\n" + json.dumps(requests),
+        capture_output=True, encoding="utf-8", check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    proofs = json.loads(result.stdout)
+    assert proofs[0]["startup_failures"] >= 4, proofs
+    for proof, value in zip(proofs, expected, strict=True):
+        assert (proof["status"], proof["calls"], proof["value"]) == (0, 1, value), proof
+    print("Native shared state: 4/4 CPython comparisons with isolated applications and one module")
+    print(f"Native state initialization: {proofs[0]['startup_failures']} clean rollback paths")
+
+
+def exercise_dependencies(compiler, root):
+    import sys
+
+    write(root, {
+        "main.py": DEPENDENCIES,
+        "dependencies.py": (INVENTORY / "dependencies.py").read_text(encoding="utf-8"),
+        "alternate.py": "async def visit() -> int:\n    return 7\n",
+    })
+    analyzer, graph = service_analyzer(root, "main", "app")
+    plan = compiler_input(graph, analyzer)
+    sys.path.insert(0, str(root))
+    try:
+        app = load_reference(root / "main.py", "_service_dependency_handoff_reference").app
+    finally:
+        sys.path.pop(0)
+        for module in ("dependencies", "alternate"):
+            sys.modules.pop(module, None)
+    for index, (path, expected) in enumerate((("/bypass-first", 121), ("/nested", 11137))):
+        request = {"path": {}, "query": [], "headers": [], "body": []}
+        result = subprocess.run(
+            [str(compiler), "service-probe", str(index)],
+            input=json.dumps(plan) + "\n" + json.dumps([request, request]),
+            capture_output=True, encoding="utf-8", check=False,
+        )
+        assert result.returncode == 0, result.stderr
+        for proof in json.loads(result.stdout):
+            status, _, wire = asyncio.run(asgi_response(app, "GET", path, b"", ()))
+            assert status == 200 and json.loads(wire) == expected
+            assert (proof["status"], proof["calls"], proof["value"]) == (0, 1, expected), proof
+    print("Native dependency handoff: 4/4 CPython comparisons with independent request caches")
+
 
 def exercise(compiler, root):
     write(root, {"main.py": SOURCE})
@@ -125,6 +237,10 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temporary:
         exercise(args.compiler.resolve(), Path(temporary))
+    with tempfile.TemporaryDirectory() as temporary:
+        exercise_dependencies(args.compiler.resolve(), Path(temporary))
+    with tempfile.TemporaryDirectory() as temporary:
+        exercise_state(args.compiler.resolve(), Path(temporary))
 
 
 if __name__ == "__main__":

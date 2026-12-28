@@ -2,7 +2,7 @@
 
 use super::super::VerifiedMir;
 use crate::hir::service::{Location, Model, Symbol, TypeRef};
-use crate::{Language, ListElement, SemanticType as Ty, Span, hir, mir};
+use crate::{DictValue, Language, ListElement, SemanticType as Ty, Span, hir, mir};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn lower_type(
@@ -19,6 +19,15 @@ pub(super) fn lower_type(
         ("optional", [inner]) => Ty::Optional(Box::new(lower_type(inner, ids, site)?)),
         ("list", [item]) => {
             Ty::List(ListElement::from_type(&lower_type(item, ids, site)?).ok_or_else(unsupported)?)
+        }
+        ("generic", [key, value]) if ty.name.as_deref() == Some("dict") => {
+            let key = lower_type(key, ids, site)?;
+            let value = lower_type(value, ids, site)?;
+            Ty::Dict(
+                DictValue::from_type(&value)
+                    .and_then(|layout| layout.with_key(&key))
+                    .ok_or_else(unsupported)?,
+            )
         }
         ("model", []) => Ty::Record(
             *ty.declaration

@@ -1631,15 +1631,15 @@ pub(super) fn freeze(
     records: Vec<hir::Record>,
     entry: Function,
 ) -> Result<VerifiedMir, Diagnostic> {
-    freeze_with_export(language, functions, records, entry, None)
+    freeze_with_exports(language, functions, records, entry, &[])
 }
 
-pub(super) fn freeze_with_export(
+pub(super) fn freeze_with_exports(
     language: Language,
     mut functions: Vec<Function>,
     records: Vec<hir::Record>,
     mut entry: Function,
-    export: Option<usize>,
+    exports: &[usize],
 ) -> Result<VerifiedMir, Diagnostic> {
     let field_modes = record_field_modes(&records)?;
     let mut field_classes = field_record_classes(&records);
@@ -1787,7 +1787,7 @@ pub(super) fn freeze_with_export(
         effects.push(analysis::summarize_effects(function, blocks, &effects));
     }
     let mut pending = vec![functions.len()];
-    pending.extend(export);
+    pending.extend_from_slice(exports);
     let mut live_functions = BTreeSet::new();
     let mut services = BTreeSet::new();
     while let Some(index) = pending.pop() {

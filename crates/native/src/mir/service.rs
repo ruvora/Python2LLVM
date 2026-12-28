@@ -8,8 +8,10 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 pub mod binding;
+mod dependencies;
 pub mod handoff;
 mod materialize;
+pub mod state;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct BlockId(usize);
