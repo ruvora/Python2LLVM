@@ -118,12 +118,12 @@ def load_project(manifest, *, inspect_routes=False):
 
 
 def inspect_service(project, emit):
-    from route_graph import DeclarationError, analyze_routes
+    from route_graph import DeclarationError, service_analyzer
 
     if project.kind != "service" or project.profile != "native":
         raise ProjectError("route inspection requires a Native service project")
     try:
-        graph = analyze_routes(project.manifest.parent, project.service_module, project.entry_object)
+        analyzer, graph = service_analyzer(project.manifest.parent, project.service_module, project.entry_object)
         if emit == "bindings":
             output = {"entry": graph.entry, "bindings": [
                 {"method": route.method, "path": route.path, **asdict(route.http_plan()),
@@ -132,6 +132,13 @@ def inspect_service(project, emit):
             ]}
         elif emit == "schemas":
             output = {"entry": graph.entry, "sources": graph.sources, "models": [asdict(model) for model in graph.models]}
+        elif emit == "responses":
+            from response_projection import compile_response_plan
+
+            output = {"entry": graph.entry, "responses": [
+                {"method": route.method, "path": route.path, "plan": asdict(compile_response_plan(route, analyzer))}
+                for route in graph.routes
+            ]}
         else:
             output = asdict(graph)
             del output["models"]
@@ -276,7 +283,7 @@ def main():
     if development_inspector:
         inspect = commands.add_parser("inspect", allow_abbrev=False)
         inspect.add_argument("--project", type=Path, required=True)
-        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings"), required=True)
+        inspect.add_argument("--emit", choices=("routes", "schemas", "bindings", "responses"), required=True)
     args = parser.parse_args()
     if args.version == (args.command is not None):
         parser.error("select --version, check, build or inspect" if development_inspector

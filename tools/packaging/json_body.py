@@ -83,22 +83,22 @@ class ObjectPairs:
     pairs: list
 
 
-def check_type(type_ref, by_symbol, used, location):
+def check_type(type_ref, by_symbol, used, location, *, purpose="JSON body"):
     if type_ref.kind in {"optional", "list"}:
-        check_type(type_ref.arguments[0], by_symbol, used, location)
+        check_type(type_ref.arguments[0], by_symbol, used, location, purpose=purpose)
     elif type_ref.kind == "model":
         symbol = type_ref.declaration
         if symbol not in by_symbol:
-            raise DeclarationError(location, "JSON body model declaration was not resolved")
+            raise DeclarationError(location, f"{purpose} model declaration was not resolved")
         if symbol not in used:
             model = by_symbol[symbol]
             used[symbol] = model
             for field in model.fields:
-                check_type(field.type_ref, by_symbol, used, field.source)
+                check_type(field.type_ref, by_symbol, used, field.source, purpose=purpose)
     elif type_ref.kind not in SCALARS:
-        raise DeclarationError(location, "unsupported type in a static JSON body")
+        raise DeclarationError(location, f"unsupported type in a static {purpose}")
     if type_ref.kind == "f64" and any(constraint.kind == "multiple_of" for constraint in type_ref.constraints):
-        raise DeclarationError(location, "float multiple_of is outside the supported JSON body contract")
+        raise DeclarationError(location, f"float multiple_of is outside the supported {purpose} contract")
 
 
 def compile_json_plan(route, path_names, models):

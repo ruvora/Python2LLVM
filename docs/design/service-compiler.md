@@ -271,9 +271,50 @@ Service Plan and are separate from this renderer.
 Pull request CI compares complete 422 payloads and response headers against
 pinned FastAPI for combined binding errors and the original A7-B, A8-A and
 A8-B cases. It also checks the message catalog against pinned Pydantic,
-including numeric display boundaries. Response projection and request-time
-ownership verification are the remaining a2 steps. Native ELF HTTP error
-publication remains part of the later lowering and integration work.
+including numeric display boundaries. Native ELF HTTP error publication
+remains part of the later lowering and integration work.
+
+## a2-5 response projection
+
+`inspect --emit=responses` exposes each route's response projection plan.
+An explicit `response_model` supplies the schema. If the option is omitted,
+the supported return annotation can supply it. Explicit `response_model=None`
+disables response validation and uses the return edge's JSON shape. At each
+edge the plan records a source location and the resolved shape, including
+implicit null returns. Fixed-field object literals use named slots in source
+order. For example, one edge can produce a model record and the next can
+produce an object containing a string. The caller passes the edge and its
+already-evaluated value to the projection.
+
+Model schemas supply field order, validation keys, defaults, serialization
+aliases and exclusions. The schema drives nested records, homogeneous lists
+and string-keyed homogeneous mappings. An explicitly modeled response can
+carry unresolved source slots where the endpoint's state types still need
+to be resolved during lowering. The plan does not certify function effects
+or mutations of a collection across calls. Native lowering must establish
+that return values fit their slots.
+
+The development evaluator validates the selected schema before producing any
+success response. It writes JSON from the resulting slots without producing
+an intermediate JSON document or executing the endpoint. It accounts for
+the pinned Pydantic and Starlette float spellings, escapes Unicode strings
+with UTF-8 output, and computes Content-Length in bytes. Schema rejection
+produces the default non-debug HTTP 500 body. The default JSON response
+for HTTP 204 has a zero-byte body and no Content-Length.
+
+This plan covers default JSON response classes, static 200, 201 and 204
+statuses, fields and types in the declared Native profile, and the literal
+`response_model_by_alias` option. Response subclasses, custom serializers,
+non-Optional response schema unions, arbitrary object introspection and
+unresolved schemaless shapes require a separate contract. Out-of-domain
+values such as nonfinite floats, integers outside i64 and unpaired Unicode
+surrogates are distinct from response schema rejection.
+
+Pull request CI compares exact ASGI status, headers and bytes for the three
+original apps and source variations, including default 500 responses and
+empty 204 bodies. The Python evaluator is a development reference.
+Allocation failure, transfer and cleanup are addressed in a2-6 and Native
+code generation and transport publication in a4 and a5.
 
 ## Supported contract for implementation
 

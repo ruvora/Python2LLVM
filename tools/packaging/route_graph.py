@@ -84,6 +84,7 @@ class Route:
     inclusions: tuple[Location, ...] = ()
     response_type: TypeRef | None = None
     return_type: TypeRef | None = None
+    response_by_alias: bool = True
 
     def http_plan(self):
         return compile_http_plan(self, compile_path(self.path)[1])
@@ -204,6 +205,7 @@ class Scope:
     locals: frozenset[str] = frozenset()
     names: dict = field(default_factory=dict)
     lines: tuple[str, ...] = ()
+    initializers: dict[str, ast.expr] = field(default_factory=dict)
 
     def location(self, node):
         line, offset = getattr(node, "lineno", 1), getattr(node, "col_offset", 0)
@@ -353,6 +355,7 @@ class Analyzer:
         self.factories = set()
         self.flat_import_styles = {}
         self.models = {}
+        self.functions = {}
 
     def module_path(self, name):
         path = self.root.joinpath(*name.split("."))
@@ -710,7 +713,9 @@ class Analyzer:
         method = decorator.func.attr
         if not isinstance(router, Router) or method not in METHODS:
             scope.fail(decorator, "expected a supported route decorator on a resolved FastAPI router")
-        keywords = options(decorator, ROUTE_METADATA | {"path", "dependencies", "status_code", "response_model"}, scope)
+        keywords = options(decorator, ROUTE_METADATA | {
+            "path", "dependencies", "status_code", "response_model", "response_model_by_alias",
+        }, scope)
         path_node = required_argument(decorator, keywords, "path", scope)
         path = literal(path_node, str, scope)
         if path and not path.startswith("/"):
@@ -733,12 +738,15 @@ class Analyzer:
             if key in ROUTE_METADATA:
                 self.metadata(value, scope)
         model = self.hint(keywords["response_model"], scope) if "response_model" in keywords else None
+        alias_option = keywords.get("response_model_by_alias")
+        by_alias = True if alias_option is None else literal(alias_option, bool, scope)
         returns = function.returns
         router.entries.append(Route(method.upper(), path, function.symbol, isinstance(function.node, ast.AsyncFunctionDef),
                                    function.parameters, dependencies, model.text if model else None,
                                    returns.text if returns else None, status, scope.location(decorator),
                                    response_type=element_type(model.type_ref, model.fields) if model else None,
-                                   return_type=element_type(returns.type_ref, returns.fields) if returns else None))
+                                   return_type=element_type(returns.type_ref, returns.fields) if returns else None,
+                                   response_by_alias=by_alias))
 
     def include(self, call, scope):
         if not isinstance(call.func, ast.Attribute) or call.func.attr != "include_router":
@@ -826,6 +834,7 @@ class Analyzer:
         for target in targets:
             if isinstance(target, ast.Name):
                 scope.bind(target.id, value, target)
+                scope.initializers[target.id] = node.value
                 continue
             if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Attribute)
                     and target.value.attr == "state"):
@@ -848,6 +857,7 @@ class Analyzer:
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 returns = self.hint(node.returns, scope) if node.returns is not None else None
                 function = Function(node, scope, scope.symbol(node.name, node), self.parameters(node, scope), returns)
+                self.functions[function.symbol] = function
                 for decorator in reversed(node.decorator_list):
                     self.register(function, decorator, scope)
                 scope.bind(node.name, function, node)
@@ -915,6 +925,11 @@ class Analyzer:
 
 
 def analyze_routes(root, module, entry):
+    return service_analyzer(root, module, entry)[1]
+
+
+def service_analyzer(root, module, entry):
     if not MODULE.fullmatch(entry) or any(not MODULE.fullmatch(part) for part in module.split(".")):
         raise ValueError("expected a module:object service entry")
-    return Analyzer(root).graph(module, entry)
+    analyzer = Analyzer(root)
+    return analyzer, analyzer.graph(module, entry)
