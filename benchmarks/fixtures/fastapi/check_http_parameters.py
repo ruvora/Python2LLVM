@@ -5,16 +5,15 @@ import asyncio
 import json
 import os
 import runpy
-from dataclasses import asdict
 from pathlib import Path
 import sys
 import tempfile
 import unittest
-from urllib.parse import unquote
-
 from check_route_graph import FIXTURES, REPO, analyze_routes, run_inspector, write
 from http_parameters import UnsupportedParameterValue, bind_http
 from model_schema import DeclarationError
+from oracle import asgi_response, assert_wire_response
+from validation_errors import render_validation_response
 
 
 APP = """\
@@ -175,29 +174,6 @@ class HttpParameterTests(unittest.TestCase):
         self.assertTrue(fields["tags"]["repeated"])
 
 
-async def request(app, target, headers):
-    path, _, query = target.partition("?")
-    chunks = bytearray()
-    status = None
-
-    async def send(message):
-        nonlocal status
-        if message["type"] == "http.response.start":
-            status = message["status"]
-        elif message["type"] == "http.response.body":
-            chunks.extend(message["body"])
-
-    async def receive():
-        return {"type": "http.request", "body": b"", "more_body": False}
-
-    await app({
-        "type": "http", "http_version": "1.1", "scheme": "http", "method": "GET",
-        "path": unquote(path), "raw_path": path.encode("ascii"), "query_string": query.encode("ascii"),
-        "headers": list(headers), "server": ("testserver", 80),
-    }, receive, send)
-    return status, json.loads(chunks)
-
-
 def compare_reference(root):
     graph = frontend(root)
     app = runpy.run_path(str(root / "main.py"))["app"]
@@ -229,19 +205,13 @@ def compare_reference(root):
     ]
     for target, headers in cases:
         actual = binding_result(graph, target, headers)
-        status, body = asyncio.run(request(app, target, headers))
-        assert status == (422 if actual.issues else 200), (target, actual, status, body)
+        observed = asyncio.run(asgi_response(app, "GET", target, headers=headers))
         if actual.issues:
-            expected = [{key: entry.get(key) for key in ("loc", "type", "input", "ctx")}
-                        for entry in body["detail"]]
-            observed = [{"loc": list(issue.loc), "type": issue.code,
-                         "input": issue.input, "ctx": issue.ctx} for issue in actual.issues]
-            assert json.dumps(observed, sort_keys=True) == json.dumps(expected, sort_keys=True), (
-                target, observed, expected,
-            )
+            assert_wire_response(observed, render_validation_response(actual.issues))
         else:
-            assert json.dumps(actual.values, sort_keys=True) == json.dumps(body, sort_keys=True), (
-                target, actual.values, body,
+            assert observed[0] == 200, (target, observed)
+            assert json.dumps(actual.values, sort_keys=True) == json.dumps(json.loads(observed[2]), sort_keys=True), (
+                target, actual.values, observed,
             )
     print(f"FastAPI HTTP parameter comparison: {len(cases)}/{len(cases)} match.")
 
@@ -256,14 +226,11 @@ def compare_external(root):
         sys.path.pop(0)
     for path in ("/products/1", "/products/0001", "/products/%32", "/products/no"):
         result = binding_result(graph, path)
-        status, response = asyncio.run(request(app, path, ()))
+        observed = asyncio.run(asgi_response(app, "GET", path))
         if result.issues:
-            assert status == 422 and len(result.issues) == len(response["detail"]) == 1
-            issue, = result.issues
-            error, = response["detail"]
-            assert (issue.loc, issue.code, issue.input) == (tuple(error["loc"]), error["type"], error["input"])
+            assert_wire_response(observed, render_validation_response(result.issues))
         else:
-            assert status == 200 and response["id"] == result.values["product_id"]
+            assert observed[0] == 200 and json.loads(observed[2])["id"] == result.values["product_id"]
     print("A8-B HTTP path parameter comparison: 4/4 match.")
 
 

@@ -34,6 +34,8 @@ jobs:
         run: |
           cc -std=c11 -O2 -fPIC -shared crates/native/src/backend/json_syntax_support.c -lm -o "$RUNNER_TEMP/v175-json.so"
           python3 -B benchmarks/fixtures/fastapi/check_json_body.py --v175-native "$RUNNER_TEMP/v175-json.so"
+      - name: Test validation responses and Unicode positions
+        run: python3 -B benchmarks/fixtures/fastapi/check_validation_errors.py --v175-native "$RUNNER_TEMP/v175-json.so"
       - name: Check out the pinned A8-B fixture
         if: github.event_name == 'pull_request'
         uses: actions/checkout@v4
@@ -54,6 +56,7 @@ jobs:
               python -B "$fixtures/check_model_schema.py" --reference --external "$external"
               python -B "$fixtures/check_http_parameters.py" --reference --external "$external"
               python -B "$fixtures/check_json_body.py" --reference --external "$external"
+              python -B "$fixtures/check_validation_errors.py" --reference
               python -B "$fixtures/check_route_graph.py" --external "$external" --tcp
               python -B "$fixtures/oracle.py" "$fixtures/a8a" "$external" > /tmp/oracle.jsonl
               cmp "$fixtures/oracle-linux.jsonl" /tmp/oracle.jsonl

@@ -10,6 +10,7 @@ from model_schema import (
     DeclarationError, DefaultValue, FieldDeclaration, Location, NATIVE_SCALARS, TypeRef,
     default_matches, with_constraints,
 )
+from validation_errors import UNSET, UnsupportedRequestInput, ValidationIssue, fail
 
 
 HTTP_SOURCES = ("path", "query", "header", "cookie")
@@ -27,7 +28,6 @@ CONSTRAINT_ERRORS = {
     "ge": "greater_than_equal", "gt": "greater_than", "le": "less_than_equal",
     "lt": "less_than", "multiple_of": "multiple_of",
 }
-UNSET = object()
 
 
 @dataclass(frozen=True)
@@ -58,20 +58,12 @@ class HttpPlan:
 
 
 @dataclass(frozen=True)
-class BindIssue:
-    loc: tuple[str | int, ...]
-    code: str
-    input: object
-    ctx: dict | None = None
-
-
-@dataclass(frozen=True)
 class BoundHttpParameters:
     values: dict
-    issues: tuple[BindIssue, ...]
+    issues: tuple[ValidationIssue, ...]
 
 
-class UnsupportedParameterValue(ValueError):
+class UnsupportedParameterValue(UnsupportedRequestInput):
     """A valid reference value outside the declared Native input domain."""
 
     def __init__(self, loc, domain):
@@ -195,7 +187,7 @@ def bind_http(plan, path, query, headers):
             loc = (source, parameter.key)
             if raw is UNSET:
                 if parameter.default is None:
-                    issues.append(BindIssue(loc, "missing", None))
+                    issues.append(ValidationIssue(loc, "missing", None))
                 else:
                     values[parameter.name] = parameter.default.value
                 continue
@@ -206,11 +198,6 @@ def bind_http(plan, path, query, headers):
                 values[parameter.name] = value
     ordered = {} if issues else {parameter.name: values[parameter.name] for parameter in plan.parameters}
     return BoundHttpParameters(ordered, tuple(issues))
-
-
-def fail(issues, loc, code, raw, ctx=None):
-    issues.append(BindIssue(loc, code, raw, ctx))
-    return UNSET
 
 
 def integer(raw, loc, strict, issues):

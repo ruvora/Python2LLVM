@@ -4,7 +4,6 @@ import argparse
 import asyncio
 import ctypes
 import json
-from dataclasses import asdict
 from pathlib import Path
 import runpy
 import sys
@@ -12,12 +11,12 @@ import tempfile
 import types
 import unittest
 from unittest.mock import patch
-from urllib.parse import unquote
 
 from check_model_schema import INVENTORY, load_reference
 from check_route_graph import FIXTURES, analyze_routes, run_inspector, write
 from http_parameters import UnsupportedParameterValue
 from json_body import TypedRecord, UnsupportedJsonBody, bind_request
+from oracle import asgi_response, assert_wire_response
 
 
 JSON = ((b"content-type", b"application/json"),)
@@ -89,12 +88,6 @@ def named_values(value, models):
     if isinstance(value, dict):
         return {name: named_values(item, models) for name, item in value.items()}
     return value
-
-
-def error_objects(issues):
-    return [{**asdict(issue), "loc": list(issue.loc),
-             "type": issue.code, "input": issue.input.decode("utf-8") if type(issue.input) is bytes else issue.input}
-            for issue in issues]
 
 
 class JsonBodyTests(unittest.TestCase):
@@ -207,37 +200,6 @@ class JsonBodyTests(unittest.TestCase):
         self.assertEqual([entry["symbol"]["name"] for entry in view["models"]], ["main:Envelope", "main:Entry"])
 
 
-async def request(app, target, body, headers):
-    path, _, query = target.partition("?")
-    response = bytearray()
-    status = None
-
-    async def receive():
-        return {"type": "http.request", "body": body, "more_body": False}
-
-    async def send(message):
-        nonlocal status
-        if message["type"] == "http.response.start":
-            status = message["status"]
-        elif message["type"] == "http.response.body":
-            response.extend(message["body"])
-
-    await app({
-        "type": "http", "http_version": "1.1", "scheme": "http", "method": "POST",
-        "path": unquote(path), "raw_path": path.encode("ascii"), "query_string": query.encode("ascii"),
-        "headers": list(headers), "server": ("testserver", 80),
-    }, receive, send)
-    return status, json.loads(response)
-
-
-def compare_errors(bound, actual):
-    expected = [{key: value for key, value in error.items() if key in {"loc", "type", "input", "ctx"}}
-                for error in actual["detail"]]
-    observed = [{key: value for key, value in error.items() if key != "code" and (key != "ctx" or value is not None)}
-                for error in error_objects(bound.issues)]
-    assert json.dumps(observed, sort_keys=True) == json.dumps(expected, sort_keys=True), (observed, expected)
-
-
 def compare_reference(root):
     graph = graph_at(root)
     app = runpy.run_path(str(root / "main.py"))["app"]
@@ -278,10 +240,12 @@ def compare_reference(root):
     ]
     for target, body, headers in cases:
         bound = bind(graph, target, body, headers)
-        status, actual = asyncio.run(request(app, target, body, headers))
+        response = asyncio.run(asgi_response(app, "POST", target, body, headers))
+        status, _, rendered = response
+        actual = json.loads(rendered)
         assert status == (bound.status or 200), (target, body, bound, status, actual)
         if status == 422:
-            compare_errors(bound, actual)
+            assert_wire_response(response, bound.validation_response())
         elif status == 400:
             assert actual == {"detail": bound.detail}, actual
         else:
@@ -289,7 +253,7 @@ def compare_reference(root):
     # Confirm differences between the reference and the Native representation bounds.
     for body in (normal.decode().encode("utf-16"), normal[:-1] + b',"piece":{"code":"ok","units":1,"ignored":NaN}}',
                  normal[:-1] + br',"piece":{"code":"ok","units":1,"ignored":"\ud800"}}'):
-        status, _ = asyncio.run(request(app, "/ship/1", body, JSON))
+        status, _, _ = asyncio.run(asgi_response(app, "POST", "/ship/1", body, JSON))
         assert status == 200, (body, status)
         try:
             bind(graph, "/ship/1", body)
@@ -305,10 +269,12 @@ def compare_application(graph, app, path, accepts, rejects, observe):
     schemas = {model.symbol: model for model in graph.models}
     for body in (*accepts, *rejects):
         bound = bind(graph, path, body)
-        status, actual = asyncio.run(request(app, path, body, JSON))
+        response = asyncio.run(asgi_response(app, "POST", path, body, JSON))
+        status, _, rendered = response
+        actual = json.loads(rendered)
         if body in rejects:
             assert status == bound.status == 422, (path, body, actual, bound)
-            compare_errors(bound, actual)
+            assert_wire_response(response, bound.validation_response())
         else:
             assert status in {200, 201} and bound.status is None, (path, body, actual, bound)
             bound_input, observed_input = observe(named_values(bound.values, schemas), actual)
@@ -368,7 +334,7 @@ def compare_apps(external):
             b'{"id":9,"name":"Pen","description":"Blue","price":"bad","quantity":null}', b"[]",
         ), lambda values, actual: (values["product"], actual["product"]))
         counts.append(f"A8-B {a8b}/{a8b}")
-    print("Original application body comparisons: " + ", ".join(counts) + ".")
+    print("Original application body comparisons with full 422 wire checks: " + ", ".join(counts) + ".")
 
 
 def check_v175(library):

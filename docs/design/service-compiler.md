@@ -233,8 +233,47 @@ existing [V175 scanner and binder](../../crates/native/src/backend/json_syntax_s
 The C checks cover the overlapping syntax profile and exact-type model
 slots built from the schema. The FastAPI reference evaluator supplies the
 additional coercion and error semantics. Generated Native binding code
-remains an a4 deliverable, and complete 422 payloads, response projection
-and request-time ownership verification are the remaining a2 steps.
+remains an a4 deliverable.
+
+## a2-4 validation error responses
+
+Both binders produce [validation issues](../../tools/packaging/validation_errors.py)
+with an error code, a typed location, the input before coercion and optional
+context. The request binder collects them in pinned FastAPI order. JSON
+syntax errors take precedence. For valid JSON, path, query, header and cookie
+issues precede body errors. Model validation keeps declaration order,
+list errors keep item order, and forbidden extras keep their input order.
+The renderer consumes the sequence as supplied.
+
+The reference response uses HTTP 422 and `application/json`. Each error
+has `type`, `loc`, `msg` and `input` in that order, with `ctx` when present.
+Messages come from the error code and its typed context, including decimal
+display of finite float bounds and singular/plural length messages. The
+response preserves JSON null, booleans, numeric values, strings and
+containers before coercion. The decoded JSON value is used for `input` rather
+than the request token's spelling. Raw UTF-8 bytes on a non-JSON body become
+the same string that FastAPI reports. JSON is compact UTF-8, and
+`Content-Length` counts bytes.
+
+Offsets in JSON decode errors count Unicode characters. The reference
+decoder supplies that position and the parse reason. When adapting the
+V175 scanner, derive the character position from the validated UTF-8 prefix
+instead of using the scanner's byte offset as the response location. The
+test suite checks these two offsets against the same malformed document.
+
+Malformed JSON encodings that FastAPI rejects with HTTP 400 stay on that
+parse-error path. UTF-16 JSON that FastAPI can decode, nonfinite JSON numbers,
+unpaired surrogates and other inputs outside the declared Native body profile
+remain unsupported-input outcomes. A valid request proceeds to the endpoint.
+User HTTPException responses and dependency execution errors belong to the
+Service Plan and are separate from this renderer.
+
+Pull request CI compares complete 422 payloads and response headers against
+pinned FastAPI for combined binding errors and the original A7-B, A8-A and
+A8-B cases. It also checks the message catalog against pinned Pydantic,
+including numeric display boundaries. Response projection and request-time
+ownership verification are the remaining a2 steps. Native ELF HTTP error
+publication remains part of the later lowering and integration work.
 
 ## Supported contract for implementation
 

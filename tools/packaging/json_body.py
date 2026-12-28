@@ -6,13 +6,13 @@ from dataclasses import dataclass, replace
 from email.message import Message
 
 from http_parameters import (
-    SCALARS, UNSET, BindIssue, UnsupportedParameterValue, bind_http, boolean, check_numeric,
-    fail, floating, integer, parameter_source,
+    SCALARS, bind_http, boolean, check_numeric, floating, integer, parameter_source,
 )
 from model_schema import (
     DeclarationError, DefaultValue, FieldDeclaration, Location, ModelSchema, Symbol, TypeRef,
     default_matches, with_constraints,
 )
+from validation_errors import UNSET, UnsupportedRequestInput, ValidationIssue, fail, render_validation_response
 
 
 # These limits are the V175 json_syntax_support.c input envelope.
@@ -58,12 +58,17 @@ class TypedRecord:
 @dataclass(frozen=True)
 class BoundRequest:
     values: dict
-    issues: tuple[BindIssue, ...] = ()
+    issues: tuple[ValidationIssue, ...] = ()
     status: int | None = None
     detail: str | None = None
 
+    def validation_response(self):
+        if self.status == 422:
+            return render_validation_response(self.issues)
+        return None
 
-class UnsupportedJsonBody(ValueError):
+
+class UnsupportedJsonBody(UnsupportedRequestInput):
     """An input outside the V175-compatible JSON representation profile."""
 
 
@@ -198,7 +203,8 @@ def decode_body(plan, body, content_type):
                          parse_int=lambda token: parse_number(token, int),
                          parse_float=lambda token: parse_number(token, float))
     except json.JSONDecodeError as error:
-        raise BodyParseError(422, issue=BindIssue(("body", error.pos), "json_invalid", {}, {"error": error.msg})) from error
+        issue = ValidationIssue(("body", error.pos), "json_invalid", {}, {"error": error.msg})
+        raise BodyParseError(422, issue=issue) from error
     except UnicodeDecodeError as error:
         raise BodyParseError(400, detail="There was an error parsing the body") from error
     except RecursionError as error:
