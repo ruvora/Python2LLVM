@@ -16,10 +16,11 @@ HTTP_LOWERERS = (
     "build-v178-http-a4-stream.py", "build-v178-http-a5-lifetime.py", "build-v178-http-a5-lookups.py",
     "build-v178-http-a5-protected.py", "link-v178-http-a5.py",
 )
-SERVICE_FILES = frozenset({
-    "service/composed-shell.py", "service/composed.a", "service/inventory.a", "service/entry.c",
+COMPOSED_SERVICE_FILES = frozenset({
+    "service/composed-shell.py", "service/composed.a", "service/entry.c",
     *(f"service/scripts/{name}" for name in HTTP_LOWERERS),
 })
+SERVICE_FILES = COMPOSED_SERVICE_FILES | {"service/inventory.a"}
 GENERAL_SERVICE_MODULES = (
     "dependency_cache", "dependency_graph", "http_parameters", "json_body", "model_schema",
     "ownership_flow", "request_ownership", "response_projection", "response_shapes",

@@ -44,12 +44,13 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--stage", required=True, type=Path)
     parser.add_argument("--approved", required=True, type=Path)
+    parser.add_argument("--native-bundle", type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     assert sorted(Path("/sys/class/net").iterdir()) == [Path("/sys/class/net/lo")]
     out = args.out.resolve()
     out.mkdir()
-    native = args.stage / "bundle"
+    native = args.native_bundle or args.stage / "bundle"
     candidate_hybrid = out / "hybrid"
     approved_hybrid = args.approved / "install/hybrid"
     identity = combine(native, approved_hybrid, candidate_hybrid)

@@ -1,0 +1,39 @@
+{
+  "interpreter": "CPython",
+  "version": "3.14.8 (main, Oct 21 2026, 01:08:24) [GCC 12.2.0]",
+  "versions": {
+    "fastapi": "0.167.0",
+    "pydantic": "2.14.4",
+    "pydantic-core": "2.50.5",
+    "uvicorn": "0.56.0"
+  },
+  "corpus_driver": "d6500b49ac7ad09d196ab4c1dac46b131a06c31c0eff44b8ab0a859c53ac997d",
+  "requests_per_run": 1536,
+  "offered_requests_per_second": 512,
+  "concurrency": 16,
+  "process_warmup_requests": 0,
+  "cpus": [
+    9,
+    11
+  ],
+  "apps": {
+    "a8a": {
+      "valid_requests": 4608,
+      "requests": 4608,
+      "raw_contract_match": true,
+      "cpu_ms_per_request": 0.794505953125,
+      "peak_rss_mib": 53.29296875,
+      "p95_ms": 1.273925,
+      "completed_per_second": 511.95064864007196
+    },
+    "a8b": {
+      "valid_requests": 4608,
+      "requests": 4608,
+      "raw_contract_match": true,
+      "cpu_ms_per_request": 0.799537822265625,
+      "peak_rss_mib": 53.15234375,
+      "p95_ms": 3.156206,
+      "completed_per_second": 511.926690050278
+    }
+  }
+}
