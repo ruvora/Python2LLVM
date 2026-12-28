@@ -616,9 +616,17 @@ original A7-B, A8-A and A8-B initialization plans are checked by VerifiedMir.
 
 The executable checkpoint connects closed scalar-return handlers with
 request-local dependencies and proven non-suspending shared state access.
-Native binding of provider-owned HTTP inputs and the application's structured
-response paths are still in progress. Unresolved execution effects block
-the handoff.
+Providers taking an unadorned string path parameter use the same decoded
+capture supplied by route dispatch. Provider input validation beyond that
+contract and structured response paths remain in progress.
+
+Unresolved execution effects block the handoff. For example, the original
+A8-A PUT checks for the card before replacing it. If DELETE runs between
+that check and the replacement, the pinned FastAPI app can return PUT 200
+and DELETE 204 with the replacement still present. Either whole-request
+serial order yields a different observable result. This interleaving was
+reproduced against the unmodified fixture with a line trace controlling the
+worker's progress.
 
 ## Supported contract for implementation
 

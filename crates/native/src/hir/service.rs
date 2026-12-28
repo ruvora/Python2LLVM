@@ -227,7 +227,15 @@ pub struct Effects {
     pub uninterrupted_writes: Option<bool>,
     pub serial_sync: Vec<Symbol>,
     pub suspensions: Vec<Value>,
-    pub obligations: Vec<Value>,
+    pub obligations: Vec<EffectObligation>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct EffectObligation {
+    pub kind: String,
+    pub source: Location,
+    pub target: Option<Symbol>,
+    pub description: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -244,7 +252,7 @@ pub struct FunctionEffects {
     pub writes: Vec<Symbol>,
     pub may_suspend: bool,
     pub may_raise: bool,
-    pub obligations: Vec<Value>,
+    pub obligations: Vec<EffectObligation>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

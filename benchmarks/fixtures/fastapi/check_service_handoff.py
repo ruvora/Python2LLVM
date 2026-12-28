@@ -95,6 +95,20 @@ async def nested(
     other: Annotated[int, Depends(same_name_elsewhere)],
 ) -> int:
     return a * 10000 + b * 1000 + cached * 100 + latest * 10 + other
+
+async def inspect_capture(label: str) -> int:
+    return len(label)
+
+@app.get("/captured/{label}")
+async def captured(value: Annotated[int, Depends(inspect_capture)]) -> int:
+    return value
+
+async def checked_divide(label: str) -> int:
+    return 10 // (len(label) - 1)
+
+@app.get("/raise/{label}")
+async def dependency_error(value: Annotated[int, Depends(checked_divide)]) -> int:
+    return value
 """
 
 SCOPED_STATE = """\
@@ -165,8 +179,11 @@ def exercise_dependencies(compiler, root):
         sys.path.pop(0)
         for module in ("dependencies", "alternate"):
             sys.modules.pop(module, None)
-    for index, (path, expected) in enumerate((("/bypass-first", 121), ("/nested", 11137))):
-        request = {"path": {}, "query": [], "headers": [], "body": []}
+    cases = (("/bypass-first", 121), ("/nested", 11137), ("/captured/a%20b", 3))
+    for index, (path, expected) in enumerate(cases):
+        match = graph.match("GET", path)
+        assert match.route == graph.routes[index]
+        request = {"path": match.parameters, "query": [], "headers": [], "body": []}
         result = subprocess.run(
             [str(compiler), "service-probe", str(index)],
             input=json.dumps(plan) + "\n" + json.dumps([request, request]),
@@ -177,7 +194,24 @@ def exercise_dependencies(compiler, root):
             status, _, wire = asyncio.run(asgi_response(app, "GET", path, b"", ()))
             assert status == 200 and json.loads(wire) == expected
             assert (proof["status"], proof["calls"], proof["value"]) == (0, 1, expected), proof
-    print("Native dependency handoff: 4/4 CPython comparisons with independent request caches")
+    print("Native dependency handoff: 6/6 CPython comparisons with request caches and path capture")
+    target = "/raise/a"
+    request = {"path": graph.match("GET", target).parameters, "query": [], "headers": [], "body": []}
+    result = subprocess.run(
+        [str(compiler), "service-probe", "3"],
+        input=json.dumps(plan) + "\n" + json.dumps([request]),
+        capture_output=True, encoding="utf-8", check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    try:
+        asyncio.run(asgi_response(app, "GET", target, b"", ()))
+    except ZeroDivisionError:
+        pass
+    else:
+        raise AssertionError("CPython did not propagate the dependency error")
+    proof, = json.loads(result.stdout)
+    assert proof["status"] != 0 and proof["calls"] == 0, proof
+    print("Native dependency failure: original arithmetic exception skips the endpoint")
 
 
 def exercise(compiler, root):

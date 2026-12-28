@@ -146,6 +146,7 @@ fn lower_callable<'a>(
     ids: &BTreeMap<&Symbol, usize>,
     records: &[hir::Record],
     endpoint: bool,
+    path_captures: &BTreeSet<String>,
     classes: state::Classes,
     state_slots: &BTreeMap<&Symbol, (StateLifetime, usize)>,
 ) -> Result<(Callable<'a>, py::Stmt), String> {
@@ -216,6 +217,7 @@ fn lower_callable<'a>(
                 REQUEST_STATE
             }
             "depends" => materialize::lower_type(ty, ids, &param.source)?,
+            "path" if !endpoint && path_captures.contains(&param.name) => Ty::Str,
             "path" | "query" | "header" | "cookie" | "body" if endpoint => {
                 materialize::lower_type(ty, ids, &param.source)?
             }
@@ -436,13 +438,50 @@ pub(super) fn lower<'a>(
     let site = &boundary.endpoint.source;
     let effects = &route.effects;
     let cache = &effects.cache;
-    if !effects.obligations.is_empty() {
+    if let Some(obligation) = effects.obligations.first() {
         return Err(format!(
-            "{site}: unresolved execution effect for Native state entry"
+            "{}: unresolved service effect {} ({})",
+            obligation.source, obligation.kind, obligation.description
         ));
     }
     let mut callables = Vec::new();
     let mut suite = Vec::new();
+    let mut path_captures = BTreeSet::new();
+    for signature in cache
+        .signatures
+        .iter()
+        .filter(|signature| signature.symbol != boundary.endpoint)
+    {
+        for argument in signature
+            .inputs
+            .iter()
+            .filter(|argument| argument.source == "path")
+        {
+            let parameter = &argument.parameter;
+            let implicit = format!("{{{}}}", parameter.name);
+            let explicit = format!("{{{}:str}}", parameter.name);
+            let capture = route
+                .path
+                .split('/')
+                .any(|segment| segment == implicit || segment == explicit);
+            if !capture
+                || !parameter
+                    .metadata
+                    .get("binding")
+                    .is_none_or(serde_json::Value::is_null)
+                || !parameter
+                    .type_ref
+                    .as_ref()
+                    .is_some_and(|ty| ty.kind == "str" && ty.constraints.is_empty())
+            {
+                return Err(format!(
+                    "{}: provider path argument requires a lowered binding",
+                    parameter.source
+                ));
+            }
+            path_captures.insert(parameter.name.clone());
+        }
+    }
     let state::StateProgram {
         symbols,
         records,
@@ -509,6 +548,7 @@ pub(super) fn lower<'a>(
             &ids,
             &records,
             signature.symbol == boundary.endpoint,
+            &path_captures,
             classes,
             &slots,
         )?;
@@ -543,6 +583,14 @@ pub(super) fn lower<'a>(
     let needs_context = callables
         .iter()
         .any(|f| f.signature.inputs.iter().any(|arg| arg.source == "context"));
+    let captures = path_captures
+        .into_iter()
+        .map(|name| {
+            let local = hir::LocalId(leaves.len());
+            leaves.push(Ty::Str);
+            (name, local)
+        })
+        .collect::<BTreeMap<_, _>>();
     let mut schedule = Schedule::new(leaves.clone(), needs_context, classes);
     let mut entry_params = leaves;
     entry_params.extend(
@@ -588,7 +636,7 @@ pub(super) fn lower<'a>(
             // Its children have already been evaluated, even on a cache hit.
             local
         } else {
-            let arguments = schedule.call_arguments(callable, path, &BTreeMap::new())?;
+            let arguments = schedule.call_arguments(callable, path, &captures)?;
             let local = schedule.save(call(target, callable.result.clone(), arguments));
             slots[usage.slot].get_or_insert(local);
             local
@@ -659,6 +707,7 @@ pub(super) fn lower<'a>(
         result: handler.result.clone(),
         binding: BindingProgram::lower(boundary)?,
         inputs,
+        path_captures: captures.into_keys().collect(),
         state: classes,
     })
 }

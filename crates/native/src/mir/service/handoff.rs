@@ -1,6 +1,8 @@
 //! Request-to-Native handoff for closed synchronous endpoints.
 
-use super::binding::{ArgumentValue, BindingProgram, Rejection, RequestView};
+use super::binding::{
+    ArgumentValue, BindingProgram, Issue, LocationItem, PathValue, Rejection, RequestView,
+};
 use super::materialize;
 use crate::hir::service::{Service, Symbol};
 use crate::mir::VerifiedMir;
@@ -58,6 +60,7 @@ pub struct NativeEntry<'a> {
     pub(crate) result: Ty,
     pub(super) binding: BindingProgram<'a>,
     pub(super) inputs: Vec<Input>,
+    pub(super) path_captures: Vec<String>,
     pub(crate) state: super::state::Classes,
 }
 
@@ -108,6 +111,7 @@ impl NativeEntry<'_> {
                 "missing or unexpected shared state frame",
             ));
         }
+        let path = request.path;
         let bound = self.binding.bind(request)?;
         if self.inputs.len() != bound.slots().len() {
             return Err(bad_slot());
@@ -118,6 +122,36 @@ impl NativeEntry<'_> {
         };
         for (input, (_, argument)) in self.inputs.iter().zip(bound.slots()) {
             packet.pack(input, argument)?;
+        }
+        packet
+            .slots
+            .try_reserve_exact(self.path_captures.len())
+            .map_err(|_| Rejection::unsupported("handoff path allocation failed"))?;
+        for name in &self.path_captures {
+            match path.get(name) {
+                Some(PathValue::Text(text)) => packet.slots.push(string_slot(text)),
+                other => {
+                    let (code, input) = match other {
+                        Some(PathValue::Integer(number)) => {
+                            ("string_type", serde_json::Value::from(*number))
+                        }
+                        _ => ("missing", serde_json::Value::Null),
+                    };
+                    return Err(Rejection {
+                        status: Some(422),
+                        detail: None,
+                        issues: vec![Issue {
+                            loc: vec![
+                                LocationItem::Name("path".into()),
+                                LocationItem::Name(name.clone()),
+                            ],
+                            code,
+                            input,
+                            ctx: None,
+                        }],
+                    });
+                }
+            }
         }
         let mut output = OutputSlot::default();
         // The packet and the typed argument frame both outlive the generated call.
@@ -130,6 +164,15 @@ impl NativeEntry<'_> {
 struct Packet {
     slots: Vec<InputSlot>,
     arrays: Vec<Vec<u8>>,
+}
+
+fn string_slot(value: &str) -> InputSlot {
+    InputSlot {
+        number: value.chars().count() as u64,
+        length: value.len() as u64,
+        data: value.as_ptr(),
+        present: 1,
+    }
 }
 
 fn bad_slot() -> Rejection {
@@ -176,11 +219,7 @@ impl Packet {
             (Ty::Int, ArgumentValue::I64(value)) => slot.number = *value as u64,
             (Ty::Bool, ArgumentValue::Bool(value)) => slot.number = u64::from(*value),
             (Ty::Float, ArgumentValue::F64(value)) => slot.number = value.to_bits(),
-            (Ty::Str, ArgumentValue::Str(value)) => {
-                slot.number = value.chars().count() as u64;
-                slot.length = value.len() as u64;
-                slot.data = value.as_ptr();
-            }
+            (Ty::Str, ArgumentValue::Str(value)) => return Ok(string_slot(value)),
             (Ty::List(element), ArgumentValue::List(values)) => {
                 let stride = element.bytes() as usize;
                 let bytes = values.len().checked_mul(stride).ok_or_else(bad_slot)?;
@@ -463,6 +502,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry<'_>, S
         result,
         binding,
         inputs,
+        path_captures: Vec::new(),
         state: Default::default(),
     })
 }
