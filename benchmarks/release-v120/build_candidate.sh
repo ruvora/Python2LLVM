@@ -15,7 +15,8 @@ toolchain=nightly-2026-12-03
 rustc +"$toolchain" -Vv > "$out/toolchain.txt"
 cargo +"$toolchain" build --offline --locked --release --jobs 2 \
     --manifest-path crates/native/Cargo.toml --target-dir "$targets/engine" --bin pyrustc-native
-cargo +"$toolchain" rustc --offline --locked --release --jobs 2 \
+# Optimize across crate boundaries in the generalized host only.
+CARGO_PROFILE_RELEASE_LTO=thin cargo +"$toolchain" rustc --offline --locked --release --jobs 2 \
     --manifest-path crates/native/Cargo.toml --target-dir "$targets/host" \
     --no-default-features --features service-runtime --lib --crate-type staticlib
 python3 -B tools/packaging/make-bundle.py --out "$out/bundle" --version v1.2.0 \

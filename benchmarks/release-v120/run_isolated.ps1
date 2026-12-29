@@ -1,4 +1,7 @@
-param([Parameter(Mandatory)][string] $Evidence)
+param(
+    [Parameter(Mandatory)][string] $Evidence,
+    [ValidatePattern('^/build/[a-z0-9/-]+$')][string] $QualificationRoot = '/build/v120-r1'
+)
 
 $ErrorActionPreference = 'Stop'
 $source = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -6,7 +9,7 @@ $image = 'sha256:535ececde9153ebd2c546e251baec1f5675f012e136150ffb631438860da3d0
 $volume = 'python2llvm-a4-llvm-cargo:/build'
 $partition = 'pyrustc-env07-app03'
 $container = 'python2llvm-v120-r1-scoring'
-$root = '/build/v120-r1'
+$root = $QualificationRoot
 
 function Check-Exit([string] $operation) {
     if ($LASTEXITCODE -ne 0) { throw "$operation failed ($LASTEXITCODE)" }
