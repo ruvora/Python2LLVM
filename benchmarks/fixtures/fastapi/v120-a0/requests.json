@@ -1,0 +1,11 @@
+[
+  {"id":"root","method":"GET","path":"/"},
+  {"id":"default-query","method":"GET","path":"/items/12"},
+  {"id":"explicit-query","method":"GET","path":"/items/12?q=sample"},
+  {"id":"empty-query","method":"GET","path":"/items/12?q="},
+  {"id":"unicode-query","method":"GET","path":"/items/-7?q=%ED%95%9C%EA%B8%80"},
+  {"id":"invalid-path","method":"GET","path":"/items/no"},
+  {"id":"missing-route","method":"GET","path":"/missing"},
+  {"id":"method-not-allowed","method":"POST","path":"/items/12"},
+  {"id":"trailing-slash","method":"GET","path":"/items/12/"}
+]

@@ -1,0 +1,84 @@
+[
+  {
+    "id": "root",
+    "status": 200,
+    "headers": {
+      "content-length": "17",
+      "content-type": "application/json"
+    },
+    "body": "{\"Hello\":\"World\"}"
+  },
+  {
+    "id": "default-query",
+    "status": 200,
+    "headers": {
+      "content-length": "23",
+      "content-type": "application/json"
+    },
+    "body": "{\"item_id\":12,\"q\":null}"
+  },
+  {
+    "id": "explicit-query",
+    "status": 200,
+    "headers": {
+      "content-length": "27",
+      "content-type": "application/json"
+    },
+    "body": "{\"item_id\":12,\"q\":\"sample\"}"
+  },
+  {
+    "id": "empty-query",
+    "status": 200,
+    "headers": {
+      "content-length": "21",
+      "content-type": "application/json"
+    },
+    "body": "{\"item_id\":12,\"q\":\"\"}"
+  },
+  {
+    "id": "unicode-query",
+    "status": 200,
+    "headers": {
+      "content-length": "27",
+      "content-type": "application/json"
+    },
+    "body": "{\"item_id\":-7,\"q\":\"한글\"}"
+  },
+  {
+    "id": "invalid-path",
+    "status": 422,
+    "headers": {
+      "content-length": "151",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"no\"}]}"
+  },
+  {
+    "id": "missing-route",
+    "status": 404,
+    "headers": {
+      "content-length": "22",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+    "id": "method-not-allowed",
+    "status": 405,
+    "headers": {
+      "allow": "GET",
+      "content-length": "31",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+  },
+  {
+    "id": "trailing-slash",
+    "status": 307,
+    "headers": {
+      "content-length": "0",
+      "location": "http://127.0.0.1:18080/items/12"
+    },
+    "body": ""
+  }
+]
