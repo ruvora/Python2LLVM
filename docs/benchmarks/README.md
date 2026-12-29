@@ -17,6 +17,8 @@ A separate 30-minute mixed-load run completed 921,600 requests at 512 requests p
 
 The [v1.1.0-r1 qualification record](v1.1.0-r1.md) documents the candidate, comparison inputs, and status of each measurement. The approved v1.0.0 results above remain the release reference during qualification.
 
+The [stabilization record](v1.1.0-r1-stabilization.md) covers the independent confirmation batches and tracks which results apply to each executable set.
+
 ## Development experiments
 
 The [V181 evaluation](../../archive/pre-1.0.0/experiments/v181-service-benchmarks.md) contains the four-runtime comparisons, streaming representation results, and unresolved latency results. It records candidate measurements separately from the v1.0.0 release evidence.

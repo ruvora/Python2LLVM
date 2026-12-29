@@ -1,0 +1,84 @@
+{
+  "A8-A_after_fix": {
+    "sample_sha256": "96168ee043743a9648a8feb0d7b3ac0d5687a1b9341207bba42dc5d1139456b0",
+    "pairs": 30,
+    "cpu": {
+      "interval": [
+        0.8499026482729006,
+        0.9135341155987049
+      ],
+      "limit": 0.9,
+      "verdict": "UNRESOLVED"
+    },
+    "rss": {
+      "interval": [
+        1.1,
+        1.1
+      ],
+      "limit": 1.2,
+      "verdict": "PASS"
+    },
+    "arms": {
+      "native": {
+        "requests": 245760,
+        "responses_matched": 245760,
+        "final_state_failures": 0,
+        "ineligible_cpu_pairs": [],
+        "min_cpu_ms": 690.215603,
+        "median_cpu_us_per_request": 85.98898559570313,
+        "median_peak_rss_kib": 2816.0
+      },
+      "rust": {
+        "requests": 245760,
+        "responses_matched": 245760,
+        "final_state_failures": 0,
+        "ineligible_cpu_pairs": [],
+        "min_cpu_ms": 586.88181,
+        "median_cpu_us_per_request": 73.53582916259765,
+        "median_peak_rss_kib": 2560.0
+      }
+    },
+    "raw_samples_verified": true
+  },
+  "A8-B_after_fix": {
+    "sample_sha256": "33c3db191389df71e884725839cc41051bd94e71a0a1bbd8d8645d31877842b2",
+    "pairs": 30,
+    "cpu": {
+      "interval": [
+        0.7699354005485981,
+        0.8925415634710916
+      ],
+      "limit": 0.9,
+      "verdict": "FAIL"
+    },
+    "rss": {
+      "interval": [
+        1.1,
+        1.15
+      ],
+      "limit": 1.2,
+      "verdict": "PASS"
+    },
+    "arms": {
+      "native": {
+        "requests": 491520,
+        "responses_matched": 491520,
+        "final_state_failures": 0,
+        "ineligible_cpu_pairs": [],
+        "min_cpu_ms": 1355.293018,
+        "median_cpu_us_per_request": 89.11007495117187,
+        "median_peak_rss_kib": 2944.0
+      },
+      "rust": {
+        "requests": 491520,
+        "responses_matched": 491520,
+        "final_state_failures": 0,
+        "ineligible_cpu_pairs": [],
+        "min_cpu_ms": 1148.742524,
+        "median_cpu_us_per_request": 72.68901705932618,
+        "median_peak_rss_kib": 2560.0
+      }
+    },
+    "raw_samples_verified": true
+  }
+}

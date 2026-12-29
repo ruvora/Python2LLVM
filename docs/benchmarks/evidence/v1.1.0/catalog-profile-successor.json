@@ -1,0 +1,310 @@
+{
+  "a8a-rust": {
+    "elf": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8",
+    "idle_after_probe": {
+      "status_kib": {
+        "VmHWM": 2432,
+        "VmRSS": 2432,
+        "RssAnon": 128,
+        "RssFile": 2304,
+        "RssShmem": 0,
+        "VmData": 240
+      },
+      "mapped_rss_kib": {
+        "anonymous": 64,
+        "executable": 1016,
+        "heap": 64,
+        "other_file": 1476
+      },
+      "resident_segments_kib": {
+        "[anonymous] ---p": 0,
+        "[anonymous] rw-p": 36,
+        "[heap] rw-p": 64,
+        "[stack] rw-p": 24,
+        "[vdso] r-xp": 4,
+        "[vvar] r--p": 0,
+        "ld-linux-x86-64.so.2 r--p": 48,
+        "ld-linux-x86-64.so.2 r-xp": 152,
+        "ld-linux-x86-64.so.2 rw-p": 8,
+        "libc.so.6 r--p": 284,
+        "libc.so.6 r-xp": 876,
+        "libc.so.6 rw-p": 8,
+        "libgcc_s.so.1 r--p": 32,
+        "libgcc_s.so.1 r-xp": 64,
+        "libgcc_s.so.1 rw-p": 4,
+        "rust-a8 r--p": 284,
+        "rust-a8 r-xp": 724,
+        "rust-a8 rw-p": 8
+      }
+    },
+    "after_8192_and_final_state_probe": {
+      "status_kib": {
+        "VmHWM": 2560,
+        "VmRSS": 2560,
+        "RssAnon": 256,
+        "RssFile": 2304,
+        "RssShmem": 0,
+        "VmData": 356
+      },
+      "mapped_rss_kib": {
+        "anonymous": 64,
+        "executable": 1016,
+        "heap": 124,
+        "other_file": 1476
+      },
+      "resident_segments_kib": {
+        "[anonymous] ---p": 0,
+        "[anonymous] rw-p": 36,
+        "[heap] rw-p": 124,
+        "[stack] rw-p": 24,
+        "[vdso] r-xp": 4,
+        "[vvar] r--p": 0,
+        "ld-linux-x86-64.so.2 r--p": 48,
+        "ld-linux-x86-64.so.2 r-xp": 152,
+        "ld-linux-x86-64.so.2 rw-p": 8,
+        "libc.so.6 r--p": 284,
+        "libc.so.6 r-xp": 876,
+        "libc.so.6 rw-p": 8,
+        "libgcc_s.so.1 r--p": 32,
+        "libgcc_s.so.1 r-xp": 64,
+        "libgcc_s.so.1 rw-p": 4,
+        "rust-a8 r--p": 284,
+        "rust-a8 r-xp": 724,
+        "rust-a8 rw-p": 8
+      }
+    },
+    "cpu_ns_including_final_probe": 655523970,
+    "perf_sampling": true,
+    "requests": 8192
+  },
+  "a8a-native": {
+    "elf": "1fc60dd0c3a9f74713b9e52d393a98fb06f35f6d87d38a0a0a1e201cad3bb24e",
+    "idle_after_probe": {
+      "status_kib": {
+        "VmHWM": 2688,
+        "VmRSS": 2688,
+        "RssAnon": 256,
+        "RssFile": 2432,
+        "RssShmem": 0,
+        "VmData": 228
+      },
+      "mapped_rss_kib": {
+        "anonymous": 80,
+        "executable": 1532,
+        "heap": 84,
+        "other_file": 1116
+      },
+      "resident_segments_kib": {
+        "[anonymous] rw-p": 36,
+        "[heap] rw-p": 84,
+        "[stack] rw-p": 40,
+        "[vdso] r-xp": 4,
+        "[vvar] r--p": 0,
+        "a8a r--p": 256,
+        "a8a r-xp": 1272,
+        "a8a rw-p": 4,
+        "ld-linux-x86-64.so.2 r--p": 48,
+        "ld-linux-x86-64.so.2 r-xp": 152,
+        "ld-linux-x86-64.so.2 rw-p": 8,
+        "libc.so.6 r--p": 168,
+        "libc.so.6 r-xp": 632,
+        "libc.so.6 rw-p": 8,
+        "libgcc_s.so.1 r--p": 32,
+        "libgcc_s.so.1 r-xp": 64,
+        "libgcc_s.so.1 rw-p": 4
+      }
+    },
+    "after_8192_and_final_state_probe": {
+      "status_kib": {
+        "VmHWM": 2816,
+        "VmRSS": 2816,
+        "RssAnon": 256,
+        "RssFile": 2560,
+        "RssShmem": 0,
+        "VmData": 340
+      },
+      "mapped_rss_kib": {
+        "anonymous": 80,
+        "executable": 1596,
+        "heap": 168,
+        "other_file": 1116
+      },
+      "resident_segments_kib": {
+        "[anonymous] rw-p": 36,
+        "[heap] rw-p": 168,
+        "[stack] rw-p": 40,
+        "[vdso] r-xp": 4,
+        "[vvar] r--p": 0,
+        "a8a r--p": 320,
+        "a8a r-xp": 1272,
+        "a8a rw-p": 4,
+        "ld-linux-x86-64.so.2 r--p": 48,
+        "ld-linux-x86-64.so.2 r-xp": 152,
+        "ld-linux-x86-64.so.2 rw-p": 8,
+        "libc.so.6 r--p": 168,
+        "libc.so.6 r-xp": 632,
+        "libc.so.6 rw-p": 8,
+        "libgcc_s.so.1 r--p": 32,
+        "libgcc_s.so.1 r-xp": 64,
+        "libgcc_s.so.1 rw-p": 4
+      }
+    },
+    "cpu_ns_including_final_probe": 720706245,
+    "perf_sampling": true,
+    "requests": 8192
+  },
+  "a8b-rust": {
+    "elf": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8",
+    "idle_after_probe": {
+      "status_kib": {
+        "VmHWM": 2560,
+        "VmRSS": 2560,
+        "RssAnon": 128,
+        "RssFile": 2432,
+        "RssShmem": 0,
+        "VmData": 240
+      },
+      "mapped_rss_kib": {
+        "anonymous": 64,
+        "executable": 964,
+        "heap": 68,
+        "other_file": 1580
+      },
+      "resident_segments_kib": {
+        "[anonymous] ---p": 0,
+        "[anonymous] rw-p": 36,
+        "[heap] rw-p": 68,
+        "[stack] rw-p": 24,
+        "[vdso] r-xp": 4,
+        "[vvar] r--p": 0,
+        "ld-linux-x86-64.so.2 r--p": 48,
+        "ld-linux-x86-64.so.2 r-xp": 152,
+        "ld-linux-x86-64.so.2 rw-p": 8,
+        "libc.so.6 r--p": 320,
+        "libc.so.6 r-xp": 944,
+        "libc.so.6 rw-p": 8,
+        "libgcc_s.so.1 r--p": 32,
+        "libgcc_s.so.1 r-xp": 64,
+        "libgcc_s.so.1 rw-p": 4,
+        "rust-a8 r--p": 232,
+        "rust-a8 r-xp": 724,
+        "rust-a8 rw-p": 8
+      }
+    },
+    "after_8192_and_final_state_probe": {
+      "status_kib": {
+        "VmHWM": 2688,
+        "VmRSS": 2688,
+        "RssAnon": 256,
+        "RssFile": 2432,
+        "RssShmem": 0,
+        "VmData": 340
+      },
+      "mapped_rss_kib": {
+        "anonymous": 64,
+        "executable": 964,
+        "heap": 192,
+        "other_file": 1580
+      },
+      "resident_segments_kib": {
+        "[anonymous] ---p": 0,
+        "[anonymous] rw-p": 36,
+        "[heap] rw-p": 192,
+        "[stack] rw-p": 24,
+        "[vdso] r-xp": 4,
+        "[vvar] r--p": 0,
+        "ld-linux-x86-64.so.2 r--p": 48,
+        "ld-linux-x86-64.so.2 r-xp": 152,
+        "ld-linux-x86-64.so.2 rw-p": 8,
+        "libc.so.6 r--p": 320,
+        "libc.so.6 r-xp": 944,
+        "libc.so.6 rw-p": 8,
+        "libgcc_s.so.1 r--p": 32,
+        "libgcc_s.so.1 r-xp": 64,
+        "libgcc_s.so.1 rw-p": 4,
+        "rust-a8 r--p": 232,
+        "rust-a8 r-xp": 724,
+        "rust-a8 rw-p": 8
+      }
+    },
+    "cpu_ns_including_final_probe": 940003740,
+    "perf_sampling": true,
+    "requests": 8192
+  },
+  "a8b-native": {
+    "elf": "8bcdc49cce465c71a7e48848aae1c733f9f9bdb813435acba19575bea7eb181a",
+    "idle_after_probe": {
+      "status_kib": {
+        "VmHWM": 2560,
+        "VmRSS": 2560,
+        "RssAnon": 128,
+        "RssFile": 2432,
+        "RssShmem": 0,
+        "VmData": 228
+      },
+      "mapped_rss_kib": {
+        "anonymous": 76,
+        "executable": 1532,
+        "heap": 76,
+        "other_file": 1112
+      },
+      "resident_segments_kib": {
+        "[anonymous] rw-p": 36,
+        "[heap] rw-p": 76,
+        "[stack] rw-p": 36,
+        "[vdso] r-xp": 4,
+        "[vvar] r--p": 0,
+        "a8b r--p": 272,
+        "a8b r-xp": 1256,
+        "a8b rw-p": 4,
+        "ld-linux-x86-64.so.2 r--p": 48,
+        "ld-linux-x86-64.so.2 r-xp": 152,
+        "ld-linux-x86-64.so.2 rw-p": 8,
+        "libc.so.6 r--p": 168,
+        "libc.so.6 r-xp": 628,
+        "libc.so.6 rw-p": 8,
+        "libgcc_s.so.1 r--p": 32,
+        "libgcc_s.so.1 r-xp": 64,
+        "libgcc_s.so.1 rw-p": 4
+      }
+    },
+    "after_8192_and_final_state_probe": {
+      "status_kib": {
+        "VmHWM": 2944,
+        "VmRSS": 2944,
+        "RssAnon": 512,
+        "RssFile": 2432,
+        "RssShmem": 0,
+        "VmData": 520
+      },
+      "mapped_rss_kib": {
+        "anonymous": 76,
+        "executable": 1532,
+        "heap": 412,
+        "other_file": 1112
+      },
+      "resident_segments_kib": {
+        "[anonymous] rw-p": 36,
+        "[heap] rw-p": 412,
+        "[stack] rw-p": 36,
+        "[vdso] r-xp": 4,
+        "[vvar] r--p": 0,
+        "a8b r--p": 272,
+        "a8b r-xp": 1256,
+        "a8b rw-p": 4,
+        "ld-linux-x86-64.so.2 r--p": 48,
+        "ld-linux-x86-64.so.2 r-xp": 152,
+        "ld-linux-x86-64.so.2 rw-p": 8,
+        "libc.so.6 r--p": 168,
+        "libc.so.6 r-xp": 628,
+        "libc.so.6 rw-p": 8,
+        "libgcc_s.so.1 r--p": 32,
+        "libgcc_s.so.1 r-xp": 64,
+        "libgcc_s.so.1 rw-p": 4
+      }
+    },
+    "cpu_ns_including_final_probe": 748429254,
+    "perf_sampling": true,
+    "requests": 8192
+  }
+}

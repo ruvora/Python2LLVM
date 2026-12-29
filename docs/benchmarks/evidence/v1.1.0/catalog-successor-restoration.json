@@ -1,0 +1,16 @@
+{
+  "source_revision": "150b80f258cc296f0365910676f472e5852a55d6",
+  "network": "none",
+  "compiler_byte_match": true,
+  "host_byte_match": true,
+  "bundle_manifest_match": true,
+  "app_elf_byte_matches": [
+    "a7a",
+    "a7b",
+    "a8a",
+    "a8b",
+    "parcel",
+    "stock-2048",
+    "stock-4096"
+  ]
+}
