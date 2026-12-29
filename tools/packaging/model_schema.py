@@ -29,6 +29,10 @@ class Location:
 class DeclarationError(Exception):
     def __init__(self, location, message):
         super().__init__(f"{location}: {message}")
+        self.import_trace = []
+
+    def __str__(self):
+        return "\n".join((super().__str__(), *self.import_trace))
 
 
 @dataclass(frozen=True)

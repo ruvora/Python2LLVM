@@ -189,6 +189,130 @@ class RouteGraphTests(unittest.TestCase):
         self.assertEqual([item["file"] for item in graph["routes"][1]["inclusions"]],
                          ["demo/catalog.py", "demo/inner.py"])
 
+    def test_namespace_packages_preserve_symbol_identity_and_sources(self):
+        modules = {
+            ("framework_ext/" + path): source
+            for path, source in MODULES.items()
+            if not path.endswith("__init__.py")
+        }
+        modules["framework_ext/demo/inner.py"] = modules["framework_ext/demo/inner.py"].replace(
+            "from . import helper", "import framework_ext.demo.helper as helper"
+        )
+        write(self.root, modules)
+        graph = analyze_routes(self.root, "framework_ext.demo.catalog", "launch")
+        self.assertEqual(
+            graph.sources,
+            ("framework_ext/demo/catalog.py", "framework_ext/demo/inner.py", "framework_ext/demo/helper.py"),
+        )
+        self.assertEqual(graph.routes[1].endpoint.name, "framework_ext.demo.inner:fetch")
+        self.assertEqual(
+            graph.routes[1].parameters[-1].binding.target.name, "framework_ext.demo.helper:value"
+        )
+
+    def test_regular_module_takes_precedence_over_namespace_directory(self):
+        write(self.root, {"demo.py": "", "demo/catalog.py": MODULES["demo/catalog.py"]})
+        with self.assertRaisesRegex(DeclarationError, "'demo' is not a package"):
+            analyze_routes(self.root, "demo.catalog", "launch")
+
+    def test_namespace_directory_does_not_shadow_external_package(self):
+        write(self.root, {
+            "fastapi/local.py": "",
+            "main.py": "from fastapi import FastAPI\napp = FastAPI()\n",
+        })
+        graph = analyze_routes(self.root, "main", "app")
+        self.assertEqual(graph.sources, ("main.py",))
+
+    def test_namespace_directory_does_not_shadow_unsupported_stdlib_module(self):
+        write(self.root, {
+            "base64/local.py": "from fastapi import FastAPI\napp = FastAPI()\n",
+            "main.py": "from base64 import local\n",
+        })
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:1:1: unsupported or unresolved import 'base64'"):
+            analyze_routes(self.root, "main", "app")
+        with self.assertRaisesRegex(DeclarationError, r"pyrustc\.toml:1:1: cannot resolve local module 'base64'"):
+            analyze_routes(self.root, "base64.local", "app")
+
+    def test_namespace_directory_does_not_shadow_locked_import_root(self):
+        for name in ("starlette", "uvicorn", "opentelemetry", "annotationlib", "compression"):
+            with self.subTest(name=name):
+                write(self.root, {
+                    f"{name}/local.py": "from fastapi import FastAPI\napp = FastAPI()\n",
+                    "main.py": f"from {name}.local import app\n",
+                })
+                with self.assertRaisesRegex(
+                    DeclarationError, rf"main\.py:1:1: unsupported or unresolved import '{name}\.local'"
+                ):
+                    analyze_routes(self.root, "main", "app")
+                with self.assertRaisesRegex(
+                    DeclarationError, rf"pyrustc\.toml:1:1: cannot resolve local module '{name}'"
+                ):
+                    analyze_routes(self.root, f"{name}.local", "app")
+
+    def test_regular_package_takes_precedence_over_module(self):
+        write(self.root, {"demo.py": "print('module was selected')\n", **MODULES})
+        graph = analyze_routes(self.root, "demo.catalog", "launch")
+        self.assertEqual(graph.sources[0], "demo/__init__.py")
+
+    def test_package_member_collision_has_source_location(self):
+        write(self.root, {
+            "pkg/__init__.py": "labels = 1\n",
+            "pkg/labels.py": "named = 2\n",
+            "main.py": "import pkg.labels as labels\n",
+        })
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:1:8: ambiguous package member 'pkg.labels'"):
+            analyze_routes(self.root, "main", "app")
+
+    def test_namespace_import_cycle_reports_original_source_and_chain(self):
+        write(self.root, {
+            "pkg/main.py": "from .cycle import value\n",
+            "pkg/cycle.py": "from .main import app\nvalue = 1\n",
+        })
+        with self.assertRaises(DeclarationError) as failure:
+            analyze_routes(self.root, "pkg.main", "app")
+        self.assertEqual(str(failure.exception).splitlines(), [
+            "pkg/cycle.py:1:1: cyclic import of 'pkg.main'",
+            "  imported 'pkg.cycle' at pkg/main.py:1:1",
+        ])
+
+    def test_named_tags_metadata_through_import_alias(self):
+        app = """\
+from fastapi import APIRouter, FastAPI
+from project_settings import LABELS as tags
+
+app = FastAPI()
+router = APIRouter(tags=tags)
+@router.get("/health", tags=tags)
+def health() -> int:
+    return 1
+app.include_router(router, prefix="/v1", tags=tags)
+"""
+        write(self.root, {"main.py": app, "project_settings.py": 'LABELS = ["public"]\n'})
+        graph = analyze_routes(self.root, "main", "app")
+        self.assertEqual([route.path for route in graph.routes], ["/v1/health"])
+        write(self.root, {"project_settings.py": "LABELS = [1]\n"})
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:5:\d+: expected a statically declared string list"):
+            analyze_routes(self.root, "main", "app")
+
+    def test_fastapi_constructor_rejects_router_tags_option(self):
+        write(self.root, {"main.py": "from fastapi import FastAPI\napp = FastAPI(tags=['public'])\n"})
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:2:15: unsupported or repeated declaration option tags"):
+            analyze_routes(self.root, "main", "app")
+
+    def test_unresolved_import_names_original_source_and_chain(self):
+        write(self.root, {
+            "main.py": "from pkg import routes\n",
+            "pkg/routes.py": "from .policy import rules\n",
+            "pkg/policy.py": "import unknown_vendor\n",
+        })
+        with self.assertRaises(DeclarationError) as failure:
+            analyze_routes(self.root, "main", "app")
+        message = str(failure.exception).splitlines()
+        self.assertEqual(message, [
+            "pkg/policy.py:1:8: unsupported or unresolved import 'unknown_vendor'",
+            "  imported 'pkg.policy' at pkg/routes.py:1:1",
+            "  imported 'pkg.routes' at main.py:1:17",
+        ])
+
     def test_exact_routes_change_with_source(self):
         write(self.root, MODULES)
         baseline = analyze_routes(self.root, "demo.catalog", "launch")

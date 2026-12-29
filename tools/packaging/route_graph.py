@@ -5,6 +5,7 @@ from dataclasses import dataclass, field, replace
 from http import HTTPStatus
 from io import BytesIO
 import re
+import sys
 import tokenize
 from urllib.parse import quote, unquote
 
@@ -20,6 +21,26 @@ from product import syntax_diagnostic
 
 METHODS = frozenset({"get", "post", "put", "patch", "delete"})
 EXTERNAL_MODULES = frozenset({"asyncio", "fastapi", "fastapi.status", "pydantic", "typing"})
+# Top-level import roots owned by wheels in the pinned FastAPI reference environment.
+LOCKED_FASTAPI_IMPORT_ROOTS = frozenset({
+    "annotated_doc", "annotated_types", "anyio", "click", "fastapi", "h11", "idna",
+    "opentelemetry", "pydantic", "pydantic_core", "starlette", "typing_extensions",
+    "typing_inspection", "uvicorn",
+})
+# Names present in only one of the Debian 3.11 build and CPython 3.14 reference inventories.
+STDLIB_VERSION_ROOTS = frozenset({
+    "_android_support", "_apple_support", "_ast_unparse", "_bootsubprocess", "_colorize",
+    "_compression", "_crypt", "_hmac", "_interpchannels", "_interpqueues", "_interpreters",
+    "_ios_support", "_msi", "_opcode_metadata", "_py_warnings", "_pydatetime", "_pylong",
+    "_pyrepl", "_remote_debugging", "_sha2", "_sha256", "_sha512", "_suggestions",
+    "_sysconfig", "_types", "_wmi", "_zstd", "aifc", "annotationlib", "asynchat", "asyncore",
+    "audioop", "cgi", "cgitb", "chunk", "compression", "crypt", "distutils", "imghdr", "imp",
+    "lib2to3", "mailcap", "msilib", "nis", "nntplib", "ossaudiodev", "pipes", "smtpd", "sndhdr",
+    "spwd", "sunau", "telnetlib", "uu", "xdrlib",
+})
+RESERVED_NAMESPACE_ROOTS = (
+    EXTERNAL_MODULES | LOCKED_FASTAPI_IMPORT_ROOTS | STDLIB_VERSION_ROOTS | sys.stdlib_module_names
+)
 HTTP_STATUS = {f"{status.value}_{status.name}": status.value for status in HTTPStatus}
 BINDERS = {
     f"fastapi.{name}": name.lower() for name in ("Path", "Query", "Header", "Cookie", "Body", "Depends")
@@ -369,7 +390,7 @@ class Analyzer:
     def __init__(self, root):
         self.root = root.resolve()
         self.modules = {}
-        self.files = set()
+        self.local_paths = set()
         self.source_text = {}
         self.factories = set()
         self.factory_instances = {}
@@ -386,7 +407,11 @@ class Analyzer:
         if package.is_file():
             return package
         module = path.with_suffix(".py")
-        return module if module.is_file() else None
+        if module.is_file():
+            return module
+        # A project-local namespace portion has no initializer to analyze.
+        external_root = "." not in name and name in RESERVED_NAMESPACE_ROOTS
+        return path if path.is_dir() and not external_root else None
 
     def load(self, name, scope, node):
         if name in self.modules:
@@ -399,20 +424,36 @@ class Analyzer:
         if parent_name:
             parent = self.modules.get(parent_name) or self.load(parent_name, scope, node)
             if not parent.is_package:
-                scope.fail(node, f"{parent_name!r} is not a regular package")
+                scope.fail(node, f"{parent_name!r} is not a package")
             if name in self.modules:
                 return self.load(name, scope, node)
         path = self.module_path(name)
         if path is None:
             scope.fail(node, f"cannot resolve local module {name!r}")
-        is_package = path.name == "__init__.py"
+        is_namespace = path.is_dir()
+        is_package = is_namespace or path.name == "__init__.py"
         path = path.resolve()
-        if not path.is_relative_to(self.root) or path in self.files:
+        if not path.is_relative_to(self.root) or path in self.local_paths:
             scope.fail(node, f"ambiguous or out-of-project module {name!r}")
         child = Scope(path.relative_to(self.root).as_posix(), name, name if is_package else parent_name, "")
         module = LocalModule(child, is_package)
         self.modules[name] = module
-        self.files.add(path)
+        self.local_paths.add(path)
+        if not is_namespace:
+            try:
+                self.read_module(path, child)
+            except DeclarationError as error:
+                if node is not None:
+                    error.import_trace.append(f"  imported {name!r} at {scope.location(node)}")
+                raise
+        module.loading = False
+        if parent is not None:
+            if parent.scope.lookup(member) is not MISSING:
+                scope.fail(node, f"ambiguous package member {name!r}")
+            parent.scope.names[member] = module
+        return module
+
+    def read_module(self, path, child):
         data = path.read_bytes()
         try:
             tree = ast.parse(data, filename=child.file)
@@ -425,12 +466,6 @@ class Analyzer:
         except SyntaxError as error:
             raise syntax_diagnostic(error) from error
         self.statements(tree.body, child)
-        module.loading = False
-        if parent is not None:
-            if parent.scope.lookup(member) is not MISSING:
-                scope.fail(node, f"ambiguous package member {name!r}")
-            parent.scope.names[member] = module
-        return module
 
     def imported(self, name, scope, node):
         root = name.split(".", 1)[0]
@@ -679,9 +714,9 @@ class Analyzer:
         is_app = constructor == "fastapi.FastAPI"
         if node.args:
             scope.fail(node, "router construction requires named options")
-        common = {"dependencies", "redirect_slashes", "tags", "deprecated", "include_in_schema"}
+        common = {"dependencies", "redirect_slashes", "deprecated", "include_in_schema"}
         docs_options = {"openapi_url", "docs_url", "redoc_url", "swagger_ui_oauth2_redirect_url"}
-        allowed = {"title", "description", "version", "root_path"} | docs_options if is_app else {"prefix"}
+        allowed = {"title", "description", "version", "root_path"} | docs_options if is_app else {"prefix", "tags"}
         keywords = options(node, common | allowed, scope)
         prefix = prefix_value(keywords["prefix"], scope) if "prefix" in keywords else ""
         root = prefix_value(keywords["root_path"], scope) if "root_path" in keywords else ""
@@ -689,7 +724,7 @@ class Analyzer:
         dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
         for name, value in keywords.items():
             if name not in {"prefix", "root_path", "redirect_slashes", "dependencies"} | docs_options:
-                self.metadata(value, scope)
+                self.metadata(name, value, scope)
         framework_routes = self.framework_routes(keywords, scope) if is_app else ()
         instance = scope.symbol(f"<app@{node.lineno}:{node.col_offset}>", node) if is_app else None
         return Router(is_app, prefix, root, redirect, dependencies, framework_routes, instance=instance)
@@ -716,7 +751,16 @@ class Analyzer:
             paths["swagger_ui_oauth2_redirect_url"] = None
         return tuple(FrameworkRoute(path, name) for name, path in paths.items() if path)
 
-    def metadata(self, node, scope):
+    def metadata(self, name, node, scope):
+        if name == "tags" and isinstance(node, (ast.Name, ast.Attribute)):
+            origin = self.storage_origin(node, scope)
+            source = self.state_sources.get(origin)
+            if source is not None and isinstance(source.expression, ast.List) and all(
+                isinstance(entry, ast.Constant) and isinstance(entry.value, str)
+                for entry in source.expression.elts
+            ):
+                return
+            scope.fail(node, "expected a statically declared string list for route tags")
         try:
             ast.literal_eval(node)
         except (ValueError, TypeError):
@@ -787,7 +831,7 @@ class Analyzer:
             status = None
         for key, value in keywords.items():
             if key in ROUTE_METADATA:
-                self.metadata(value, scope)
+                self.metadata(key, value, scope)
         model = self.hint(keywords["response_model"], scope) if "response_model" in keywords else None
         alias_option = keywords.get("response_model_by_alias")
         by_alias = True if alias_option is None else literal(alias_option, bool, scope)
@@ -817,7 +861,7 @@ class Analyzer:
         dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
         for key, value in keywords.items():
             if key not in {"prefix", "dependencies"}:
-                self.metadata(value, scope)
+                self.metadata(key, value, scope)
         parent.entries.append(Inclusion(child, prefix, dependencies, scope.location(call)))
 
     def model(self, node, scope):
@@ -987,7 +1031,7 @@ class Analyzer:
                 compile_path(route.path)
             except ValueError as error:
                 raise DeclarationError(route.source, str(error)) from error
-        return RouteGraph(f"{module}:{requested}", tuple(item.scope.file for item in self.modules.values()),
+        return RouteGraph(f"{module}:{requested}", tuple(self.source_text),
                           routes, value.root_path, value.redirect_slashes, value.framework_routes,
                           tuple(self.models.values()))
 
