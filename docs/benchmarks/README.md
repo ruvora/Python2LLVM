@@ -1,5 +1,7 @@
 # Service benchmarks
 
+[v1.1.0 qualification](../../archive/releases/v1.1.0/official-release.md) records 42/44 Rust-relative gates and two release-only CPU exceptions. [Final measurements](v1.1.0-r1-cpu-follow-up.md) preserve the original verdicts.
+
 ## v1.0.0 approved baseline
 
 The V180-r1 baseline on Debian 12 x86-64 passed **36/36** service performance gates across APP01–APP09. The comparison uses practical Rust services with equivalent request and state contracts. CPython provides the behavioral reference for the original FastAPI applications.

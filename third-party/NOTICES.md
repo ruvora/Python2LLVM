@@ -1,5 +1,7 @@
 # Python2LLVM third-party notices
 
+[v1.1.0 Native engine and HTTP host supplement](v1.1.0/README.md) lists the additional bundled Rust dependencies and the relinking inputs.
+
 Third-party components retain their upstream terms. Use the dependency and license inventory for the particular profile and artifact being distributed.
 
 | Area | Notice or inventory in this tree |

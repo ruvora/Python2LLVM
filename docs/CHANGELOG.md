@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## v1.1.0
 
 - Added a common Native compilation path for supported multi-module FastAPI services. It compiles typed binding and model projection, dependency calls and request-scoped caching, and statically analyzed application and module state.
 - Added an explicit sequential service execution policy for compatible deployments that choose serialized application-state access. The default preserves the supported concurrency contract.
-- Added TCP and deployment coverage for the inventory service, two catalog applications, and an independent packaged Parcel Ledger application. [Supported patterns](guides/compatibility.md#v110-release-candidate) · [Candidate qualification](benchmarks/v1.1.0-r1.md)
+- Added TCP and deployment coverage for the inventory service, two catalog applications, and an independent packaged Parcel Ledger application. [Supported patterns](guides/compatibility.md#generalized-native-services)
+
+- Passed 42/44 Rust-relative performance gates and 20/20 v1.0.0 relative regression gates. A8-A and A8-B CPU remain `UNRESOLVED` with two v1.1.0-only release exceptions. [Release record](../archive/releases/v1.1.0/official-release.md)
 
 ## v1.0.0 (V180-r1)
 

@@ -1,10 +1,10 @@
 # Install, build, and deploy
 
-Use Debian 12 Linux x86-64. The v1.0.0 build CLI uses system Python 3.11 and checks glibc 2.36, GCC 12.2, and GNU ld 2.40. Native HTTP builds also use `opt-19` and `llc-19` from LLVM 19.1.7. The release bundle supplies the compiler and its bundled libraries. [Compatibility](compatibility.md) · [Building the compiler from source](../../tools/README.md)
+Use Debian 12 Linux x86-64. The v1.1.0 build CLI uses system Python 3.11 and checks glibc 2.36, GCC 12.2, and GNU ld 2.40. Native HTTP builds also use `opt-19` and `llc-19` from LLVM 19.1.7. The release bundle supplies the compiler and its bundled libraries. [Compatibility](compatibility.md) · [Building the compiler from source](../../tools/README.md)
 
 ## Install from the release bundle
 
-Download and extract `python2llvm-v1.0.0-linux-x86_64.tar.gz`. From its `install/native` directory, run the following commands. Use `install/hybrid` for the Hybrid-enabled installation. [GitHub release](https://github.com/ruvora/Python2LLVM/releases/tag/v1.0.0)
+Download and extract `python2llvm-v1.1.0-linux-x86_64.tar.gz`. From its `install/native` directory, run the following commands. Use `install/hybrid` for the Hybrid-enabled installation. [GitHub release](https://github.com/ruvora/Python2LLVM/releases/tag/v1.1.0)
 
 ```sh
 ./install.sh --prefix "$HOME/.local"
@@ -59,9 +59,11 @@ pyrustc build --project pyrustc.toml -o order-service
 
 In a second terminal, send `curl -fsS http://127.0.0.1:8000/health`. The [inventory service](../../examples/inventory-service/) demonstrates an app factory and shared state. With that service running on port 8000, `curl -fsS http://127.0.0.1:8000/stock/notebook` returns `{"sku":"notebook","available":5}` on a fresh start. [Supported service patterns](../design/fastapi.md)
 
-## Try the v1.1.0 candidate service path
+<a id="try-the-v110-candidate-service-path"></a>
 
-Use a matching candidate installer locally. The public v1.0.0 archive follows the installation instructions above. From the repository root, build the candidate's [card catalog fixture](../../benchmarks/fixtures/fastapi/a8a/) with the same public commands.
+## Build a multi-module service
+
+From the v1.1.0 source checkout, build the [card catalog fixture](../../benchmarks/fixtures/fastapi/a8a/) with the same public commands.
 
 ```sh
 cd benchmarks/fixtures/fastapi/a8a
@@ -76,11 +78,11 @@ In a second terminal, run:
 curl -fsS http://127.0.0.1:8000/api/v1/cards/summary
 ```
 
-A fresh instance returns `{"size":0}`. The supplied configuration contains `[service]` with `concurrency = "sequential"`, an explicit choice for the catalog's shared-state access. Omit the setting to request the default `preserve` policy. Under that policy, the compiler rejects a service when its analyzed effects cannot preserve the supported concurrency behavior. [Candidate compatibility](compatibility.md#v110-release-candidate)
+A fresh instance returns `{"size":0}`. The supplied configuration contains `[service]` with `concurrency = "sequential"`, an explicit choice for the catalog's shared-state access. Omit the setting to request the default `preserve` policy. Under that policy, the compiler rejects a service when its analyzed effects cannot preserve the supported concurrency behavior. [Compatibility](compatibility.md#generalized-native-services)
 
 ## Deploy a Native build
 
-Copy the ELF and provide its required system libraries on a compatible Debian 12 x86-64 host. The Native executable runs directly. The compiler, Python used by the CLI, and LLVM build tools belong on the build host. Check system-library dependencies and the service response on the target before switching traffic. The v1.0.0 HTTP listener uses loopback.
+Copy the ELF and provide its required system libraries on a compatible Debian 12 x86-64 host. The Native executable runs directly. The compiler, Python used by the CLI, and LLVM build tools belong on the build host. Check system-library dependencies and the service response on the target before switching traffic. The v1.1.0 HTTP listener uses loopback.
 
 ## Cache, diagnostics, and rollback
 
