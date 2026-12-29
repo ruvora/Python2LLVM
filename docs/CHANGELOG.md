@@ -5,7 +5,7 @@
 - Added static resolution of supported local namespace packages and nested imports.
 - Added bounded FastAPI lifespan and async single-yield dependencies with function and request scope.
 - Reduced request buffering, binding, and scheduling costs on the shared Native HTTP path.
-- Added version-aware rollback coverage across the v1.1.0 and v1.2.0 installer layouts. [Candidate release notes](releases/v1.2.0.md)
+- Added version-aware rollback coverage across the v1.1.0 and v1.2.0 installer layouts. The candidate remains on hold for the A8-A CPU gate. [Candidate release notes](releases/v1.2.0.md)
 
 ## v1.1.0
 

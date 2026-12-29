@@ -1,0 +1,1 @@
+{"partition": "isolated", "partition_effective_cpus": "4-7", "parent_effective_cpus": "0-3,8-11", "benchmark_cgroup": "pyrustc-env07-app03/ad9a8ef7dcb93b5e14a63d5c43d729c22db2ec468f2feae89c9b293eb1487b94", "benchmark_effective_cpus": "4,6", "other_service_effective_cpus": "0-3,8-11", "other_service_threads_checked": 43, "other_service_thread_affinities": ["0-3,8-11"]}
