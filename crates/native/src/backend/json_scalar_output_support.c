@@ -18,6 +18,7 @@
 #include <emmintrin.h>
 #endif
 #ifdef PYR_SERVICE_JSON_OUTPUT
+#include "string_owner.h"
 extern size_t pyr_native_service_format_float(double value, unsigned char *out);
 #define FIXED_OUTPUT(ptr, length, mode) { .data = ptr, .capacity = length, .fastapi = mode }
 #else
