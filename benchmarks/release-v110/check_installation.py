@@ -51,6 +51,7 @@ def main():
     out = args.out.resolve()
     out.mkdir()
     native = args.native_bundle or args.stage / "bundle"
+    version = load(native / "payload/release.json")["version"]
     candidate_hybrid = out / "hybrid"
     approved_hybrid = args.approved / "install/hybrid"
     identity = combine(native, approved_hybrid, candidate_hybrid)
@@ -60,8 +61,8 @@ def main():
         run(bundle / "install.sh", "--prefix", prefix)
     native_cli = native_prefix / "bin/pyrustc"
     hybrid_cli = hybrid_prefix / "bin/pyrustc"
-    assert "v1.1.0-r1 " in run(native_cli, "--version")
-    assert "v1.1.0-r1-hybrid " in run(hybrid_cli, "--version")
+    assert f"{version} " in run(native_cli, "--version")
+    assert f"{version}-hybrid " in run(hybrid_cli, "--version")
 
     builds = out / "deployment"
     builds.mkdir()
@@ -102,8 +103,8 @@ def main():
     approved_version = load(approved_native / "payload/release.json")["version"]
     run(approved_native / "install.sh", "--prefix", native_prefix)
     assert approved_version in run(native_cli, "--version")
-    run(native / "install.sh", "--prefix", native_prefix, "--rollback", "v1.1.0-r1")
-    assert "v1.1.0-r1 " in run(native_cli, "--version")
+    run(native / "install.sh", "--prefix", native_prefix, "--rollback", version)
+    assert f"{version} " in run(native_cli, "--version")
     summary = {"offline": True, "hybrid_inputs_preserved": identity, "rebuilt_apps": checked,
                "cache": {"cold_miss": True, "repeat_hit": True, "imported_source_invalidated": True},
                "rollback": True, "native_bundle_bytes": sum(p.stat().st_size for p in native.rglob("*") if p.is_file()),

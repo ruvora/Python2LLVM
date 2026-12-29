@@ -1,0 +1,676 @@
+{
+  "id": "v1.1.0-r1-isolated-confirmation",
+  "status": "preregistered_unexecuted",
+  "image_id": "sha256:535ececde9153ebd2c546e251baec1f5675f012e136150ffb631438860da3d0a",
+  "platform": "Debian 12 Linux x86-64",
+  "original_kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "network": "loopback-only",
+  "stack_mib": 8,
+  "parallel_workloads": 1,
+  "request_logging": "default-off",
+  "measurement_lock_sha256": "b2e89a4d46fdc2db401c54ae91bfef28a669353ce100335ac32c2948918b2246",
+  "app_reference_wire_sha256": "8d39ed649a7fea8891f0d05a5bbf69d96a0b3437546f2d75083f2916b639a09e",
+  "catalog_workload_driver_sha256": "d6500b49ac7ad09d196ab4c1dac46b131a06c31c0eff44b8ab0a859c53ac997d",
+  "acceptance": {
+    "cpu_efficiency_lower": 0.9,
+    "rss_upper": 1.2,
+    "p95_upper": 1.2,
+    "relative_cpu_upper": 1.05,
+    "confidence": 0.95,
+    "bootstrap_resamples": 20000,
+    "bootstrap_seed": 1771501,
+    "require_all_pairs_and_all_requests_valid": true,
+    "max_scored_batches_per_suite": 1,
+    "throughput_lower": 0.9
+  },
+  "orders": {
+    "native_rust": [
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "rust",
+        "native"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "native",
+        "rust"
+      ],
+      [
+        "native",
+        "rust"
+      ]
+    ],
+    "native_approved": [
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "approved",
+        "native"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "native",
+        "approved"
+      ],
+      [
+        "native",
+        "approved"
+      ]
+    ],
+    "historical": [
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ]
+    ],
+    "diagnostics": [
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ],
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ],
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ],
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ]
+    ]
+  },
+  "diagnostics": {
+    "APP03_same_Rust": {
+      "suite": "APP03",
+      "binary_role": "rust",
+      "order": "diagnostics",
+      "symmetry_interval": [
+        0.8333333333333334,
+        1.2
+      ],
+      "min_pairs_inside": 6
+    },
+    "historical_same_v180": {
+      "suite": "historical_relative_cpu",
+      "binary_role": "approved",
+      "order": "diagnostics",
+      "symmetry_interval": [
+        0.9523809523809523,
+        1.05
+      ],
+      "min_pairs_inside": 6
+    },
+    "APP01_same_v180": {
+      "suite": "APP01",
+      "binary_role": "approved",
+      "order": "diagnostics",
+      "symmetry_interval": [
+        0.9523809523809523,
+        1.05
+      ],
+      "min_pairs_inside": 6
+    },
+    "APP06_same_v180": {
+      "suite": "APP06",
+      "binary_role": "approved",
+      "order": "diagnostics",
+      "symmetry_interval": [
+        0.9523809523809523,
+        1.05
+      ],
+      "min_pairs_inside": 6
+    }
+  },
+  "suites": {
+    "APP03": {
+      "phase": "frozen_elf",
+      "metrics": [
+        "p95"
+      ],
+      "order": "native_rust",
+      "cpu_affinity": [
+        4,
+        6
+      ],
+      "requests_per_reset": 1536,
+      "client_workers": 16,
+      "offered_requests_per_second": 512,
+      "fresh_processes_per_arm": 1,
+      "minimum_cpu_ns_per_arm": null,
+      "binary_sha256": {
+        "native": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+        "rust": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c"
+      }
+    },
+    "historical_relative_cpu": {
+      "phase": "frozen_elf",
+      "metrics": [
+        "relative_cpu"
+      ],
+      "order": "historical",
+      "cpu_affinity": [
+        4,
+        6
+      ],
+      "requests_per_reset": 49152,
+      "client_workers": 1,
+      "offered_requests_per_second": null,
+      "fresh_processes_per_arm": 1,
+      "minimum_cpu_ns_per_arm": 1000000000,
+      "binary_sha256": {
+        "candidate": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+        "approved": "d75955e315962c949e65188b034f71ac711cca873b7615b240e7d945a1606f0b"
+      },
+      "warmup_seconds_after_reference_requests": 1.1,
+      "corpus_sha256": "46f4ca23d3610a755f1531e0634c14311ab4a659610e5f4290a33aa2d57d7053"
+    },
+    "APP01": {
+      "phase": "frozen_elf",
+      "metrics": [
+        "relative_cpu"
+      ],
+      "order": "native_approved",
+      "cpu_affinity": [
+        4,
+        6
+      ],
+      "requests_per_reset": 8192,
+      "client_workers": 4,
+      "offered_requests_per_second": null,
+      "fresh_processes_per_arm": 1,
+      "minimum_cpu_ns_per_arm": 500000000,
+      "binary_sha256": {
+        "native": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+        "approved": "d75955e315962c949e65188b034f71ac711cca873b7615b240e7d945a1606f0b"
+      }
+    },
+    "APP06": {
+      "phase": "frozen_elf",
+      "metrics": [
+        "relative_cpu"
+      ],
+      "order": "native_approved",
+      "cpu_affinity": [
+        4,
+        6
+      ],
+      "requests_per_reset": 6144,
+      "client_workers": 4,
+      "offered_requests_per_second": null,
+      "fresh_processes_per_arm": 2,
+      "minimum_cpu_ns_per_arm": 500000000,
+      "binary_sha256": {
+        "native": "35b8327b25786d32a829f299410a26467a943810063a6604232a19efa530cbbb",
+        "approved": "5ea1a53cf55d86e27e7c000b984046799b48e8f6743e9399d18301c5717a6032"
+      },
+      "initial_stock": 4096
+    },
+    "APP07": {
+      "phase": "frozen_elf",
+      "metrics": [
+        "relative_cpu"
+      ],
+      "order": "native_approved",
+      "cpu_affinity": [
+        4,
+        6
+      ],
+      "requests_per_reset": 8192,
+      "client_workers": 4,
+      "offered_requests_per_second": null,
+      "fresh_processes_per_arm": 1,
+      "minimum_cpu_ns_per_arm": 500000000,
+      "binary_sha256": {
+        "native": "e271c42c2501ae9af643f14840989fd6892bb0408bcf57f76ca09db5ffb642ec",
+        "approved": "c4f5be6b9404f8721c196241b21151abc84f2bc4aa09ccebe40388d5d8b59b71"
+      },
+      "initial_stock": 2048
+    },
+    "A8-A_after_fix": {
+      "phase": "after_targeted_fix",
+      "metrics": [
+        "cpu",
+        "rss",
+        "p95",
+        "throughput"
+      ],
+      "order": "native_rust",
+      "cpu_affinity": [
+        4,
+        6
+      ],
+      "requests_per_reset": 8192,
+      "client_workers": 4,
+      "offered_requests_per_second": null,
+      "fresh_processes_per_arm": 1,
+      "minimum_cpu_ns_per_arm": 500000000,
+      "binary_sha256": {
+        "rust": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8"
+      },
+      "freeze_new_native_binary_before_execution": true,
+      "catalog_additional_phases": {
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1
+        ],
+        "sat16": [
+          8192,
+          16
+        ]
+      },
+      "catalog_slo_ns": 25000000
+    },
+    "A8-B_after_fix": {
+      "phase": "after_targeted_fix",
+      "metrics": [
+        "cpu",
+        "rss",
+        "p95",
+        "throughput"
+      ],
+      "order": "native_rust",
+      "cpu_affinity": [
+        4,
+        6
+      ],
+      "requests_per_reset": 8192,
+      "client_workers": 4,
+      "offered_requests_per_second": null,
+      "fresh_processes_per_arm": 2,
+      "minimum_cpu_ns_per_arm": 500000000,
+      "binary_sha256": {
+        "rust": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8"
+      },
+      "freeze_new_native_binary_before_execution": true,
+      "rss_reset_index": 1,
+      "catalog_additional_phases": {
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1
+        ],
+        "sat16": [
+          8192,
+          16
+        ]
+      },
+      "catalog_slo_ns": 25000000
+    }
+  },
+  "supersedes": "v1.1.0-r1-confirmation-01",
+  "amendment": "Approved before execution. A8-B CPU and RSS move to one successor batch; the original insufficient CPU sample remains archived.",
+  "batch_prerequisites": {
+    "APP01": "APP01_same_v180",
+    "APP06": "APP06_same_v180"
+  },
+  "frozen_utc": "2026-12-29T07:17:36.665209+00:00",
+  "candidate_source": "35a0fec321edfe3bcfcb08ba133d09e268297856",
+  "candidate_receipt_sha256": "3e973135843525efd9252973cb2acd94a3306cf482733acacd48788adc6aaa61",
+  "previous_lock_sha256": "a5d943fbd865f0604613aa9837df01883ddec12a00acc122e87937d3ab75712f",
+  "env13_plan_sha256": "d03b64f27aa8cf57b87a49a819b2856be5537ef5fd3e524ff410fd74c54ae08a",
+  "scoped_prerequisites": {
+    "APP03": {
+      "result": "9be658449e4bfb558e2cfeadf36620867f13820075b8869f7381ad91f6abbe34",
+      "raw": "853f82f9b03f01d2d1a36c8d2fb048a7e26b492f37ffead448b86994ab76a20e"
+    },
+    "historical_relative_cpu": {
+      "result": "ae597ace61aac760430406b75d07b87948250953d737141542c068b07fb22158",
+      "raw": "7584fb9d8915ae500d3a9cb9e5919dae4ac1c4e7fc0e97a56f49d4dcc74697ab"
+    }
+  }
+}

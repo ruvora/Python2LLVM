@@ -19,6 +19,8 @@ The [v1.1.0-r1 qualification record](v1.1.0-r1.md) documents the candidate, comp
 
 The [stabilization record](v1.1.0-r1-stabilization.md) covers the independent confirmation batches and tracks which results apply to each executable set.
 
+The [isolated confirmation](v1.1.0-r1-isolated-confirmation.md) records the latest candidate, its applicable gates and the release decision.
+
 ## Development experiments
 
 The [V181 evaluation](../../archive/pre-1.0.0/experiments/v181-service-benchmarks.md) contains the four-runtime comparisons, streaming representation results, and unresolved latency results. It records candidate measurements separately from the v1.0.0 release evidence.
