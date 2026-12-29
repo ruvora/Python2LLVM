@@ -131,6 +131,13 @@ jobs:
         run: |
           python -B benchmarks/fixtures/fastapi/check_native_binding.py \
             --compiler crates/native/target/debug/pyrustc-native --external .ci-fixtures/a8b
+      - name: Check out the pinned v1.2 acceptance app
+        uses: actions/checkout@v4
+        with:
+          repository: nateraw/hello-fastapi
+          ref: 3bc81b282005586de0ecc013249884098064e896
+          path: .ci-fixtures/v120-app
+          persist-credentials: false
       - name: Compare with pinned FastAPI and Pydantic
         run: |
           docker run --rm --volume "$PWD:/source:ro" --workdir /source \
@@ -152,4 +159,11 @@ jobs:
               python -B "$fixtures/check_route_graph.py" --external "$external" --tcp
               python -B "$fixtures/oracle.py" "$fixtures/a8a" "$external" > /tmp/oracle.jsonl
               cmp "$fixtures/oracle-linux.jsonl" /tmp/oracle.jsonl
+              acceptance="$fixtures/v120-a0"
+              python -B "$acceptance/check_reference_scopes.py"
+              python -B -m uvicorn main:app --app-dir .ci-fixtures/v120-app \
+                --host 127.0.0.1 --port 18080 --lifespan on --no-access-log &
+              server=$!
+              trap "kill $server 2>/dev/null || true" EXIT
+              python -B "$acceptance/capture_tcp.py" --expect "$acceptance/expected.json"
             '
