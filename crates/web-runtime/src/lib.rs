@@ -466,7 +466,11 @@ async fn serve_local(
             },
             accepted=socket.accept(),if connections.len()<256=>{
                 let (stream,peer)=accepted.map_err(io_error)?;
-                let local=stream.local_addr().map_err(io_error)?;
+                let local = if listener.0.address.ip().is_unspecified() {
+                    stream.local_addr().map_err(io_error)?
+                } else {
+                    listener.0.address
+                };
                 // The connection's clone keeps a live weak-view callback alive.
                 let handler = match handler.as_ref() {
                     Handler::Typed(callback) => Rc::new(Handler::Typed(callback.clone())),

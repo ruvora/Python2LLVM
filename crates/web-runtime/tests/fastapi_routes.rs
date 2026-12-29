@@ -62,13 +62,13 @@ fn fastapi_ingress_assembles_body_and_rejects_over_limit_before_application() {
             assert_eq!(actual, *status);
         }
     });
-    let handler = TransportHandler::new(|request| async move {
+    let handler = TransportHandler::immediate(|request| {
         let routes = Routes::new(ROUTES, true).unwrap();
         assert!(matches!(routes.select(&request), Selection::Route { index: 1, .. }));
         assert_eq!(request_body_ref(&request), b"abc");
         assert_eq!(request_body(request).unwrap().as_slice(), b"abc");
         buffered_transport_response(200, b"ok".to_vec(), &[("content-type", b"text/plain")])
-    }).with_shared_request_body().without_request_checkpoints();
+    });
     assert_eq!(serve_fastapi_transport(listener, handler, 3, 4).unwrap(), 3);
     client.join().unwrap();
 }

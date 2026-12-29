@@ -2,7 +2,7 @@
 
 use crate::SemanticType as Ty;
 use crate::mir::service::{
-    binding::{PathValue, RequestView},
+    binding::{PathValue, Rejection, RequestView},
     handoff::{NativeEntryPoint, OutputSlot, RuntimeEntry, SERVICE_TABLE_ABI, SequentialGate},
 };
 use pyrustc_web_runtime as web;
@@ -193,104 +193,136 @@ impl ServiceTable {
         match self.select(patterns, &request) {
             Dispatch::Route(index, path) => {
                 let route = &self.routes[index].entry;
-                let headers = if route.needs_headers() {
-                    web::request_header_items(&request)
-                        .map(|(name, value)| (name.to_vec(), value.to_vec()))
-                        .collect()
-                } else {
-                    Vec::new()
-                };
                 let symbols = &callbacks[index];
+                if route.initial_yields() == 0 {
+                    return invoke_immediate(route, symbols, state, &request, &path);
+                }
+                let headers = request_headers(route, &request);
                 let call = symbols
                     .call
                     .ok_or_else(|| protocol("missing compiled route"))?;
-                let body = web::request_body_ref(&request);
-                let content_type = if body.is_empty() {
-                    None
-                } else {
-                    web::request_header_values_ref(&request, "content-type").next()
-                };
-                let view = RequestView {
-                    path: &path,
-                    query: web::request_query_string(&request),
-                    headers: &headers,
-                    content_type,
-                    body,
-                };
-                let result = if route.initial_yields() == 0 {
-                    let state = state
-                        .lock()
-                        .map_err(|_| protocol("Native service executor is poisoned"))?;
-                    unsafe {
-                        route.invoke_http(call, symbols.dependencies, view, state.frames(route), &state.gate)
-                    }
-                } else {
-                    let life = web::request_life(&request);
-                    // Prepared values own their payloads and borrow the immutable
-                    // binding plan. Request borrows, native pointers and application
-                    // locks end before the checkpoint.
-                    let prepared = route.prepare_checkpoint(view);
-                    drop(request);
-                    drop(headers);
-                    drop(path);
-                    match prepared {
-                        Err(rejection) => Err(rejection),
-                        Ok(prepared) => {
-                            for _ in 0..route.initial_yields() {
-                                web::request_checkpoint(&life).await?;
-                            }
-                            let state = state
-                                .lock()
-                                .map_err(|_| protocol("Native service executor is poisoned"))?;
-                            unsafe {
-                                route.resume_checkpoint(call, prepared, state.frames(route), &state.gate)
-                            }
+                let life = web::request_life(&request);
+                // Keep only owned binding results across the checkpoint.
+                let prepared = route.prepare_checkpoint(request_view(&request, &path, &headers));
+                drop(request);
+                drop(headers);
+                drop(path);
+                let result = match prepared {
+                    Err(rejection) => Err(rejection),
+                    Ok(prepared) => {
+                        for _ in 0..route.initial_yields() {
+                            web::request_checkpoint(&life).await?;
                         }
+                        let state = state.lock().map_err(|_| protocol("Native service executor is poisoned"))?;
+                        unsafe { route.resume_checkpoint(call, prepared, state.frames(route), &state.gate) }
                     }
                 };
-                let response = match result {
-                    Ok((0, output)) if *route.result() == Ty::Bytes => {
-                        let owner = Body {
-                            slot: output,
-                            release: symbols
-                                .body_drop
-                                .ok_or_else(|| protocol("missing compiled response destructor"))?,
-                        };
-                        return web::owned_transport_response(
-                            route.response_status(),
-                            owner,
-                            &[("content-type", b"application/json")],
-                        );
-                    }
-                    Ok((status, output)) => route
-                        .project_response(status, &output, &[])
-                        .map_err(protocol)?,
-                    Err(rejection) => match rejection.response().map_err(protocol)? {
-                        Some(response) => response,
-                        None => return unsupported_input(),
-                    },
-                };
-                let header = response
-                    .content_type
-                    .map(|value| ("content-type", value.as_bytes()));
-                web::buffered_transport_response(response.status, response.body, header.as_slice())
+                route_reply(route, symbols, result)
             }
-            Dispatch::MethodNotAllowed(allow) => web::buffered_transport_response(
-                405,
-                br#"{"detail":"Method Not Allowed"}"#.to_vec(),
-                &[
-                    ("content-type", b"application/json"),
-                    ("allow", allow.as_bytes()),
-                ],
-            ),
-            Dispatch::NotFound => web::buffered_transport_response(
-                404,
-                br#"{"detail":"Not Found"}"#.to_vec(),
-                &[("content-type", b"application/json")],
-            ),
-            Dispatch::Redirect => redirect(&request),
-            Dispatch::UnsupportedPath => unsupported_input(),
+            missing => dispatch_error(missing, &request),
         }
+    }
+
+    fn dispatch_immediate(
+        &self,
+        patterns: &[RoutePattern],
+        callbacks: &[RouteSymbols],
+        state: &Mutex<Application>,
+        request: Request,
+    ) -> TransportResult<Reply> {
+        match self.select(patterns, &request) {
+            Dispatch::Route(index, path) => {
+                invoke_immediate(&self.routes[index].entry, &callbacks[index], state, &request, &path)
+            }
+            missing => dispatch_error(missing, &request),
+        }
+    }
+}
+
+fn request_headers(route: &RuntimeEntry, request: &Request) -> Vec<(Vec<u8>, Vec<u8>)> {
+    if route.needs_headers() {
+        web::request_header_items(request)
+            .map(|(name, value)| (name.to_vec(), value.to_vec()))
+            .collect()
+    } else {
+        Vec::new()
+    }
+}
+
+fn request_view<'a>(
+    request: &'a Request,
+    path: &'a BTreeMap<String, PathValue>,
+    headers: &'a [(Vec<u8>, Vec<u8>)],
+) -> RequestView<'a> {
+    let body = web::request_body_ref(request);
+    RequestView {
+        path,
+        query: web::request_query_string(request),
+        headers,
+        content_type: if body.is_empty() { None } else {
+            web::request_header_values_ref(request, "content-type").next()
+        },
+        body,
+    }
+}
+
+fn invoke_immediate(
+    route: &RuntimeEntry,
+    symbols: &RouteSymbols,
+    state: &Mutex<Application>,
+    request: &Request,
+    path: &BTreeMap<String, PathValue>,
+) -> TransportResult<Reply> {
+    debug_assert_eq!(route.initial_yields(), 0);
+    let call = symbols.call.ok_or_else(|| protocol("missing compiled route"))?;
+    let headers = request_headers(route, request);
+    let view = request_view(request, path, &headers);
+    let result = {
+        let state = state.lock().map_err(|_| protocol("Native service executor is poisoned"))?;
+        unsafe { route.invoke_http(call, symbols.dependencies, view, state.frames(route), &state.gate) }
+    };
+    route_reply(route, symbols, result)
+}
+
+fn route_reply(route: &RuntimeEntry, symbols: &RouteSymbols, result: Result<(i32, OutputSlot), Rejection>)
+    -> TransportResult<Reply>
+{
+    let response = match result {
+        Ok((0, output)) if *route.result() == Ty::Bytes => {
+            let owner = Body {
+                slot: output,
+                release: symbols.body_drop.ok_or_else(|| protocol("missing compiled response destructor"))?,
+            };
+            return web::owned_transport_response(route.response_status(), owner, &[("content-type", b"application/json")]);
+        }
+        Ok((status, output)) => route.project_response(status, &output, &[]).map_err(protocol)?,
+        Err(rejection) => match rejection.response().map_err(protocol)? {
+            Some(response) => response,
+            None => return unsupported_input(),
+        },
+    };
+    let header = response.content_type.map(|value| ("content-type", value.as_bytes()));
+    web::buffered_transport_response(response.status, response.body, header.as_slice())
+}
+
+fn dispatch_error(missing: Dispatch, request: &Request) -> TransportResult<Reply> {
+    match missing {
+        Dispatch::MethodNotAllowed(allow) => web::buffered_transport_response(
+            405,
+            br#"{"detail":"Method Not Allowed"}"#.to_vec(),
+            &[
+                ("content-type", b"application/json"),
+                ("allow", allow.as_bytes()),
+            ],
+        ),
+        Dispatch::NotFound => web::buffered_transport_response(
+            404,
+            br#"{"detail":"Not Found"}"#.to_vec(),
+            &[("content-type", b"application/json")],
+        ),
+        Dispatch::Redirect => redirect(request),
+        Dispatch::UnsupportedPath => unsupported_input(),
+        Dispatch::Route(..) => unreachable!("route was selected"),
     }
 }
 
@@ -371,14 +403,20 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
     });
     let checkpoints = table.routes.iter().any(|route| route.entry.initial_yields() != 0);
     let service = Arc::new((table, patterns, callbacks, state));
-    let handler = TransportHandler::new(move |request| {
-        let service = Arc::clone(&service);
-        async move {
+    let handler = if checkpoints {
+        TransportHandler::new(move |request| {
+            let service = Arc::clone(&service);
+            async move {
+                let (table, patterns, callbacks, state) = service.as_ref();
+                table.dispatch(patterns, callbacks, state, request).await
+            }
+        }).with_shared_request_body()
+    } else {
+        TransportHandler::immediate(move |request| {
             let (table, patterns, callbacks, state) = service.as_ref();
-            table.dispatch(patterns, callbacks, state, request).await
-        }
-    }).with_shared_request_body();
-    let handler = if checkpoints { handler } else { handler.without_request_checkpoints() };
+            table.dispatch_immediate(patterns, callbacks, state, request)
+        })
+    };
     let listener = web::bind_transport("127.0.0.1", port).map_err(|error| error.to_string())?;
     eprintln!(
         "Python2LLVM service listening {}",

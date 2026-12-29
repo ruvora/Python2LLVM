@@ -29,11 +29,15 @@ impl std::fmt::Display for TransportError {
 impl std::error::Error for TransportError {}
 pub type TransportResult<T> = Result<T, TransportError>;
 pub type TransportFuture = Pin<Box<dyn Future<Output = TransportResult<Reply>> + Send>>;
-type TransportCallback = dyn Fn(Request, Option<HttpBody>) -> TransportFuture + Send + Sync;
+#[derive(Clone)]
+enum TransportCallback {
+    Async(Arc<dyn Fn(Request, Option<HttpBody>) -> TransportFuture + Send + Sync>),
+    Immediate(Arc<dyn Fn(Request) -> TransportResult<Reply> + Send + Sync>),
+}
 
 #[derive(Clone)]
 pub struct TransportHandler {
-    callback: Arc<TransportCallback>,
+    callback: TransportCallback,
     pub(super) deferred_body: bool,
     pub(super) shared_body: bool,
     pub(super) request_checkpoints: bool,
@@ -46,7 +50,7 @@ impl TransportHandler {
         Fut: Future<Output = TransportResult<Reply>> + Send + 'static,
     {
         Self {
-            callback: Arc::new(move |request, _| Box::pin(handler(request))),
+            callback: TransportCallback::Async(Arc::new(move |request, _| Box::pin(handler(request)))),
             deferred_body: false,
             shared_body: false,
             request_checkpoints: true,
@@ -60,10 +64,26 @@ impl TransportHandler {
         Fut: Future<Output = TransportResult<Reply>> + Send + 'static,
     {
         Self {
-            callback: Arc::new(move |request, body| Box::pin(handler(request, body.expect("host request body")))),
+            callback: TransportCallback::Async(Arc::new(move |request, body| {
+                Box::pin(handler(request, body.expect("host request body")))
+            })),
             deferred_body: true,
             shared_body: false,
             request_checkpoints: true,
+            drain: None,
+        }
+    }
+
+    /// Run a non-suspending handler on the reactor without allocating a request future.
+    pub fn immediate<F>(handler: F) -> Self
+    where
+        F: Fn(Request) -> TransportResult<Reply> + Send + Sync + 'static,
+    {
+        Self {
+            callback: TransportCallback::Immediate(Arc::new(handler)),
+            deferred_body: false,
+            shared_body: true,
+            request_checkpoints: false,
             drain: None,
         }
     }
@@ -74,14 +94,11 @@ impl TransportHandler {
         self
     }
 
-    /// Use only for handlers whose request execution cannot suspend or retain a request life.
-    pub fn without_request_checkpoints(mut self) -> Self {
-        self.request_checkpoints = false;
-        self
-    }
-
-    pub(super) fn call(&self, request: Request, body: Option<HttpBody>) -> TransportFuture {
-        (self.callback)(request, body)
+    pub(super) async fn call(&self, request: Request, body: Option<HttpBody>) -> TransportResult<Reply> {
+        match &self.callback {
+            TransportCallback::Async(handler) => handler(request, body).await,
+            TransportCallback::Immediate(handler) => handler(request),
+        }
     }
 }
 
