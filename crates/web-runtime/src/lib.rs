@@ -199,7 +199,7 @@ pub fn request_header_values(request: Request, name: String) -> PyResult<List<By
     Ok(List::from_vec(
         request
             .0
-            .headers
+            .header_list()
             .iter()
             .filter(|(key, _)| key == name.as_str())
             .map(|(_, value)| value.clone())
