@@ -232,6 +232,22 @@ class RouteGraphTests(unittest.TestCase):
         with self.assertRaisesRegex(DeclarationError, r"pyrustc\.toml:1:1: cannot resolve local module 'base64'"):
             analyze_routes(self.root, "base64.local", "app")
 
+    def test_namespace_directory_does_not_shadow_locked_import_root(self):
+        for name in ("starlette", "uvicorn", "opentelemetry", "annotationlib", "compression"):
+            with self.subTest(name=name):
+                write(self.root, {
+                    f"{name}/local.py": "from fastapi import FastAPI\napp = FastAPI()\n",
+                    "main.py": f"from {name}.local import app\n",
+                })
+                with self.assertRaisesRegex(
+                    DeclarationError, rf"main\.py:1:1: unsupported or unresolved import '{name}\.local'"
+                ):
+                    analyze_routes(self.root, "main", "app")
+                with self.assertRaisesRegex(
+                    DeclarationError, rf"pyrustc\.toml:1:1: cannot resolve local module '{name}'"
+                ):
+                    analyze_routes(self.root, f"{name}.local", "app")
+
     def test_regular_package_takes_precedence_over_module(self):
         write(self.root, {"demo.py": "print('module was selected')\n", **MODULES})
         graph = analyze_routes(self.root, "demo.catalog", "launch")

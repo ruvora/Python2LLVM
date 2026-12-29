@@ -21,6 +21,26 @@ from product import syntax_diagnostic
 
 METHODS = frozenset({"get", "post", "put", "patch", "delete"})
 EXTERNAL_MODULES = frozenset({"asyncio", "fastapi", "fastapi.status", "pydantic", "typing"})
+# Top-level import roots owned by wheels in the pinned FastAPI reference environment.
+LOCKED_FASTAPI_IMPORT_ROOTS = frozenset({
+    "annotated_doc", "annotated_types", "anyio", "click", "fastapi", "h11", "idna",
+    "opentelemetry", "pydantic", "pydantic_core", "starlette", "typing_extensions",
+    "typing_inspection", "uvicorn",
+})
+# Names present in only one of the Debian 3.11 build and CPython 3.14 reference inventories.
+STDLIB_VERSION_ROOTS = frozenset({
+    "_android_support", "_apple_support", "_ast_unparse", "_bootsubprocess", "_colorize",
+    "_compression", "_crypt", "_hmac", "_interpchannels", "_interpqueues", "_interpreters",
+    "_ios_support", "_msi", "_opcode_metadata", "_py_warnings", "_pydatetime", "_pylong",
+    "_pyrepl", "_remote_debugging", "_sha2", "_sha256", "_sha512", "_suggestions",
+    "_sysconfig", "_types", "_wmi", "_zstd", "aifc", "annotationlib", "asynchat", "asyncore",
+    "audioop", "cgi", "cgitb", "chunk", "compression", "crypt", "distutils", "imghdr", "imp",
+    "lib2to3", "mailcap", "msilib", "nis", "nntplib", "ossaudiodev", "pipes", "smtpd", "sndhdr",
+    "spwd", "sunau", "telnetlib", "uu", "xdrlib",
+})
+RESERVED_NAMESPACE_ROOTS = (
+    EXTERNAL_MODULES | LOCKED_FASTAPI_IMPORT_ROOTS | STDLIB_VERSION_ROOTS | sys.stdlib_module_names
+)
 HTTP_STATUS = {f"{status.value}_{status.name}": status.value for status in HTTPStatus}
 BINDERS = {
     f"fastapi.{name}": name.lower() for name in ("Path", "Query", "Header", "Cookie", "Body", "Depends")
@@ -390,7 +410,7 @@ class Analyzer:
         if module.is_file():
             return module
         # A project-local namespace portion has no initializer to analyze.
-        external_root = "." not in name and (name in EXTERNAL_MODULES or name in sys.stdlib_module_names)
+        external_root = "." not in name and name in RESERVED_NAMESPACE_ROOTS
         return path if path.is_dir() and not external_root else None
 
     def load(self, name, scope, node):

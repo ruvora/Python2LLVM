@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from importlib.metadata import packages_distributions
 import json
 from pathlib import Path
 import re
@@ -22,6 +23,7 @@ from check_service_product import (
 )
 from check_service_safety import disconnect
 from oracle import reference_cases
+from route_graph import LOCKED_FASTAPI_IMPORT_ROOTS, STDLIB_VERSION_ROOTS
 
 
 WIRE_HEADERS = ("content-type", "content-length", "allow", "location")
@@ -351,6 +353,40 @@ async def item(item_id: int, step: Annotated[int, Depends(offset)]) -> int:
     print("a1 project resolution: 21 TCP cases across 3 layouts; 3 CLI refusals preserve the ELF")
 
 
+def check_reserved_namespace_roots(cli, work):
+    lock = FIXTURES / "requirements-linux-amd64.txt"
+    locked = {line.partition("==")[0] for line in lock.read_text(encoding="utf-8").splitlines() if line}
+    roots = {
+        root for root, owners in packages_distributions().items()
+        if root != "__pycache__" and any(re.sub(r"[-_.]+", "-", owner).lower() in locked for owner in owners)
+    }
+    assert roots == LOCKED_FASTAPI_IMPORT_ROOTS, (roots - LOCKED_FASTAPI_IMPORT_ROOTS,
+                                                  LOCKED_FASTAPI_IMPORT_ROOTS - roots)
+
+    build_stdlib = set(json.loads(subprocess.check_output([
+        "/usr/bin/python3", "-I", "-c", "import json,sys; print(json.dumps(sorted(sys.stdlib_module_names)))",
+    ])))
+    difference = build_stdlib ^ sys.stdlib_module_names
+    assert difference == STDLIB_VERSION_ROOTS, (difference - STDLIB_VERSION_ROOTS, STDLIB_VERSION_ROOTS - difference)
+
+    app = work / "a1-namespace"
+    source = app / "sample/api/main.py"
+    original = source.read_text(encoding="utf-8")
+    for name in ("starlette", "uvicorn", "annotationlib", "compression"):
+        local = app / name
+        local.mkdir()
+        (local / "local.py").write_text("VALUE = 42\n", encoding="utf-8")
+        source.write_text(f"from {name}.local import VALUE\n" + original, encoding="utf-8")
+        ref = subprocess.run([sys.executable, "-B", "-c", "import sample.api.main"],
+                             cwd=app, capture_output=True, text=True, check=False)
+        assert ref.returncode == 1 and f"ModuleNotFoundError: No module named '{name}.local'" in ref.stderr, ref
+        refused(cli, app / "pyrustc.toml", work / "a1-namespace.elf",
+                f"sample/api/main.py:1:1: unsupported or unresolved import '{name}.local'",
+                source_name="sample/api/main.py")
+    source.write_text(original, encoding="utf-8")
+    print("a1 reserved namespace roots: 4 CPython and CLI refusals preserve the ELF; inventories matched")
+
+
 def main():
     if sys.argv[1:2] == ["--reference"]:
         run_reference(*sys.argv[2:])
@@ -375,6 +411,7 @@ def main():
     cli = product / "installed/bin/pyrustc"
     check_holdout(cli, product)
     check_project_resolution(cli, product)
+    check_reserved_namespace_roots(cli, product)
     hello = FIXTURES.parents[2] / "examples/hello/pyrustc.toml"
     build(cli, hello, product / "hello.elf", audit_generalized=False)
     assert subprocess.check_output([product / "hello.elf"]) == b"42\n"
