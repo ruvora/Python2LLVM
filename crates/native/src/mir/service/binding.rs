@@ -15,6 +15,7 @@ use input::{Body, HttpValues, decode_body};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
@@ -25,7 +26,7 @@ pub enum ArgumentValue {
     F64(f64),
     Str(String),
     List(Vec<Self>),
-    Record { model: Symbol, fields: Vec<Self> },
+    Record { model: Arc<Symbol>, fields: Vec<Self> },
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -80,6 +81,38 @@ pub enum PathValue {
     Text(String),
 }
 
+#[derive(Clone, Copy)]
+pub enum PathValues<'a> {
+    Map(&'a BTreeMap<String, PathValue>),
+    #[cfg(feature = "service-runtime")]
+    Captures(&'a [(&'a str, pyrustc_web_runtime::fastapi_routes::PathParameter)]),
+}
+
+pub(super) enum PathValueRef<'a> {
+    Text(&'a str),
+    Integer(i64),
+}
+
+impl<'a> PathValues<'a> {
+    pub(super) fn get(self, key: &str) -> Option<PathValueRef<'a>> {
+        match self {
+            Self::Map(values) => match values.get(key)? {
+                PathValue::Text(value) => Some(PathValueRef::Text(value)),
+                PathValue::Integer(value) => Some(PathValueRef::Integer(*value)),
+            },
+            #[cfg(feature = "service-runtime")]
+            Self::Captures(values) => {
+                use pyrustc_web_runtime::fastapi_routes::PathParameter;
+                match values.iter().find(|(name, _)| *name == key)?.1 {
+                    PathParameter::Text(ref value) => Some(PathValueRef::Text(value)),
+                    PathParameter::Integer(value) => Some(PathValueRef::Integer(value)),
+                    PathParameter::OutOfRange => None,
+                }
+            }
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub struct Request {
     pub path: BTreeMap<String, PathValue>,
@@ -88,11 +121,28 @@ pub struct Request {
     pub body: Vec<u8>,
 }
 
+#[derive(Clone, Copy)]
+pub enum RequestHeaders<'a> {
+    Pairs(&'a [(Vec<u8>, Vec<u8>)]),
+    #[cfg(feature = "service-runtime")]
+    Transport(pyrustc_web_runtime::RequestRef<'a>),
+}
+
+impl RequestHeaders<'_> {
+    fn for_each(self, mut read: impl FnMut(&[u8], &[u8])) {
+        match self {
+            Self::Pairs(pairs) => pairs.iter().for_each(|(name, value)| read(name, value)),
+            #[cfg(feature = "service-runtime")]
+            Self::Transport(request) => request.headers().for_each(|(name, value)| read(name, value)),
+        }
+    }
+}
+
 /// Borrow the same inputs as the HTTP request view, without owning a second body.
 pub struct RequestView<'a> {
-    pub path: &'a BTreeMap<String, PathValue>,
+    pub path: PathValues<'a>,
     pub query: &'a [u8],
-    pub headers: &'a [(Vec<u8>, Vec<u8>)],
+    pub headers: RequestHeaders<'a>,
     pub content_type: Option<&'a [u8]>,
     pub body: &'a [u8],
 }
@@ -100,9 +150,9 @@ pub struct RequestView<'a> {
 impl Request {
     pub fn view(&self) -> RequestView<'_> {
         RequestView {
-            path: &self.path,
+            path: PathValues::Map(&self.path),
             query: &self.query,
-            headers: &self.headers,
+            headers: RequestHeaders::Pairs(&self.headers),
             content_type: self.headers.iter()
                 .find(|(name, _)| name.eq_ignore_ascii_case(b"content-type"))
                 .map(|(_, value)| value.as_slice()),
@@ -158,7 +208,7 @@ struct Field {
 
 #[derive(Serialize, Deserialize)]
 struct Record {
-    symbol: Symbol,
+    symbol: Arc<Symbol>,
     fields: Vec<Field>,
     forbid_extra: bool,
 }
@@ -348,7 +398,7 @@ fn lower_model(model: &Model, models: &BTreeMap<&Symbol, usize>) -> Result<Recor
         )?);
     }
     Ok(Record {
-        symbol: model.symbol.clone(),
+        symbol: Arc::new(model.symbol.clone()),
         fields,
         forbid_extra,
     })
@@ -528,22 +578,17 @@ impl BindingProgram {
         request: RequestView<'_>,
     ) -> Result<BoundArguments<'_>, BindingFailure> {
         let body = decode_body(&request, !self.body.is_empty()).map_err(BindingFailure::Preflight)?;
-        self.bind_arguments(request, body).map_err(BindingFailure::Arguments)
-    }
-
-    #[cfg(feature = "service-runtime")]
-    pub(super) fn needs_headers(&self) -> bool {
-        self.http.iter().any(|binding| matches!(binding.source, HttpSource::Header | HttpSource::Cookie))
+        self.bind_arguments(&request, body).map_err(BindingFailure::Arguments)
     }
 
     fn bind_arguments(
         &self,
-        request: RequestView<'_>,
+        request: &RequestView<'_>,
         body: Body,
     ) -> Result<BoundArguments<'_>, Rejection> {
         let uses = |source| self.http.iter().any(|binding| binding.source == source);
         let http_values = HttpValues::read(
-            &request,
+            request,
             uses(HttpSource::Query),
             uses(HttpSource::Header),
             uses(HttpSource::Cookie),
@@ -559,7 +604,7 @@ impl BindingProgram {
                 HttpSource::Cookie => "cookie",
             };
             let raw = http_values.select(
-                &request,
+                request,
                 binding.source,
                 &parameter.field.key,
                 binding.repeated,

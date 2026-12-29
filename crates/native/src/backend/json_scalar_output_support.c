@@ -589,17 +589,26 @@ static int encode_root(PyrBytes *out, const void *input, const PyrJsonLayoutFiel
     if (fastapi) {
         size_t capacity = 128;
         if (kind == PYR_JSON_RECORD_LIST) {
-            // Reserve from the fixed key bytes and at least one byte per value.
-            // The list is still walked only once and growth remains fallible.
+            // Estimate scalar payload bytes from the compiled shape. Keep the
+            // allocation bounded for large lists and leave growth fallible.
             const PyrList *list = input;
             const size_t reserve_limit = 16 * 1024;
             size_t per_record = 2;
             for (size_t i = 0; i < count && i < FIELD_LIMIT; ++i) {
-                if (fields[i].name_length >= reserve_limit - per_record) {
+                size_t hint;
+                switch (fields[i].kind) {
+                    case PYR_JSON_STRING: hint = 16; break;
+                    case PYR_JSON_F64: hint = 8; break;
+                    case PYR_JSON_I64: hint = 4; break;
+                    case PYR_JSON_BOOL: hint = 5; break;
+                    default: hint = 1; break;
+                }
+                if (hint >= reserve_limit - per_record
+                    || fields[i].name_length >= reserve_limit - per_record - hint) {
                     per_record = reserve_limit;
                     break;
                 }
-                per_record += fields[i].name_length + 1;
+                per_record += fields[i].name_length + hint;
             }
             size_t records = list ? list->len : 0;
             capacity = records > reserve_limit / per_record ? reserve_limit : records * per_record;

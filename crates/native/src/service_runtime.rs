@@ -2,20 +2,19 @@
 
 use crate::SemanticType as Ty;
 use crate::mir::service::{
-    binding::{PathValue, Rejection, RequestView},
+    binding::{PathValues, Rejection, RequestHeaders, RequestView},
     handoff::{LIFESPAN_SERVICE_TABLE_ABI, NativeEntryPoint, OutputSlot, RuntimeEntry,
               SERVICE_TABLE_ABI, SequentialGate},
 };
 use pyrustc_web_runtime as web;
 use serde::Deserialize;
 use std::{
-    collections::BTreeMap,
     ffi::{CStr, c_char, c_void},
     ptr, slice,
     sync::{Arc, Mutex},
 };
 use web::fastapi_routes::{PathParameter, RoutePattern, Selection, select_compiled};
-use web::{Reply, Request, TransportError, TransportHandler, TransportResult};
+use web::{Reply, Request, RequestRef, TransportError, TransportHandler, TransportResult};
 
 #[derive(Deserialize)]
 struct Route {
@@ -178,8 +177,8 @@ fn protocol(detail: impl ToString) -> TransportError {
     TransportError::Protocol(detail.to_string())
 }
 
-enum Dispatch {
-    Route(usize, BTreeMap<String, PathValue>),
+enum Dispatch<'a> {
+    Route(usize, Vec<(&'a str, PathParameter)>),
     MethodNotAllowed(String),
     UnsupportedPath,
     Redirect,
@@ -192,29 +191,23 @@ impl ServiceTable {
             .chain(self.routes.iter().map(|route| (route.path.as_str(), std::slice::from_ref(&route.method))))
     }
 
-    fn select(&self, patterns: &[RoutePattern], request: &Request) -> Dispatch {
+    fn select<'a>(&'a self, patterns: &'a [RoutePattern], request: RequestRef<'_>) -> Dispatch<'a> {
         let reserved = self.framework_routes.len();
-        let raw = web::request_raw_path(request);
+        let raw = request.raw_path();
         let path = raw
             .strip_prefix(self.root_path.as_bytes())
             .filter(|rest| rest.starts_with(b"/"))
             .unwrap_or(raw);
         let routes = patterns.iter().zip(self.registrations().map(|(_, methods)| methods));
-        match select_compiled(routes, self.redirect_slashes, web::request_method_ref(request), path) {
+        match select_compiled(routes, self.redirect_slashes, request.method(), path) {
             // A selected framework route retains its place in matching,
             // even though the public Native profile does not serve its UI.
             Selection::Route { index, .. } if index < reserved => Dispatch::NotFound,
             Selection::Route { index, params } => {
-                let mut path = BTreeMap::new();
-                for (name, value) in params {
-                    let value = match value {
-                        PathParameter::Text(value) => PathValue::Text(value),
-                        PathParameter::Integer(value) => PathValue::Integer(value),
-                        PathParameter::OutOfRange => return Dispatch::UnsupportedPath,
-                    };
-                    path.insert(name.into(), value);
+                if params.iter().any(|(_, value)| matches!(value, PathParameter::OutOfRange)) {
+                    return Dispatch::UnsupportedPath;
                 }
-                Dispatch::Route(index - reserved, path)
+                Dispatch::Route(index - reserved, params)
             }
             Selection::MethodNotAllowed { index } => {
                 let methods = if index < reserved {
@@ -236,22 +229,20 @@ impl ServiceTable {
         state: &Arc<Mutex<Application>>,
         request: Request,
     ) -> TransportResult<Reply> {
-        match self.select(patterns, &request) {
+        match self.select(patterns, request.borrowed()) {
             Dispatch::Route(index, path) => {
                 let route = &self.routes[index].entry;
                 let symbols = &callbacks[index];
                 if route.initial_yields() == 0 {
-                    return invoke_immediate(route, symbols, state, &request, &path);
+                    return invoke_immediate(route, symbols, state, request.borrowed(), &path);
                 }
-                let headers = request_headers(route, &request);
                 let call = symbols
                     .call
                     .ok_or_else(|| protocol("missing compiled route"))?;
                 let life = web::request_life(&request);
                 // Keep only owned binding results across the checkpoint.
-                let prepared = route.prepare_checkpoint(request_view(&request, &path, &headers));
+                let prepared = route.prepare_checkpoint(request_view(request.borrowed(), &path));
                 drop(request);
-                drop(headers);
                 drop(path);
                 let result = match prepared {
                     Err(rejection) => Err(rejection),
@@ -265,7 +256,7 @@ impl ServiceTable {
                 };
                 route_reply(route, symbols, result)
             }
-            missing => dispatch_error(missing, &request),
+            missing => dispatch_error(missing, request.borrowed()),
         }
     }
 
@@ -274,39 +265,28 @@ impl ServiceTable {
         patterns: &[RoutePattern],
         callbacks: &[RouteSymbols],
         state: &Arc<Mutex<Application>>,
-        request: Request,
+        request: RequestRef<'_>,
     ) -> TransportResult<Reply> {
-        match self.select(patterns, &request) {
+        match self.select(patterns, request) {
             Dispatch::Route(index, path) => {
-                invoke_immediate(&self.routes[index].entry, &callbacks[index], state, &request, &path)
+                invoke_immediate(&self.routes[index].entry, &callbacks[index], state, request, &path)
             }
-            missing => dispatch_error(missing, &request),
+            missing => dispatch_error(missing, request),
         }
     }
 }
 
-fn request_headers(route: &RuntimeEntry, request: &Request) -> Vec<(Vec<u8>, Vec<u8>)> {
-    if route.needs_headers() {
-        web::request_header_items(request)
-            .map(|(name, value)| (name.to_vec(), value.to_vec()))
-            .collect()
-    } else {
-        Vec::new()
-    }
-}
-
 fn request_view<'a>(
-    request: &'a Request,
-    path: &'a BTreeMap<String, PathValue>,
-    headers: &'a [(Vec<u8>, Vec<u8>)],
+    request: RequestRef<'a>,
+    path: &'a [(&'a str, PathParameter)],
 ) -> RequestView<'a> {
-    let body = web::request_body_ref(request);
+    let body = request.body();
     RequestView {
-        path,
-        query: web::request_query_string(request),
-        headers,
+        path: PathValues::Captures(path),
+        query: request.query(),
+        headers: RequestHeaders::Transport(request),
         content_type: if body.is_empty() { None } else {
-            web::request_header_values_ref(request, "content-type").next()
+            request.header("content-type")
         },
         body,
     }
@@ -316,13 +296,12 @@ fn invoke_immediate(
     route: &RuntimeEntry,
     symbols: &RouteSymbols,
     state: &Arc<Mutex<Application>>,
-    request: &Request,
-    path: &BTreeMap<String, PathValue>,
+    request: RequestRef<'_>,
+    path: &[(&str, PathParameter)],
 ) -> TransportResult<Reply> {
     debug_assert_eq!(route.initial_yields(), 0);
     let call = symbols.call.ok_or_else(|| protocol("missing compiled route"))?;
-    let headers = request_headers(route, request);
-    let view = request_view(request, path, &headers);
+    let view = request_view(request, path);
     let resources = if let Some(cleanup) = symbols.request_cleanup {
         let frame = State::new(symbols.request_new.zip(symbols.request_drop), ptr::null_mut());
         let Ok(frame) = frame else {
@@ -386,7 +365,7 @@ fn route_reply(route: &RuntimeEntry, symbols: &RouteSymbols, result: Result<(i32
     web::buffered_transport_response(response.status, response.body, header.as_slice())
 }
 
-fn dispatch_error(missing: Dispatch, request: &Request) -> TransportResult<Reply> {
+fn dispatch_error(missing: Dispatch<'_>, request: RequestRef<'_>) -> TransportResult<Reply> {
     match missing {
         Dispatch::MethodNotAllowed(allow) => web::buffered_transport_response(
             405,
@@ -415,14 +394,12 @@ fn unsupported_input() -> TransportResult<Reply> {
     )
 }
 
-fn redirect(request: &Request) -> TransportResult<Reply> {
-    let address = web::request_server(request).to_string();
-    let authority = web::request_header_values_ref(request, "host")
-        .next()
-        .unwrap_or(address.as_bytes());
+fn redirect(request: RequestRef<'_>) -> TransportResult<Reply> {
+    let address = request.server().to_string();
+    let authority = request.header("host").unwrap_or(address.as_bytes());
     let mut location = b"http://".to_vec();
     location.extend_from_slice(authority);
-    let path = web::request_raw_path(request);
+    let path = request.raw_path();
     if path.ends_with(b"/") {
         let end = path
             .iter()
@@ -433,7 +410,7 @@ fn redirect(request: &Request) -> TransportResult<Reply> {
         location.extend_from_slice(path);
         location.push(b'/');
     }
-    let query = web::request_query_string(request);
+    let query = request.query();
     if !query.is_empty() {
         location.push(b'?');
         location.extend_from_slice(query);
@@ -507,7 +484,7 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
             }
         }).with_shared_request_body()
     } else {
-        TransportHandler::immediate(move |request| {
+        TransportHandler::immediate_ref(move |request| {
             let (table, patterns, callbacks, state) = dispatch.as_ref();
             table.dispatch_immediate(patterns, callbacks, state, request)
         })
@@ -544,7 +521,7 @@ fn invoke_lifespan(
     let callback = symbols.call.ok_or_else(|| format!("missing Native lifespan {phase} callback"))?;
     let state = state.lock().map_err(|_| "Native service executor is poisoned".to_owned())?;
     let view = RequestView {
-        path: &BTreeMap::new(), query: b"", headers: &[], content_type: None, body: &[],
+        path: PathValues::Captures(&[]), query: b"", headers: RequestHeaders::Pairs(&[]), content_type: None, body: &[],
     };
     let result = unsafe {
         let [module, app] = state.frames(entry);

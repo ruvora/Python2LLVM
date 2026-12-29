@@ -55,6 +55,47 @@ fn lock_error() -> PyError {
 
 #[derive(Clone)]
 pub struct Request(Arc<RequestData>);
+
+/// A request borrowed for an immediate transport call.
+#[derive(Clone, Copy)]
+pub struct RequestRef<'a>(&'a RequestData);
+
+impl<'a> RequestRef<'a> {
+    pub fn method(self) -> &'a str {
+        self.0.method.as_str()
+    }
+
+    pub fn raw_path(self) -> &'a [u8] {
+        self.0.target.path().as_bytes()
+    }
+
+    pub fn query(self) -> &'a [u8] {
+        self.0.target.query().unwrap_or("").as_bytes()
+    }
+
+    pub fn body(self) -> &'a [u8] {
+        self.0.body.as_slice()
+    }
+
+    pub fn headers(self) -> impl Iterator<Item = (&'a [u8], &'a [u8])> {
+        self.0.headers.iter().map(|(name, value)| (name.as_str().as_bytes(), value.as_bytes()))
+    }
+
+    pub fn header(self, name: &str) -> Option<&'a [u8]> {
+        self.0.headers.get(name).map(HeaderValue::as_bytes)
+    }
+
+    pub fn server(self) -> SocketAddr {
+        self.0.server
+    }
+}
+
+impl Request {
+    pub fn borrowed(&self) -> RequestRef<'_> {
+        RequestRef(&self.0)
+    }
+}
+
 enum RequestBody {
     Runtime(Bytes),
     Wire(WireBytes),
@@ -602,7 +643,7 @@ async fn process_request(
         }
     };
     let head = parts.method == Method::HEAD;
-    let request = Request(Arc::new(RequestData {
+    let request = RequestData {
         method: parts.method,
         target: parts.uri,
         headers: parts.headers,
@@ -616,8 +657,19 @@ async fn process_request(
         client,
         server,
         life: life.clone(),
-    }));
-    let result = handler.call(request, deferred).await.and_then(|reply| match reply {
+    };
+    let immediate = match handler.as_ref() {
+        Handler::Typed(_) => None,
+        Handler::Transport(handler) | Handler::FastApiTransport(handler) => {
+            handler.call_immediate_ref(RequestRef(&request))
+                .map(|result| result.map_err(|error| PyError::runtime(error.to_string())))
+        }
+    };
+    let reply = match immediate {
+        Some(result) => result,
+        None => handler.call(Request(Arc::new(request)), deferred).await,
+    };
+    let result = reply.and_then(|reply| match reply {
         Reply::Buffered(response) => wire_response(response),
         Reply::OwnedBuffered(response) => response.into_wire(|| life.is_disconnected()).map_err(io_error),
         Reply::Streaming(response) => transport::wire_stream(response, head),

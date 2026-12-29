@@ -17,7 +17,7 @@ rustpython-parser = "=0.4.0"
 rustpython-ast = { version = "=0.4.0", features = ["visitor", "fold", "all-nodes-with-ranges"] }
 sha2 = "=0.10.9"
 llvm-sys = { version = "=191.1.2", optional = true, features = ["force-dynamic", "strict-versioning"] }
-serde = { version = "1", features = ["derive"] }
+serde = { version = "1", features = ["derive", "rc"] }
 serde_json = { version = "1", features = ["arbitrary_precision", "preserve_order"] }
 smallvec = "=1.16.7"
 pyrustc-web-runtime = { path = "../web-runtime", optional = true }
