@@ -12,6 +12,7 @@ def main():
     parser.add_argument("previous", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--eligibility", type=Path)
     args = parser.parse_args()
     plan = load(args.previous)
     candidate = load(args.candidate) if args.candidate else None
@@ -38,6 +39,29 @@ def main():
         candidate_receipt_sha256=digest(args.candidate) if candidate else None,
         reset_policy="Four times as many independent resets on both arms. Retain each reset's request mix and stock.",
     )
+    if candidate:
+        if not args.eligibility:
+            parser.error("a scored batch requires preserved workload eligibility results")
+        previous = load(args.eligibility / "plan.json")
+        assert previous["previous_lock_sha256"] == plan["previous_lock_sha256"]
+        plan["eligibility_plan_sha256"] = digest(args.eligibility / "plan.json")
+        plan["eligibility"] = {}
+        for name in ("APP01", "APP06"):
+            diagnostic = f"{name}_same_v180"
+            prior_spec = previous["suites"][name].copy()
+            prior_spec["binary_sha256"] = prior_spec["binary_sha256"].copy()
+            prior_spec["binary_sha256"]["native"] = plan["suites"][name]["binary_sha256"]["native"]
+            assert prior_spec == plan["suites"][name]
+            assert previous["diagnostics"][diagnostic] == plan["diagnostics"][diagnostic]
+            folder = args.eligibility / diagnostic
+            result_file = folder / "results.json"
+            result = load(result_file)
+            assert result["pairs"] == 8 and result["eligible"] == (result["inside"] >= 6)
+            assert digest(folder / "samples.jsonl.gz") == result["sample_sha256"]
+            plan["eligibility"][diagnostic] = digest(result_file)
+            target = args.out.parent / diagnostic
+            target.mkdir()
+            (target / "results.json").write_bytes(result_file.read_bytes())
     dump(args.out, plan)
 
 
