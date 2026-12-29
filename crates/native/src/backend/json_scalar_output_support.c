@@ -14,6 +14,10 @@
 #define OUTPUT_LIMIT ((size_t)64 * 1024 * 1024)
 #define FIELD_LIMIT 64
 
+#ifdef PYR_SERVICE_JSON_OUTPUT
+extern size_t pyr_native_service_format_float(double value, unsigned char *out);
+#endif
+
 typedef struct {
     unsigned char *data;
     size_t length;
@@ -38,8 +42,18 @@ static int write_escaped(Output *out, const unsigned char *name, size_t length) 
     if (length > OUTPUT_LIMIT - out->length) {
         return 0;
     }
+#ifdef PYR_SERVICE_JSON_OUTPUT
+    size_t ordinary = 0;
+#endif
     for (size_t i = 0; i < length; ++i) {
         unsigned char byte = name[i];
+#ifdef PYR_SERVICE_JSON_OUTPUT
+        if (byte >= 0x20 && byte != '"' && byte != '\\') {
+            continue;
+        }
+        if (!push(out, name + ordinary, i - ordinary)) return 0;
+        ordinary = i + 1;
+#endif
         if (byte == '"' || byte == '\\') {
             unsigned char escaped[] = {'\\', byte};
             if (!push(out, escaped, sizeof(escaped))) {
@@ -65,10 +79,15 @@ static int write_escaped(Output *out, const unsigned char *name, size_t length) 
             if (!push(out, escaped, sizeof(escaped))) {
                 return 0;
             }
+#ifndef PYR_SERVICE_JSON_OUTPUT
         } else if (!push(out, &byte, 1)) {
             return 0;
+#endif
         }
     }
+#ifdef PYR_SERVICE_JSON_OUTPUT
+    if (ordinary != length && !push(out, name + ordinary, length - ordinary)) return 0;
+#endif
     return 1;
 }
 
@@ -122,6 +141,13 @@ static enum PyrJsonStatus write_float(Output *out, int64_t bits) {
     if (!isfinite(value)) {
         return PYR_JSON_FLOAT_RANGE;
     }
+#ifdef PYR_SERVICE_JSON_OUTPUT
+    if (out->fastapi) {
+        unsigned char formatted[32];
+        size_t length = pyr_native_service_format_float(value, formatted);
+        return push(out, formatted, length) ? PYR_JSON_OK : PYR_JSON_OUTPUT_LIMIT;
+    }
+#endif
     locale_t locale = newlocale(LC_NUMERIC_MASK, "C", (locale_t)0);
     if (locale == (locale_t)0) {
         return PYR_JSON_MEMORY;

@@ -260,8 +260,10 @@ def compile_service(installation, plan, stage, executable, optimization):
             raise ServiceUnsupported(result.stderr.decode("utf-8", errors="replace").strip()
                                      or "could not lower Native routes")
         if executable:
+            # Keep only math routines retained by the generated code and host.
             tool("cc", "-Wl,--gc-sections", *sorted(stage.glob("*.o")),
-                 installation / "service/generalized.a", "-ldl", "-lpthread", "-lm",
+                 installation / "service/generalized.a", "-ldl", "-lpthread",
+                 "-Wl,--push-state,-Bstatic", "-lm", "-Wl,--pop-state",
                  "-o", executable, phase="Native service link failed")
         if any(digest(path) != expected for path, expected in plan.inputs.items()):
             raise ServiceUnsupported("service source changed during compilation")

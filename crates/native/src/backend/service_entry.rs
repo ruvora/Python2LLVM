@@ -148,7 +148,13 @@ pub fn emit_service(
         })).collect::<Vec<_>>(),
     }))
     .map_err(|error| error.to_string())?;
-    for (label, object) in support_objects(&units) {
+    for (label, object) in support_objects(&units).into_iter().map(|(label, object)| {
+        if label == "json-output" {
+            (label, service_json_scalar_output_support_object())
+        } else {
+            (label, object)
+        }
+    }) {
         std::fs::write(directory.join(format!("support-{label}.o")), object)
             .map_err(|error| error.to_string())?;
     }

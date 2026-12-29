@@ -13,7 +13,7 @@ use std::{
     ptr, slice,
     sync::{Arc, Mutex},
 };
-use web::fastapi_routes::{PathParameter, RouteSpec, Routes, Selection};
+use web::fastapi_routes::{PathParameter, Selection, select_registered, valid_path};
 use web::{Reply, Request, TransportError, TransportHandler, TransportResult};
 
 #[derive(Deserialize)]
@@ -141,27 +141,20 @@ enum Dispatch {
 }
 
 impl ServiceTable {
-    fn select(&self, request: &Request) -> TransportResult<Dispatch> {
+    fn registrations(&self) -> impl Iterator<Item = (&str, &[String])> + Clone {
+        self.framework_routes.iter().map(|route| (route.path.as_str(), route.methods.as_slice()))
+            .chain(self.routes.iter().map(|route| (route.path.as_str(), std::slice::from_ref(&route.method))))
+    }
+
+    fn select(&self, request: &Request) -> Dispatch {
         let reserved = self.framework_routes.len();
-        let paths = self.framework_routes.iter().map(|route| route.path.as_str())
-            .chain(self.routes.iter().map(|route| route.path.as_str()));
-        let methods = self.framework_routes.iter()
-            .map(|route| route.methods.iter().map(String::as_str).collect::<Vec<_>>())
-            .chain(self.routes.iter().map(|route| vec![route.method.as_str()]))
-            .collect::<Vec<_>>();
-        let specs = paths.zip(&methods).map(|(path, methods)| RouteSpec {
-            id: path,
-            path,
-            methods,
-        }).collect::<Vec<_>>();
-        let routes = Routes::new(&specs, self.redirect_slashes)
-            .ok_or_else(|| protocol("invalid compiled route table"))?;
         let raw = web::request_raw_path(request);
         let path = raw
             .strip_prefix(self.root_path.as_bytes())
             .filter(|rest| rest.starts_with(b"/"))
             .unwrap_or(raw);
-        Ok(match routes.select_parts(web::request_method_ref(request), path) {
+        match select_registered(self.registrations(), self.redirect_slashes,
+                                web::request_method_ref(request), path) {
             // A selected framework route retains its place in matching,
             // even though the public Native profile does not serve its UI.
             Selection::Route { index, .. } if index < reserved => Dispatch::NotFound,
@@ -171,18 +164,23 @@ impl ServiceTable {
                     let value = match value {
                         PathParameter::Text(value) => PathValue::Text(value),
                         PathParameter::Integer(value) => PathValue::Integer(value),
-                        PathParameter::OutOfRange => return Ok(Dispatch::UnsupportedPath),
+                        PathParameter::OutOfRange => return Dispatch::UnsupportedPath,
                     };
                     path.insert(name.into(), value);
                 }
                 Dispatch::Route(index - reserved, path)
             }
             Selection::MethodNotAllowed { index } => {
-                Dispatch::MethodNotAllowed(methods[index].join(", "))
+                let methods = if index < reserved {
+                    self.framework_routes[index].methods.join(", ")
+                } else {
+                    self.routes[index - reserved].method.clone()
+                };
+                Dispatch::MethodNotAllowed(methods)
             }
             Selection::Redirect => Dispatch::Redirect,
             Selection::NotFound => Dispatch::NotFound,
-        })
+        }
     }
 
     async fn dispatch(
@@ -191,12 +189,16 @@ impl ServiceTable {
         state: &Mutex<Application>,
         request: Request,
     ) -> TransportResult<Reply> {
-        match self.select(&request)? {
+        match self.select(&request) {
             Dispatch::Route(index, path) => {
-                let headers = web::request_header_items(&request)
-                    .map(|(name, value)| (name.to_vec(), value.to_vec()))
-                    .collect::<Vec<_>>();
                 let route = &self.routes[index].entry;
+                let headers = if route.needs_headers() {
+                    web::request_header_items(&request)
+                        .map(|(name, value)| (name.to_vec(), value.to_vec()))
+                        .collect()
+                } else {
+                    Vec::new()
+                };
                 let symbols = &callbacks[index];
                 let call = symbols
                     .call
@@ -320,6 +322,9 @@ fn redirect(request: &Request) -> TransportResult<Reply> {
 fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result<(), String> {
     if table.abi != SERVICE_TABLE_ABI || table.routes.len() != callbacks.len() || callbacks.is_empty() {
         return Err("compiled service table is incompatible with its Native host".into());
+    }
+    if table.registrations().any(|(path, methods)| methods.is_empty() || !valid_path(path)) {
+        return Err("invalid compiled route table".into());
     }
     let mut module_factory = None;
     let mut application_factory = None;

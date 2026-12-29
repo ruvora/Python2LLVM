@@ -9,6 +9,8 @@ pub mod backend;
 pub mod hir;
 pub mod mir;
 #[cfg(feature = "service-runtime")]
+mod service_float;
+#[cfg(feature = "service-runtime")]
 pub mod service_runtime;
 
 use std::fmt;

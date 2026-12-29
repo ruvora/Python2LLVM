@@ -47,6 +47,8 @@ jobs:
                 --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" --external .ci-fixtures/a8b
               cargo +nightly-2026-12-03 rustc --locked --no-default-features --features service-runtime \
                 --manifest-path crates/native/Cargo.toml --lib --crate-type staticlib
+              cargo +nightly-2026-12-03 test --locked --no-default-features --features service-runtime \
+                --manifest-path crates/native/Cargo.toml --lib service_exponents_and_signed_zero_match_json
               python -B benchmarks/fixtures/fastapi/check_service_product.py \
                 --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" \
                 --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" \

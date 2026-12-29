@@ -164,6 +164,16 @@ pub fn json_scalar_output_support_object() -> &'static [u8] {
 }
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+fn service_json_scalar_output_support_object() -> &'static [u8] {
+    include_bytes!(concat!(env!("OUT_DIR"), "/native-service_json_scalar_output.o"))
+}
+
+#[cfg(not(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu")))]
+fn service_json_scalar_output_support_object() -> &'static [u8] {
+    &[]
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
 pub fn bytes_support_object() -> &'static [u8] {
     include_bytes!(concat!(env!("OUT_DIR"), "/native-bytes.o"))
 }

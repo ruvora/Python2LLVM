@@ -170,6 +170,11 @@ impl NativeEntry {
 
 impl RuntimeEntry {
     #[cfg(feature = "service-runtime")]
+    pub(crate) fn needs_headers(&self) -> bool {
+        self.binding.needs_headers()
+    }
+
+    #[cfg(feature = "service-runtime")]
     pub(crate) fn initial_yields(&self) -> u16 {
         self.initial_yields
     }

@@ -522,12 +522,24 @@ impl BindingProgram {
         self.bind_arguments(request, body).map_err(BindingFailure::Arguments)
     }
 
+    #[cfg(feature = "service-runtime")]
+    pub(super) fn needs_headers(&self) -> bool {
+        !self.body.is_empty()
+            || self.http.iter().any(|binding| matches!(binding.source, HttpSource::Header | HttpSource::Cookie))
+    }
+
     fn bind_arguments(
         &self,
         request: RequestView<'_>,
         body: Body,
     ) -> Result<BoundArguments, Rejection> {
-        let http_values = HttpValues::read(&request);
+        let uses = |source| self.http.iter().any(|binding| binding.source == source);
+        let http_values = HttpValues::read(
+            &request,
+            uses(HttpSource::Query),
+            uses(HttpSource::Header),
+            uses(HttpSource::Cookie),
+        );
         let mut state = values::Binder::new(&self.records);
         let mut arguments = vec![None; self.slots.len()];
         for binding in &self.http {

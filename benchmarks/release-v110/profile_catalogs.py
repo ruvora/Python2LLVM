@@ -19,17 +19,23 @@ def memory(pid):
               for value in [line.partition(":")[2]]}
     file = proc / "smaps"
     mappings = defaultdict(int)
+    by_segment = defaultdict(int)
     executable = str((proc / "exe").resolve())
     kind = ""
+    segment = ""
     for line in file.read_text().splitlines():
         columns = line.split(maxsplit=5)
         if columns and "-" in columns[0] and len(columns) >= 5:
             name = columns[5] if len(columns) == 6 else ""
             kind = "executable" if name == executable else "heap" if name == "[heap]" else (
                 "other_file" if name.startswith("/") else "anonymous")
+            segment = (Path(name).name if name else "[anonymous]") + " " + columns[1]
         elif line.startswith("Rss:"):
-            mappings[kind] += int(columns[1])
-    return {"status_kib": status, "mapped_rss_kib": dict(sorted(mappings.items()))}
+            rss = int(columns[1])
+            mappings[kind] += rss
+            by_segment[segment] += rss
+    return {"status_kib": status, "mapped_rss_kib": dict(sorted(mappings.items())),
+            "resident_segments_kib": dict(sorted(by_segment.items()))}
 
 
 def sample(app, arm, exe, out, stacks):

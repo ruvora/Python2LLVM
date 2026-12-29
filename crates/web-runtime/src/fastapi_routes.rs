@@ -29,21 +29,8 @@ pub struct Routes<'a> {
 
 impl<'a> Routes<'a> {
     pub fn new(routes: &'a [RouteSpec<'a>], redirect_slashes: bool) -> Option<Self> {
-        for route in routes {
-            if !route.path.starts_with('/') || route.methods.is_empty() {
-                return None;
-            }
-            let mut names = Vec::new();
-            for segment in route.path.split('/') {
-                if !segment.contains(['{', '}']) {
-                    continue;
-                }
-                let (name, _) = parameter(segment)?;
-                if names.contains(&name) {
-                    return None;
-                }
-                names.push(name);
-            }
+        if routes.iter().any(|route| route.methods.is_empty() || !valid_path(route.path)) {
+            return None;
         }
         Some(Self { routes, redirect_slashes })
     }
@@ -57,32 +44,61 @@ impl<'a> Routes<'a> {
     }
 
     pub fn select_parts(&self, method: &str, raw_path: &[u8]) -> Selection<'a> {
-        let decoded = decode_path(raw_path);
-        let path = String::from_utf8_lossy(&decoded);
-        let mut partial = None;
-        for (index, route) in self.routes.iter().enumerate() {
-            if let Some(params) = match_segments(route.path, &path) {
-                if route.methods.contains(&method) {
-                    return Selection::Route { index, params };
-                }
-                partial.get_or_insert(index);
-            }
-        }
-        if let Some(index) = partial {
-            return Selection::MethodNotAllowed { index };
-        }
-        if self.redirect_slashes && path != "/" {
-            let alternate = if path.ends_with('/') {
-                Cow::Borrowed(path.trim_end_matches('/'))
-            } else {
-                Cow::Owned(format!("{path}/"))
-            };
-            if self.routes.iter().any(|route| match_segments(route.path, &alternate).is_some()) {
-                return Selection::Redirect;
-            }
-        }
-        Selection::NotFound
+        select_registered(self.routes.iter().map(|route| (route.path, route.methods)),
+                          self.redirect_slashes, method, raw_path)
     }
+}
+
+pub fn valid_path(path: &str) -> bool {
+    if !path.starts_with('/') {
+        return false;
+    }
+    let mut names = Vec::new();
+    for segment in path.split('/') {
+        if !segment.contains(['{', '}']) {
+            continue;
+        }
+        let Some((name, _)) = parameter(segment) else { return false };
+        if names.contains(&name) {
+            return false;
+        }
+        names.push(name);
+    }
+    true
+}
+
+/// Select among previously validated registrations, in priority order.
+pub fn select_registered<'a, M: AsRef<str> + 'a>(
+    routes: impl Iterator<Item = (&'a str, &'a [M])> + Clone,
+    redirect_slashes: bool,
+    method: &str,
+    raw_path: &[u8],
+) -> Selection<'a> {
+    let decoded = decode_path(raw_path);
+    let path = String::from_utf8_lossy(&decoded);
+    let mut partial = None;
+    for (index, (pattern, methods)) in routes.clone().enumerate() {
+        if let Some(params) = match_segments(pattern, &path) {
+            if methods.iter().any(|value| value.as_ref() == method) {
+                return Selection::Route { index, params };
+            }
+            partial.get_or_insert(index);
+        }
+    }
+    if let Some(index) = partial {
+        return Selection::MethodNotAllowed { index };
+    }
+    if redirect_slashes && path != "/" {
+        let alternate = if path.ends_with('/') {
+            Cow::Borrowed(path.trim_end_matches('/'))
+        } else {
+            Cow::Owned(format!("{path}/"))
+        };
+        if routes.into_iter().any(|(pattern, _)| match_segments(pattern, &alternate).is_some()) {
+            return Selection::Redirect;
+        }
+    }
+    Selection::NotFound
 }
 
 #[derive(Clone, Copy)]

@@ -86,14 +86,19 @@ pub(super) struct HttpValues {
 }
 
 impl HttpValues {
-    pub(super) fn read(request: &RequestView<'_>) -> Self {
+    pub(super) fn read(
+        request: &RequestView<'_>,
+        query_needed: bool,
+        headers_needed: bool,
+        cookies_needed: bool,
+    ) -> Self {
         let mut query = BTreeMap::<_, Vec<_>>::new();
         let mut headers = BTreeMap::<_, Vec<_>>::new();
         let mut cookies = BTreeMap::new();
         for pair in request
             .query
             .split(|&byte| byte == b'&')
-            .filter(|pair| !pair.is_empty())
+            .filter(|pair| query_needed && !pair.is_empty())
         {
             let equals = pair
                 .iter()
@@ -104,9 +109,12 @@ impl HttpValues {
             query.entry(name).or_default().push(value);
         }
         for (key, value) in request.headers {
-            let name = latin1(key).to_lowercase();
+            let is_cookie = key.eq_ignore_ascii_case(b"cookie");
+            if !headers_needed && !(cookies_needed && is_cookie) {
+                continue;
+            }
             let value = latin1(value);
-            if name == "cookie" {
+            if cookies_needed && is_cookie {
                 for part in value.split(';') {
                     let (key, content) = part.split_once('=').unwrap_or(("", part));
                     let (key, content) = (key.trim(), content.trim());
@@ -115,7 +123,9 @@ impl HttpValues {
                     }
                 }
             }
-            headers.entry(name).or_default().push(value);
+            if headers_needed {
+                headers.entry(latin1(key).to_lowercase()).or_default().push(value);
+            }
         }
         Self {
             query,
