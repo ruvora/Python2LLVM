@@ -422,6 +422,61 @@ def check_function_yield_cleanup(cli, work):
     source.write_text(original, encoding="utf-8")
 
 
+def check_native_lifespan(cli, work):
+    app = work / "bounded-lifespan"
+    _, project = service_fixture(app, """\
+from fastapi import FastAPI, Request
+from lifetimes import managed
+
+app = FastAPI(openapi_url=None, lifespan=managed)
+app.state.flags = {"ready": 0, "visits": 0}
+
+@app.get("/state")
+async def status(request: Request) -> int:
+    flags = request.app.state.flags
+    flags["visits"] = flags["visits"] + 1
+    return flags["ready"]
+""")
+    source = app / "lifetimes.py"
+    lifecycle = """\
+from contextlib import asynccontextmanager
+from fastapi import HTTPException
+
+@asynccontextmanager
+async def managed(app):
+    flags = app.state.flags
+    flags["ready"] = flags["ready"] + 1
+    try:
+        yield
+    finally:
+        shutdown = app.state.flags
+        if shutdown["ready"] != 1 or shutdown["visits"] != 1:
+            raise HTTPException(409, "unexpected lifecycle order")
+        shutdown["ready"] = 0
+"""
+    source.write_text(lifecycle, encoding="utf-8")
+    output = work / "bounded-lifespan.elf"
+    build(cli, project, output)
+    with serve(output) as native, cpython_server(app, "main:app") as cpython:
+        assert compare_request(native, cpython, "GET", "/state") == (200, b"1")
+        assert compare_request(native, cpython, "GET", "/")[0] == 404
+
+    source.write_text(lifecycle.replace('flags["ready"] = flags["ready"] + 1',
+                                        'raise HTTPException(409, "startup failed")'), encoding="utf-8")
+    build(cli, project, output)
+    failed = subprocess.run([output, "--listen", "127.0.0.1:0"], capture_output=True, text=True, timeout=5)
+    assert failed.returncode == 3 and "Native lifespan startup failed" in failed.stderr, failed
+    assert "Python2LLVM service listening" not in failed.stderr, failed
+
+    source.write_text(lifecycle.replace('if shutdown["ready"] != 1 or shutdown["visits"] != 1:',
+                                        'if shutdown["ready"] == 1 and shutdown["visits"] == 1:'), encoding="utf-8")
+    build(cli, project, output)
+    with (serve(output, shutdown_error="Native lifespan shutdown failed") as native,
+          cpython_server(app, "main:app") as cpython):
+        assert compare_request(native, cpython, "GET", "/state") == (200, b"1")
+    print("a2 lifespan: startup readiness, drained shutdown, startup refusal and shutdown failure matched")
+
+
 def main():
     if sys.argv[1:2] == ["--reference"]:
         run_reference(*sys.argv[2:])
@@ -448,6 +503,7 @@ def main():
     check_project_resolution(cli, product)
     check_reserved_namespace_roots(cli, product)
     check_function_yield_cleanup(cli, product)
+    check_native_lifespan(cli, product)
     hello = FIXTURES.parents[2] / "examples/hello/pyrustc.toml"
     build(cli, hello, product / "hello.elf", audit_generalized=False)
     assert subprocess.check_output([product / "hello.elf"]) == b"42\n"

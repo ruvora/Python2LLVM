@@ -103,6 +103,8 @@ pub struct NativeEntry {
 
 #[cfg(any(feature = "llvm", feature = "service-runtime"))]
 pub(crate) const SERVICE_TABLE_ABI: u32 = 3;
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+pub(crate) const LIFESPAN_SERVICE_TABLE_ABI: u32 = 4;
 
 #[derive(Serialize, Deserialize)]
 pub struct RuntimeEntry {

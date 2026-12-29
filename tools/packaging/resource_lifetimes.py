@@ -119,8 +119,6 @@ def compile_resource_plan(graph, analyzer):
 
 
 def native_function_resources(graph, analyzer):
-    if analyzer.selected_app.lifespan is not None:
-        raise DeclarationError(analyzer.selected_app.lifespan.source, "Native lifespan execution is not available")
     if not any(any(yield_sites(function.node)) for function in analyzer.functions.values()):
         return {}
     plan = compile_resource_plan(graph, analyzer)
@@ -142,13 +140,17 @@ def native_function_resources(graph, analyzer):
             for node in ast.walk(stmt):
                 if isinstance(node, ast.Return):
                     function.scope.fail(node, "Native acquisition cannot return before yielding")
-        written = {node.id for stmt in acquire for node in ast.walk(stmt)
-                   if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del))}
-        for stmt in cleanup:
-            for node in ast.walk(stmt):
-                if isinstance(node, ast.Name) and node.id in written:
-                    function.scope.fail(node, "Native cleanup cannot yet capture acquisition locals")
-                if isinstance(node, ast.Return):
-                    function.scope.fail(node, "Native cleanup cannot return from the generator")
+        check_cleanup_bindings(function, acquire, cleanup)
         supported[declaration.target] = declaration
     return supported
+
+
+def check_cleanup_bindings(function, acquire, cleanup):
+    written = {node.id for stmt in acquire for node in ast.walk(stmt)
+               if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del))}
+    for stmt in cleanup:
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.Name) and node.id in written:
+                function.scope.fail(node, "Native cleanup cannot yet capture acquisition locals")
+            if isinstance(node, ast.Return):
+                function.scope.fail(node, "Native cleanup cannot return from the generator")

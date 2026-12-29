@@ -418,6 +418,8 @@ class StateAnalysis:
         self.walking.add(fn.symbol)
         try:
             env = dict.fromkeys(local_writes(fn.node.body), Value())
+            if fn.application_parameter is not None:
+                env[fn.application_parameter] = Value(context="app")
             for parameter in fn.parameters:
                 type_ref = parameter.type_ref or UNKNOWN
                 if type_ref.name == "fastapi.Request":

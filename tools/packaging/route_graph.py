@@ -273,6 +273,7 @@ class Function:
     parameters: tuple[Parameter, ...]
     returns: TypeHint | None
     async_context_manager: bool = False
+    application_parameter: str | None = None
 
 
 @dataclass

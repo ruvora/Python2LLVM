@@ -139,14 +139,23 @@ pub fn emit_service(
             optimized,
         )?);
     }
-    let metadata = serde_json::to_vec(&serde_json::json!({
-        "abi": crate::mir::service::handoff::SERVICE_TABLE_ABI, "root_path": service.root_path, "redirect_slashes": service.redirect_slashes,
-        "framework_routes": service.framework_routes,
-        "routes": service.routes.iter().zip(&entries).map(|(route, entry)| serde_json::json!({
+    let mut routes = service.routes.iter().zip(&entries).map(|(route, entry)| serde_json::json!({
             "path": route.path, "method": route.method, "entry": entry.runtime(),
-        })).collect::<Vec<_>>(),
-    }))
-    .map_err(|error| error.to_string())?;
+    })).collect::<Vec<_>>();
+    let lifespan = service.lifespan.as_ref().map(|_| routes.split_off(routes.len() - 2));
+    let abi = if lifespan.is_some() {
+        crate::mir::service::handoff::LIFESPAN_SERVICE_TABLE_ABI
+    } else {
+        crate::mir::service::handoff::SERVICE_TABLE_ABI
+    };
+    let mut table = serde_json::json!({
+        "abi": abi, "root_path": service.root_path, "redirect_slashes": service.redirect_slashes,
+        "framework_routes": service.framework_routes, "routes": routes,
+    });
+    if let Some(lifespan) = lifespan {
+        table["lifespan"] = serde_json::Value::Array(lifespan);
+    }
+    let metadata = serde_json::to_vec(&table).map_err(|error| error.to_string())?;
     for (label, object) in support_objects(&units).into_iter().map(|(label, object)| {
         if label == "json-output" {
             (label, service_json_scalar_output_support_object())

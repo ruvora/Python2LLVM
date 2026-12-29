@@ -1,14 +1,64 @@
 """Send the resolved service plan to the prebuilt Native compiler."""
 
-from dataclasses import asdict
+import ast
+from copy import copy
+from dataclasses import asdict, replace
 
+from model_schema import Symbol, TypeRef
 from request_ownership import compile_service_boundary
-from resource_lifetimes import native_function_resources
+from resource_lifetimes import check_cleanup_bindings, native_function_resources, resource_body, resource_declaration
+from route_graph import Route, TypeHint
 from service_effects import compile_execution_plan
+
+
+def with_lifespan_entries(graph, analyzer):
+    original = analyzer.selected_app.lifespan
+    if original is None:
+        return graph, analyzer, None
+    function = analyzer.functions[original]
+    empty_type = TypeRef("none")
+    resource_declaration(function, empty_type, lifespan=True)
+    acquire, yielded, cleanup = resource_body(function)
+    check_cleanup_bindings(function, acquire, cleanup)
+    argument = function.parameters[0].name
+    for stmt in (*acquire, *cleanup):
+        nodes = tuple(ast.walk(stmt))
+        declared_reads = {
+            node.value.value for node in nodes if isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Attribute) and node.value.attr == "state"
+            and isinstance(node.value.value, ast.Name) and isinstance(node.ctx, ast.Load)
+        }
+        for node in nodes:
+            if isinstance(node, ast.Name) and node.id == argument and node not in declared_reads:
+                function.scope.fail(node, "Native lifespan requires a statically declared application state member")
+    for stmt in acquire:
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.Return):
+                function.scope.fail(node, "Native lifespan cannot return before yielding")
+    analyzer = copy(analyzer)
+    analyzer.functions = analyzer.functions.copy()
+    generated = []
+    for label, statements in (("__lifespan_start", acquire), ("__lifespan_stop", cleanup)):
+        symbol = Symbol(f"{function.scope.module}:{label}", function.symbol.source)
+        node = copy(function.node)
+        node.body = [*statements, ast.copy_location(ast.Return(value=None), yielded)]
+        node.decorator_list = []
+        node.args = ast.arguments(posonlyargs=[], args=[], vararg=None, kwonlyargs=[],
+                                  kw_defaults=[], kwarg=None, defaults=[])
+        analyzer.functions[symbol] = replace(function, node=node, symbol=symbol, parameters=(),
+                                             returns=TypeHint("None", empty_type), async_context_manager=False,
+                                             application_parameter=argument)
+        generated.append(Route("GET", "/", symbol, True, (), (), None, "None", 204, original.source,
+                               return_type=empty_type))
+    lifespan = {
+        "source": asdict(original), "start": asdict(generated[0].endpoint), "stop": asdict(generated[1].endpoint),
+    }
+    return replace(graph, routes=(*graph.routes, *generated)), analyzer, lifespan
 
 
 def compiler_input(graph, analyzer, *, concurrency="preserve"):
     resources = native_function_resources(graph, analyzer)
+    graph, analyzer, lifespan = with_lifespan_entries(graph, analyzer)
     execution = compile_execution_plan(graph, analyzer, concurrency=concurrency, resources=resources)
     routes = []
     for route, effects in zip(graph.routes, execution.routes, strict=True):
@@ -20,7 +70,7 @@ def compiler_input(graph, analyzer, *, concurrency="preserve"):
             "boundary": asdict(boundary),
             "effects": asdict(effects),
         })
-    return {
+    result = {
         "version": 1,
         "entry": graph.entry,
         "concurrency": concurrency,
@@ -33,3 +83,6 @@ def compiler_input(graph, analyzer, *, concurrency="preserve"):
         "functions": [asdict(function) for function in execution.functions],
         "routes": routes,
     }
+    if lifespan is not None:
+        result["lifespan"] = lifespan
+    return result

@@ -203,12 +203,25 @@ class ResourceTests(unittest.TestCase):
 
     def test_native_handoff_rejects_lifetimes_without_execution_support(self):
         analyzer, graph = service_analyzer(self.root, "facility.routes", "app")
-        with self.assertRaisesRegex(DeclarationError, "Native lifespan execution is not available"):
-            compiler_input(graph, analyzer)
-        routes = FIXTURE["facility/routes.py"].replace("lifespan=setup, ", "")
-        write(self.root, {"facility/routes.py": routes})
-        analyzer, graph = service_analyzer(self.root, "facility.routes", "app")
         with self.assertRaisesRegex(DeclarationError, "Native request-scoped yield cleanup"):
+            compiler_input(graph, analyzer)
+        write(self.root, {
+            "facility/routes.py": """\
+from fastapi import FastAPI
+from .lifecycle import initialize
+
+app = FastAPI(lifespan=initialize)
+
+@app.get("/")
+async def ok() -> int:
+    return 1
+""",
+            "facility/lifecycle.py": FIXTURE["facility/lifecycle.py"].replace(
+                'events.append("app.enter")', "app.state.ready = True"
+            ),
+        })
+        analyzer, graph = service_analyzer(self.root, "facility.routes", "app")
+        with self.assertRaisesRegex(DeclarationError, "Native lifespan requires a statically declared application state member"):
             compiler_input(graph, analyzer)
 
 

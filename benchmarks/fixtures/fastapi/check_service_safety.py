@@ -155,7 +155,10 @@ async def allocated(n: int, token: int = Depends(lease, scope="function")) -> in
         assert [request(port, "GET", f"/marks/{key}", 200) for key in ("enter", "exit")] == [1, 1]
         assert request(port, "GET", path, 200) == 8
         assert [request(port, "GET", f"/marks/{key}", 200) for key in ("enter", "exit")] == [2, 2]
-    print("a2 function cleanup: unwind and recovery after an injected endpoint allocation failure")
+        disconnect(port, b"GET /allocated?n=9 HTTP/1.1\r\nHost: testserver\r\nConnection: close\r\n\r\n",
+                   wait_for_head=True)
+        assert [request(port, "GET", f"/marks/{key}", 200) for key in ("enter", "exit")] == [3, 3]
+    print("a2 function cleanup: unwind on injected endpoint allocation failure, recovery, and peer reset")
 
 
 def main():

@@ -3,7 +3,8 @@
 use crate::SemanticType as Ty;
 use crate::mir::service::{
     binding::{PathValue, Rejection, RequestView},
-    handoff::{NativeEntryPoint, OutputSlot, RuntimeEntry, SERVICE_TABLE_ABI, SequentialGate},
+    handoff::{LIFESPAN_SERVICE_TABLE_ABI, NativeEntryPoint, OutputSlot, RuntimeEntry,
+              SERVICE_TABLE_ABI, SequentialGate},
 };
 use pyrustc_web_runtime as web;
 use serde::Deserialize;
@@ -36,6 +37,7 @@ struct ServiceTable {
     redirect_slashes: bool,
     framework_routes: Vec<FrameworkRoute>,
     routes: Vec<Route>,
+    lifespan: Option<[Route; 2]>,
 }
 
 type NewState = unsafe extern "C" fn(*mut *mut c_void, *mut c_void) -> i32;
@@ -361,7 +363,12 @@ fn redirect(request: &Request) -> TransportResult<Reply> {
 }
 
 fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result<(), String> {
-    if table.abi != SERVICE_TABLE_ABI || table.routes.len() != callbacks.len() || callbacks.is_empty() {
+    let (abi, extra) = if table.lifespan.is_some() {
+        (LIFESPAN_SERVICE_TABLE_ABI, 2)
+    } else {
+        (SERVICE_TABLE_ABI, 0)
+    };
+    if table.abi != abi || table.routes.len() + extra != callbacks.len() || table.routes.is_empty() {
         return Err("compiled service table is incompatible with its Native host".into());
     }
     let patterns = table.registrations().map(|(path, methods)| {
@@ -369,7 +376,8 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
     }).collect::<Option<Vec<_>>>().ok_or("invalid compiled route table")?;
     let mut module_factory = None;
     let mut application_factory = None;
-    for (route, symbols) in table.routes.iter().zip(&callbacks) {
+    let all = table.routes.iter().chain(table.lifespan.iter().flatten());
+    for (route, symbols) in all.zip(&callbacks) {
         let (module, application) = route.entry.state_scopes();
         if symbols.call.is_none()
             || (*route.entry.result() == Ty::Bytes && symbols.body_drop.is_none())
@@ -403,9 +411,13 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
     });
     let checkpoints = table.routes.iter().any(|route| route.entry.initial_yields() != 0);
     let service = Arc::new((table, patterns, callbacks, state));
+    if let Some([start, _]) = &service.0.lifespan {
+        invoke_lifespan("startup", &start.entry, &service.2[service.0.routes.len()], &service.3)?;
+    }
+    let dispatch = Arc::clone(&service);
     let handler = if checkpoints {
         TransportHandler::new(move |request| {
-            let service = Arc::clone(&service);
+            let service = Arc::clone(&dispatch);
             async move {
                 let (table, patterns, callbacks, state) = service.as_ref();
                 table.dispatch(patterns, callbacks, state, request).await
@@ -413,18 +425,52 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
         }).with_shared_request_body()
     } else {
         TransportHandler::immediate(move |request| {
-            let (table, patterns, callbacks, state) = service.as_ref();
+            let (table, patterns, callbacks, state) = dispatch.as_ref();
             table.dispatch_immediate(patterns, callbacks, state, request)
         })
     };
-    let listener = web::bind_transport("127.0.0.1", port).map_err(|error| error.to_string())?;
-    eprintln!(
-        "Python2LLVM service listening {}",
-        web::listener_address(listener.clone()).map_err(|error| error.to_string())?
-    );
-    web::serve_fastapi_transport(listener, handler, 0, 1 << 20)
-        .map(|_| ())
-        .map_err(|error| error.to_string())
+    let result = (|| {
+        let listener = web::bind_transport("127.0.0.1", port).map_err(|error| error.to_string())?;
+        eprintln!(
+            "Python2LLVM service listening {}",
+            web::listener_address(listener.clone()).map_err(|error| error.to_string())?
+        );
+        web::serve_fastapi_transport(listener, handler, 0, 1 << 20)
+            .map(|_| ())
+            .map_err(|error| error.to_string())
+    })();
+    if let Some([_, stop]) = &service.0.lifespan
+        && let Err(error) = invoke_lifespan(
+            "shutdown", &stop.entry, &service.2[service.0.routes.len() + 1], &service.3,
+        )
+    {
+        eprintln!("{error}");
+    }
+    result
+}
+
+fn invoke_lifespan(
+    phase: &str,
+    entry: &RuntimeEntry,
+    symbols: &RouteSymbols,
+    state: &Mutex<Application>,
+) -> Result<(), String> {
+    if entry.result() != &Ty::None || entry.initial_yields() != 0 || symbols.dependencies.is_some() {
+        return Err(format!("invalid Native lifespan {phase} callback"));
+    }
+    let callback = symbols.call.ok_or_else(|| format!("missing Native lifespan {phase} callback"))?;
+    let state = state.lock().map_err(|_| "Native service executor is poisoned".to_owned())?;
+    let view = RequestView {
+        path: &BTreeMap::new(), query: b"", headers: &[], content_type: None, body: &[],
+    };
+    let result = unsafe {
+        entry.invoke_http(callback, None, view, state.frames(entry), &state.gate)
+    };
+    match result {
+        Ok((0, _)) => Ok(()),
+        Ok((status, _)) => Err(format!("Native lifespan {phase} failed ({status})")),
+        Err(_) => Err(format!("Native lifespan {phase} input was rejected")),
+    }
 }
 
 /// # Safety

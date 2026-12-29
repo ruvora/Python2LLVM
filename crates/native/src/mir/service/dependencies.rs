@@ -247,13 +247,16 @@ fn lower_callable<'a>(
     initial_yields: u16,
     phase: ResourcePhase,
 ) -> Result<(Callable<'a>, py::Stmt), String> {
-    let location = &signature.symbol.source;
+    let lifespan = service.lifespan.as_ref().filter(|life| {
+        signature.symbol == life.start || signature.symbol == life.stop
+    });
+    let source_symbol = lifespan.map_or(&signature.symbol, |life| &life.source);
+    let location = &source_symbol.source;
     let text = service
         .sources
         .get(&location.file)
         .ok_or("missing dependency source")?;
-    let source_name = signature
-        .symbol
+    let source_name = source_symbol
         .name
         .split_once(':')
         .map(|(_, name)| name)
@@ -284,6 +287,13 @@ fn lower_callable<'a>(
         .ok_or_else(|| format!("{location}: expected original top-level dependency or endpoint"))?;
 
     let mut def = def;
+    if lifespan.is_some() {
+        if def.args.posonlyargs.len() + def.args.args.len() != 1 {
+            return Err(format!("{location}: invalid Native lifespan signature"));
+        }
+        def.args.posonlyargs.clear();
+        def.args.args.clear();
+    }
     if phase != ResourcePhase::Ordinary {
         split_resource_body(&mut def.body, phase, location)?;
     }
@@ -770,7 +780,18 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
                 signature.symbol.source
             ));
         }
-        let phase = if resources.contains(&signature.symbol) {
+        let lifespan_phase = service.lifespan.as_ref().and_then(|life| {
+            if signature.symbol == life.start {
+                Some(ResourcePhase::Acquire)
+            } else if signature.symbol == life.stop {
+                Some(ResourcePhase::Cleanup)
+            } else {
+                None
+            }
+        });
+        let phase = if let Some(phase) = lifespan_phase {
+            phase
+        } else if resources.contains(&signature.symbol) {
             ResourcePhase::Acquire
         } else {
             ResourcePhase::Ordinary
@@ -792,7 +813,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         )?;
         callables.push(callable);
         suite.push(ast);
-        if phase == ResourcePhase::Acquire {
+        if phase == ResourcePhase::Acquire && lifespan_phase.is_none() {
             let id = cache.signatures.len() + cleanup_defs.len();
             let cleanup = lower_callable(
                 service, signature, id, &ids, &mut records, None, &path_captures, classes,
