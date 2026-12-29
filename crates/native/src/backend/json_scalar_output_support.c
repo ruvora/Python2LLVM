@@ -16,6 +16,9 @@
 
 #ifdef PYR_SERVICE_JSON_OUTPUT
 extern size_t pyr_native_service_format_float(double value, unsigned char *out);
+#define FIXED_OUTPUT(ptr, length, mode) { .data = ptr, .capacity = length, .fastapi = mode }
+#else
+#define FIXED_OUTPUT(data, length, fastapi) {data, 0, length, fastapi}
 #endif
 
 typedef struct {
@@ -322,7 +325,7 @@ static PyrJsonDiagnostic write_model(PyrBytes *out, const PyrJsonScalarField *fi
     if (data == NULL) {
         return (PyrJsonDiagnostic){PYR_JSON_MEMORY, 0};
     }
-    Output encoded = { .data = data, .capacity = size.length, .fastapi = fastapi };
+    Output encoded = FIXED_OUTPUT(data, size.length, fastapi);
     cursor.cursor = 0;
     status = write_object(&encoded, fields, &cursor, count, 0);
     if (status.status != PYR_JSON_OK) {
@@ -525,7 +528,7 @@ static int encode_root(PyrBytes *out, const void *input, const PyrJsonLayoutFiel
         if (data == NULL) {
             return MEMORY_ERROR;
         }
-        Output encoded = { .data = data, .capacity = size.length, .fastapi = fastapi };
+        Output encoded = FIXED_OUTPUT(data, size.length, fastapi);
         status = write_root(&encoded, input, fields, count, direct, kind);
         if (status == PYR_JSON_OK) {
             *out = (PyrBytes){data, encoded.length, data};
