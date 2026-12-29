@@ -23,9 +23,7 @@ def show(metric):
 
 
 def read_workload(formal, name):
-    folder = formal / name
-    if name in APPS:
-        folder = folder / name
+    folder = formal / name / name
     summary = folder / "results.json"
     if not summary.exists():
         return {}, {}
