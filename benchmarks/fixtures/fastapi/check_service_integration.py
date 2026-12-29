@@ -16,6 +16,7 @@ import tempfile
 import time
 
 from check_model_schema import INVENTORY
+from check_resource_lifetimes import native_function_fixture
 from check_route_graph import FIXTURES
 from check_service_product import (
     CHECKPOINT_APP, DEPENDENCY_ORDER_APP, build, dependency_order_requests,
@@ -387,6 +388,230 @@ def check_reserved_namespace_roots(cli, work):
     print("a1 reserved namespace roots: 4 CPython and CLI refusals preserve the ELF; inventories matched")
 
 
+def check_function_yield_cleanup(cli, work):
+    app = work / "function-cleanup"
+    project = native_function_fixture(app)
+    output = work / "function-cleanup.elf"
+    build(cli, project, output)
+    count = 0
+    with serve(output) as native, cpython_server(app, "main:app") as cpython:
+        for path, status, events in (
+            ("/probe?n=5", 200, [1, 2, 2, 100, 20, 20, 10]),
+            ("/probe?n=bad", 422, [1, 2, 2, 20, 20, 10]),
+            ("/partial", 409, [1, 2, 3, 20, 10]),
+            ("/raised", 409, [1, 2, 20, 10]),
+            ("/exit-error", 409, [1, 2, 4, 40, 20, 10]),
+        ):
+            observed, _ = compare_request(native, cpython, "GET", path)
+            assert observed == status, (path, observed)
+            for index, event in enumerate(events, start=count):
+                observed, value = compare_request(native, cpython, "GET", f"/events/{index}")
+                assert (observed, json.loads(value)) == (200, event), (path, index, value, event)
+            count += len(events)
+            observed, trace = compare_request(native, cpython, "GET", "/events/count")
+            assert (observed, json.loads(trace)) == (200, count), (path, trace, count)
+    print("a2 function-scoped yield TCP: 5 request outcomes and LIFO cleanup traces matched")
+
+
+def check_request_yield_cleanup(cli, work):
+    app = work / "request-cleanup"
+    _, project = service_fixture(app, """\
+from fastapi import Depends, FastAPI, HTTPException, Request
+from leases import events, inner, lease, refuse, broken, context, lifecycle
+
+app = FastAPI(openapi_url=None, lifespan=lifecycle)
+app.state.flags = {"active": 0}
+
+@app.get("/probe")
+async def probe(n: int, a: int = Depends(inner, scope="function"),
+                hit: int = Depends(inner, scope="function"),
+                bypass: int = Depends(inner, scope="function", use_cache=False),
+                b: int = Depends(lease), fresh: int = Depends(lease, use_cache=False)) -> int:
+    events.append(100)
+    return n + a + hit + bypass + b + fresh
+
+@app.get("/partial")
+async def partial(a: int = Depends(lease), b: int = Depends(refuse)) -> int:
+    return a + b
+
+@app.get("/raised")
+async def raised(a: int = Depends(lease)) -> int:
+    raise HTTPException(409, "endpoint failed")
+
+@app.get("/priority")
+async def priority(n: int, a: int = Depends(broken), b: int = Depends(lease)) -> int:
+    return n + a + b
+
+@app.get("/empty", status_code=204)
+async def empty(a: int = Depends(broken)) -> None:
+    return None
+
+@app.get("/context")
+async def check(request: Request, a: int = Depends(context)) -> str:
+    observed = getattr(request.state, "marker", 0)
+    if observed == 1 and a == 2:
+        return "isolated"
+    return "invalid"
+
+@app.get("/events/count")
+async def count() -> int:
+    return len(events)
+
+@app.get("/events/{index}")
+async def event(index: int) -> int:
+    return events[index]
+""")
+    (app / "leases.py").write_text("""\
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
+from fastapi import Depends, HTTPException, Request
+
+events: list[int] = []
+
+@asynccontextmanager
+async def lifecycle(app):
+    try:
+        yield
+    finally:
+        flags = app.state.flags
+        if flags["active"] != 0:
+            raise HTTPException(409, "shutdown before request cleanup")
+
+async def outer() -> AsyncIterator[int]:
+    events.append(1)
+    try:
+        yield 7
+    finally:
+        events.append(10)
+
+async def inner(token: int = Depends(outer)) -> AsyncIterator[int]:
+    events.append(2)
+    value = token + 1
+    try:
+        yield value
+    finally:
+        events.append(token + 13)
+
+async def lease(token: int = Depends(outer)) -> AsyncIterator[int]:
+    events.append(5)
+    try:
+        yield token
+    finally:
+        events.append(token + 43)
+
+async def refuse() -> AsyncIterator[int]:
+    events.append(3)
+    if len(events) > 0:
+        raise HTTPException(409, "acquisition failed")
+    yield 1
+
+async def broken() -> AsyncIterator[int]:
+    events.append(4)
+    try:
+        yield 1
+    finally:
+        events.append(40)
+        raise HTTPException(418, "cleanup wins")
+
+async def context(request: Request) -> AsyncIterator[int]:
+    flags = request.app.state.flags
+    flags["active"] = flags["active"] + 1
+    marker = getattr(request.state, "marker", 0)
+    request.state.marker = marker + 1
+    try:
+        yield 2
+    finally:
+        observed = getattr(request.state, "marker", 0)
+        if observed == 1:
+            events.append(1)
+        else:
+            events.append(0)
+        exit_flags = request.app.state.flags
+        exit_flags["active"] = exit_flags["active"] - 1
+""", encoding="utf-8")
+    output = work / "request-cleanup.elf"
+    build(cli, project, output)
+    count = 0
+    with (serve(output, shutdown_error="Native request cleanup failed after body handoff Accepted",
+                forbidden_diagnostic="Native lifespan shutdown failed") as native,
+          cpython_server(app, "main:app") as cpython):
+        for path, status, events in (
+            ("/probe?n=5", 200, [1, 2, 2, 5, 5, 100, 20, 20, 50, 50, 10]),
+            ("/probe?n=bad", 422, [1, 2, 2, 5, 5, 20, 20, 50, 50, 10]),
+            ("/partial", 409, [1, 5, 3, 50, 10]),
+            ("/raised", 409, [1, 5, 50, 10]),
+            ("/priority?n=bad", 418, [4, 1, 5, 50, 10, 40]),
+            ("/priority?n=5", 200, [4, 1, 5, 50, 10, 40]),
+            ("/empty", 204, [4, 40]),
+        ):
+            assert compare_request(native, cpython, "GET", path)[0] == status
+            for index, event in enumerate(events, start=count):
+                assert compare_request(native, cpython, "GET", f"/events/{index}") == (200, str(event).encode())
+            count += len(events)
+            assert compare_request(native, cpython, "GET", "/events/count") == (200, str(count).encode())
+        with ThreadPoolExecutor(max_workers=4) as workers:
+            results = workers.map(lambda _: compare_request(native, cpython, "GET", "/context"), range(12))
+            assert list(results) == [(200, b'"isolated"')] * 12
+        for index in range(count, count + 12):
+            assert compare_request(native, cpython, "GET", f"/events/{index}") == (200, b"1")
+    print("a2 request-scoped yield TCP: 7 outcomes, cleanup priority, cache and 12 isolated request frames matched")
+
+
+def check_native_lifespan(cli, work):
+    app = work / "bounded-lifespan"
+    _, project = service_fixture(app, """\
+from fastapi import FastAPI, Request
+from lifetimes import managed
+
+app = FastAPI(openapi_url=None, lifespan=managed)
+app.state.flags = {"ready": 0, "visits": 0}
+
+@app.get("/state")
+async def status(request: Request) -> int:
+    flags = request.app.state.flags
+    flags["visits"] = flags["visits"] + 1
+    return flags["ready"]
+""")
+    source = app / "lifetimes.py"
+    lifecycle = """\
+from contextlib import asynccontextmanager
+from fastapi import HTTPException
+
+@asynccontextmanager
+async def managed(app):
+    flags = app.state.flags
+    flags["ready"] = flags["ready"] + 1
+    try:
+        yield
+    finally:
+        shutdown = app.state.flags
+        if shutdown["ready"] != 1 or shutdown["visits"] != 1:
+            raise HTTPException(409, "unexpected lifecycle order")
+        shutdown["ready"] = 0
+"""
+    source.write_text(lifecycle, encoding="utf-8")
+    output = work / "bounded-lifespan.elf"
+    build(cli, project, output)
+    with serve(output) as native, cpython_server(app, "main:app") as cpython:
+        assert compare_request(native, cpython, "GET", "/state") == (200, b"1")
+        assert compare_request(native, cpython, "GET", "/")[0] == 404
+
+    source.write_text(lifecycle.replace('flags["ready"] = flags["ready"] + 1',
+                                        'raise HTTPException(409, "startup failed")'), encoding="utf-8")
+    build(cli, project, output)
+    failed = subprocess.run([output, "--listen", "127.0.0.1:0"], capture_output=True, text=True, timeout=5)
+    assert failed.returncode == 3 and "Native lifespan startup failed" in failed.stderr, failed
+    assert "Python2LLVM service listening" not in failed.stderr, failed
+
+    source.write_text(lifecycle.replace('if shutdown["ready"] != 1 or shutdown["visits"] != 1:',
+                                        'if shutdown["ready"] == 1 and shutdown["visits"] == 1:'), encoding="utf-8")
+    build(cli, project, output)
+    with (serve(output, shutdown_error="Native lifespan shutdown failed") as native,
+          cpython_server(app, "main:app") as cpython):
+        assert compare_request(native, cpython, "GET", "/state") == (200, b"1")
+    print("a2 lifespan: startup readiness, drained shutdown, startup refusal and shutdown failure matched")
+
+
 def main():
     if sys.argv[1:2] == ["--reference"]:
         run_reference(*sys.argv[2:])
@@ -412,6 +637,9 @@ def main():
     check_holdout(cli, product)
     check_project_resolution(cli, product)
     check_reserved_namespace_roots(cli, product)
+    check_function_yield_cleanup(cli, product)
+    check_request_yield_cleanup(cli, product)
+    check_native_lifespan(cli, product)
     hello = FIXTURES.parents[2] / "examples/hello/pyrustc.toml"
     build(cli, hello, product / "hello.elf", audit_generalized=False)
     assert subprocess.check_output([product / "hello.elf"]) == b"42\n"

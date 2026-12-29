@@ -19,6 +19,8 @@ use std::sync::Mutex;
 
 pub const ADAPTER: &str = "<service-entry>";
 pub const DEPENDENCIES_ADAPTER: &str = "<service-dependencies>";
+pub const REQUEST_FACTORY: &str = "<service-request-frame>";
+pub const REQUEST_CLEANUP: &str = "<service-request-cleanup>";
 
 #[repr(C)]
 pub struct InputSlot {
@@ -82,6 +84,7 @@ pub type NativeEntryPoint = unsafe extern "C" fn(
     *const InputSlot,
     *mut std::ffi::c_void,
     *mut std::ffi::c_void,
+    *mut std::ffi::c_void,
 ) -> i32;
 
 /// Shared by every route using the same sequential service state.
@@ -98,11 +101,14 @@ pub struct NativeEntry {
     pub(super) verified: VerifiedMir,
     pub(crate) endpoint: String,
     pub(crate) state: super::state::Classes,
+    pub(crate) request: Option<usize>,
     pub(super) runtime: RuntimeEntry,
 }
 
 #[cfg(any(feature = "llvm", feature = "service-runtime"))]
-pub(crate) const SERVICE_TABLE_ABI: u32 = 3;
+pub(crate) const SERVICE_TABLE_ABI: u32 = 5;
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+pub(crate) const LIFESPAN_SERVICE_TABLE_ABI: u32 = 6;
 
 #[derive(Serialize, Deserialize)]
 pub struct RuntimeEntry {
@@ -116,6 +122,7 @@ pub struct RuntimeEntry {
     pub(super) http: Vec<(u16, String)>,
     pub(super) initial_yields: u16,
     pub(crate) dependencies_on_invalid: bool,
+    pub(crate) request_cleanup: bool,
 }
 
 impl NativeEntry {
@@ -204,7 +211,7 @@ impl RuntimeEntry {
         sequential_gate: &SequentialGate,
     ) -> Result<(i32, OutputSlot), Rejection> {
         unsafe {
-            self.invoke_bound(entry, Some(&prepared), None, state, Some(sequential_gate))
+            self.invoke_bound(entry, Some(&prepared), None, [state[0], state[1], ptr::null_mut()], Some(sequential_gate))
         }
     }
 
@@ -311,7 +318,7 @@ impl RuntimeEntry {
         }
         let path = request.path;
         let bound = self.binding.bind(request)?;
-        unsafe { self.invoke_bound(entry, Some(&bound), Some(path), [module, application], sequential_gate) }
+        unsafe { self.invoke_bound(entry, Some(&bound), Some(path), [module, application, ptr::null_mut()], sequential_gate) }
     }
 
     /// Invoke the generated dependency-only entry on a semantic input failure.
@@ -325,7 +332,7 @@ impl RuntimeEntry {
         entry: NativeEntryPoint,
         invalid: Option<NativeEntryPoint>,
         request: RequestView<'_>,
-        state: [*mut std::ffi::c_void; 2],
+        state: [*mut std::ffi::c_void; 3],
         gate: &SequentialGate,
     ) -> Result<(i32, OutputSlot), Rejection> {
         let path = request.path;
@@ -357,10 +364,12 @@ impl RuntimeEntry {
         entry: NativeEntryPoint,
         bound: Option<&BoundArguments<'_>>,
         path: Option<&BTreeMap<String, PathValue>>,
-        [module, application]: [*mut std::ffi::c_void; 2],
+        [module, application, frame]: [*mut std::ffi::c_void; 3],
         sequential_gate: Option<&SequentialGate>,
     ) -> Result<(i32, OutputSlot), Rejection> {
-        if self.state.0 == module.is_null() || self.state.1 == application.is_null() {
+        if self.state.0 == module.is_null() || self.state.1 == application.is_null()
+            || self.request_cleanup == frame.is_null()
+        {
             return Err(Rejection::unsupported(
                 "missing or unexpected shared state frame",
             ));
@@ -421,7 +430,7 @@ impl RuntimeEntry {
         }
         let mut output = OutputSlot::default();
         // The packet and the typed argument frame both outlive the generated call.
-        let status = unsafe { entry(&mut output, packet.slots.as_ptr(), module, application) };
+        let status = unsafe { entry(&mut output, packet.slots.as_ptr(), module, application, frame) };
         Ok((status, output))
     }
 }
@@ -874,6 +883,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
         verified,
         endpoint: name.into(),
         state: Default::default(),
+        request: None,
         runtime: RuntimeEntry {
             result,
             binding,
@@ -885,6 +895,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
             http,
             initial_yields: 0,
             dependencies_on_invalid: false,
+            request_cleanup: false,
         },
     })
 }

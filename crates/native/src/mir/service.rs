@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 pub mod binding;
 mod dependencies;
+mod request_frame;
 pub mod handoff;
 mod materialize;
 mod objects;

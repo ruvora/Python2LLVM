@@ -10,7 +10,6 @@ from validation_errors import ValidationIssue
 @dataclass(frozen=True)
 class DependencyCacheKey:
     target: Symbol
-    # The current profile admits ordinary Depends with implicit scope.
     security_scopes: tuple[str, ...] = ()
     scope: str = ""
 
@@ -39,7 +38,7 @@ def compile_dependency_cache(graph: DependencyGraph) -> DependencyCachePlan:
     signatures = {signature.symbol: signature for signature in graph.signatures}
     slots, indices, uses = [], {}, []
     for occurrence in graph.occurrences:
-        key = DependencyCacheKey(occurrence.target)
+        key = DependencyCacheKey(occurrence.target, scope=occurrence.scope)
         index = indices.get(key)
         if index is None:
             index = len(slots)

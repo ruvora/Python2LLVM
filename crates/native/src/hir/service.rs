@@ -184,6 +184,8 @@ pub struct Occurrence {
     pub source: Location,
     pub argument: Option<String>,
     pub use_cache: bool,
+    #[serde(default)]
+    pub scope: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -348,6 +350,15 @@ pub struct Service {
     pub state: State,
     pub functions: Vec<FunctionEffects>,
     pub routes: Vec<Route>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lifespan: Option<Lifespan>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct Lifespan {
+    pub source: Symbol,
+    pub start: Symbol,
+    pub stop: Symbol,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
@@ -483,6 +494,16 @@ impl Service {
         if functions.len() != self.functions.len() {
             return Err("duplicate service function declaration".into());
         }
+        if let Some(life) = &self.lifespan {
+            let valid = self.sources.contains_key(&life.source.source.file)
+                && life.start != life.stop
+                && self.routes.len() >= 3
+                && self.routes[self.routes.len() - 2].boundary.endpoint == life.start
+                && self.routes[self.routes.len() - 1].boundary.endpoint == life.stop;
+            if !valid {
+                return Err("invalid Native lifespan entries".into());
+            }
+        }
         for symbol in functions.keys() {
             if !self.sources.contains_key(&symbol.source.file) {
                 return Err(format!(
@@ -534,7 +555,8 @@ impl Service {
                     cache
                         .slots
                         .get(usage.slot)
-                        .is_none_or(|slot| slot.key.target != usage.occurrence.target)
+                        .is_none_or(|slot| slot.key.target != usage.occurrence.target
+                            || slot.key.scope != usage.occurrence.scope)
                 })
             {
                 return Err(fail("inconsistent dependency cache slot"));
