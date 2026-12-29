@@ -17,3 +17,5 @@ Version-specific design decisions and experimental results are indexed in the [d
 
 The [v1.1.0 service compiler design](service-compiler.md) records the a0 audit
 and the planned FastAPI generalization.
+
+The [v1.2.0 design plan](v1.2.0-plan.md) records the application audit, CPU profiles, and proposed stage acceptance criteria.
