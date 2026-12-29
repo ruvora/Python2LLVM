@@ -1,0 +1,12 @@
+{
+  "compiler_sha256": "702403a21672a5f80eeba7f95becf5ad6595ee0fc7b19184fc6e2bba2578329b",
+  "full_local_receipt_sha256": "b3a9888ca8321919e6d884927e3d5215eed5e40c6cf4310db2414f8e9e8a20ae",
+  "runtime_environment_match": true,
+  "common_harness_match": true,
+  "primary_elfs_equal": 197,
+  "equivalent_cpu": 188,
+  "equivalent_rss": 190,
+  "pending_legacy_cpu_review": [
+    "v174/E06"
+  ]
+}

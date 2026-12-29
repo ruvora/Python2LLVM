@@ -1,0 +1,643 @@
+{
+  "candidate": "a44b916ffd2d45aa1d08409fd77087457e2dfc60",
+  "rows": {
+    "APP01": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            1.010168415555167,
+            1.0277968238607547
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.1304347826086956,
+            1.173913043478261
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9796009240400567,
+            1.0090160563407404
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9930859408728612,
+            1.010142079116789
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {
+        "cpu": {
+          "interval": [
+            0.9810266037849161,
+            1.0021054818433144
+          ],
+          "limit": 1.05,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.0,
+            1.0384615384615385
+          ],
+          "limit": 1.1,
+          "verdict": "PASS"
+        }
+      },
+      "source": "reused exact A7-A ELF evidence; CPU eligibility unmet; expanded relative CPU protocol"
+    },
+    "APP02": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            1.007931357730865,
+            1.0150963310632384
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.1304347826086956,
+            1.1818181818181819
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9802332269731742,
+            1.0193107241881074
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9935890879088688,
+            1.0101260322375976
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {
+        "cpu": {
+          "interval": [
+            0.9913228864931067,
+            1.017813585491764
+          ],
+          "limit": 1.05,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.0,
+            1.0
+          ],
+          "limit": 1.1,
+          "verdict": "PASS"
+        }
+      },
+      "source": "reused exact A7-A ELF evidence"
+    },
+    "APP03": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            0.9908557689340589,
+            1.008803527046151
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.1551383399209487,
+            1.1818181818181819
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9624079483075785,
+            1.0336173091059007
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9972493179712701,
+            1.0099864364335909
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {
+        "cpu": {
+          "interval": [
+            0.9825459791906546,
+            1.0309085430530476
+          ],
+          "limit": 1.05,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.0,
+            1.0
+          ],
+          "limit": 1.1,
+          "verdict": "PASS"
+        }
+      },
+      "source": "reused exact A7-A ELF evidence; p95 confirmed"
+    },
+    "APP04": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            1.003256884994944,
+            1.0201124073978884
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.1785714285714286,
+            1.1851851851851851
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9307427177368857,
+            1.013248406230375
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.991615359591751,
+            1.0117386380449056
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {
+        "cpu": {
+          "interval": [
+            0.9752594406458073,
+            1.0103978483965548
+          ],
+          "limit": 1.05,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.0,
+            1.0
+          ],
+          "limit": 1.1,
+          "verdict": "PASS"
+        }
+      },
+      "source": "reused exact A7-A ELF evidence"
+    },
+    "APP05": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            0.979026854024523,
+            0.9963683903806868
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            0.9565217391304348,
+            1.0
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9730664984101575,
+            1.0264525661349346
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9919162981756918,
+            1.019182977981424
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {
+        "cpu": {
+          "interval": [
+            0.8905852648154258,
+            0.9988288505498224
+          ],
+          "limit": 1.05,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            0.9365942028985508,
+            0.9565217391304348
+          ],
+          "limit": 1.1,
+          "verdict": "PASS"
+        }
+      },
+      "source": "fresh final inventory batch"
+    },
+    "APP06": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            0.9637233750460665,
+            0.9808988161839718
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            0.9565217391304348,
+            1.0
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9836939838284102,
+            1.0423946510525455
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9932265974824901,
+            1.0047930033615908
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {
+        "cpu": {
+          "interval": [
+            0.962472829139058,
+            1.0020672783286981
+          ],
+          "limit": 1.05,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            0.9166666666666666,
+            0.9565217391304348
+          ],
+          "limit": 1.1,
+          "verdict": "PASS"
+        }
+      },
+      "source": "fresh final inventory batch; expanded relative CPU protocol"
+    },
+    "APP07": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            0.9815638271814077,
+            1.0044458745000944
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            0.9565217391304348,
+            1.0
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9605784659243204,
+            1.0197650731778485
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9846776927793036,
+            1.0160136023391642
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {
+        "cpu": {
+          "interval": [
+            0.8928446115661275,
+            0.978284178098425
+          ],
+          "limit": 1.05,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            0.9166666666666666,
+            0.9565217391304348
+          ],
+          "limit": 1.1,
+          "verdict": "PASS"
+        }
+      },
+      "source": "fresh final inventory batch"
+    },
+    "APP08": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            1.001523773025994,
+            1.033060826612004
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.110671936758893,
+            1.1363636363636365
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.97356889310487,
+            1.0167196137452033
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9970901226159194,
+            1.0094366459737665
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {
+        "cpu": {
+          "interval": [
+            0.9773819247932232,
+            1.013098981034148
+          ],
+          "limit": 1.05,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            0.9615384615384616,
+            1.0
+          ],
+          "limit": 1.1,
+          "verdict": "PASS"
+        }
+      },
+      "source": "reused exact A7-A ELF evidence"
+    },
+    "APP09": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            0.9939205801819211,
+            1.0146958910088402
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.1538461538461537,
+            1.2
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9166705551463434,
+            1.0048852764659748
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9961077364999091,
+            1.0087386472470472
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {
+        "cpu": {
+          "interval": [
+            0.9804940433881374,
+            1.013149875633573
+          ],
+          "limit": 1.05,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            0.9838709677419355,
+            1.0
+          ],
+          "limit": 1.1,
+          "verdict": "PASS"
+        }
+      },
+      "source": "reused exact A7-A ELF evidence"
+    },
+    "A8-A": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            0.878631756825853,
+            0.9489722720415739
+          ],
+          "limit": 0.9,
+          "verdict": "UNRESOLVED"
+        },
+        "rss": {
+          "interval": [
+            1.0476190476190477,
+            1.1
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9760455973441075,
+            1.04780553527829
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9900124252884256,
+            1.0081987318237169
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {},
+      "source": "fresh final catalog batch",
+      "cpu_median_us_per_request": {
+        "native": 76.32752447509766,
+        "rust": 69.0490654296875
+      }
+    },
+    "A8-B": {
+      "rust": {
+        "cpu": {
+          "interval": [
+            0.8666000709990909,
+            0.9217177202696845
+          ],
+          "limit": 0.9,
+          "verdict": "UNRESOLVED"
+        },
+        "rss": {
+          "interval": [
+            1.0952380952380953,
+            1.1428571428571428
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9621351947174125,
+            1.0389519278566588
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9813983017994183,
+            1.0143192488452604
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      },
+      "relative": {},
+      "source": "fresh final catalog batch",
+      "cpu_median_us_per_request": {
+        "native": 77.93979104614257,
+        "rust": 67.31564236450195
+      }
+    }
+  },
+  "relative_mix": {
+    "cpu": {
+      "interval": [
+        0.9868678418204138,
+        1.0243523009325255
+      ],
+      "limit": 1.05,
+      "verdict": "PASS"
+    },
+    "rss": {
+      "interval": [
+        1.0,
+        1.0
+      ],
+      "limit": 1.1,
+      "verdict": "PASS"
+    }
+  },
+  "rust_totals": {
+    "PASS": 42,
+    "UNRESOLVED": 2
+  },
+  "relative_totals": {
+    "PASS": 20
+  },
+  "eligibility": {
+    "APP01": {
+      "sample_sha256": "e3d5507fbedd347fb8bf59967b0d17ec3849c86b56e7a3ebc8e2c946714d5300",
+      "pairs": 8,
+      "eligible": true,
+      "ratios": [
+        1.0082561522887055,
+        0.9530635888837599,
+        0.9405671916956151,
+        1.011532117902454,
+        1.001794190464348,
+        1.012137480962734,
+        1.011400897528506,
+        0.9951126717494668
+      ],
+      "inside": 7
+    },
+    "APP06": {
+      "sample_sha256": "08efa07ff3f705cf1791b45f93db83c605e9adcf16469788db8d3a57e943f30b",
+      "pairs": 8,
+      "eligible": true,
+      "ratios": [
+        1.0455785235721275,
+        1.0329759632652185,
+        1.040355126786742,
+        0.9537305897956538,
+        1.0333271575912129,
+        1.0461541100318716,
+        1.018421498932736,
+        0.9474302069184561
+      ],
+      "inside": 7
+    }
+  }
+}
