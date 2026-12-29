@@ -33,6 +33,7 @@ pub type TransportFuture = Pin<Box<dyn Future<Output = TransportResult<Reply>> +
 enum TransportCallback {
     Async(Arc<dyn Fn(Request, Option<HttpBody>) -> TransportFuture + Send + Sync>),
     Immediate(Arc<dyn Fn(Request) -> TransportResult<Reply> + Send + Sync>),
+    ImmediateRef(Arc<dyn Fn(RequestRef<'_>) -> TransportResult<Reply> + Send + Sync>),
 }
 
 #[derive(Clone)]
@@ -88,16 +89,31 @@ impl TransportHandler {
         }
     }
 
+    /// Run a non-suspending handler with a borrow of the reactor's request.
+    pub fn immediate_ref<F>(handler: F) -> Self
+    where
+        F: Fn(RequestRef<'_>) -> TransportResult<Reply> + Send + Sync + 'static,
+    {
+        Self {
+            callback: TransportCallback::ImmediateRef(Arc::new(handler)),
+            deferred_body: false,
+            shared_body: true,
+            request_checkpoints: false,
+            drain: None,
+        }
+    }
+
     /// Keep collected HTTP bytes available for handlers that bind through a request view.
     pub fn with_shared_request_body(mut self) -> Self {
         self.shared_body = true;
         self
     }
 
-    pub(super) async fn call(&self, request: Request, body: Option<HttpBody>) -> TransportResult<Reply> {
+    pub(super) async fn call(&self, request: RequestData, body: Option<HttpBody>) -> TransportResult<Reply> {
         match &self.callback {
-            TransportCallback::Async(handler) => handler(request, body).await,
-            TransportCallback::Immediate(handler) => handler(request),
+            TransportCallback::Async(handler) => handler(Request(Arc::new(request)), body).await,
+            TransportCallback::Immediate(handler) => handler(Request(Arc::new(request))),
+            TransportCallback::ImmediateRef(handler) => handler(RequestRef(&request)),
         }
     }
 }
@@ -114,6 +130,9 @@ impl HttpBody {
     }
 
     pub(super) async fn read_with_log(self, log: Option<&mut RequestLog>) -> TransportResult<WireBytes> {
+        if self.body.is_end_stream() {
+            return Ok(WireBytes::new());
+        }
         match tokio::time::timeout(Duration::from_secs(30), Limited::new(self.body, self.maximum).collect()).await {
             Ok(Ok(body)) => Ok(body.to_bytes()),
             Ok(Err(error)) if error.is::<LengthLimitError>() =>

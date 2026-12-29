@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from http.client import HTTPConnection
 from importlib.metadata import packages_distributions
 import json
 from pathlib import Path
@@ -122,6 +123,58 @@ def check_a4_reviews(product, root):
             ("GET", "/invalid-response", None, 500),
         ])
     print("a4 review TCP: 9 dependency-order and 4 checkpoint/error cases")
+
+
+def check_borrowed_transport(cli, work):
+    app = work / "borrowed-request"
+    _, project = service_fixture(app, """\
+from typing import Annotated
+from fastapi import Cookie, FastAPI, Header
+from pydantic import BaseModel
+
+app = FastAPI(openapi_url=None)
+
+class Payload(BaseModel):
+    count: int
+
+@app.post("/probe/{key}")
+async def probe(key: str, payload: Payload, samples: Annotated[list[int], Header(alias="x-sample")],
+                token: Annotated[str, Cookie(alias="sid")]) -> int:
+    return payload.count + len(key) + 10 * samples[0] + samples[1] + len(token)
+""")
+    output = work / "borrowed-request.elf"
+    build(cli, project, output)
+
+    def post(port, padding, payload):
+        conn = HTTPConnection("127.0.0.1", port, timeout=3)
+        try:
+            conn.putrequest("POST", "/probe/%ED%95%9C", skip_accept_encoding=True)
+            conn.putheader("Content-Type", "application/json")
+            conn.putheader("Content-Length", len(payload))
+            conn.putheader("X-Sample", "2")
+            conn.putheader("x-sample", "3")
+            conn.putheader("Cookie", "sid=ok")
+            conn.putheader("Connection", "close")
+            for index in range(padding):
+                conn.putheader(f"X-Padding-{index}", "padding")
+            conn.endheaders(payload)
+            response = conn.getresponse()
+            return response.status, tuple(response.getheader(name) for name in WIRE_HEADERS), response.read()
+        finally:
+            conn.close()
+
+    with serve(output) as native, cpython_server(app, "main:app") as cpython:
+        for padding, payload, status in (
+            (0, b'{"count":7}', 200),
+            (12, b'{"count":7}', 200),
+            (12, b'{"count":"bad"}', 422),
+        ):
+            observed = post(native, padding, payload)
+            assert observed == post(cpython, padding, payload), observed
+            assert observed[0] == status, observed
+            if status == 200:
+                assert observed[2] == b"33", observed
+    print("a3 borrowed transport TCP: header duplicates, inline and spilled header views, cookie and body matched")
 
 
 def check_inventory(output, root):
@@ -634,6 +687,7 @@ def main():
     check_products(product / "a8b.elf", root / "products", products)
     check_a4_reviews(product, root)
     cli = product / "installed/bin/pyrustc"
+    check_borrowed_transport(cli, product)
     check_holdout(cli, product)
     check_project_resolution(cli, product)
     check_reserved_namespace_roots(cli, product)

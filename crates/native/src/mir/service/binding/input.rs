@@ -1,4 +1,4 @@
-use super::{HttpSource, PathValue, Rejection, RequestView, json};
+use super::{HttpSource, PathValueRef, Rejection, RequestView, json};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -113,7 +113,7 @@ impl HttpValues {
             let value = query_component(pair.get(equals + 1..).unwrap_or_default());
             query.entry(name).or_default().push(value);
         }
-        for (key, value) in request.headers {
+        for &(key, value) in &request.headers {
             let is_cookie = key.eq_ignore_ascii_case(b"cookie");
             if !headers_needed && !(cookies_needed && is_cookie) {
                 continue;
@@ -148,8 +148,8 @@ impl HttpValues {
     ) -> Option<Value> {
         match source {
             HttpSource::Path => request.path.get(key).map(|value| match value {
-                PathValue::Integer(value) => Value::from(*value),
-                PathValue::Text(value) => Value::String(value.clone()),
+                PathValueRef::Integer(value) => Value::from(value),
+                PathValueRef::Text(value) => Value::String(value.into()),
             }),
             HttpSource::Cookie => self
                 .cookies

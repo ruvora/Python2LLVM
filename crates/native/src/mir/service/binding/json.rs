@@ -202,10 +202,14 @@ impl Parser<'_> {
             self.unsupported = Some("JSON numeric token exceeds the V175 number limit");
             return Ok(Value::Null);
         }
+        let fractional = token.contains(['.', 'e', 'E']);
+        if !fractional && let Ok(number) = token.parse::<i64>() {
+            return Ok(Value::Number(Number::from(number)));
+        }
         let number = token
             .parse::<Number>()
             .map_err(|_| self.syntax_at("Expecting value", start))?;
-        if token.contains(['.', 'e', 'E']) && number.as_f64().is_none() {
+        if fractional && number.as_f64().is_none() {
             self.unsupported = Some("nonfinite JSON number");
             return Ok(Value::Null);
         }

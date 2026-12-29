@@ -1,7 +1,7 @@
 //! Request-to-Native handoff and owned checkpoint arguments.
 
 use super::binding::{
-    ArgumentValue, BindingProgram, BoundArguments, Issue, LocationItem, PathValue, Rejection,
+    ArgumentValue, BindingProgram, BoundArguments, Issue, LocationItem, PathValueRef, PathValues, Rejection,
     RequestView, ResponseBytes,
 };
 use super::materialize;
@@ -363,7 +363,7 @@ impl RuntimeEntry {
         &self,
         entry: NativeEntryPoint,
         bound: Option<&BoundArguments<'_>>,
-        path: Option<&BTreeMap<String, PathValue>>,
+        path: Option<PathValues<'_>>,
         [module, application, frame]: [*mut std::ffi::c_void; 3],
         sequential_gate: Option<&SequentialGate>,
     ) -> Result<(i32, OutputSlot), Rejection> {
@@ -404,11 +404,11 @@ impl RuntimeEntry {
             .map_err(|_| Rejection::unsupported("handoff path allocation failed"))?;
         for name in &self.path_captures {
             match path.and_then(|path| path.get(name)) {
-                Some(PathValue::Text(text)) => packet.slots.push(string_slot(text)),
+                Some(PathValueRef::Text(text)) => packet.slots.push(string_slot(text)),
                 other => {
                     let (code, input) = match other {
-                        Some(PathValue::Integer(number)) => {
-                            ("string_type", serde_json::Value::from(*number))
+                        Some(PathValueRef::Integer(number)) => {
+                            ("string_type", serde_json::Value::from(number))
                         }
                         _ => ("missing", serde_json::Value::Null),
                     };
@@ -483,7 +483,7 @@ impl Packet {
                     model,
                     fields: values,
                 },
-            ) if symbol == model && fields.len() == values.len() => {
+            ) if symbol == model.as_ref() && fields.len() == values.len() => {
                 for (field, value) in fields.iter().zip(values) {
                     self.pack(field, value)?;
                 }

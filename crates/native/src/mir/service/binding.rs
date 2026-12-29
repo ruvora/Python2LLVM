@@ -15,6 +15,7 @@ use input::{Body, HttpValues, decode_body};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
@@ -25,7 +26,7 @@ pub enum ArgumentValue {
     F64(f64),
     Str(String),
     List(Vec<Self>),
-    Record { model: Symbol, fields: Vec<Self> },
+    Record { model: Arc<Symbol>, fields: Vec<Self> },
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -80,6 +81,38 @@ pub enum PathValue {
     Text(String),
 }
 
+#[derive(Clone, Copy)]
+pub enum PathValues<'a> {
+    Map(&'a BTreeMap<String, PathValue>),
+    #[cfg(feature = "service-runtime")]
+    Captures(&'a [(&'a str, pyrustc_web_runtime::fastapi_routes::PathParameter)]),
+}
+
+pub(super) enum PathValueRef<'a> {
+    Text(&'a str),
+    Integer(i64),
+}
+
+impl<'a> PathValues<'a> {
+    pub(super) fn get(self, key: &str) -> Option<PathValueRef<'a>> {
+        match self {
+            Self::Map(values) => match values.get(key)? {
+                PathValue::Text(value) => Some(PathValueRef::Text(value)),
+                PathValue::Integer(value) => Some(PathValueRef::Integer(*value)),
+            },
+            #[cfg(feature = "service-runtime")]
+            Self::Captures(values) => {
+                use pyrustc_web_runtime::fastapi_routes::PathParameter;
+                match values.iter().find(|(name, _)| *name == key)?.1 {
+                    PathParameter::Text(ref value) => Some(PathValueRef::Text(value)),
+                    PathParameter::Integer(value) => Some(PathValueRef::Integer(value)),
+                    PathParameter::OutOfRange => None,
+                }
+            }
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub struct Request {
     pub path: BTreeMap<String, PathValue>,
@@ -90,9 +123,9 @@ pub struct Request {
 
 /// Borrow the same inputs as the HTTP request view, without owning a second body.
 pub struct RequestView<'a> {
-    pub path: &'a BTreeMap<String, PathValue>,
+    pub path: PathValues<'a>,
     pub query: &'a [u8],
-    pub headers: &'a [(Vec<u8>, Vec<u8>)],
+    pub headers: smallvec::SmallVec<[(&'a [u8], &'a [u8]); 8]>,
     pub content_type: Option<&'a [u8]>,
     pub body: &'a [u8],
 }
@@ -100,9 +133,9 @@ pub struct RequestView<'a> {
 impl Request {
     pub fn view(&self) -> RequestView<'_> {
         RequestView {
-            path: &self.path,
+            path: PathValues::Map(&self.path),
             query: &self.query,
-            headers: &self.headers,
+            headers: self.headers.iter().map(|(key, value)| (key.as_slice(), value.as_slice())).collect(),
             content_type: self.headers.iter()
                 .find(|(name, _)| name.eq_ignore_ascii_case(b"content-type"))
                 .map(|(_, value)| value.as_slice()),
@@ -158,7 +191,7 @@ struct Field {
 
 #[derive(Serialize, Deserialize)]
 struct Record {
-    symbol: Symbol,
+    symbol: Arc<Symbol>,
     fields: Vec<Field>,
     forbid_extra: bool,
 }
@@ -348,7 +381,7 @@ fn lower_model(model: &Model, models: &BTreeMap<&Symbol, usize>) -> Result<Recor
         )?);
     }
     Ok(Record {
-        symbol: model.symbol.clone(),
+        symbol: Arc::new(model.symbol.clone()),
         fields,
         forbid_extra,
     })
