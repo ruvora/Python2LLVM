@@ -54,6 +54,9 @@ pub struct RouteSymbols {
     module_drop: Option<DropState>,
     application_new: Option<NewState>,
     application_drop: Option<DropState>,
+    request_new: Option<NewState>,
+    request_drop: Option<DropState>,
+    request_cleanup: Option<NativeEntryPoint>,
 }
 
 struct State {
@@ -96,7 +99,10 @@ struct Application {
 
 impl Application {
     fn frames(&self, entry: &RuntimeEntry) -> [*mut c_void; 2] {
-        let (module, app) = entry.state_scopes();
+        self.frame_handles(entry.state_scopes())
+    }
+
+    fn frame_handles(&self, (module, app): (bool, bool)) -> [*mut c_void; 2] {
         [
             if module { self.module.handle } else { ptr::null_mut() },
             if app { self.app.handle } else { ptr::null_mut() },
@@ -107,6 +113,44 @@ impl Application {
 // The generated state is owned exclusively by the service executor mutex.
 // All generated mutations and destruction are serialized through that owner.
 unsafe impl Send for Application {}
+
+struct RequestResources {
+    frame: Option<State>,
+    application: Arc<Mutex<Application>>,
+    scopes: (bool, bool),
+    cleanup: NativeEntryPoint,
+}
+
+// The frame has one owner. The executor serializes the cleanup's use of
+// shared state, and releasing the frame never destroys that shared state.
+unsafe impl Send for RequestResources {}
+
+impl RequestResources {
+    fn run(&mut self) -> (i32, OutputSlot) {
+        let mut output = OutputSlot::default();
+        let Some(frame) = self.frame.take() else {
+            return (0, output);
+        };
+        let application = self.application.lock().unwrap_or_else(|error| error.into_inner());
+        let [module, app] = application.frame_handles(self.scopes);
+        let code = unsafe { (self.cleanup)(&mut output, ptr::null(), module, app, frame.handle) };
+        drop(frame);
+        (code, output)
+    }
+
+    fn finish(mut self, handoff: web::BodyHandoff) {
+        let (code, _) = self.run();
+        if code != 0 {
+            eprintln!("Native request cleanup failed after body handoff {handoff:?} ({code})");
+        }
+    }
+}
+
+impl Drop for RequestResources {
+    fn drop(&mut self) {
+        self.run();
+    }
+}
 
 struct Body {
     slot: OutputSlot,
@@ -189,7 +233,7 @@ impl ServiceTable {
         &self,
         patterns: &[RoutePattern],
         callbacks: &[RouteSymbols],
-        state: &Mutex<Application>,
+        state: &Arc<Mutex<Application>>,
         request: Request,
     ) -> TransportResult<Reply> {
         match self.select(patterns, &request) {
@@ -229,7 +273,7 @@ impl ServiceTable {
         &self,
         patterns: &[RoutePattern],
         callbacks: &[RouteSymbols],
-        state: &Mutex<Application>,
+        state: &Arc<Mutex<Application>>,
         request: Request,
     ) -> TransportResult<Reply> {
         match self.select(patterns, &request) {
@@ -271,7 +315,7 @@ fn request_view<'a>(
 fn invoke_immediate(
     route: &RuntimeEntry,
     symbols: &RouteSymbols,
-    state: &Mutex<Application>,
+    state: &Arc<Mutex<Application>>,
     request: &Request,
     path: &BTreeMap<String, PathValue>,
 ) -> TransportResult<Reply> {
@@ -279,11 +323,46 @@ fn invoke_immediate(
     let call = symbols.call.ok_or_else(|| protocol("missing compiled route"))?;
     let headers = request_headers(route, request);
     let view = request_view(request, path, &headers);
+    let resources = if let Some(cleanup) = symbols.request_cleanup {
+        let frame = State::new(symbols.request_new.zip(symbols.request_drop), ptr::null_mut());
+        let Ok(frame) = frame else {
+            return web::buffered_transport_response(
+                500, b"Internal Server Error".to_vec(),
+                &[("content-type", b"text/plain; charset=utf-8")],
+            );
+        };
+        Some(RequestResources {
+            frame: Some(frame),
+            application: Arc::clone(state),
+            scopes: route.state_scopes(),
+            cleanup,
+        })
+    } else {
+        None
+    };
+    let frame = resources.as_ref().and_then(|resources| resources.frame.as_ref())
+        .map_or(ptr::null_mut(), |frame| frame.handle);
     let result = {
         let state = state.lock().map_err(|_| protocol("Native service executor is poisoned"))?;
-        unsafe { route.invoke_http(call, symbols.dependencies, view, state.frames(route), &state.gate) }
+        let [module, app] = state.frames(route);
+        unsafe { route.invoke_http(call, symbols.dependencies, view, [module, app, frame], &state.gate) }
     };
-    route_reply(route, symbols, result)
+    let Some(mut resources) = resources else {
+        return route_reply(route, symbols, result);
+    };
+    if matches!(&result, Ok((0, _))) {
+        return match route_reply(route, symbols, result) {
+            Ok(reply) => reply.on_body_handoff(move |handoff| resources.finish(handoff)),
+            Err(error) => {
+                let result = resources.run();
+                if result.0 != 0 { route_reply(route, symbols, Ok(result)) } else { Err(error) }
+            }
+        };
+    }
+    // Validation and execution errors unwind before framework error
+    // publication. An exception raised by cleanup supersedes the old one.
+    let cleanup = resources.run();
+    route_reply(route, symbols, if cleanup.0 == 0 { result } else { Ok(cleanup) })
 }
 
 fn route_reply(route: &RuntimeEntry, symbols: &RouteSymbols, result: Result<(i32, OutputSlot), Rejection>)
@@ -382,6 +461,10 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
         if symbols.call.is_none()
             || (*route.entry.result() == Ty::Bytes && symbols.body_drop.is_none())
             || (route.entry.dependencies_on_invalid != symbols.dependencies.is_some())
+            || route.entry.request_cleanup != symbols.request_cleanup.is_some()
+            || route.entry.request_cleanup != symbols.request_new.is_some()
+            || route.entry.request_cleanup != symbols.request_drop.is_some()
+            || (route.entry.request_cleanup && route.entry.initial_yields() != 0)
         {
             return Err("compiled service route has incomplete Native callbacks".into());
         }
@@ -404,11 +487,11 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
     }
     let module = State::new(module_factory, ptr::null_mut())?;
     let app = State::new(application_factory, module.handle)?;
-    let state = Mutex::new(Application {
+    let state = Arc::new(Mutex::new(Application {
         app,
         module,
         gate: SequentialGate::default(),
-    });
+    }));
     let checkpoints = table.routes.iter().any(|route| route.entry.initial_yields() != 0);
     let service = Arc::new((table, patterns, callbacks, state));
     if let Some([start, _]) = &service.0.lifespan {
@@ -464,7 +547,8 @@ fn invoke_lifespan(
         path: &BTreeMap::new(), query: b"", headers: &[], content_type: None, body: &[],
     };
     let result = unsafe {
-        entry.invoke_http(callback, None, view, state.frames(entry), &state.gate)
+        let [module, app] = state.frames(entry);
+        entry.invoke_http(callback, None, view, [module, app, ptr::null_mut()], &state.gate)
     };
     match result {
         Ok((0, _)) => Ok(()),
@@ -510,6 +594,17 @@ pub unsafe extern "C" fn pyr_service_run(
         return 3;
     }
     let metadata = unsafe { slice::from_raw_parts(metadata, length) };
+    let table: ServiceTable = match serde_json::from_slice(metadata) {
+        Ok(table) => table,
+        Err(error) => {
+            eprintln!("invalid compiled service table: {error}");
+            return 3;
+        }
+    };
+    if !matches!(table.abi, SERVICE_TABLE_ABI | LIFESPAN_SERVICE_TABLE_ABI) {
+        eprintln!("compiled service table is incompatible with its Native host");
+        return 3;
+    }
     let callbacks = unsafe { slice::from_raw_parts(callbacks, count) }.to_vec();
     // The generated C entry does not run Rust's process startup. A peer
     // reset must fail its own send without terminating the listener.
@@ -517,9 +612,7 @@ pub unsafe extern "C" fn pyr_service_run(
         eprintln!("could not configure Native HTTP socket signal handling");
         return 3;
     }
-    let result = serde_json::from_slice(metadata)
-        .map_err(|error| error.to_string())
-        .and_then(|table| serve(table, callbacks, port));
+    let result = serve(table, callbacks, port);
     match result {
         Ok(()) => 0,
         Err(error) => {

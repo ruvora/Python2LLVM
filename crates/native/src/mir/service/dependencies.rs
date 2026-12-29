@@ -1,7 +1,7 @@
 //! Compile the resolved dependency schedule to typed direct calls and locals.
 
 use super::binding::BindingProgram;
-use super::{handoff, materialize, state};
+use super::{handoff, materialize, request_frame::Frame, state};
 use crate::hir::service::{Cache, CallSignature, Response, Route, Service, StateLifetime, Symbol};
 use crate::{CompileOptions, DictValue, Language, SemanticType as Ty, Span, hir, parse_source};
 use rustpython_parser::Parse;
@@ -512,17 +512,19 @@ struct Schedule {
     locals: Vec<Ty>,
     body: Vec<hir::Statement>,
     request: Option<hir::LocalId>,
+    frame: Option<hir::LocalId>,
     state: Vec<hir::LocalId>,
     results: BTreeMap<Vec<usize>, BTreeMap<String, hir::LocalId>>,
     finalizers: Vec<(usize, hir::Expression)>,
 }
 
 impl Schedule {
-    fn new(leaves: Vec<Ty>, needs_context: bool, classes: state::Classes) -> Self {
+    fn new(leaves: Vec<Ty>, needs_context: bool, classes: state::Classes, frame: Option<&Frame>) -> Self {
         let mut plan = Self {
             locals: leaves,
             body: Vec::new(),
             request: None,
+            frame: None,
             state: Vec::new(),
             results: BTreeMap::new(),
             finalizers: Vec::new(),
@@ -531,7 +533,12 @@ impl Schedule {
             plan.state.push(hir::LocalId(plan.locals.len()));
             plan.locals.push(Ty::Record(class));
         }
-        if needs_context {
+        if let Some(frame) = frame {
+            let local = hir::LocalId(plan.locals.len());
+            plan.locals.push(Ty::Record(frame.class));
+            plan.frame = Some(local);
+            plan.request = frame.context(local).map(|context| plan.save(context));
+        } else if needs_context {
             plan.request = Some(plan.save(expression(REQUEST_STATE, hir::Expr::Dict(Vec::new()))));
         }
         plan
@@ -551,6 +558,7 @@ impl Schedule {
         callables: &[Callable<'_>],
         captures: &BTreeMap<String, hir::LocalId>,
         cleanups: &BTreeMap<usize, usize>,
+        frame: Option<&Frame>,
     ) -> Result<(), String> {
         let mut slots = vec![None::<hir::LocalId>; cache.slots.len()];
         let mut seen = BTreeSet::new();
@@ -571,11 +579,12 @@ impl Schedule {
                 .get(&occurrence.target)
                 .ok_or("missing native dependency target")?;
             let callable = &callables[target];
+            let acquires_resource = !occurrence.scope.is_empty();
             if slot.return_type.as_ref() != callable.signature.return_type.as_ref()
                 || !slot.key.security_scopes.is_empty()
                 || slot.key.scope != occurrence.scope
-                || !matches!(occurrence.scope.as_str(), "" | "function")
-                || (occurrence.scope == "function") != cleanups.contains_key(&target)
+                || !matches!(occurrence.scope.as_str(), "" | "function" | "request")
+                || acquires_resource != cleanups.contains_key(&target)
             {
                 return Err(format!(
                     "{}: incompatible typed dependency cache slot",
@@ -591,7 +600,15 @@ impl Schedule {
                 let local = self.save(call(target, callable.result.clone(), arguments));
                 if let Some(&cleanup) = cleanups.get(&target) {
                     let arguments = self.call_arguments(callable, path, captures)?;
-                    self.finalizers.push((self.body.len(), call(cleanup, Ty::None, arguments)));
+                    if occurrence.scope == "function" {
+                        self.finalizers.push((self.body.len(), call(cleanup, Ty::None, arguments)));
+                    } else {
+                        let frame = frame.ok_or("missing Native request resource plan")?;
+                        let owner = self.frame.ok_or("missing Native request resource owner")?;
+                        self.body.extend(frame.acquire(
+                            owner, path, arguments.into_iter().take(callable.signature.inputs.len()),
+                        )?);
+                    }
                 }
                 slots[usage.slot].get_or_insert(local);
                 local
@@ -748,7 +765,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         .map(|(index, signature)| (&signature.symbol, index))
         .collect();
     let resources: BTreeSet<_> = cache.uses.iter()
-        .filter(|usage| usage.occurrence.scope == "function")
+        .filter(|usage| !usage.occurrence.scope.is_empty())
         .map(|usage| &usage.occurrence.target)
         .collect();
     let mut cleanups = BTreeMap::new();
@@ -850,6 +867,19 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
     let needs_context = callables
         .iter()
         .any(|f| f.signature.inputs.iter().any(|arg| arg.source == "context"));
+    let mut request = None;
+    for usage in cache.uses.iter().filter(|usage| usage.occurrence.scope == "request") {
+        let occurrence = &usage.occurrence;
+        let target = targets[&occurrence.target];
+        let callable = &callables[target];
+        let frame = request.get_or_insert_with(|| Frame::new(records.len(), needs_context.then_some(REQUEST_STATE)));
+        frame.add(
+            &occurrence.path,
+            callable.signature.inputs.iter().zip(callable.params.iter().cloned())
+                .map(|(input, ty)| (input.source == "context", ty)),
+            cleanups[&target],
+        ).map_err(|error| format!("{}: {error}", occurrence.source))?;
+    }
     let captures = path_captures
         .into_iter()
         .map(|name| {
@@ -858,15 +888,10 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             (name, local)
         })
         .collect::<BTreeMap<_, _>>();
-    let mut schedule = Schedule::new(leaves.clone(), needs_context, classes);
-    let mut entry_params = leaves;
-    entry_params.extend(
-        [classes.module, classes.application]
-            .into_iter()
-            .flatten()
-            .map(Ty::Record),
-    );
-    schedule.resolve_dependencies(cache, &targets, &callables, &captures, &cleanups)?;
+    let state_params = classes.exports().count() + usize::from(request.is_some());
+    let mut schedule = Schedule::new(leaves.clone(), needs_context, classes, request.as_ref());
+    let entry_params = schedule.locals[..leaves.len() + state_params].to_vec();
+    schedule.resolve_dependencies(cache, &targets, &callables, &captures, &cleanups, request.as_ref())?;
     let direct = materialize
         .into_iter()
         .map(|(name, value)| (name, schedule.save(value)))
@@ -878,9 +903,9 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         let paths = captures.keys().cloned().enumerate()
             .map(|(index, name)| (name, hir::LocalId(index)))
             .collect::<BTreeMap<_, _>>();
-        let mut invalid = Schedule::new(vec![Ty::Str; paths.len()], needs_context, classes);
-        let params = invalid.locals[..paths.len() + invalid.state.len()].to_vec();
-        invalid.resolve_dependencies(cache, &targets, &callables, &paths, &cleanups)?;
+        let mut invalid = Schedule::new(vec![Ty::Str; paths.len()], needs_context, classes, request.as_ref());
+        let params = invalid.locals[..paths.len() + state_params].to_vec();
+        invalid.resolve_dependencies(cache, &targets, &callables, &paths, &cleanups, request.as_ref())?;
         invalid.body.push(hir::Statement::Return(expression(
             Ty::None, hir::Expr::Constant(hir::Constant::None),
         )));
@@ -898,6 +923,10 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
     };
     let arguments = schedule.call_arguments(handler, &[], &direct)?;
     let value = call(endpoint, handler.result.clone(), arguments);
+    let request_class = request.as_ref().map(|frame| frame.class);
+    if let Some(frame) = &request {
+        records.push(frame.record());
+    }
     let mut program = hir::lower_with_service_records(
         &suite,
         CompileOptions {
@@ -948,9 +977,14 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
     });
     program.functions.extend(invalid_entry);
     program.functions.extend(factories);
+    if let Some(frame) = request {
+        let functions = frame.lower(classes, program.functions.len());
+        program.functions.extend(functions);
+    }
     let exports = std::iter::once(handoff::ADAPTER)
         .chain(dependencies_on_invalid.then_some(handoff::DEPENDENCIES_ADAPTER))
         .chain(classes.exports())
+        .chain(request_class.into_iter().flat_map(|_| [handoff::REQUEST_FACTORY, handoff::REQUEST_CLEANUP]))
         .collect::<Vec<_>>();
     let verified = super::super::lower_with_exports(program, &exports)
         .map_err(|error| format!("{site}: {error}"))?;
@@ -958,6 +992,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         verified,
         endpoint: handler.name.clone(),
         state: classes,
+        request: request_class,
         runtime: handoff::RuntimeEntry {
             result,
             binding: BindingProgram::lower(boundary)?,
@@ -969,6 +1004,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             http,
             initial_yields: handler.initial_yields,
             dependencies_on_invalid,
+            request_cleanup: request_class.is_some(),
         },
     })
 }

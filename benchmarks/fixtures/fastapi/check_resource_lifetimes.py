@@ -201,10 +201,7 @@ class ResourceTests(unittest.TestCase):
                 with self.assertRaisesRegex(DeclarationError, diagnostic):
                     self.plan()
 
-    def test_native_handoff_rejects_lifetimes_without_execution_support(self):
-        analyzer, graph = service_analyzer(self.root, "facility.routes", "app")
-        with self.assertRaisesRegex(DeclarationError, "Native request-scoped yield cleanup"):
-            compiler_input(graph, analyzer)
+    def test_native_lifespan_requires_predeclared_state(self):
         write(self.root, {
             "facility/routes.py": """\
 from fastapi import FastAPI

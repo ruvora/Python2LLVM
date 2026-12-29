@@ -6,7 +6,7 @@ from dataclasses import asdict, replace
 
 from model_schema import Symbol, TypeRef
 from request_ownership import compile_service_boundary
-from resource_lifetimes import check_cleanup_bindings, native_function_resources, resource_body, resource_declaration
+from resource_lifetimes import check_cleanup_bindings, native_yield_resources, resource_body, resource_declaration
 from route_graph import Route, TypeHint
 from service_effects import compile_execution_plan
 
@@ -57,7 +57,7 @@ def with_lifespan_entries(graph, analyzer):
 
 
 def compiler_input(graph, analyzer, *, concurrency="preserve"):
-    resources = native_function_resources(graph, analyzer)
+    resources = native_yield_resources(graph, analyzer)
     graph, analyzer, lifespan = with_lifespan_entries(graph, analyzer)
     execution = compile_execution_plan(graph, analyzer, concurrency=concurrency, resources=resources)
     routes = []

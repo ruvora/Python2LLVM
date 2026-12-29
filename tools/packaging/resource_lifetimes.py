@@ -118,15 +118,11 @@ def compile_resource_plan(graph, analyzer):
     return ResourceLifetimePlan(application, tuple(declarations.values()), tuple(routes))
 
 
-def native_function_resources(graph, analyzer):
+def native_yield_resources(graph, analyzer):
     if not any(any(yield_sites(function.node)) for function in analyzer.functions.values()):
         return {}
     plan = compile_resource_plan(graph, analyzer)
     supported = {}
-    for route in plan.routes:
-        for use in route.acquire:
-            if use.scope != "function":
-                raise DeclarationError(use.target.source, "Native request-scoped yield cleanup is not available")
     for declaration in plan.declarations:
         function = analyzer.functions[declaration.target]
         acquire, yielded, cleanup = resource_body(function)

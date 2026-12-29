@@ -39,7 +39,7 @@ pub mod fastapi_routes;
 pub mod fastapi_item;
 use transport::{Completion, ConnectionLife, WireBody};
 pub use transport::{
-    HttpBody, NativeHttpHost, Reply, RequestLife, StreamSender, TransportError, TransportFuture, TransportHandler,
+    BodyHandoff, HttpBody, NativeHttpHost, Reply, RequestLife, StreamSender, TransportError, TransportFuture, TransportHandler,
     TransportResult, streaming_response,
 };
 
@@ -275,7 +275,7 @@ fn transport_response(
         fields.append(name, HeaderValue::from_bytes(value).map_err(|error| protocol(&error))?);
     }
     Ok(Reply::OwnedBuffered(transport::OwnedBufferedResponse {
-        status, headers: fields, body,
+        status, headers: fields, body, handoff: None,
     }))
 }
 pub fn response_status(response: Response) -> PyResult<i64> {
@@ -619,12 +619,7 @@ async fn process_request(
     }));
     let result = handler.call(request, deferred).await.and_then(|reply| match reply {
         Reply::Buffered(response) => wire_response(response),
-        Reply::OwnedBuffered(response) => {
-            let mut wire = WireResponse::new(WireBody::full(response.body));
-            *wire.status_mut() = response.status;
-            *wire.headers_mut() = response.headers;
-            Ok(wire)
-        }
+        Reply::OwnedBuffered(response) => response.into_wire(|| life.is_disconnected()).map_err(io_error),
         Reply::Streaming(response) => transport::wire_stream(response, head),
     });
     match result {

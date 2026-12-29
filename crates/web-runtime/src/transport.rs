@@ -157,6 +157,61 @@ pub struct OwnedBufferedResponse {
     pub(super) status: StatusCode,
     pub(super) headers: hyper::HeaderMap,
     pub(super) body: WireBytes,
+    pub(super) handoff: Option<BufferedHandoff>,
+}
+
+impl OwnedBufferedResponse {
+    pub(super) fn into_wire(self, disconnected: impl FnOnce() -> bool) -> TransportResult<WireResponse<WireBody>> {
+        if self.handoff.is_some() && disconnected() {
+            return Err(TransportError::Closed);
+        }
+        let mut wire = WireResponse::new(WireBody::full(self.body));
+        *wire.status_mut() = self.status;
+        *wire.headers_mut() = self.headers;
+        if let Some(handoff) = self.handoff {
+            handoff.accept();
+        }
+        Ok(wire)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BodyHandoff {
+    Accepted,
+    Abandoned,
+}
+
+pub(super) struct BufferedHandoff(pub Option<Box<dyn FnOnce(BodyHandoff) + Send>>);
+
+impl BufferedHandoff {
+    pub(super) fn accept(mut self) {
+        if let Some(callback) = self.0.take() {
+            callback(BodyHandoff::Accepted);
+        }
+    }
+}
+
+impl Drop for BufferedHandoff {
+    fn drop(&mut self) {
+        if let Some(callback) = self.0.take() {
+            callback(BodyHandoff::Abandoned);
+        }
+    }
+}
+
+impl Reply {
+    /// Observe the final buffered body entering the HTTP transport. This
+    /// acknowledges ownership transfer, independently of socket delivery.
+    pub fn on_body_handoff(self, callback: impl FnOnce(BodyHandoff) + Send + 'static) -> TransportResult<Self> {
+        let handoff = BufferedHandoff(Some(Box::new(callback)));
+        match self {
+            Self::OwnedBuffered(mut response) if response.handoff.is_none() => {
+                response.handoff = Some(handoff);
+                Ok(Self::OwnedBuffered(response))
+            }
+            _ => Err(TransportError::Protocol("body handoff requires an owned buffered response".into())),
+        }
+    }
 }
 pub struct StreamingResponse {
     status: u16,
@@ -362,6 +417,32 @@ impl StreamSender {
 #[cfg(test)]
 mod owned_send_tests {
     use super::*;
+
+    #[test]
+    fn buffered_body_handoff_separates_cleanup_from_delivery() {
+        for disconnected in [false, true] {
+            let (send, events) = std::sync::mpsc::channel();
+            let reply = buffered_transport_response(200, vec![1, 2, 3], &[]).unwrap()
+                .on_body_handoff(move |outcome| send.send(outcome).unwrap()).unwrap();
+            let Reply::OwnedBuffered(response) = reply else { unreachable!() };
+            assert!(events.try_recv().is_err());
+            let wire = response.into_wire(|| disconnected);
+            if disconnected {
+                assert!(matches!(wire, Err(TransportError::Closed)));
+                assert_eq!(events.try_recv().unwrap(), BodyHandoff::Abandoned);
+            } else {
+                assert_eq!(events.try_recv().unwrap(), BodyHandoff::Accepted);
+                let mut body = wire.unwrap().into_body();
+                let mut cx = Context::from_waker(std::task::Waker::noop());
+                let Poll::Ready(Some(Ok(frame))) = Pin::new(&mut body).poll_frame(&mut cx) else {
+                    panic!("expected independently owned buffered body");
+                };
+                assert_eq!(frame.into_data().unwrap().as_ref(), &[1, 2, 3]);
+                drop(body);
+            }
+            assert!(events.try_recv().is_err());
+        }
+    }
 
     #[test]
     fn committed_body_outlives_its_cancelled_acknowledgement() {

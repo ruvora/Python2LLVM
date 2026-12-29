@@ -176,7 +176,7 @@ def tcp_request(port, method, target, body):
 
 
 @contextmanager
-def serve(executable, *, shutdown_error=None):
+def serve(executable, *, shutdown_error=None, forbidden_diagnostic=None):
     with tempfile.TemporaryFile() as log, subprocess.Popen(
         [str(executable), "--listen", "127.0.0.1:0"], stdout=subprocess.DEVNULL, stderr=log,
     ) as process:
@@ -201,6 +201,8 @@ def serve(executable, *, shutdown_error=None):
             assert status == 0, (status, diagnostic)
             if shutdown_error is not None:
                 assert shutdown_error in diagnostic, diagnostic
+            if forbidden_diagnostic is not None:
+                assert forbidden_diagnostic not in diagnostic, diagnostic
 
 
 def request(port, method, target, status, body=b""):

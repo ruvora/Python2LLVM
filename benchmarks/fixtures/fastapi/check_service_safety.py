@@ -21,7 +21,7 @@ from service_ir import compiler_input
 
 
 def build(compiler, host, source, module, entry, concurrency, output, *,
-          fault_output=None, fail_list_growth=False, fault_route=None):
+          fault_output=None, fail_list_growth=False, fault_route=None, fault_after=0):
     analyzer, graph = service_analyzer(source, module, entry)
     plan = compiler_input(graph, analyzer, concurrency=concurrency)
     with tempfile.TemporaryDirectory() as place:
@@ -34,7 +34,7 @@ def build(compiler, host, source, module, entry, concurrency, output, *,
                        check=True)
         if fault_output is not None:
             link_allocation_failure(stage, host, fault_output, fail_list_growth=fail_list_growth,
-                                    fault_route=fault_route)
+                                    fault_route=fault_route, fault_after=fault_after)
     symbols = subprocess.check_output(["nm", "-u", output], text=True)
     assert "__asan_report_" in symbols, symbols
     # LLVM-generated code uses ASan. UBSan handlers are emitted by the C
@@ -43,7 +43,7 @@ def build(compiler, host, source, module, entry, concurrency, output, *,
         assert "__ubsan_handle_" in symbols, symbols
 
 
-def link_allocation_failure(stage, host, output, *, fail_list_growth, fault_route=None):
+def link_allocation_failure(stage, host, output, *, fail_list_growth, fault_route=None, fault_after=0):
     # Rewrite only the generated guest's calls. The Rust host, binder,
     # interpreter and sanitizer retain their ordinary allocators.
     objects = sorted(stage.glob("*.o"))
@@ -75,12 +75,9 @@ void *service_test_realloc(void *value, size_t size) {
         hook.write_text("""
 #include <stdlib.h>
 
-static int remaining = 1;
-
 static int fail(void) {
-    if (remaining == 0) return 0;
-    --remaining;
-    return 1;
+    static unsigned remaining = SERVICE_FAIL_AFTER + 1;
+    return remaining != 0 && --remaining == 0;
 }
 
 void *service_test_malloc(size_t size) {
@@ -94,6 +91,7 @@ void *service_test_realloc(void *value, size_t size) {
 }
 """)
     subprocess.run(["cc", "-no-pie", "-fsanitize=address,undefined", "-Wl,--gc-sections",
+                    f"-DSERVICE_FAIL_AFTER={fault_after}",
                     hook, *objects, host, "-ldl", "-lpthread", "-lm", "-o", output],
                    check=True)
 
@@ -112,11 +110,11 @@ def disconnect(port, request_bytes, *, wait_for_head=False):
         peer.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
 
 
-def check_function_yield_safety(compiler, host, target):
-    app = target / "function-yield"
-    service_fixture(app, """\
+def check_yield_safety(compiler, host, target, scope):
+    app = target / f"{scope}-yield"
+    fixture = """\
 from typing import AsyncIterator
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from pydantic import BaseModel
 
 app = FastAPI(openapi_url=None)
@@ -139,26 +137,52 @@ async def report(key: str) -> int:
     return marks[key]
 
 @app.get("/allocated")
-async def allocated(n: int, token: int = Depends(lease, scope="function")) -> int:
+async def allocated(n: int, token: int = Depends(lease, scope="SCOPE")) -> int:
     owned = Payload(count=n)
     history.append(owned)
     return owned.count + token
-""")
-    output = target / "function-yield.elf"
-    injected = target / "function-yield-allocation-failure.elf"
-    build(compiler, host, app, "main", "app", "preserve", output,
-          fault_output=injected, fault_route=1)
-    with serve(injected) as port:
-        path = "/allocated?n=7"
-        status, _, _ = tcp_request(port, "GET", path, b"")
-        assert status == 500, status
-        assert [request(port, "GET", f"/marks/{key}", 200) for key in ("enter", "exit")] == [1, 1]
-        assert request(port, "GET", path, 200) == 8
-        assert [request(port, "GET", f"/marks/{key}", 200) for key in ("enter", "exit")] == [2, 2]
-        disconnect(port, b"GET /allocated?n=9 HTTP/1.1\r\nHost: testserver\r\nConnection: close\r\n\r\n",
-                   wait_for_head=True)
-        assert [request(port, "GET", f"/marks/{key}", 200) for key in ("enter", "exit")] == [3, 3]
-    print("a2 function cleanup: unwind on injected endpoint allocation failure, recovery, and peer reset")
+"""
+    if scope == "request":
+        fixture += """
+async def contextual(request: Request) -> AsyncIterator[int]:
+    request.state.count = 11
+    try:
+        yield 3
+    finally:
+        value = getattr(request.state, "count", 0)
+        if value == 11:
+            marks["exit"] = marks["exit"] + 1
+
+@app.get("/contextual")
+async def contextual_response(token: int = Depends(contextual)) -> str:
+    if token == 3:
+        return "owned body"
+    return "invalid"
+"""
+    service_fixture(app, fixture.replace("SCOPE", scope))
+    output = target / f"{scope}-yield.elf"
+    cases = [(0, 0), (1, 1)] if scope == "request" else [(0, 1)]
+    for fault_after, failed_acquisitions in cases:
+        injected = target / f"{scope}-yield-allocation-failure-{fault_after}.elf"
+        build(compiler, host, app, "main", "app", "preserve", output,
+              fault_output=injected, fault_route=1, fault_after=fault_after)
+        with serve(injected) as port:
+            def marks():
+                return [request(port, "GET", f"/marks/{key}", 200) for key in ("enter", "exit")]
+
+            path = "/allocated?n=7"
+            status, _, _ = tcp_request(port, "GET", path, b"")
+            assert (status, marks()) == (500, [failed_acquisitions] * 2)
+            assert request(port, "GET", path, 200) == 8
+            assert marks() == [failed_acquisitions + 1] * 2
+            disconnect(port, b"GET /allocated?n=9 HTTP/1.1\r\nHost: testserver\r\nConnection: close\r\n\r\n",
+                       wait_for_head=True)
+            assert marks() == [failed_acquisitions + 2] * 2
+    if scope == "request":
+        with serve(output) as port:
+            assert request(port, "GET", "/contextual", 200) == "owned body"
+            assert request(port, "GET", "/marks/exit", 200) == 1
+    print(f"a2 {scope} cleanup: {len(cases)} allocation failure paths, recovery, and peer reset")
 
 
 def main():
@@ -245,7 +269,8 @@ def main():
         with serve(target / "dependencies") as port:
             dependency_order_requests(port, import_reference(source).app)
 
-        check_function_yield_safety(args.compiler, args.host, target)
+        for scope in ("function", "request"):
+            check_yield_safety(args.compiler, args.host, target, scope)
 
         source, _ = service_fixture(target / "unused-startup", STARTUP_APP)
         build(args.compiler, args.host, source.parent, "main", "app", "preserve",

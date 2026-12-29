@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::hir::service::Service;
-use crate::mir::service::handoff::{ADAPTER, DEPENDENCIES_ADAPTER, NativeEntry};
+use crate::mir::service::handoff::{ADAPTER, DEPENDENCIES_ADAPTER, NativeEntry, REQUEST_CLEANUP, REQUEST_FACTORY};
 use crate::mir::service::state::{APP_FACTORY, MODULE_FACTORY};
 
 /// External symbol names for one emitted route object. The installation
@@ -16,6 +16,9 @@ pub struct RouteSymbols {
     pub module_drop: CString,
     pub application_new: CString,
     pub application_drop: CString,
+    pub request_new: CString,
+    pub request_drop: CString,
+    pub request_cleanup: CString,
 }
 
 impl RouteSymbols {
@@ -31,6 +34,9 @@ impl RouteSymbols {
             module_drop: symbol("module_drop"),
             application_new: symbol("application_new"),
             application_drop: symbol("application_drop"),
+            request_new: symbol("request_new"),
+            request_drop: symbol("request_drop"),
+            request_cleanup: symbol("request_cleanup"),
         }
     }
 }
@@ -178,7 +184,7 @@ fn emit_main(
     unsafe {
         let llvm = Module::new("service-host-main", false)?;
         let byte_data = llvm.immutable_bytes_global(c"service.table.data", metadata, 1);
-        let callback_type = llvm.aggregate(&mut [llvm.ptr(); 7]);
+        let callback_type = llvm.aggregate(&mut [llvm.ptr(); 10]);
         let mut rows = Vec::with_capacity(entries.len());
         let reference = |name: &CStr, required: bool| {
             if required {
@@ -204,6 +210,9 @@ fn emit_main(
                 reference(&symbols.module_drop, module),
                 reference(&symbols.application_new, application),
                 reference(&symbols.application_drop, application),
+                reference(&symbols.request_new, entry.request.is_some()),
+                reference(&symbols.request_drop, entry.request.is_some()),
+                reference(&symbols.request_cleanup, entry.request.is_some()),
             ];
             rows.push(LLVMConstNamedStruct(
                 callback_type,
@@ -370,6 +379,15 @@ pub(super) unsafe fn emit(
             &symbols.application_drop,
         )?;
     }
+    if let Some(class) = entry.request {
+        factory(
+            llvm, entry, targets, heap, releases, class, REQUEST_FACTORY,
+            &symbols.request_new, &symbols.request_drop,
+        )?;
+        emit_adapter(
+            llvm, entry, targets, REQUEST_CLEANUP, &symbols.request_cleanup, &symbols.drop_body, None,
+        )?;
+    }
     let counter = if *count_calls {
         let (id, _) = functions
             .iter()
@@ -425,7 +443,7 @@ unsafe fn emit_adapter(
     let wrapper = llvm.define(
         export,
         llvm.int(32),
-        &mut [llvm.ptr(), llvm.ptr(), llvm.ptr(), llvm.ptr()],
+        &mut [llvm.ptr(); 5],
         false,
         false,
     );
@@ -448,7 +466,7 @@ unsafe fn emit_adapter(
         )
     });
 
-    let state_classes = [entry.state.module, entry.state.application];
+    let state_classes = [entry.state.module, entry.state.application, entry.request];
     let state_count = state_classes.iter().flatten().count();
     let scalar_count = adapter
         .params
@@ -711,16 +729,6 @@ unsafe fn factory(
     {
         return Err("unsupported verified state factory ABI".into());
     }
-    let heap = heap.ok_or("state factory heap is missing")?;
-    let release = match factory.memory.result {
-        ReturnAbi::SharedHeap => releases
-            .get(&class)
-            .copied()
-            .or_else(|| heap.shared.map(|(_, release)| release))
-            .ok_or("missing shared state release")?,
-        ReturnAbi::OwnedHeap => heap.release,
-        _ => return Err("state factory must return an independently owned record".into()),
-    };
     let new = llvm.define(
         exported_new,
         llvm.int(32),
@@ -734,11 +742,57 @@ unsafe fn factory(
     if !factory.params.is_empty() {
         inputs.push(LLVMGetParam(new.function, 1));
     }
-    let result = llvm.call(callee, &mut inputs);
-    let (status, state) = if factory.effects.may_fail {
-        (llvm.extract(result, 1), llvm.extract(result, 0))
+    let (release, status, state) = if factory.memory.result == ReturnAbi::CallerSlot {
+        if name != REQUEST_FACTORY || entry.verified().records()[class].fields.iter()
+            .any(|(_, ty)| !matches!(ty, Ty::Bool | Ty::Int | Ty::Float))
+        {
+            return Err("caller storage requires a verified scalar request frame".into());
+        }
+        let layout = llvm.records[class];
+        let size = i64::try_from(LLVMABISizeOfType(llvm.data, layout))
+            .map_err(|_| "request frame exceeds allocator size")?;
+        if LLVMABIAlignmentOfType(llvm.data, layout) > 8 {
+            return Err("request frame exceeds allocator alignment".into());
+        }
+        let allocate = llvm.define(c"malloc", llvm.ptr(), &mut [llvm.int(64)], false, false);
+        let release = llvm.define(c"free", LLVMVoidTypeInContext(llvm.context), &mut [llvm.ptr()], false, false);
+        let state = llvm.call(allocate, &mut [llvm.c_int(64, size)]);
+        let initialize = llvm.block(new, c"initialize");
+        let failed = llvm.block(new, c"allocate.failed");
+        let missing = llvm.icmp(Int::LLVMIntEQ, state, LLVMConstNull(llvm.ptr()));
+        LLVMBuildCondBr(llvm.builder, missing, failed, initialize);
+        llvm.at(failed);
+        LLVMBuildStore(llvm.builder, LLVMConstNull(llvm.ptr()), out);
+        LLVMBuildRet(llvm.builder, llvm.status(Fault::Memory));
+        llvm.at(initialize);
+        inputs.push(state);
+        let result = llvm.call(callee, &mut inputs);
+        let status = if factory.effects.may_fail {
+            let status = llvm.extract(result, 1);
+            let failed = llvm.icmp(Int::LLVMIntNE, status, llvm.c_int(32, 0));
+            let discarded = llvm.choose(failed, state, LLVMConstNull(llvm.ptr()));
+            llvm.call(release, &mut [discarded]);
+            status
+        } else {
+            llvm.c_int(32, 0)
+        };
+        (release, status, state)
     } else {
-        (llvm.c_int(32, 0), result)
+        let heap = heap.ok_or("state factory heap is missing")?;
+        let release = match factory.memory.result {
+            ReturnAbi::SharedHeap => releases.get(&class).copied()
+                .or_else(|| heap.shared.map(|(_, release)| release))
+                .ok_or("missing shared state release")?,
+            ReturnAbi::OwnedHeap => heap.release,
+            _ => return Err("state factory must return an independently owned record".into()),
+        };
+        let result = llvm.call(callee, &mut inputs);
+        let (status, state) = if factory.effects.may_fail {
+            (llvm.extract(result, 1), llvm.extract(result, 0))
+        } else {
+            (llvm.c_int(32, 0), result)
+        };
+        (release, status, state)
     };
     let okay = llvm.icmp(Int::LLVMIntEQ, status, llvm.c_int(32, 0));
     LLVMBuildStore(
