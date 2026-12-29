@@ -43,7 +43,7 @@ jobs:
               cargo +nightly-2026-12-03 build --locked --features service-proof --manifest-path crates/native/Cargo.toml
               cargo +nightly-2026-12-03 test --locked --lib --manifest-path crates/native/Cargo.toml
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib checkpoint_yields_and_observes_disconnect_before_resume
-              cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib --features native-http-v1-a1 +                request_metadata_preserves_duplicate_headers_and_raw_uri
+              cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib --features native-http-v1-a1 request_metadata_preserves_duplicate_headers_and_raw_uri
               python -B benchmarks/fixtures/fastapi/check_service_handoff.py \
                 --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" --external .ci-fixtures/a8b
               cargo +nightly-2026-12-03 rustc --locked --no-default-features --features service-runtime \
