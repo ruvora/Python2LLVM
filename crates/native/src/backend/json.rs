@@ -80,7 +80,7 @@ impl Module {
             // Service layout labels are immutable, including their JSON escaping.
             // The standalone JSON writer still consumes the original field names.
             let encoded;
-            let label = if self.service_json {
+            let label = if self.encoded_json_layout_keys {
                 let mut prefix = Vec::new();
                 if index != 0 {
                     prefix.push(b',');

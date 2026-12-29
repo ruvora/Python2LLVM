@@ -40,6 +40,7 @@ pub(super) struct Export<'a> {
     symbols: &'a RouteSymbols,
     count_calls: bool,
     pub(super) sanitize_address: bool,
+    pub(super) encoded_layout_keys: bool,
 }
 
 pub fn emit_object(
@@ -67,39 +68,34 @@ pub fn emit_route(
     count_calls: bool,
 ) -> Result<Emitted, String> {
     emit_route_object(
-        entry,
-        symbols,
+        Export {
+            entry,
+            symbols,
+            count_calls,
+            sanitize_address: false,
+            encoded_layout_keys: false,
+        },
         object,
         assembly,
         optimized,
-        count_calls,
-        false,
     )
 }
 
 fn emit_route_object(
-    entry: &NativeEntry,
-    symbols: &RouteSymbols,
+    export: Export<'_>,
     object: &Path,
     assembly: &Path,
     optimized: bool,
-    count_calls: bool,
-    sanitize_address: bool,
 ) -> Result<Emitted, String> {
     emit_unit(
-        entry.verified(),
+        export.entry.verified(),
         "",
         "service",
         &[],
         optimized,
         object,
         assembly,
-        Some(Export {
-            entry,
-            symbols,
-            count_calls,
-            sanitize_address,
-        }),
+        Some(export),
     )
 }
 
@@ -131,13 +127,16 @@ pub fn emit_service(
         let filename = directory.join(format!("route-{index}.o"));
         let assembly = directory.join(format!("route-{index}.s"));
         units.push(emit_route_object(
-            entry,
-            symbols,
+            Export {
+                entry,
+                symbols,
+                count_calls: false,
+                sanitize_address,
+                encoded_layout_keys: true,
+            },
             &filename,
             &assembly,
             optimized,
-            false,
-            sanitize_address,
         )?);
     }
     let metadata = serde_json::to_vec(&serde_json::json!({
@@ -332,6 +331,7 @@ pub(super) unsafe fn emit(
         entry,
         symbols,
         count_calls,
+        encoded_layout_keys: _,
         ..
     } = export;
     let functions = entry.verified().functions();
