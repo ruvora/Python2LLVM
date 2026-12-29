@@ -12,7 +12,7 @@ export PATH="$HOME/.local/bin:$PATH"
 pyrustc --version
 ```
 
-The installed identifiers are `v180-r1` and `v180-r1-hybrid`. Select `profile = "hybrid"` in the project file to build a Hybrid CLI application.
+The Native launcher's installed version is `v1.1.0`. Select `profile = "hybrid"` in the project file to build a Hybrid CLI application with the Hybrid-enabled installer.
 
 ## Build a CLI example
 
@@ -84,6 +84,8 @@ A fresh instance returns `{"size":0}`. The supplied configuration contains `[ser
 
 Copy the ELF and provide its required system libraries on a compatible Debian 12 x86-64 host. The Native executable runs directly. The compiler, Python used by the CLI, and LLVM build tools belong on the build host. Check system-library dependencies and the service response on the target before switching traffic. The v1.1.0 HTTP listener uses loopback.
 
+The v1.2.0 preview adoption fixture includes a project manifest for the pinned upstream `hello-fastapi` app. Place that manifest next to upstream `main.py` and use the Native service commands above. A request to the root of the resulting service returns `{"Hello":"World"}`. [Pinned app, manifest, and requests](../../benchmarks/fixtures/fastapi/v120-a0/)
+
 ## Cache, diagnostics, and rollback
 
 Install `strace` on the build host to use `pyrustc build --cache-dir .pyrustc-cache`. The CLI checks recorded input identities before reuse and preserves the previously built ELF if a new build fails. [Build cache implementation](../../tools/packaging/build_cache.py)
@@ -97,4 +99,4 @@ Install `strace` on the build host to use `pyrustc build --cache-dir .pyrustc-ca
 
 For Native HTTP diagnostics, set `PYRUSTC_HTTP_LOG=1` when starting the service. A status in the server log records the response prepared by the server. Verify client receipt separately.
 
-To restore a compiler version already installed under the same prefix, run `./install.sh --prefix "$HOME/.local" --rollback v180-r1` from an extracted installer directory and confirm with `pyrustc --version`. To roll back a service, redeploy its previous ELF, restart it, and verify a TCP response. The application controls recovery of its persistent state.
+To restore the Native v1.1.0 compiler already installed under the same prefix, run `./install.sh --prefix "$HOME/.local" --rollback v1.1.0` from an extracted installer directory and confirm with `pyrustc --version`. To roll back a service, redeploy its previous ELF, restart it, and verify a TCP response. The application controls recovery of its persistent state. [Offline installation and rollback check](../design/v1.2.0-adoption.md#installation-cache-and-rollback)

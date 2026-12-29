@@ -31,3 +31,9 @@ The v1.1.0 installers include the common HTTP host for the generalized Native se
 | Transport | Debian 12 Linux x86-64, HTTP/1.1 over IPv4 loopback. The previously approved order example continues using the legacy service path. |
 
 OpenAPI and interactive documentation are outside the generalized path's scope. Reserved framework paths retain their routing precedence so they cannot fall through to a user endpoint by mistake. [Service compiler design and detailed support matrix](../design/service-compiler.md)
+
+## v1.2.0 preview
+
+The Native preview extends static project resolution to local namespace packages within one project source root. It supports bounded app lifespan and statically resolved async single-yield dependencies with function and request scope. The typed request frame owns cleanup independently of final response-body ownership. Supported captures are scalar arguments and the typed `Request` context. [Resource lifetime boundaries](../design/v1.2.0-plan.md#resource-lifetime-boundaries)
+
+The adoption check uses unmodified `hello-fastapi` and a separate project manifest. Pinned PgSTAC and Open WebUI sources are also inspected through the public CLI. Their remaining requirements include dynamic application or middleware construction, broader Python imports and dependencies, and external asynchronous I/O. [Adoption and deployment evidence](../design/v1.2.0-adoption.md)
