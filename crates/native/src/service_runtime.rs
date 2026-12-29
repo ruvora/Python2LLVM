@@ -13,7 +13,7 @@ use std::{
     ptr, slice,
     sync::{Arc, Mutex},
 };
-use web::fastapi_routes::{PathParameter, Selection, select_registered, valid_path};
+use web::fastapi_routes::{PathParameter, RoutePattern, Selection, select_compiled};
 use web::{Reply, Request, TransportError, TransportHandler, TransportResult};
 
 #[derive(Deserialize)]
@@ -146,15 +146,15 @@ impl ServiceTable {
             .chain(self.routes.iter().map(|route| (route.path.as_str(), std::slice::from_ref(&route.method))))
     }
 
-    fn select(&self, request: &Request) -> Dispatch {
+    fn select(&self, patterns: &[RoutePattern], request: &Request) -> Dispatch {
         let reserved = self.framework_routes.len();
         let raw = web::request_raw_path(request);
         let path = raw
             .strip_prefix(self.root_path.as_bytes())
             .filter(|rest| rest.starts_with(b"/"))
             .unwrap_or(raw);
-        match select_registered(self.registrations(), self.redirect_slashes,
-                                web::request_method_ref(request), path) {
+        let routes = patterns.iter().zip(self.registrations().map(|(_, methods)| methods));
+        match select_compiled(routes, self.redirect_slashes, web::request_method_ref(request), path) {
             // A selected framework route retains its place in matching,
             // even though the public Native profile does not serve its UI.
             Selection::Route { index, .. } if index < reserved => Dispatch::NotFound,
@@ -185,11 +185,12 @@ impl ServiceTable {
 
     async fn dispatch(
         &self,
+        patterns: &[RoutePattern],
         callbacks: &[RouteSymbols],
         state: &Mutex<Application>,
         request: Request,
     ) -> TransportResult<Reply> {
-        match self.select(&request) {
+        match self.select(patterns, &request) {
             Dispatch::Route(index, path) => {
                 let route = &self.routes[index].entry;
                 let headers = if route.needs_headers() {
@@ -331,9 +332,9 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
     if table.abi != SERVICE_TABLE_ABI || table.routes.len() != callbacks.len() || callbacks.is_empty() {
         return Err("compiled service table is incompatible with its Native host".into());
     }
-    if table.registrations().any(|(path, methods)| methods.is_empty() || !valid_path(path)) {
-        return Err("invalid compiled route table".into());
-    }
+    let patterns = table.registrations().map(|(path, methods)| {
+        if methods.is_empty() { None } else { RoutePattern::compile(path) }
+    }).collect::<Option<Vec<_>>>().ok_or("invalid compiled route table")?;
     let mut module_factory = None;
     let mut application_factory = None;
     for (route, symbols) in table.routes.iter().zip(&callbacks) {
@@ -368,12 +369,12 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
         module,
         gate: SequentialGate::default(),
     });
-    let service = Arc::new((table, callbacks, state));
+    let service = Arc::new((table, patterns, callbacks, state));
     let handler = TransportHandler::new(move |request| {
         let service = Arc::clone(&service);
         async move {
-            let (table, callbacks, state) = service.as_ref();
-            table.dispatch(callbacks, state, request).await
+            let (table, patterns, callbacks, state) = service.as_ref();
+            table.dispatch(patterns, callbacks, state, request).await
         }
     });
     let listener = web::bind_transport("127.0.0.1", port).map_err(|error| error.to_string())?;

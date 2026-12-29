@@ -114,7 +114,7 @@ impl Request {
 #[derive(Debug)]
 pub struct BoundArguments<'a> {
     names: &'a [String],
-    values: Vec<Option<ArgumentValue>>,
+    values: smallvec::SmallVec<[Option<ArgumentValue>; 4]>,
 }
 
 impl BoundArguments<'_> {
@@ -549,7 +549,7 @@ impl BindingProgram {
             uses(HttpSource::Cookie),
         );
         let mut state = values::Binder::new(&self.records);
-        let mut arguments = vec![None; self.slots.len()];
+        let mut arguments = smallvec::smallvec![None; self.slots.len()];
         for binding in &self.http {
             let parameter = &binding.parameter;
             let source = match binding.source {

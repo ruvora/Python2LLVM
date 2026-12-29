@@ -9,12 +9,14 @@ pub struct RouteSpec<'a> {
     pub methods: &'a [&'a str],
 }
 
+#[derive(Debug, PartialEq, Eq)]
 pub enum PathParameter {
     Text(String),
     Integer(i64),
     OutOfRange,
 }
 
+#[derive(Debug, PartialEq, Eq)]
 pub enum Selection<'a> {
     Route { index: usize, params: Vec<(&'a str, PathParameter)> },
     MethodNotAllowed { index: usize },
@@ -107,6 +109,95 @@ enum Converter {
     Int,
 }
 
+/// Immutable route pattern prepared once when the Native service starts.
+pub struct RoutePattern {
+    prefix: String,
+    tail: Vec<RouteSegment>,
+}
+
+enum RouteSegment {
+    Literal(String),
+    Capture(String, Converter),
+}
+
+impl RoutePattern {
+    pub fn compile(path: &str) -> Option<Self> {
+        if !valid_path(path) {
+            return None;
+        }
+        let Some(split) = path.find('{') else {
+            return Some(Self { prefix: path.into(), tail: Vec::new() });
+        };
+        let (prefix, tail) = path.split_at(split);
+        let tail = tail.split('/').map(|segment| match parameter(segment) {
+            Some((name, converter)) => RouteSegment::Capture(name.into(), converter),
+            None => RouteSegment::Literal(segment.into()),
+        }).collect();
+        Some(Self { prefix: prefix.into(), tail })
+    }
+
+    fn matches(&self, path: &str) -> bool {
+        let Some(path) = path.strip_prefix(&self.prefix) else {
+            return false;
+        };
+        if self.tail.is_empty() {
+            return path.is_empty();
+        }
+        let mut actual = path.split('/');
+        self.tail.iter().all(|segment| match (segment, actual.next()) {
+            (RouteSegment::Literal(expected), Some(text)) => expected == text,
+            (RouteSegment::Capture(_, Converter::Str), Some(text)) => !text.is_empty(),
+            (RouteSegment::Capture(_, Converter::Int), Some(text)) => {
+                !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
+            }
+            _ => false,
+        }) && actual.next().is_none()
+    }
+
+    fn captures(&self, path: &str) -> Vec<(&str, PathParameter)> {
+        self.tail.iter().zip(path[self.prefix.len()..].split('/'))
+            .filter_map(|(segment, text)| match segment {
+                RouteSegment::Capture(name, Converter::Str) => Some((name.as_str(), PathParameter::Text(text.into()))),
+                RouteSegment::Capture(name, Converter::Int) => Some((name.as_str(),
+                    text.parse().map_or(PathParameter::OutOfRange, PathParameter::Integer))),
+                RouteSegment::Literal(_) => None,
+            }).collect()
+    }
+}
+
+pub fn select_compiled<'a>(
+    routes: impl Iterator<Item = (&'a RoutePattern, &'a [String])> + Clone,
+    redirect_slashes: bool,
+    method: &str,
+    raw_path: &[u8],
+) -> Selection<'a> {
+    let decoded = decode_path(raw_path);
+    let path = String::from_utf8_lossy(&decoded);
+    let mut partial = None;
+    for (index, (pattern, methods)) in routes.clone().enumerate() {
+        if pattern.matches(&path) {
+            if methods.iter().any(|value| value == method) {
+                return Selection::Route { index, params: pattern.captures(&path) };
+            }
+            partial.get_or_insert(index);
+        }
+    }
+    if let Some(index) = partial {
+        return Selection::MethodNotAllowed { index };
+    }
+    if redirect_slashes && path != "/" {
+        let alternate = if path.ends_with('/') {
+            Cow::Borrowed(path.trim_end_matches('/'))
+        } else {
+            Cow::Owned(format!("{path}/"))
+        };
+        if routes.into_iter().any(|(pattern, _)| pattern.matches(&alternate)) {
+            return Selection::Redirect;
+        }
+    }
+    Selection::NotFound
+}
+
 fn parameter(segment: &str) -> Option<(&str, Converter)> {
     let inner = segment.strip_prefix('{')?.strip_suffix('}')?;
     let (name, converter) = match inner.split_once(':') {
@@ -165,4 +256,38 @@ fn decode_path(path: &[u8]) -> Cow<'_, [u8]> {
         offset += 1;
     }
     Cow::Owned(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compiled_route_selection_preserves_registration_semantics() {
+        let routes = [
+            ("/docs", "GET"),
+            ("/items/{number:int}/view", "GET"),
+            ("/items/{name}/view", "PUT"),
+            ("/items/{name}/view", "GET"),
+            ("/items/summary", "GET"),
+            ("/{name}", "GET"),
+        ];
+        let methods = routes.map(|(_, method)| [method.to_owned()]);
+        let patterns = routes.map(|(path, _)| RoutePattern::compile(path).unwrap());
+        for (method, path) in [
+            ("GET", "/docs"), ("POST", "/docs"), ("GET", "/items/42/view"),
+            ("GET", "/items/999999999999999999999/view"), ("PUT", "/items/42/view"),
+            ("GET", "/items/a%20b/view"), ("GET", "/items/%ED%95%9C/view"),
+            ("GET", "/items/a%2Fb/view"), ("GET", "/items/%FF/view"),
+            ("POST", "/items/foo/view"), ("GET", "/items//view"),
+            ("GET", "/items/summary"), ("GET", "/items/summary/"),
+            ("GET", "/items/7/view/"), ("GET", "/"),
+        ] {
+            let raw = path.as_bytes();
+            let old = routes.iter().zip(&methods).map(|((pattern, _), method)| (*pattern, method.as_slice()));
+            let compiled = patterns.iter().zip(&methods).map(|(pattern, method)| (pattern, method.as_slice()));
+            assert_eq!(select_compiled(compiled, true, method, raw),
+                       select_registered(old, true, method, raw), "{method} {path}");
+        }
+    }
 }

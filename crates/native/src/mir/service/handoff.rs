@@ -376,7 +376,7 @@ impl RuntimeEntry {
             None
         };
         let mut packet = Packet {
-            slots: Vec::new(),
+            slots: smallvec::SmallVec::new(),
             arrays: Vec::new(),
             references: Vec::new(),
         };
@@ -427,7 +427,7 @@ impl RuntimeEntry {
 }
 
 struct Packet {
-    slots: Vec<InputSlot>,
+    slots: smallvec::SmallVec<[InputSlot; 8]>,
     arrays: Vec<Vec<u8>>,
     references: Vec<Vec<ReferenceInput>>,
 }
