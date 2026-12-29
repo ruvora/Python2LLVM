@@ -28,10 +28,12 @@ def main():
     assert digest(reference) == qualification["wire"]["cpython"]
     assert digest(args.stage / "rust-stock") == qualification["elf"]["rust"]["a7b"]
     rust_a7a = args.history / "target/native-v179/a1/controls-v3/a7a"
-    hold = args.history / "target/native-v179/a3/s04-host-01/matched-hold/a7a"
-    hold_spec = load(args.history / "target/native-v179/r1/frozen/evidence/app08-fixture.json")
     assert digest(rust_a7a) == qualification["elf"]["rust"]["a7a"]
-    assert digest(hold) == hold_spec["matched_rust"] and hold_spec["hold_before_first_and_later_chunks_ms"] == 300
+    hold = None
+    if "APP08" in args.app:
+        hold = args.history / "target/native-v179/a3/s04-host-01/matched-hold/a7a"
+        hold_spec = load(args.history / "target/native-v179/r1/frozen/evidence/app08-fixture.json")
+        assert digest(hold) == hold_spec["matched_rust"] and hold_spec["hold_before_first_and_later_chunks_ms"] == 300
     wire = load(reference)
     server_cpu, client_cpu = lock["timing"]["cpus"]
     pin_pair(server_cpu, client_cpu)

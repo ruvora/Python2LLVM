@@ -63,9 +63,10 @@ def score(rows, metric, floor):
 
 
 def decision(ratios, metric, limits):
-    lower = metric == "cpu"
+    lower = metric in ("cpu", "throughput")
     limit = limits[{"cpu": "cpu_efficiency_lower", "p95": "p95_upper",
-                    "rss": "rss_upper", "relative_cpu": "relative_cpu_upper"}[metric]]
+                    "rss": "rss_upper", "relative_cpu": "relative_cpu_upper",
+                    "throughput": "throughput_lower"}[metric]]
     bounds = interval(ratios) if ratios else None
     verdict = "UNRESOLVED"
     if bounds:
@@ -118,6 +119,7 @@ def main():
     if not diagnostic:
         prerequisite = {"APP03": "APP03_same_Rust",
                         "historical_relative_cpu": "historical_same_v180"}.get(suite)
+        prerequisite = plan.get("batch_prerequisites", {}).get(suite, prerequisite)
         if prerequisite and not load(args.out / prerequisite / "results.json")["eligible"]:
             folder = args.out / args.suite
             folder.mkdir()
@@ -163,17 +165,35 @@ def main():
 
     raw_file = folder / "samples.jsonl.gz"
     pairs = []
+    additional = spec.get("catalog_additional_phases")
     with gzip.open(raw_file, "xt", encoding="utf-8") as raw:
         for index, arms in enumerate(order, 1):
             pair = {}
+            metrics = {}
             for arm in arms:
                 role = diagnostic["binary_role"] if diagnostic else arm
-                pair[arm] = [run_one(role, folder / f"{index:02}-{arm}-{reset}.log")
-                             for reset in range(1, spec["fresh_processes_per_arm"] + 1)]
+                primary = [run_one(role, folder / f"{index:02}-{arm}-{reset}.log")
+                           for reset in range(1, spec["fresh_processes_per_arm"] + 1)]
+                results = {metric: score(primary, metric, spec["minimum_cpu_ns_per_arm"])
+                           for metric in spec["metrics"] if not additional or metric in ("cpu", "rss")}
+                if additional:
+                    assert catalog and not diagnostic
+                    phases = {phase: run_sample(command(role), catalog, folder / f"{index:02}-{arm}-{phase}.log",
+                                                server_cpu, *condition) for phase, condition in additional.items()}
+                    results["p95"] = score([phases["latency"]], "p95", None)
+                    saturation = [primary[0], *(row for phase, row in phases.items() if phase.startswith("sat"))]
+                    results["throughput"] = max(
+                        (row["valid"] * 1e9 / row["wall_ns"] for row in saturation
+                         if eligible(row) and row["p95_ns"] <= spec["catalog_slo_ns"]),
+                        default=None,
+                    )
+                    pair[arm] = {"primary": primary, "phases": phases}
+                else:
+                    pair[arm] = primary
+                metrics[arm] = results
             raw.write(json.dumps(pair) + "\n")
             raw.flush()
-            pairs.append({arm: {metric: score(rows, metric, spec["minimum_cpu_ns_per_arm"])
-                                for metric in spec["metrics"]} for arm, rows in pair.items()})
+            pairs.append(metrics)
             print(args.suite, f"{index}/{len(order)}", flush=True)
 
     assert {arm: digest(binaries[arm]) for arm in expected} == expected
