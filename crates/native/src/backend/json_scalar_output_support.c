@@ -37,28 +37,31 @@ typedef struct {
 } Output;
 
 #ifdef PYR_SERVICE_JSON_OUTPUT
-static int reserve_output(Output *out, size_t length) {
-    if (length > OUTPUT_LIMIT - out->length) {
+static __attribute__((noinline)) int grow_output(Output *out, size_t required) {
+    size_t capacity = out->capacity ? out->capacity * 2 : out->initial_capacity;
+    if (capacity < required) capacity = required;
+    if (capacity > OUTPUT_LIMIT) capacity = OUTPUT_LIMIT;
+    unsigned char *data = realloc(out->data, capacity);
+    if (data == NULL) {
+        out->allocation_failed = 1;
         return 0;
     }
-    if (out->initial_capacity && length > out->capacity - out->length) {
-        size_t capacity = out->capacity ? out->capacity * 2 : out->initial_capacity;
-        size_t required = out->length + length;
-        if (capacity < required) capacity = required;
-        if (capacity > OUTPUT_LIMIT) capacity = OUTPUT_LIMIT;
-        unsigned char *data = realloc(out->data, capacity);
-        if (data == NULL) {
-            out->allocation_failed = 1;
-            return 0;
-        }
-        out->data = data;
-        out->capacity = capacity;
-    }
-    return out->data == NULL || length <= out->capacity - out->length;
+    out->data = data;
+    out->capacity = capacity;
+    return 1;
 }
-#endif
 
+static inline int reserve_output(Output *out, size_t length) {
+    if (length == 0 || (out->data != NULL && length <= out->capacity - out->length)) return 1;
+    if (length > OUTPUT_LIMIT - out->length) return 0;
+    if (out->initial_capacity == 0) return out->data == NULL;
+    return grow_output(out, out->length + length);
+}
+
+static inline int push(Output *out, const void *bytes, size_t length) {
+#else
 static int push(Output *out, const void *bytes, size_t length) {
+#endif
 #ifdef PYR_SERVICE_JSON_OUTPUT
     if (!reserve_output(out, length)) return 0;
 #else
@@ -206,6 +209,18 @@ static int write_integer(Output *out, int64_t value) {
     char *end = buffer + sizeof(buffer);
     char *next = end;
     uint64_t magnitude = value < 0 ? 0 - (uint64_t)value : (uint64_t)value;
+#ifdef PYR_SERVICE_JSON_OUTPUT
+    static const char pairs[] =
+        "00010203040506070809" "10111213141516171819" "20212223242526272829"
+        "30313233343536373839" "40414243444546474849" "50515253545556575859"
+        "60616263646566676869" "70717273747576777879" "80818283848586878889"
+        "90919293949596979899";
+    while (magnitude >= 100) {
+        next -= 2;
+        memcpy(next, pairs + 2 * (magnitude % 100), 2);
+        magnitude /= 100;
+    }
+#endif
     do {
         *--next = (char)('0' + magnitude % 10);
         magnitude /= 10;
@@ -572,7 +587,25 @@ static int encode_root(PyrBytes *out, const void *input, const PyrJsonLayoutFiel
     *out = (PyrBytes){0};
 #ifdef PYR_SERVICE_JSON_OUTPUT
     if (fastapi) {
-        Output encoded = { .fastapi = fastapi, .initial_capacity = kind == PYR_JSON_RECORD_LIST ? 512 : 128 };
+        size_t capacity = 128;
+        if (kind == PYR_JSON_RECORD_LIST) {
+            // Reserve from the fixed key bytes and at least one byte per value.
+            // The list is still walked only once and growth remains fallible.
+            const PyrList *list = input;
+            const size_t reserve_limit = 16 * 1024;
+            size_t per_record = 2;
+            for (size_t i = 0; i < count && i < FIELD_LIMIT; ++i) {
+                if (fields[i].name_length >= reserve_limit - per_record) {
+                    per_record = reserve_limit;
+                    break;
+                }
+                per_record += fields[i].name_length + 1;
+            }
+            size_t records = list ? list->len : 0;
+            capacity = records > reserve_limit / per_record ? reserve_limit : records * per_record;
+            if (capacity < 512) capacity = 512;
+        }
+        Output encoded = { .fastapi = fastapi, .initial_capacity = capacity };
         enum PyrJsonStatus status = write_root(&encoded, input, fields, count, direct, kind);
         if (status == PYR_JSON_OK) {
             *out = (PyrBytes){encoded.data, encoded.length, encoded.data};
