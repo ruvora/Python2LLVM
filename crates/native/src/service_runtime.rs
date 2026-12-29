@@ -369,6 +369,7 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
         module,
         gate: SequentialGate::default(),
     });
+    let checkpoints = table.routes.iter().any(|route| route.entry.initial_yields() != 0);
     let service = Arc::new((table, patterns, callbacks, state));
     let handler = TransportHandler::new(move |request| {
         let service = Arc::clone(&service);
@@ -377,6 +378,7 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
             table.dispatch(patterns, callbacks, state, request).await
         }
     }).with_shared_request_body();
+    let handler = if checkpoints { handler } else { handler.without_request_checkpoints() };
     let listener = web::bind_transport("127.0.0.1", port).map_err(|error| error.to_string())?;
     eprintln!(
         "Python2LLVM service listening {}",

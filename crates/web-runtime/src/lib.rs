@@ -473,6 +473,10 @@ async fn serve_local(
                     Handler::Transport(_) | Handler::FastApiTransport(_) => Rc::clone(&handler),
                 };
                 let fastapi_transport = matches!(handler.as_ref(), Handler::FastApiTransport(_));
+                let track_request = match handler.as_ref() {
+                    Handler::Typed(_) => true,
+                    Handler::Transport(handler) | Handler::FastApiTransport(handler) => handler.request_checkpoints,
+                };
                 let count=count.clone();let finished=finished.clone();let limit=limit.clone();let failure=failure.clone();
                 let mut stopping=shutdown.subscribe();
                 connections.spawn_local(async move {
@@ -480,23 +484,38 @@ async fn serve_local(
                     let _connection_guard=connection_life.guard();
                     let service=service_fn(move |request:WireRequest<Incoming>| {
                         let handler = Rc::clone(&handler);
-                        let count=count.clone();let finished=finished.clone();let limit=limit.clone();let failure=failure.clone();
-                        let life=RequestLife::new(connection_life.clone());
+                        let count=count.clone();let failure=failure.clone();
+                        let life = if track_request {
+                            RequestLife::new(connection_life.clone())
+                        } else {
+                            RequestLife::for_connection(connection_life.clone())
+                        };
+                        let completion = (track_request || log_requests || max_requests != 0)
+                            .then(|| (life.clone(), finished.clone(), limit.clone()));
                         async move {
-                            let reservation=count.try_update(Ordering::AcqRel,Ordering::Acquire,|n| {
-                                if max_requests==0 || n<max_requests {Some(n+1)}else{None}
-                            });
+                            let reservation = if max_requests == 0 {
+                                Ok(count.fetch_add(1, Ordering::Relaxed))
+                            } else {
+                                count.try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                                    (n < max_requests).then_some(n + 1)
+                                })
+                            };
                             let Ok(previous) = reservation else {
                                 return Ok::<_,Infallible>(wire_error(503,"Request limit reached"));
                             };
-                            let request_log = log_requests.then(|| transport::RequestLog::new(previous + 1));
-                            let mut completion=Completion{life:life.clone(),finished,limit,maximum:max_requests,request_log};
+                            let mut completion = completion.map(|(life, finished, limit)| Completion {
+                                life, finished, limit, maximum: max_requests,
+                                request_log: log_requests.then(|| transport::RequestLog::new(previous + 1)),
+                            });
+                            let log = completion.as_mut().and_then(|state| state.request_log.as_mut());
                             let mut response=process_request(request,handler,max_body_bytes,failure,peer,local,life,
-                                completion.request_log.as_mut()).await;
-                            if let Some(log) = completion.request_log.as_mut() {
-                                log.status = Some(response.status().as_u16());
+                                log).await;
+                            if let Some(mut completion) = completion {
+                                if let Some(log) = completion.request_log.as_mut() {
+                                    log.status = Some(response.status().as_u16());
+                                }
+                                response.body_mut().attach(completion);
                             }
-                            response.body_mut().attach(completion);
                             Ok::<_,Infallible>(response)
                         }
                     });

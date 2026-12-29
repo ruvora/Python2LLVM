@@ -36,6 +36,7 @@ pub struct TransportHandler {
     callback: Arc<TransportCallback>,
     pub(super) deferred_body: bool,
     pub(super) shared_body: bool,
+    pub(super) request_checkpoints: bool,
     pub(super) drain: Option<(Arc<tokio::sync::Semaphore>, u32)>,
 }
 impl TransportHandler {
@@ -44,7 +45,13 @@ impl TransportHandler {
         F: Fn(Request) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = TransportResult<Reply>> + Send + 'static,
     {
-        Self { callback: Arc::new(move |request, _| Box::pin(handler(request))), deferred_body: false, shared_body: false, drain: None }
+        Self {
+            callback: Arc::new(move |request, _| Box::pin(handler(request))),
+            deferred_body: false,
+            shared_body: false,
+            request_checkpoints: true,
+            drain: None,
+        }
     }
 
     pub fn with_host_body<F, Fut>(handler: F) -> Self
@@ -56,6 +63,7 @@ impl TransportHandler {
             callback: Arc::new(move |request, body| Box::pin(handler(request, body.expect("host request body")))),
             deferred_body: true,
             shared_body: false,
+            request_checkpoints: true,
             drain: None,
         }
     }
@@ -63,6 +71,12 @@ impl TransportHandler {
     /// Keep collected HTTP bytes available for handlers that bind through a request view.
     pub fn with_shared_request_body(mut self) -> Self {
         self.shared_body = true;
+        self
+    }
+
+    /// Use only for handlers whose request execution cannot suspend or retain a request life.
+    pub fn without_request_checkpoints(mut self) -> Self {
+        self.request_checkpoints = false;
         self
     }
 
@@ -379,26 +393,38 @@ impl Drop for ConnectionGuard {
 }
 #[derive(Clone)]
 pub struct RequestLife {
-    request: Arc<Signal>,
+    request: Option<Arc<Signal>>,
     connection: ConnectionLife,
 }
 impl RequestLife {
     pub(super) fn new(connection: ConnectionLife) -> Self {
         Self {
-            request: Arc::new(Signal {
+            request: Some(Arc::new(Signal {
                 closed: AtomicBool::new(false),
                 changed: Notify::new(),
-            }),
+            })),
             connection,
         }
     }
+    pub(super) fn for_connection(connection: ConnectionLife) -> Self {
+        Self { request: None, connection }
+    }
     pub fn is_disconnected(&self) -> bool {
-        self.request.closed.load(Ordering::Acquire)
+        self.request.as_ref().is_some_and(|request| request.closed.load(Ordering::Acquire))
             || self.connection.0.closed.load(Ordering::Acquire)
     }
     pub async fn disconnected(&self) {
+        let Some(request_signal) = &self.request else {
+            let connection = self.connection.0.changed.notified();
+            tokio::pin!(connection);
+            connection.as_mut().enable();
+            if !self.is_disconnected() {
+                connection.await;
+            }
+            return;
+        };
         loop {
-            let request = self.request.changed.notified();
+            let request = request_signal.changed.notified();
             let connection = self.connection.0.changed.notified();
             tokio::pin!(request);
             tokio::pin!(connection);
@@ -411,8 +437,10 @@ impl RequestLife {
         }
     }
     fn complete(&self) {
-        self.request.closed.store(true, Ordering::Release);
-        self.request.changed.notify_waiters();
+        if let Some(request) = &self.request {
+            request.closed.store(true, Ordering::Release);
+            request.changed.notify_waiters();
+        }
     }
 }
 pub(super) struct RequestLog {
@@ -460,9 +488,11 @@ pub(super) struct Completion {
 impl Drop for Completion {
     fn drop(&mut self) {
         self.life.complete();
-        let n = self.finished.fetch_add(1, Ordering::AcqRel) + 1;
-        if self.maximum != 0 && n >= self.maximum {
-            self.limit.notify_one();
+        if self.maximum != 0 {
+            let n = self.finished.fetch_add(1, Ordering::AcqRel) + 1;
+            if n >= self.maximum {
+                self.limit.notify_one();
+            }
         }
     }
 }
