@@ -58,7 +58,8 @@ def freeze(args):
     programs["rust-a7a"] = history / "target/native-v179/a1/controls-v3/a7a"
     assert digest(programs["rust-stock"]) == qualification["elf"]["rust"]["a7b"]
     assert digest(programs["rust-a7a"]) == qualification["elf"]["rust"]["a7a"]
-    assert digest(programs["rust-a8"]) == old["suites"]["A8-A_after_fix"]["binary_sha256"]["rust"]
+    for name in CONTROLS:
+        assert digest(programs["rust-a8"]) == old["suites"][f"{name}_after_fix"]["binary_sha256"]["rust"]
 
     pending, carried = {}, {}
     for name, original in lock["workloads"].items():
@@ -111,6 +112,10 @@ def freeze(args):
                             for role, path in spec["programs"].items()}
     # The historical mixed workload uses the same flat legacy executable pair.
     historical = accepted["relative_mix"]
+    original_a7a = prior / "v180/pyrustc-v180/bin/a7a"
+    original_baseline = load(ROOT / "archive/releases/v1.0.0/RELEASE-BASELINE.json")
+    original_sha256 = digest(original_a7a)
+    assert original_sha256 == original_baseline["profiles"]["native-a7a"]
     assert "APP09" in carried and all(historical[metric]["verdict"] == "PASS" for metric in ("cpu", "rss"))
     dump(args.out, {
         "candidate": receipt, "candidate_receipt": digest(freeze_file),
@@ -122,7 +127,8 @@ def freeze(args):
         "history": str(history), "wire_sha256": digest(history / REFERENCE),
         "measurement_lock_sha256": digest(measurement),
         "historical_mixed": {"verdict": "EQUIVALENT", "prior": historical,
-                             "elf": approved["a7a"]},
+                             "current_and_v110_elf": approved["a7a"],
+                             "original_v100_control": original_sha256},
         "carried": carried, "pending": pending,
     })
 
@@ -163,7 +169,7 @@ def cpu(rows, floor):
 
 def summary_cpu(rows, floor):
     return {"cpu_per_request": cpu(rows, floor),
-            "peak_rss_kib": rows[0]["rss_kib"] if eligible(rows[0]) else None}
+            "peak_rss_kib": rows[0]["rss_kib"] if all(map(eligible, rows)) else None}
 
 
 def score_arm(spec, role, sample, prefix):

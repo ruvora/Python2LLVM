@@ -18,9 +18,9 @@ NATIVE_PATH = "bin/pyrustc-native"
 HOST_PATH = "service/generalized.a"
 
 
-def prepare(kit, work):
+def prepare(kit, work, source_archive):
     work.mkdir()
-    unpack(kit / "native-v1.1.0-source.tar.gz", work)
+    unpack(kit / source_archive, work)
     lock = work / "source/crates/native/Cargo.lock"
     expected = {(row["name"], row["version"]): row["checksum"]
                 for row in tomllib.loads(lock.read_text())["package"] if "checksum" in row}
@@ -109,7 +109,9 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("prepare")
+    preparation = commands.add_parser("prepare")
+    preparation.add_argument("--source-archive", default="native-v1.1.0-source.tar.gz",
+                             choices=("native-v1.1.0-source.tar.gz", "native-v1.2.0-source.tar.gz"))
     commands.add_parser("build")
     bundler = commands.add_parser("bundle")
     bundler.add_argument("profile", choices=("native", "hybrid"))
@@ -119,7 +121,7 @@ def main():
     kit = Path(__file__).resolve().parent
     work = args.work.resolve()
     if args.command == "prepare":
-        prepare(kit, work)
+        prepare(kit, work, args.source_archive)
     elif args.command == "build":
         build(work)
     else:

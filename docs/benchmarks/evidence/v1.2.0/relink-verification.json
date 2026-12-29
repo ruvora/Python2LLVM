@@ -1,0 +1,9 @@
+{
+  "offline": true,
+  "local_library_sources": 5,
+  "compiler_sha256": "0a4cc59050fecca9b9a4ac08734bb7ccddd98547ae31746c13bd99eec50179b7",
+  "generalized_host_sha256": "58ddfd9a32bcee0eb491ac0d24f6d3154b20fe1201a3f339dad0de60cba5ad4a",
+  "native_example_output": 42,
+  "a8a_tcp_smoke": "PASS",
+  "hybrid_payload": "unchanged from v1.1.0"
+}

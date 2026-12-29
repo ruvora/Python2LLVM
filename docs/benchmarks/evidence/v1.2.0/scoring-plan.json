@@ -173,7 +173,8 @@
         "verdict": "PASS"
       }
     },
-    "elf": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460"
+    "current_and_v110_elf": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+    "original_v100_control": "d75955e315962c949e65188b034f71ac711cca873b7615b240e7d945a1606f0b"
   },
   "carried": {
     "APP01": {
