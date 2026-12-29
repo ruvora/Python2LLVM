@@ -14,8 +14,10 @@
 #define OUTPUT_LIMIT ((size_t)64 * 1024 * 1024)
 #define FIELD_LIMIT 64
 
-#ifdef PYR_SERVICE_JSON_OUTPUT
+#if defined(PYR_SERVICE_JSON_OUTPUT) && defined(__SSE2__)
 #include <emmintrin.h>
+#endif
+#ifdef PYR_SERVICE_JSON_OUTPUT
 extern size_t pyr_native_service_format_float(double value, unsigned char *out);
 #define FIXED_OUTPUT(ptr, length, mode) { .data = ptr, .capacity = length, .fastapi = mode }
 #else
@@ -28,7 +30,7 @@ typedef struct {
     size_t capacity;
     int fastapi;
 #ifdef PYR_SERVICE_JSON_OUTPUT
-    int grow;
+    size_t initial_capacity;
     int allocation_failed;
 #endif
 } Output;
@@ -38,8 +40,8 @@ static int push(Output *out, const void *bytes, size_t length) {
     if (length > OUTPUT_LIMIT - out->length) {
         return 0;
     }
-    if (out->grow && length > out->capacity - out->length) {
-        size_t capacity = out->capacity ? out->capacity * 2 : 128;
+    if (out->initial_capacity && length > out->capacity - out->length) {
+        size_t capacity = out->capacity ? out->capacity * 2 : out->initial_capacity;
         size_t required = out->length + length;
         if (capacity < required) capacity = required;
         if (capacity > OUTPUT_LIMIT) capacity = OUTPUT_LIMIT;
@@ -70,6 +72,7 @@ static int push(Output *out, const void *bytes, size_t length) {
 #ifdef PYR_SERVICE_JSON_OUTPUT
 static size_t plain_prefix(const unsigned char *bytes, size_t length, int ascii_only) {
     size_t i = 0;
+#ifdef __SSE2__
     const __m128i quote = _mm_set1_epi8('"');
     const __m128i slash = _mm_set1_epi8('\\');
     const __m128i control = _mm_set1_epi8(0x1f);
@@ -81,6 +84,7 @@ static size_t plain_prefix(const unsigned char *bytes, size_t length, int ascii_
         unsigned mask = (unsigned)_mm_movemask_epi8(special);
         if (mask != 0) return i + (size_t)__builtin_ctz(mask);
     }
+#endif
     for (; i < length; ++i) {
         unsigned char byte = bytes[i];
         if (byte < 0x20 || byte == '"' || byte == '\\' || (ascii_only && byte >= 0x80)) break;
@@ -427,8 +431,12 @@ static enum PyrJsonStatus write_layout(Output *out, const void *record, const Py
     }
     for (size_t i = 0; i < count; ++i) {
         const PyrJsonLayoutField *field = &fields[i];
+#ifdef PYR_SERVICE_JSON_OUTPUT
+        if (!push(out, field->name, field->name_length)) {
+#else
         if ((i != 0 && !push(out, ",", 1)) || !push(out, "\"", 1)
             || !write_escaped(out, field->name, field->name_length) || !push(out, "\":", 2)) {
+#endif
             return PYR_JSON_OUTPUT_LIMIT;
         }
         const unsigned char *address = (const unsigned char *)record + field->offset;
@@ -536,7 +544,7 @@ static int encode_root(PyrBytes *out, const void *input, const PyrJsonLayoutFiel
     *out = (PyrBytes){0};
 #ifdef PYR_SERVICE_JSON_OUTPUT
     if (fastapi) {
-        Output encoded = { .fastapi = fastapi, .grow = 1 };
+        Output encoded = { .fastapi = fastapi, .initial_capacity = kind == PYR_JSON_RECORD_LIST ? 512 : 128 };
         enum PyrJsonStatus status = write_root(&encoded, input, fields, count, direct, kind);
         if (status == PYR_JSON_OK) {
             *out = (PyrBytes){encoded.data, encoded.length, encoded.data};

@@ -77,9 +77,24 @@ impl Module {
             let offset = LLVMOffsetOfElement(self.data, self.records[class], index as u32);
             let nullable = ty.optional_payload().is_some();
             let payload = if nullable { LLVMOffsetOfElement(self.data, self.value_type(ty), 1) } else { 0 };
+            // Service layout labels are immutable, including their JSON escaping.
+            // The standalone JSON writer still consumes the original field names.
+            let encoded;
+            let label = if self.service_json {
+                let mut prefix = Vec::new();
+                if index != 0 {
+                    prefix.push(b',');
+                }
+                serde_json::to_writer(&mut prefix, name).expect("write an immutable JSON label to a Vec");
+                prefix.push(b':');
+                encoded = prefix;
+                encoded.as_slice()
+            } else {
+                name.as_bytes()
+            };
             LLVMConstNamedStruct(field_type, [
-                self.immutable_bytes_global(c"json.layout.name", name.as_bytes(), 1),
-                self.c_int(64, name.len() as i64), self.c_int(32, kind), self.c_int(32, i64::from(nullable)),
+                self.immutable_bytes_global(c"json.layout.name", label, 1),
+                self.c_int(64, label.len() as i64), self.c_int(32, kind), self.c_int(32, i64::from(nullable)),
                 self.c_int(64, offset as i64), self.c_int(64, payload as i64),
                 schema, self.c_int(64, count as i64),
             ].as_mut_ptr(), 8)
