@@ -15,6 +15,7 @@
 #define FIELD_LIMIT 64
 
 #ifdef PYR_SERVICE_JSON_OUTPUT
+#include <emmintrin.h>
 extern size_t pyr_native_service_format_float(double value, unsigned char *out);
 #define FIXED_OUTPUT(ptr, length, mode) { .data = ptr, .capacity = length, .fastapi = mode }
 #else
@@ -38,7 +39,7 @@ static int push(Output *out, const void *bytes, size_t length) {
         return 0;
     }
     if (out->grow && length > out->capacity - out->length) {
-        size_t capacity = out->capacity ? out->capacity * 2 : 512;
+        size_t capacity = out->capacity ? out->capacity * 2 : 128;
         size_t required = out->length + length;
         if (capacity < required) capacity = required;
         if (capacity > OUTPUT_LIMIT) capacity = OUTPUT_LIMIT;
@@ -66,23 +67,41 @@ static int push(Output *out, const void *bytes, size_t length) {
     return 1;
 }
 
+#ifdef PYR_SERVICE_JSON_OUTPUT
+static size_t plain_prefix(const unsigned char *bytes, size_t length, int ascii_only) {
+    size_t i = 0;
+    const __m128i quote = _mm_set1_epi8('"');
+    const __m128i slash = _mm_set1_epi8('\\');
+    const __m128i control = _mm_set1_epi8(0x1f);
+    for (; length - i >= 16; i += 16) {
+        __m128i chunk = _mm_loadu_si128((const __m128i_u *)(bytes + i));
+        __m128i special = _mm_or_si128(_mm_cmpeq_epi8(chunk, quote), _mm_cmpeq_epi8(chunk, slash));
+        special = _mm_or_si128(special, _mm_cmpeq_epi8(_mm_min_epu8(chunk, control), chunk));
+        if (ascii_only) special = _mm_or_si128(special, chunk);
+        unsigned mask = (unsigned)_mm_movemask_epi8(special);
+        if (mask != 0) return i + (size_t)__builtin_ctz(mask);
+    }
+    for (; i < length; ++i) {
+        unsigned char byte = bytes[i];
+        if (byte < 0x20 || byte == '"' || byte == '\\' || (ascii_only && byte >= 0x80)) break;
+    }
+    return i;
+}
+#endif
+
 static int write_escaped(Output *out, const unsigned char *name, size_t length) {
     static const char hex[] = "0123456789abcdef";
     if (length > OUTPUT_LIMIT - out->length) {
         return 0;
     }
-#ifdef PYR_SERVICE_JSON_OUTPUT
-    size_t ordinary = 0;
-#endif
     for (size_t i = 0; i < length; ++i) {
-        unsigned char byte = name[i];
 #ifdef PYR_SERVICE_JSON_OUTPUT
-        if (byte >= 0x20 && byte != '"' && byte != '\\') {
-            continue;
-        }
-        if (!push(out, name + ordinary, i - ordinary)) return 0;
-        ordinary = i + 1;
+        size_t plain = plain_prefix(name + i, length - i, 0);
+        if (plain != 0 && !push(out, name + i, plain)) return 0;
+        i += plain;
+        if (i == length) break;
 #endif
+        unsigned char byte = name[i];
         if (byte == '"' || byte == '\\') {
             unsigned char escaped[] = {'\\', byte};
             if (!push(out, escaped, sizeof(escaped))) {
@@ -114,9 +133,6 @@ static int write_escaped(Output *out, const unsigned char *name, size_t length) 
 #endif
         }
     }
-#ifdef PYR_SERVICE_JSON_OUTPUT
-    if (ordinary != length && !push(out, name + ordinary, length - ordinary)) return 0;
-#endif
     return 1;
 }
 
@@ -134,6 +150,16 @@ static int write_string_view(Output *out, const PyrKeyView *view) {
             return 0;
         }
         for (size_t i = 0; i < view->length; ++i) {
+#ifdef PYR_SERVICE_JSON_OUTPUT
+            // Width-one storage contains Unicode code points. Only ASCII runs
+            // can be copied directly to UTF-8.
+            if (width == 1) {
+                size_t plain = plain_prefix(view->data + i, view->length - i, 1);
+                if (plain != 0 && !push(out, view->data + i, plain)) return 0;
+                i += plain;
+                if (i == view->length) break;
+            }
+#endif
             uint32_t code = 0;
             memcpy(&code, view->data + i * width, width);
             if (code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) {
@@ -509,7 +535,7 @@ static int encode_root(PyrBytes *out, const void *input, const PyrJsonLayoutFiel
     enum { OVERFLOW_ERROR = 9 };
     *out = (PyrBytes){0};
 #ifdef PYR_SERVICE_JSON_OUTPUT
-    if (kind == PYR_JSON_RECORD_LIST) {
+    if (fastapi) {
         Output encoded = { .fastapi = fastapi, .grow = 1 };
         enum PyrJsonStatus status = write_root(&encoded, input, fields, count, direct, kind);
         if (status == PYR_JSON_OK) {

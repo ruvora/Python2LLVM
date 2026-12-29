@@ -25,6 +25,11 @@ fn escaped_byte(bytes: &[u8]) -> Option<u8> {
 }
 
 fn query_component(mut bytes: &[u8]) -> String {
+    if let Ok(text) = std::str::from_utf8(bytes) {
+        if text.is_ascii() && !bytes.iter().any(|byte| matches!(byte, b'%' | b'+')) {
+            return text.to_owned();
+        }
+    }
     let mut result = String::new();
     while let Some((&first, rest)) = bytes.split_first() {
         if escaped_byte(bytes).is_some() {
