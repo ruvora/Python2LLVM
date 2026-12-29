@@ -390,7 +390,8 @@ class Analyzer:
         if module.is_file():
             return module
         # A project-local namespace portion has no initializer to analyze.
-        return path if path.is_dir() else None
+        external_root = "." not in name and (name in EXTERNAL_MODULES or name in sys.stdlib_module_names)
+        return path if path.is_dir() and not external_root else None
 
     def load(self, name, scope, node):
         if name in self.modules:
@@ -448,10 +449,7 @@ class Analyzer:
 
     def imported(self, name, scope, node):
         root = name.split(".", 1)[0]
-        path = self.module_path(root)
-        # A namespace portion cannot shadow a regular standard-library or framework module.
-        external = root in EXTERNAL_MODULES or root in sys.stdlib_module_names
-        if path is not None and (not path.is_dir() or not external):
+        if self.module_path(root) is not None:
             if name == root and not scope.package:
                 self.flat_import(name, relative=False, scope=scope, node=node)
             return self.load(name, scope, node)

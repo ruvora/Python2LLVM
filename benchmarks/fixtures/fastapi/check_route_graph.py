@@ -223,9 +223,14 @@ class RouteGraphTests(unittest.TestCase):
         self.assertEqual(graph.sources, ("main.py",))
 
     def test_namespace_directory_does_not_shadow_unsupported_stdlib_module(self):
-        write(self.root, {"base64/local.py": "label = 1\n", "main.py": "from base64 import local\n"})
+        write(self.root, {
+            "base64/local.py": "from fastapi import FastAPI\napp = FastAPI()\n",
+            "main.py": "from base64 import local\n",
+        })
         with self.assertRaisesRegex(DeclarationError, r"main\.py:1:1: unsupported or unresolved import 'base64'"):
             analyze_routes(self.root, "main", "app")
+        with self.assertRaisesRegex(DeclarationError, r"pyrustc\.toml:1:1: cannot resolve local module 'base64'"):
+            analyze_routes(self.root, "base64.local", "app")
 
     def test_regular_package_takes_precedence_over_module(self):
         write(self.root, {"demo.py": "print('module was selected')\n", **MODULES})
