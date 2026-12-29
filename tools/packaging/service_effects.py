@@ -295,17 +295,17 @@ class EffectAnalysis:
         return history
 
 
-def compile_execution_plan(graph, analyzer, *, concurrency="preserve"):
+def compile_execution_plan(graph, analyzer, *, concurrency="preserve", resources=None):
     if concurrency not in {"preserve", "sequential"}:
         raise ValueError(f"unknown service concurrency policy {concurrency!r}")
     sequential = concurrency == "sequential"
-    state = compile_state_plan(graph, analyzer)
+    state = compile_state_plan(graph, analyzer, resources=resources)
     aliases = state_aliases(state)
     indexes = ({}, {})
     functions = set()
     caches = []
     for route in graph.routes:
-        cache = compile_dependency_cache(compile_dependency_graph(route, analyzer))
+        cache = compile_dependency_cache(compile_dependency_graph(route, analyzer, plan_resources=bool(resources)))
         functions.update(signature.symbol for signature in cache.signatures)
         caches.append((route, cache))
     for index, sites in zip(indexes, (state.accesses, state.calls), strict=True):
@@ -316,7 +316,15 @@ def compile_execution_plan(graph, analyzer, *, concurrency="preserve"):
     flows = {}
     for symbol in ordered(functions):
         function = analyzer.functions[symbol]
-        body = tuple(EffectBuilder(function, indexes).statements(function.node.body))
+        builder = EffectBuilder(function, indexes)
+        if resources and symbol in resources:
+            from resource_lifetimes import resource_body
+
+            acquire, yielded, cleanup = resource_body(function)
+            body = (*builder.statements(acquire), *builder.expression(yielded.value),
+                    *builder.statements(cleanup))
+        else:
+            body = tuple(builder.statements(function.node.body))
         flows[symbol] = FunctionFlow(symbol, isinstance(function.node, ast.AsyncFunctionDef), body)
     summaries = {}
     for symbol, flow in flows.items():

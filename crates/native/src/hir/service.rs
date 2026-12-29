@@ -184,6 +184,8 @@ pub struct Occurrence {
     pub source: Location,
     pub argument: Option<String>,
     pub use_cache: bool,
+    #[serde(default)]
+    pub scope: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -534,7 +536,8 @@ impl Service {
                     cache
                         .slots
                         .get(usage.slot)
-                        .is_none_or(|slot| slot.key.target != usage.occurrence.target)
+                        .is_none_or(|slot| slot.key.target != usage.occurrence.target
+                            || slot.key.scope != usage.occurrence.scope)
                 })
             {
                 return Err(fail("inconsistent dependency cache slot"));

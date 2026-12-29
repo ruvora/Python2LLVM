@@ -108,6 +108,8 @@ jobs:
         run: python3 -B benchmarks/fixtures/fastapi/check_dependency_graph.py
       - name: Verify request dependency cache plans
         run: python3 -B benchmarks/fixtures/fastapi/check_dependency_cache.py
+      - name: Verify scope-aware resource lifetime plans
+        run: python3 -B benchmarks/fixtures/fastapi/check_resource_lifetimes.py
       - name: Verify state schemas and initialization plans
         run: python3 -B benchmarks/fixtures/fastapi/check_service_state.py
       - name: Verify execution effects and concurrency plans
@@ -154,6 +156,7 @@ jobs:
               python -B "$fixtures/check_request_ownership.py" --external "$external"
               python -B "$fixtures/check_dependency_graph.py" --reference --external "$external"
               python -B "$fixtures/check_dependency_cache.py" --reference
+              python -B "$fixtures/check_resource_lifetimes.py" --reference
               python -B "$fixtures/check_service_state.py" --reference --external "$external"
               python -B "$fixtures/check_service_effects.py" --reference --external "$external"
               python -B "$fixtures/check_route_graph.py" --external "$external" --tcp

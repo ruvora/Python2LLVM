@@ -16,6 +16,7 @@ import tempfile
 import time
 
 from check_model_schema import INVENTORY
+from check_resource_lifetimes import native_function_fixture
 from check_route_graph import FIXTURES
 from check_service_product import (
     CHECKPOINT_APP, DEPENDENCY_ORDER_APP, build, dependency_order_requests,
@@ -387,6 +388,40 @@ def check_reserved_namespace_roots(cli, work):
     print("a1 reserved namespace roots: 4 CPython and CLI refusals preserve the ELF; inventories matched")
 
 
+def check_function_yield_cleanup(cli, work):
+    app = work / "function-cleanup"
+    project = native_function_fixture(app)
+    output = work / "function-cleanup.elf"
+    build(cli, project, output)
+    count = 0
+    with serve(output) as native, cpython_server(app, "main:app") as cpython:
+        for path, status, events in (
+            ("/probe?n=5", 200, [1, 2, 2, 100, 20, 20, 10]),
+            ("/probe?n=bad", 422, [1, 2, 2, 20, 20, 10]),
+            ("/partial", 409, [1, 2, 3, 20, 10]),
+            ("/raised", 409, [1, 2, 20, 10]),
+            ("/exit-error", 409, [1, 2, 4, 40, 20, 10]),
+        ):
+            observed, _ = compare_request(native, cpython, "GET", path)
+            assert observed == status, (path, observed)
+            for index, event in enumerate(events, start=count):
+                observed, value = compare_request(native, cpython, "GET", f"/events/{index}")
+                assert (observed, json.loads(value)) == (200, event), (path, index, value, event)
+            count += len(events)
+            observed, trace = compare_request(native, cpython, "GET", "/events/count")
+            assert (observed, json.loads(trace)) == (200, count), (path, trace, count)
+    print("a2 function-scoped yield TCP: 5 request outcomes and LIFO cleanup traces matched")
+    source = app / "main.py"
+    original = source.read_text(encoding="utf-8")
+    source.write_text(original.replace('first: int = Depends(inner, scope="function")',
+                                       'first: int = Depends(outer, scope="request")', 1)
+                      .replace("from resources import events,", "from resources import outer, events,"),
+                      encoding="utf-8")
+    refused(cli, project, output, "Native request-scoped yield cleanup is not available",
+            source_name="resources.py")
+    source.write_text(original, encoding="utf-8")
+
+
 def main():
     if sys.argv[1:2] == ["--reference"]:
         run_reference(*sys.argv[2:])
@@ -412,6 +447,7 @@ def main():
     check_holdout(cli, product)
     check_project_resolution(cli, product)
     check_reserved_namespace_roots(cli, product)
+    check_function_yield_cleanup(cli, product)
     hello = FIXTURES.parents[2] / "examples/hello/pyrustc.toml"
     build(cli, hello, product / "hello.elf", audit_generalized=False)
     assert subprocess.check_output([product / "hello.elf"]) == b"42\n"

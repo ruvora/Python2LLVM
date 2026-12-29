@@ -96,9 +96,10 @@ def join_values(left, right):
 
 
 class StateAnalysis:
-    def __init__(self, analyzer):
+    def __init__(self, analyzer, resources=None):
         self.analyzer = analyzer
         self.app = analyzer.selected_app
+        self.resources = resources or {}
         self.types, self.recipes, self.accesses, self.calls = {}, {}, {}, {}
         self.initializing, self.walking = set(), set()
         self.annotations = {}
@@ -429,6 +430,14 @@ class StateAnalysis:
                         self.constrain(value.owner, type_ref, parameter.source)
                     env[parameter.name] = value
             returned = []
+            if fn.symbol in self.resources:
+                from resource_lifetimes import resource_body
+
+                acquire, yielded, cleanup = resource_body(fn)
+                if self.statements(acquire, fn, env, returned):
+                    returned.append(self.expression(yielded.value, fn, env))
+                    self.statements(cleanup, fn, env, [])
+                return returned
             if self.statements(fn.node.body, fn, env, returned):
                 returned.append(Value(TypeRef("none")))
             return returned
@@ -444,7 +453,8 @@ class StateAnalysis:
             raise DeclarationError(fn.symbol.source, "ambiguous shared state return alias")
         if fn.returns is None:
             return result
-        type_ref = fn.returns.type_ref
+        type_ref = (self.resources[fn.symbol].value_type if fn.symbol in self.resources
+                    else fn.returns.type_ref)
         if type_ref.name == "fastapi.Request" and result.context != "request":
             raise DeclarationError(fn.symbol.source, "unproven Request context in function return")
         if type_ref.name == "fastapi.FastAPI" and result.context not in {"app", "other_app"}:
@@ -455,7 +465,7 @@ class StateAnalysis:
         return replace(result, type_ref=type_ref)
 
     def route(self, route):
-        graph = compile_dependency_graph(route, self.analyzer)
+        graph = compile_dependency_graph(route, self.analyzer, plan_resources=bool(self.resources))
         pending = {}
         for occurrence in graph.occurrences:
             supplied = pending.pop(occurrence.path, {})
@@ -492,8 +502,8 @@ class StateAnalysis:
         )
 
 
-def compile_state_plan(graph, analyzer):
-    analysis = StateAnalysis(analyzer)
+def compile_state_plan(graph, analyzer, *, resources=None):
+    analysis = StateAnalysis(analyzer, resources)
     for route in graph.routes:
         analysis.route(route)
     return analysis.plan()

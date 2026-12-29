@@ -21,7 +21,7 @@ from service_ir import compiler_input
 
 
 def build(compiler, host, source, module, entry, concurrency, output, *,
-          fault_output=None, fail_list_growth=False):
+          fault_output=None, fail_list_growth=False, fault_route=None):
     analyzer, graph = service_analyzer(source, module, entry)
     plan = compiler_input(graph, analyzer, concurrency=concurrency)
     with tempfile.TemporaryDirectory() as place:
@@ -33,7 +33,8 @@ def build(compiler, host, source, module, entry, concurrency, output, *,
                         *sorted(stage.glob("*.o")), host, "-ldl", "-lpthread", "-lm", "-o", output],
                        check=True)
         if fault_output is not None:
-            link_allocation_failure(stage, host, fault_output, fail_list_growth=fail_list_growth)
+            link_allocation_failure(stage, host, fault_output, fail_list_growth=fail_list_growth,
+                                    fault_route=fault_route)
     symbols = subprocess.check_output(["nm", "-u", output], text=True)
     assert "__asan_report_" in symbols, symbols
     # LLVM-generated code uses ASan. UBSan handlers are emitted by the C
@@ -42,7 +43,7 @@ def build(compiler, host, source, module, entry, concurrency, output, *,
         assert "__ubsan_handle_" in symbols, symbols
 
 
-def link_allocation_failure(stage, host, output, *, fail_list_growth):
+def link_allocation_failure(stage, host, output, *, fail_list_growth, fault_route=None):
     # Rewrite only the generated guest's calls. The Rust host, binder,
     # interpreter and sanitizer retain their ordinary allocators.
     objects = sorted(stage.glob("*.o"))
@@ -64,7 +65,8 @@ void *service_test_realloc(void *value, size_t size) {
 }
 """)
     else:
-        for guest in objects:
+        guests = objects if fault_route is None else [stage / f"route-{fault_route}.o"]
+        for guest in guests:
             subprocess.run([
                 "objcopy", "--redefine-sym", "malloc=service_test_malloc",
                 "--redefine-sym", "calloc=service_test_calloc",
@@ -108,6 +110,52 @@ def disconnect(port, request_bytes, *, wait_for_head=False):
                 head += data
             assert head.startswith(b"HTTP/1.1 200 "), head
         peer.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+
+
+def check_function_yield_safety(compiler, host, target):
+    app = target / "function-yield"
+    service_fixture(app, """\
+from typing import AsyncIterator
+from fastapi import Depends, FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(openapi_url=None)
+marks = {"enter": 0, "exit": 0}
+
+class Payload(BaseModel):
+    count: int
+
+history: list[Payload] = [Payload(count=0)]
+
+async def lease() -> AsyncIterator[int]:
+    marks["enter"] = marks["enter"] + 1
+    try:
+        yield 1
+    finally:
+        marks["exit"] = marks["exit"] + 1
+
+@app.get("/marks/{key}")
+async def report(key: str) -> int:
+    return marks[key]
+
+@app.get("/allocated")
+async def allocated(n: int, token: int = Depends(lease, scope="function")) -> int:
+    owned = Payload(count=n)
+    history.append(owned)
+    return owned.count + token
+""")
+    output = target / "function-yield.elf"
+    injected = target / "function-yield-allocation-failure.elf"
+    build(compiler, host, app, "main", "app", "preserve", output,
+          fault_output=injected, fault_route=1)
+    with serve(injected) as port:
+        path = "/allocated?n=7"
+        status, _, _ = tcp_request(port, "GET", path, b"")
+        assert status == 500, status
+        assert [request(port, "GET", f"/marks/{key}", 200) for key in ("enter", "exit")] == [1, 1]
+        assert request(port, "GET", path, 200) == 8
+        assert [request(port, "GET", f"/marks/{key}", 200) for key in ("enter", "exit")] == [2, 2]
+    print("a2 function cleanup: unwind and recovery after an injected endpoint allocation failure")
 
 
 def main():
@@ -193,6 +241,8 @@ def main():
         build(args.compiler, args.host, source.parent, "main", "app", "preserve", target / "dependencies")
         with serve(target / "dependencies") as port:
             dependency_order_requests(port, import_reference(source).app)
+
+        check_function_yield_safety(args.compiler, args.host, target)
 
         source, _ = service_fixture(target / "unused-startup", STARTUP_APP)
         build(args.compiler, args.host, source.parent, "main", "app", "preserve",

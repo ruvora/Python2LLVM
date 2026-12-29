@@ -23,7 +23,7 @@ COMPOSED_SERVICE_FILES = frozenset({
 SERVICE_FILES = COMPOSED_SERVICE_FILES | {"service/inventory.a"}
 GENERAL_SERVICE_MODULES = (
     "dependency_cache", "dependency_graph", "http_parameters", "json_body", "model_schema",
-    "ownership_flow", "request_ownership", "response_projection", "response_shapes",
+    "ownership_flow", "request_ownership", "resource_lifetimes", "response_projection", "response_shapes",
     "route_graph", "service_effects", "service_ir", "service_state", "state_initialization",
     "validation_errors",
 )

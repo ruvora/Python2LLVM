@@ -20,7 +20,8 @@ from product import syntax_diagnostic
 
 
 METHODS = frozenset({"get", "post", "put", "patch", "delete"})
-EXTERNAL_MODULES = frozenset({"asyncio", "fastapi", "fastapi.status", "pydantic", "typing"})
+EXTERNAL_MODULES = frozenset({"asyncio", "collections", "collections.abc", "contextlib", "fastapi",
+                              "fastapi.status", "pydantic", "typing"})
 # Top-level import roots owned by wheels in the pinned FastAPI reference environment.
 LOCKED_FASTAPI_IMPORT_ROOTS = frozenset({
     "annotated_doc", "annotated_types", "anyio", "click", "fastapi", "h11", "idna",
@@ -47,11 +48,15 @@ BINDERS = {
 }
 EXTERNAL_MEMBERS = {
     "asyncio": frozenset({"sleep"}),
+    "collections": frozenset({"abc"}),
+    "collections.abc": frozenset({"AsyncGenerator", "AsyncIterator", "Generator", "Iterator"}),
+    "contextlib": frozenset({"asynccontextmanager"}),
     "fastapi": frozenset({"APIRouter", "FastAPI", "HTTPException", "Request", "Response", "status"}
                          | {name.removeprefix("fastapi.") for name in BINDERS}),
     "pydantic": frozenset({"BaseModel", "ConfigDict", "Field"}),
-    "typing": frozenset({"Annotated", "Any", "Callable", "ClassVar", "Dict", "List", "Literal", "Mapping",
-                        "Optional", "Sequence", "Tuple", "TypeAlias", "Union"}),
+    "typing": frozenset({"Annotated", "Any", "AsyncGenerator", "AsyncIterator", "Callable", "ClassVar",
+                        "Dict", "Generator", "Iterator", "List", "Literal", "Mapping", "Optional",
+                        "Sequence", "Tuple", "TypeAlias", "Union"}),
     "fastapi.status": frozenset(f"HTTP_{name}" for name in HTTP_STATUS),
 }
 ROUTE_METADATA = frozenset({
@@ -75,6 +80,7 @@ class Binding:
     http: HttpOptions | None = None
     from_annotation: bool = False
     body: BodyOptions | None = None
+    scope: str | None = None
 
 
 @dataclass(frozen=True)
@@ -266,6 +272,7 @@ class Function:
     symbol: Symbol
     parameters: tuple[Parameter, ...]
     returns: TypeHint | None
+    async_context_manager: bool = False
 
 
 @dataclass
@@ -301,6 +308,7 @@ class Router:
     entries: list = field(default_factory=list)
     state: dict[str, StateMember] = field(default_factory=dict)
     instance: Symbol | None = None
+    lifespan: Symbol | None = None
 
 
 @dataclass(frozen=True)
@@ -321,6 +329,16 @@ def contains_router(router, target):
             seen.add(id(current))
             pending.extend(entry.router for entry in current.entries if isinstance(entry, Inclusion))
     return False
+
+
+def yield_sites(function):
+    pending = list(reversed(function.body))
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (ast.Yield, ast.YieldFrom)):
+            yield node
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
+            pending.extend(reversed(list(ast.iter_child_nodes(node))))
 
 
 def ident(value, scope, node):
@@ -584,9 +602,9 @@ class Analyzer:
             if kind == "body":
                 return Binding(kind, scope.location(node), ast.unparse(node), body=BodyOptions(declaration, **settings))
             return Binding(kind, scope.location(node), ast.unparse(node), http=HttpOptions(declaration, **settings))
-        symbol, cache = None, True
+        symbol, cache, dependency_scope = None, True, None
         if kind == "depends":
-            keywords = options(node, {"dependency", "use_cache"}, scope)
+            keywords = options(node, {"dependency", "use_cache", "scope"}, scope)
             target = required_argument(node, keywords, "dependency", scope)
             function = self.reference(target, scope)
             if not isinstance(function, Function):
@@ -594,7 +612,16 @@ class Analyzer:
             symbol = function.symbol
             if "use_cache" in keywords:
                 cache = literal(keywords["use_cache"], bool, scope)
-        return Binding(kind, scope.location(node), ast.unparse(node), symbol, cache)
+            if "scope" in keywords and not (
+                isinstance(keywords["scope"], ast.Constant) and keywords["scope"].value is None
+            ):
+                declared_scope = keywords["scope"]
+                dependency_scope = literal(declared_scope, str, scope)
+                if dependency_scope not in {"function", "request"}:
+                    scope.fail(declared_scope, "yield dependency scope must be 'function' or 'request'")
+                if function.async_context_manager or not any(yield_sites(function.node)):
+                    scope.fail(declared_scope, "explicit dependency scope requires a yield function")
+        return Binding(kind, scope.location(node), ast.unparse(node), symbol, cache, scope=dependency_scope)
 
     def dependency_list(self, node, scope):
         if isinstance(node, ast.Constant) and node.value is None:
@@ -716,18 +743,28 @@ class Analyzer:
             scope.fail(node, "router construction requires named options")
         common = {"dependencies", "redirect_slashes", "deprecated", "include_in_schema"}
         docs_options = {"openapi_url", "docs_url", "redoc_url", "swagger_ui_oauth2_redirect_url"}
-        allowed = {"title", "description", "version", "root_path"} | docs_options if is_app else {"prefix", "tags"}
+        allowed = ({"title", "description", "version", "root_path", "lifespan"} | docs_options
+                   if is_app else {"prefix", "tags"})
         keywords = options(node, common | allowed, scope)
         prefix = prefix_value(keywords["prefix"], scope) if "prefix" in keywords else ""
         root = prefix_value(keywords["root_path"], scope) if "root_path" in keywords else ""
         redirect = literal(keywords["redirect_slashes"], bool, scope) if "redirect_slashes" in keywords else True
         dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
         for name, value in keywords.items():
-            if name not in {"prefix", "root_path", "redirect_slashes", "dependencies"} | docs_options:
+            if name not in {"prefix", "root_path", "redirect_slashes", "dependencies", "lifespan"} | docs_options:
                 self.metadata(name, value, scope)
+        lifespan = None
+        if "lifespan" in keywords:
+            target = keywords["lifespan"]
+            if not (isinstance(target, ast.Constant) and target.value is None):
+                function = self.reference(target, scope)
+                if not isinstance(function, Function) or not function.async_context_manager:
+                    scope.fail(target, "lifespan requires a resolved @asynccontextmanager function")
+                lifespan = function.symbol
         framework_routes = self.framework_routes(keywords, scope) if is_app else ()
         instance = scope.symbol(f"<app@{node.lineno}:{node.col_offset}>", node) if is_app else None
-        return Router(is_app, prefix, root, redirect, dependencies, framework_routes, instance=instance)
+        return Router(is_app, prefix, root, redirect, dependencies, framework_routes,
+                      instance=instance, lifespan=lifespan)
 
     def framework_routes(self, keywords, scope):
         paths = {}
@@ -964,10 +1001,19 @@ class Analyzer:
                 self.imports(node, scope)
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 returns = self.hint(node.returns, scope) if node.returns is not None else None
-                function = Function(node, scope, scope.symbol(node.name, node), self.parameters(node, scope), returns)
+                decorators = node.decorator_list
+                async_context = (
+                    len(decorators) == 1 and isinstance(decorators[0], (ast.Name, ast.Attribute))
+                    and self.reference(decorators[0], scope) == External("contextlib.asynccontextmanager")
+                )
+                if async_context and not isinstance(node, ast.AsyncFunctionDef):
+                    scope.fail(node, "a lifespan context manager must be an async function")
+                function = Function(node, scope, scope.symbol(node.name, node), self.parameters(node, scope), returns,
+                                    async_context_manager=async_context)
                 self.functions[function.symbol] = function
-                for decorator in reversed(node.decorator_list):
-                    self.register(function, decorator, scope)
+                if not async_context:
+                    for decorator in reversed(decorators):
+                        self.register(function, decorator, scope)
                 scope.bind(node.name, function, node)
             elif isinstance(node, ast.ClassDef):
                 scope.bind(node.name, self.model(node, scope), node)
