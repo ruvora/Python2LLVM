@@ -189,6 +189,73 @@ class RouteGraphTests(unittest.TestCase):
         self.assertEqual([item["file"] for item in graph["routes"][1]["inclusions"]],
                          ["demo/catalog.py", "demo/inner.py"])
 
+    def test_namespace_packages_preserve_symbol_identity_and_sources(self):
+        modules = {
+            ("framework_ext/" + path): source
+            for path, source in MODULES.items()
+            if not path.endswith("__init__.py")
+        }
+        modules["framework_ext/demo/inner.py"] = modules["framework_ext/demo/inner.py"].replace(
+            "from . import helper", "import framework_ext.demo.helper as helper"
+        )
+        write(self.root, modules)
+        graph = analyze_routes(self.root, "framework_ext.demo.catalog", "launch")
+        self.assertEqual(
+            graph.sources,
+            ("framework_ext/demo/catalog.py", "framework_ext/demo/inner.py", "framework_ext/demo/helper.py"),
+        )
+        self.assertEqual(graph.routes[1].endpoint.name, "framework_ext.demo.inner:fetch")
+        self.assertEqual(
+            graph.routes[1].parameters[-1].binding.target.name, "framework_ext.demo.helper:value"
+        )
+
+    def test_regular_module_takes_precedence_over_namespace_directory(self):
+        write(self.root, {"demo.py": "", "demo/catalog.py": MODULES["demo/catalog.py"]})
+        with self.assertRaisesRegex(DeclarationError, "'demo' is not a package"):
+            analyze_routes(self.root, "demo.catalog", "launch")
+
+    def test_namespace_directory_does_not_shadow_external_package(self):
+        write(self.root, {
+            "fastapi/local.py": "",
+            "main.py": "from fastapi import FastAPI\napp = FastAPI()\n",
+        })
+        graph = analyze_routes(self.root, "main", "app")
+        self.assertEqual(graph.sources, ("main.py",))
+
+    def test_named_tags_metadata_through_import_alias(self):
+        app = """\
+from fastapi import APIRouter, FastAPI
+from project_settings import LABELS as tags
+
+app = FastAPI(tags=tags)
+router = APIRouter(tags=tags)
+@router.get("/health", tags=tags)
+def health() -> int:
+    return 1
+app.include_router(router, prefix="/v1", tags=tags)
+"""
+        write(self.root, {"main.py": app, "project_settings.py": 'LABELS = ["public"]\n'})
+        graph = analyze_routes(self.root, "main", "app")
+        self.assertEqual([route.path for route in graph.routes], ["/v1/health"])
+        write(self.root, {"project_settings.py": "LABELS = [1]\n"})
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:4:\d+: expected a statically declared string list"):
+            analyze_routes(self.root, "main", "app")
+
+    def test_unresolved_import_names_original_source_and_chain(self):
+        write(self.root, {
+            "main.py": "from pkg import routes\n",
+            "pkg/routes.py": "from .policy import rules\n",
+            "pkg/policy.py": "import unknown_vendor\n",
+        })
+        with self.assertRaises(DeclarationError) as failure:
+            analyze_routes(self.root, "main", "app")
+        message = str(failure.exception).splitlines()
+        self.assertEqual(message, [
+            "pkg/policy.py:1:8: unsupported or unresolved import 'unknown_vendor'",
+            "  imported 'pkg.policy' at pkg/routes.py:1:1",
+            "  imported 'pkg.routes' at main.py:1:17",
+        ])
+
     def test_exact_routes_change_with_source(self):
         write(self.root, MODULES)
         baseline = analyze_routes(self.root, "demo.catalog", "launch")

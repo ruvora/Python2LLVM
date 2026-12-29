@@ -376,6 +376,45 @@ app = create()
         refused(cli, project, output, "invalid model state initializer")
 
 
+def check_project_resolution(cli, work):
+    app = work / "namespace-service"
+    package = app / "sample" / "api"
+    package.mkdir(parents=True)
+    source = package / "main.py"
+    source.write_text("""\
+from fastapi import APIRouter, FastAPI
+from .labels import PUBLIC as tags
+
+app = FastAPI(openapi_url=None)
+router = APIRouter(tags=tags)
+
+@router.get("/health", tags=tags)
+def health() -> int:
+    return 1
+
+app.include_router(router, prefix="/v1", tags=tags)
+""", encoding="utf-8")
+    labels = package / "labels.py"
+    labels.write_text('PUBLIC = ["example"]\n', encoding="utf-8")
+    project = app / "pyrustc.toml"
+    project.write_text(
+        (FIXTURES / "v120-a0/pyrustc.toml").read_text(encoding="utf-8")
+        .replace('"hello-fastapi"', '"namespace-service"')
+        .replace('"main:app"', '"sample.api.main:app"'),
+        encoding="utf-8",
+    )
+    output = work / "namespace-service.elf"
+    build(cli, project, output)
+    with serve(output) as port:
+        status, _, wire = tcp_request(port, "GET", "/v1/health", b"")
+        assert (status, wire) == (200, b"1")
+    labels.write_text('import missing_package\nPUBLIC = ["example"]\n', encoding="utf-8")
+    refused(cli, project, output,
+            "unsupported or unresolved import 'missing_package'\n"
+            "  imported 'sample.api.labels' at sample/api/main.py:2:1",
+            source_name="sample/api/labels.py")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--compiler", type=Path, required=True)
@@ -470,6 +509,7 @@ def main():
     check_dependency_order(cli, work)
     check_routing(cli, work)
     check_unused_startup(cli, work)
+    check_project_resolution(cli, work)
     print("a4 review regressions: dependency effects on 422, route converters and reservations, unused model startup")
     print("Installed CLI and standalone ELF: three services and a two-checkpoint fixture passed")
 
