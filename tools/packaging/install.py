@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 from product import (COMPOSED_SERVICE_FILES, ENGINE, GENERAL_SERVICE_HOST, GENERAL_SERVICE_MODULES, HYBRID_ENGINE,
-                     SERVICE_FILES, TARGET, VERSION, build_platform, digest, run)
+                     SERVICE_FILES, TARGET, V110_GENERAL_SERVICE_MODULES, VERSION, build_platform, digest, run)
 
 
 MANIFEST = "release.json"
@@ -42,7 +42,9 @@ def verify(root):
     service = extra - hybrid
     if hybrid and HYBRID_ENGINE not in hybrid:
         raise ValueError("Hybrid payload is missing its compiler")
-    generalized = {GENERAL_SERVICE_HOST, *(f"{module}.py" for module in GENERAL_SERVICE_MODULES)}
+    # Use the published module inventory when activating an older release.
+    modules = V110_GENERAL_SERVICE_MODULES if version in {"v1.1.0", "v1.1.0-hybrid"} else GENERAL_SERVICE_MODULES
+    generalized = {GENERAL_SERVICE_HOST, *(f"{module}.py" for module in modules)}
     if service not in (set(), SERVICE_FILES, generalized, COMPOSED_SERVICE_FILES | generalized,
                        SERVICE_FILES | generalized):
         raise ValueError("invalid service payload file list")

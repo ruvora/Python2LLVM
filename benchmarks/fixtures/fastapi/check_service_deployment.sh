@@ -27,12 +27,23 @@ probe() {
     response=$(timeout 5 cat <&8)
     exec 8>&-
     grep -Fq 'HTTP/1.1 200 OK' <<<"$response"
-    grep -Fq "$expected" <<<"$response"
+    if [[ ${5:-} == exact ]]; then
+        test "${response#*$'\r\n\r\n'}" = "$expected"
+    else
+        grep -Fq "$expected" <<<"$response"
+    fi
     kill -TERM "$server"
     wait "$server"
     trap - EXIT
     printf '%s TCP PASS\n' "$name"
 }
+
+if [[ ${2:-} == --adoption ]]; then
+    probe adoption/hello-v12 18045 / '{"Hello":"World"}' exact
+    probe adoption/hello-v11 18045 / '{"Hello":"World"}' exact
+    printf 'a4 offline service rollback PASS\n'
+    exit
+fi
 
 probe a7b 18041 /stock/notebook '"available":5'
 probe a8a 18042 /api/v1/cards/summary '"size":0'

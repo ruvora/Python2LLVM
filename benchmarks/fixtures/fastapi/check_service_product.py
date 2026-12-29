@@ -387,6 +387,7 @@ def main():
     parser.add_argument("--host", type=Path, required=True)
     parser.add_argument("--external", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("--bundle-version", default="v1.1.0-a5-preview")
     args = parser.parse_args()
     work = args.work.resolve()
     repo = FIXTURES.parents[2]
@@ -395,7 +396,7 @@ def main():
     subprocess.run([
         sys.executable, packaging / "make-bundle.py", "--out", bundle,
         "--engine", args.compiler.resolve(), "--llvm", "/usr/lib/llvm-19/lib/libLLVM.so.19.1",
-        "--generalized-service-host", args.host.resolve(), "--version", "v1.1.0-a5-preview",
+        "--generalized-service-host", args.host.resolve(), "--version", args.bundle_version,
     ], check=True)
     prefix = work / "installed"
     subprocess.run([bundle / "install.sh", "--prefix", prefix], check=True)

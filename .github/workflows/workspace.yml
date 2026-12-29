@@ -25,6 +25,28 @@ jobs:
           ref: 1dfcb3f7d00ec82366a73eb02bb7bc5e00a9049e
           path: .ci-fixtures/a8b
           persist-credentials: false
+      - name: Check out the pinned v1.2 acceptance app
+        uses: actions/checkout@v4
+        with:
+          repository: nateraw/hello-fastapi
+          ref: 3bc81b282005586de0ecc013249884098064e896
+          path: .ci-fixtures/v120-app
+          persist-credentials: false
+      - name: Check out the pinned PgSTAC project
+        uses: actions/checkout@v4
+        with:
+          repository: stac-utils/stac-fastapi-pgstac
+          ref: 569df22c01ccc7e72d80bac5b63d8fad0f636e40
+          path: .ci-fixtures/pgstac
+          persist-credentials: false
+      - name: Check out the pinned Open WebUI backend
+        uses: actions/checkout@v4
+        with:
+          repository: open-webui/open-webui
+          ref: b8112d72b95e480f946f0688bed29321b61e65af
+          path: .ci-fixtures/open-webui
+          sparse-checkout: backend
+          persist-credentials: false
       - name: Build pinned Linux LLVM and CPython environment
         run: |
           docker build -t python2llvm-service-toolchain:ci \
@@ -37,7 +59,10 @@ jobs:
           docker run --rm --volume "$PWD:/source:ro" --workdir /source \
             --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification" \
             -e CARGO_TARGET_DIR=/tmp/python2llvm-target python2llvm-service-proof:ci sh -ec '
-              python -m pip --disable-pip-version-check --no-cache-dir install --require-hashes -q \
+              python -m pip --disable-pip-version-check --no-cache-dir download --require-hashes -q \
+                --dest /qualification/wheels -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
+              python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
+                --find-links /qualification/wheels \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
               rustup toolchain install nightly-2026-12-03 --profile minimal
               cargo +nightly-2026-12-03 build --locked --features service-proof --manifest-path crates/native/Cargo.toml
@@ -56,7 +81,7 @@ jobs:
               python -B benchmarks/fixtures/fastapi/check_service_product.py \
                 --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" \
                 --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" \
-                --external .ci-fixtures/a8b --work /qualification
+                --external .ci-fixtures/a8b --work /qualification --bundle-version v1.2.0-a4-preview
               python -B benchmarks/fixtures/fastapi/check_service_integration.py \
                 --external .ci-fixtures/a8b --product /qualification
               install -m 755 crates/native/tests/service-sanitizer-cc /tmp/service-sanitizer-cc
@@ -66,13 +91,37 @@ jobs:
                 --compiler "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" \
                 --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" --external .ci-fixtures/a8b
             '
+      - name: Verify offline installation, adoption, cache, and rollback
+        run: |
+          approved="$RUNNER_TEMP/python2llvm-approved"
+          release=python2llvm-v1.1.0-linux-x86_64
+          mkdir "$approved"
+          asset="$approved/$release.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/ruvora/Python2LLVM/releases/download/v1.1.0/$release.tar.gz" -o "$asset"
+          printf '%s  %s\n' e0401a5be304afab9d59e7b8ad8dae9b5c37539d919073ce2698c0c27bc23189 "$asset" | sha256sum -c -
+          tar -xzf "$asset" -C "$approved" "$release/install/native"
+          rm -- "$asset"
+          docker run --rm --network none --volume "$PWD:/source:ro" --workdir /source \
+            --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification" \
+            --volume "$approved/$release/install/native:/approved:ro" \
+            python2llvm-service-proof:ci sh -ec '
+              export PYTHONDONTWRITEBYTECODE=1
+              fixtures=benchmarks/fixtures/fastapi
+              python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
+                --find-links /qualification/wheels -r "$fixtures/requirements-linux-amd64.txt"
+              python -B "$fixtures/check_v120_adoption.py" \
+                --acceptance .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
+                --open-webui .ci-fixtures/open-webui --candidate /qualification/bundle \
+                --approved /approved --out /qualification/adoption
+            '
       - name: Run standalone ELF in an offline Debian environment
         run: |
           docker run --rm --network none \
             --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification:ro" \
             --volume "$PWD/benchmarks/fixtures/fastapi/check_service_deployment.sh:/check.sh:ro" \
             debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e \
-            /bin/bash /check.sh /qualification
+            /bin/bash -ec 'bash /check.sh /qualification; bash /check.sh /qualification --adoption'
 
   cargo-metadata:
     runs-on: ubuntu-24.04
