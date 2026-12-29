@@ -121,11 +121,28 @@ pub struct Request {
     pub body: Vec<u8>,
 }
 
+#[derive(Clone, Copy)]
+pub enum RequestHeaders<'a> {
+    Pairs(&'a [(Vec<u8>, Vec<u8>)]),
+    #[cfg(feature = "service-runtime")]
+    Transport(pyrustc_web_runtime::RequestRef<'a>),
+}
+
+impl RequestHeaders<'_> {
+    fn for_each(self, mut read: impl FnMut(&[u8], &[u8])) {
+        match self {
+            Self::Pairs(pairs) => pairs.iter().for_each(|(name, value)| read(name, value)),
+            #[cfg(feature = "service-runtime")]
+            Self::Transport(request) => request.headers().for_each(|(name, value)| read(name, value)),
+        }
+    }
+}
+
 /// Borrow the same inputs as the HTTP request view, without owning a second body.
 pub struct RequestView<'a> {
     pub path: PathValues<'a>,
     pub query: &'a [u8],
-    pub headers: smallvec::SmallVec<[(&'a [u8], &'a [u8]); 8]>,
+    pub headers: RequestHeaders<'a>,
     pub content_type: Option<&'a [u8]>,
     pub body: &'a [u8],
 }
@@ -135,7 +152,7 @@ impl Request {
         RequestView {
             path: PathValues::Map(&self.path),
             query: &self.query,
-            headers: self.headers.iter().map(|(key, value)| (key.as_slice(), value.as_slice())).collect(),
+            headers: RequestHeaders::Pairs(&self.headers),
             content_type: self.headers.iter()
                 .find(|(name, _)| name.eq_ignore_ascii_case(b"content-type"))
                 .map(|(_, value)| value.as_slice()),
@@ -561,22 +578,17 @@ impl BindingProgram {
         request: RequestView<'_>,
     ) -> Result<BoundArguments<'_>, BindingFailure> {
         let body = decode_body(&request, !self.body.is_empty()).map_err(BindingFailure::Preflight)?;
-        self.bind_arguments(request, body).map_err(BindingFailure::Arguments)
-    }
-
-    #[cfg(feature = "service-runtime")]
-    pub(super) fn needs_headers(&self) -> bool {
-        self.http.iter().any(|binding| matches!(binding.source, HttpSource::Header | HttpSource::Cookie))
+        self.bind_arguments(&request, body).map_err(BindingFailure::Arguments)
     }
 
     fn bind_arguments(
         &self,
-        request: RequestView<'_>,
+        request: &RequestView<'_>,
         body: Body,
     ) -> Result<BoundArguments<'_>, Rejection> {
         let uses = |source| self.http.iter().any(|binding| binding.source == source);
         let http_values = HttpValues::read(
-            &request,
+            request,
             uses(HttpSource::Query),
             uses(HttpSource::Header),
             uses(HttpSource::Cookie),
@@ -592,7 +604,7 @@ impl BindingProgram {
                 HttpSource::Cookie => "cookie",
             };
             let raw = http_values.select(
-                &request,
+                request,
                 binding.source,
                 &parameter.field.key,
                 binding.repeated,

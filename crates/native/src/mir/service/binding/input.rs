@@ -113,24 +113,26 @@ impl HttpValues {
             let value = query_component(pair.get(equals + 1..).unwrap_or_default());
             query.entry(name).or_default().push(value);
         }
-        for &(key, value) in &request.headers {
-            let is_cookie = key.eq_ignore_ascii_case(b"cookie");
-            if !headers_needed && !(cookies_needed && is_cookie) {
-                continue;
-            }
-            let value = latin1(value);
-            if cookies_needed && is_cookie {
-                for part in value.split(';') {
-                    let (key, content) = part.split_once('=').unwrap_or(("", part));
-                    let (key, content) = (key.trim(), content.trim());
-                    if !key.is_empty() || !content.is_empty() {
-                        cookies.insert(key.into(), cookie_value(content));
+        if headers_needed || cookies_needed {
+            request.headers.for_each(|key, value| {
+                let is_cookie = key.eq_ignore_ascii_case(b"cookie");
+                if !headers_needed && !is_cookie {
+                    return;
+                }
+                let value = latin1(value);
+                if cookies_needed && is_cookie {
+                    for part in value.split(';') {
+                        let (key, content) = part.split_once('=').unwrap_or(("", part));
+                        let (key, content) = (key.trim(), content.trim());
+                        if !key.is_empty() || !content.is_empty() {
+                            cookies.insert(key.into(), cookie_value(content));
+                        }
                     }
                 }
-            }
-            if headers_needed {
-                headers.entry(latin1(key).to_lowercase()).or_default().push(value);
-            }
+                if headers_needed {
+                    headers.entry(latin1(key).to_lowercase()).or_default().push(value);
+                }
+            });
         }
         Self {
             query,

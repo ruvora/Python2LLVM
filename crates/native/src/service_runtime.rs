@@ -2,7 +2,7 @@
 
 use crate::SemanticType as Ty;
 use crate::mir::service::{
-    binding::{PathValues, Rejection, RequestView},
+    binding::{PathValues, Rejection, RequestHeaders, RequestView},
     handoff::{LIFESPAN_SERVICE_TABLE_ABI, NativeEntryPoint, OutputSlot, RuntimeEntry,
               SERVICE_TABLE_ABI, SequentialGate},
 };
@@ -241,7 +241,7 @@ impl ServiceTable {
                     .ok_or_else(|| protocol("missing compiled route"))?;
                 let life = web::request_life(&request);
                 // Keep only owned binding results across the checkpoint.
-                let prepared = route.prepare_checkpoint(request_view(route, request.borrowed(), &path));
+                let prepared = route.prepare_checkpoint(request_view(request.borrowed(), &path));
                 drop(request);
                 drop(path);
                 let result = match prepared {
@@ -277,7 +277,6 @@ impl ServiceTable {
 }
 
 fn request_view<'a>(
-    route: &RuntimeEntry,
     request: RequestRef<'a>,
     path: &'a [(&'a str, PathParameter)],
 ) -> RequestView<'a> {
@@ -285,7 +284,7 @@ fn request_view<'a>(
     RequestView {
         path: PathValues::Captures(path),
         query: request.query(),
-        headers: if route.needs_headers() { request.headers().collect() } else { Default::default() },
+        headers: RequestHeaders::Transport(request),
         content_type: if body.is_empty() { None } else {
             request.header("content-type")
         },
@@ -302,7 +301,7 @@ fn invoke_immediate(
 ) -> TransportResult<Reply> {
     debug_assert_eq!(route.initial_yields(), 0);
     let call = symbols.call.ok_or_else(|| protocol("missing compiled route"))?;
-    let view = request_view(route, request, path);
+    let view = request_view(request, path);
     let resources = if let Some(cleanup) = symbols.request_cleanup {
         let frame = State::new(symbols.request_new.zip(symbols.request_drop), ptr::null_mut());
         let Ok(frame) = frame else {
@@ -522,7 +521,7 @@ fn invoke_lifespan(
     let callback = symbols.call.ok_or_else(|| format!("missing Native lifespan {phase} callback"))?;
     let state = state.lock().map_err(|_| "Native service executor is poisoned".to_owned())?;
     let view = RequestView {
-        path: PathValues::Captures(&[]), query: b"", headers: Default::default(), content_type: None, body: &[],
+        path: PathValues::Captures(&[]), query: b"", headers: RequestHeaders::Pairs(&[]), content_type: None, body: &[],
     };
     let result = unsafe {
         let [module, app] = state.frames(entry);

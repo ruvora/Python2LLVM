@@ -109,11 +109,18 @@ impl TransportHandler {
         self
     }
 
-    pub(super) async fn call(&self, request: RequestData, body: Option<HttpBody>) -> TransportResult<Reply> {
+    pub(super) fn call_immediate_ref(&self, request: RequestRef<'_>) -> Option<TransportResult<Reply>> {
         match &self.callback {
-            TransportCallback::Async(handler) => handler(Request(Arc::new(request)), body).await,
-            TransportCallback::Immediate(handler) => handler(Request(Arc::new(request))),
-            TransportCallback::ImmediateRef(handler) => handler(RequestRef(&request)),
+            TransportCallback::ImmediateRef(handler) => Some(handler(request)),
+            _ => None,
+        }
+    }
+
+    pub(super) async fn call(&self, request: Request, body: Option<HttpBody>) -> TransportResult<Reply> {
+        match &self.callback {
+            TransportCallback::Async(handler) => handler(request, body).await,
+            TransportCallback::Immediate(handler) => handler(request),
+            TransportCallback::ImmediateRef(handler) => handler(request.borrowed()),
         }
     }
 }

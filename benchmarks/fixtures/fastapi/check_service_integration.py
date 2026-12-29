@@ -174,7 +174,7 @@ async def probe(key: str, payload: Payload, samples: Annotated[list[int], Header
             assert observed[0] == status, observed
             if status == 200:
                 assert observed[2] == b"33", observed
-    print("a3 borrowed transport TCP: header duplicates, inline and spilled header views, cookie and body matched")
+    print("a3 borrowed transport TCP: duplicate headers, larger header set, cookie and body matched")
 
 
 def check_inventory(output, root):

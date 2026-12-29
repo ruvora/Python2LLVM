@@ -419,9 +419,9 @@ enum Handler {
     FastApiTransport(TransportHandler),
 }
 impl Handler {
-    async fn call(&self, request: RequestData, body: Option<HttpBody>) -> PyResult<Reply> {
+    async fn call(&self, request: Request, body: Option<HttpBody>) -> PyResult<Reply> {
         match self {
-            Self::Typed(handler) => handler.call((Request(Arc::new(request)),)).map(Reply::Buffered),
+            Self::Typed(handler) => handler.call((request,)).map(Reply::Buffered),
             Self::Transport(handler) | Self::FastApiTransport(handler) => handler
                 .call(request, body)
                 .await
@@ -658,7 +658,18 @@ async fn process_request(
         server,
         life: life.clone(),
     };
-    let result = handler.call(request, deferred).await.and_then(|reply| match reply {
+    let immediate = match handler.as_ref() {
+        Handler::Typed(_) => None,
+        Handler::Transport(handler) | Handler::FastApiTransport(handler) => {
+            handler.call_immediate_ref(RequestRef(&request))
+                .map(|result| result.map_err(|error| PyError::runtime(error.to_string())))
+        }
+    };
+    let reply = match immediate {
+        Some(result) => result,
+        None => handler.call(Request(Arc::new(request)), deferred).await,
+    };
+    let result = reply.and_then(|reply| match reply {
         Reply::Buffered(response) => wire_response(response),
         Reply::OwnedBuffered(response) => response.into_wire(|| life.is_disconnected()).map_err(io_error),
         Reply::Streaming(response) => transport::wire_stream(response, head),
