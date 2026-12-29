@@ -497,7 +497,7 @@ async fn serve_local(
                                 Ok(count.fetch_add(1, Ordering::Relaxed))
                             } else {
                                 count.try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
-                                    (n < max_requests).then_some(n + 1)
+                                    (n < max_requests).then(|| n + 1)
                                 })
                             };
                             let Ok(previous) = reservation else {

@@ -199,6 +199,9 @@ impl<'a> Binder<'a> {
                 let Some(text) = raw.as_str().filter(|_| !options.strict || !raw_is_bytes) else {
                     return self.invalid(loc, "string_type", raw, None);
                 };
+                if ty.constraints.is_empty() {
+                    return Ok(Some(Arg::Str(text.into())));
+                }
                 let length = text.chars().count() as u64;
                 if let Some(bound) = length_bound(ty, "min_length", |bound| length < bound) {
                     return self.invalid(
@@ -231,6 +234,9 @@ impl<'a> Binder<'a> {
                 )));
             }
         };
+        if ty.constraints.is_empty() {
+            return Ok(Some(number));
+        }
         for (kind, code) in [
             ("multiple_of", "multiple_of"),
             ("le", "less_than_equal"),
@@ -353,6 +359,9 @@ fn integer(raw: &Value, strict: bool) -> Result<i64, Conversion> {
 
 fn parse_integer(text: &str) -> Result<i64, Conversion> {
     let token = text.trim();
+    if let Ok(value) = token.parse::<i64>() {
+        return Ok(value);
+    }
     let mut negative = token.starts_with('-');
     let digits = token.strip_prefix(['+', '-']).unwrap_or(token);
     let mut whole = digits;
@@ -417,18 +426,21 @@ fn float(raw: &Value, options: Options) -> Result<f64, Conversion> {
         f64::from(u8::from(value))
     } else if let Some(text) = raw.as_str() {
         let token = text.trim();
+        let separators = token.contains('_');
         if !token.is_ascii()
             || token.starts_with('_')
             || token.ends_with('_')
             || token.contains("__")
-            || (token.contains('_') && token != text)
+            || (separators && token != text)
         {
             return Err(Conversion::Invalid("float_parsing"));
         }
-        token
-            .replace('_', "")
-            .parse::<f64>()
-            .map_err(|_| Conversion::Invalid("float_parsing"))?
+        let parsed = if separators {
+            token.replace('_', "").parse::<f64>()
+        } else {
+            token.parse::<f64>()
+        };
+        parsed.map_err(|_| Conversion::Invalid("float_parsing"))?
     } else {
         return Err(Conversion::Invalid("float_type"));
     };
