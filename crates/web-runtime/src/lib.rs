@@ -4,7 +4,7 @@
 use bytes::Bytes as WireBytes;
 use http_body_util::{BodyExt, LengthLimitError, Limited};
 use hyper::{
-    Request as WireRequest, Response as WireResponse, StatusCode,
+    HeaderMap, Method, Request as WireRequest, Response as WireResponse, StatusCode, Uri,
     body::Incoming,
     header::{HeaderName, HeaderValue},
     server::conn::http1,
@@ -21,7 +21,7 @@ use std::{
     net::{SocketAddr, TcpListener},
     rc::Rc,
     sync::{
-        Arc, Mutex,
+        Arc, Mutex, OnceLock,
         atomic::{AtomicBool, AtomicUsize, Ordering},
     },
     time::Duration,
@@ -56,17 +56,27 @@ fn lock_error() -> PyError {
 #[derive(Clone)]
 pub struct Request(Arc<RequestData>);
 struct RequestData {
-    method: String,
-    target: String,
-    headers: Vec<(String, Bytes)>,
+    method: Method,
+    target: Uri,
+    headers: HeaderMap,
+    header_list: OnceLock<Vec<(String, Bytes)>>,
     body: Bytes,
-    version: String,
-    path: Bytes,
-    query: Bytes,
+    version: &'static str,
     client: SocketAddr,
     server: SocketAddr,
     life: RequestLife,
 }
+
+impl RequestData {
+    fn header_list(&self) -> &[(String, Bytes)] {
+        self.header_list.get_or_init(|| {
+            self.headers.iter()
+                .map(|(name, value)| (name.to_string(), Bytes::from_slice(value.as_bytes())))
+                .collect()
+        })
+    }
+}
+
 #[derive(Clone)]
 pub struct Response(Arc<ResponseData>);
 struct ResponseData {
@@ -124,13 +134,13 @@ handle!(Response, "<HTTP Response>");
 handle!(Listener, "<HTTP Listener>");
 
 pub fn request_method(request: Request) -> PyResult<String> {
-    Ok(request.0.method.clone())
+    Ok(request_method_ref(&request).to_owned())
 }
 pub fn request_method_ref(request: &Request) -> &str {
-    &request.0.method
+    request.0.method.as_str()
 }
 pub fn request_target(request: Request) -> PyResult<String> {
-    Ok(request.0.target.clone())
+    Ok(request.0.target.to_string())
 }
 pub fn request_body(request: Request) -> PyResult<Bytes> {
     Ok(request.0.body.clone())
@@ -146,26 +156,25 @@ pub fn with_host_body(mut request: Request, body: Bytes) -> TransportResult<Requ
     Ok(request)
 }
 pub fn request_headers(request: Request) -> PyResult<List<(String, Bytes)>> {
-    Ok(List::from_vec(request.0.headers.clone()))
+    Ok(List::from_vec(request.0.header_list().to_vec()))
 }
 pub fn request_http_version(request: &Request) -> &str {
-    &request.0.version
+    request.0.version
 }
 pub fn request_raw_path(request: &Request) -> &[u8] {
-    request.0.path.as_slice()
+    request.0.target.path().as_bytes()
 }
 pub fn request_query_string(request: &Request) -> &[u8] {
-    request.0.query.as_slice()
+    request.0.target.query().unwrap_or("").as_bytes()
 }
 pub fn request_header_values_ref<'a>(
     request: &'a Request,
     name: &'a str,
 ) -> impl Iterator<Item = &'a [u8]> {
-    request.0.headers.iter().filter(move |(key, _)| key.eq_ignore_ascii_case(name))
-        .map(|(_, value)| value.as_slice())
+    request.0.headers.get_all(name).into_iter().map(HeaderValue::as_bytes)
 }
 pub fn request_header_items(request: &Request) -> impl Iterator<Item = (&[u8], &[u8])> {
-    request.0.headers.iter().map(|(name, value)| (name.as_bytes(), value.as_slice()))
+    request.0.headers.iter().map(|(name, value)| (name.as_str().as_bytes(), value.as_bytes()))
 }
 pub fn request_client(request: &Request) -> SocketAddr {
     request.0.client
@@ -543,28 +552,22 @@ async fn process_request(
             Err(_) => unreachable!("HTTP body reader only returns framed body errors"),
         }
     };
+    let head = parts.method == Method::HEAD;
     let request = Request(Arc::new(RequestData {
-        method: parts.method.to_string(),
-        target: parts.uri.to_string(),
-        headers: parts
-            .headers
-            .iter()
-            .map(|(name, value)| (name.to_string(), Bytes::from_slice(value.as_bytes())))
-            .collect(),
+        method: parts.method,
+        target: parts.uri,
+        headers: parts.headers,
+        header_list: OnceLock::new(),
         body: bytes,
         version: if parts.version == hyper::Version::HTTP_10 {
             "1.0"
         } else {
             "1.1"
-        }
-        .into(),
-        path: Bytes::from_slice(parts.uri.path().as_bytes()),
-        query: Bytes::from_slice(parts.uri.query().unwrap_or("").as_bytes()),
+        },
         client,
         server,
         life: life.clone(),
     }));
-    let head = parts.method == hyper::Method::HEAD;
     let result = handler.call(request, deferred).await.and_then(|reply| match reply {
         Reply::Buffered(response) => wire_response(response),
         Reply::OwnedBuffered(response) => {
@@ -635,6 +638,34 @@ pub async fn shutdown_signal() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn request_metadata_preserves_duplicate_headers_and_raw_uri() {
+        let mut headers = HeaderMap::new();
+        headers.append("x-test", HeaderValue::from_static("first"));
+        headers.append("x-test", HeaderValue::from_bytes(&[0xff]).unwrap());
+        let address = "127.0.0.1:80".parse().unwrap();
+        let request = Request(Arc::new(RequestData {
+            method: Method::POST,
+            target: "/cards/%2F?q=%FF".parse().unwrap(),
+            headers,
+            header_list: OnceLock::new(),
+            body: Bytes::default(),
+            version: "1.1",
+            client: address,
+            server: address,
+            life: RequestLife::new(ConnectionLife::new()),
+        }));
+        let expected: &[&[u8]] = &[b"first", &[0xff]];
+        assert_eq!(request_method_ref(&request), "POST");
+        assert_eq!(request_raw_path(&request), b"/cards/%2F");
+        assert_eq!(request_query_string(&request), b"q=%FF");
+        assert_eq!(request_target(request.clone()).unwrap(), "/cards/%2F?q=%FF");
+        assert_eq!(request_header_values_ref(&request, "X-Test").collect::<Vec<_>>(), expected);
+        assert!(request.0.header_list.get().is_none());
+        let headers = request.0.header_list();
+        assert_eq!(headers.iter().map(|(_, value)| value.as_slice()).collect::<Vec<_>>(), expected);
+    }
 
     #[tokio::test]
     async fn checkpoint_yields_and_observes_disconnect_before_resume() {

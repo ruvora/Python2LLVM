@@ -1,5 +1,5 @@
 //! A guarded input projection for the reference app's original Item model.
-use crate::{Request, request_method_ref, request_raw_path};
+use crate::{Request, request_header_values_ref, request_method_ref, request_raw_path};
 use crate::fastapi_routes::{RouteSpec, Routes, Selection};
 use serde_json::value::RawValue;
 use std::collections::BTreeMap;
@@ -30,9 +30,9 @@ pub fn select(request: &Request) -> Option<ItemInput> {
     if !matches!(routes.select_parts(request_method_ref(request), request_raw_path(request)), Selection::Route { .. }) {
         return None;
     }
-    let mut types = request.0.headers.iter().filter(|(name, _)| name == "content-type");
-    let (_, content_type) = types.next()?;
-    if types.next().is_some() || !content_type.as_slice().eq_ignore_ascii_case(b"application/json") {
+    let mut types = request_header_values_ref(request, "content-type");
+    let content_type = types.next()?;
+    if types.next().is_some() || !content_type.eq_ignore_ascii_case(b"application/json") {
         return None;
     }
     bind(request.0.body.as_slice())
