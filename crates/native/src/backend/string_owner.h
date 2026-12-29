@@ -1,6 +1,8 @@
 #ifndef PYR_NATIVE_STRING_OWNER_H
 #define PYR_NATIVE_STRING_OWNER_H
 
+enum { PYR_STRING_INDEXED = 17 };
+
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>

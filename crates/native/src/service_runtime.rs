@@ -376,7 +376,7 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
             let (table, patterns, callbacks, state) = service.as_ref();
             table.dispatch(patterns, callbacks, state, request).await
         }
-    });
+    }).with_shared_request_body();
     let listener = web::bind_transport("127.0.0.1", port).map_err(|error| error.to_string())?;
     eprintln!(
         "Python2LLVM service listening {}",

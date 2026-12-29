@@ -55,12 +55,26 @@ fn lock_error() -> PyError {
 
 #[derive(Clone)]
 pub struct Request(Arc<RequestData>);
+enum RequestBody {
+    Runtime(Bytes),
+    Wire(WireBytes),
+}
+
+impl RequestBody {
+    fn as_slice(&self) -> &[u8] {
+        match self {
+            Self::Runtime(body) => body.as_slice(),
+            Self::Wire(body) => body.as_ref(),
+        }
+    }
+}
+
 struct RequestData {
     method: Method,
     target: Uri,
     headers: HeaderMap,
     header_list: OnceLock<Vec<(String, Bytes)>>,
-    body: Bytes,
+    body: RequestBody,
     version: &'static str,
     client: SocketAddr,
     server: SocketAddr,
@@ -143,7 +157,10 @@ pub fn request_target(request: Request) -> PyResult<String> {
     Ok(request.0.target.to_string())
 }
 pub fn request_body(request: Request) -> PyResult<Bytes> {
-    Ok(request.0.body.clone())
+    Ok(match &request.0.body {
+        RequestBody::Runtime(body) => body.clone(),
+        RequestBody::Wire(body) => Bytes::from_slice(body),
+    })
 }
 pub fn request_body_ref(request: &Request) -> &[u8] {
     request.0.body.as_slice()
@@ -152,7 +169,7 @@ pub fn request_body_ref(request: &Request) -> &[u8] {
 pub fn with_host_body(mut request: Request, body: Bytes) -> TransportResult<Request> {
     let data = Arc::get_mut(&mut request.0)
         .ok_or_else(|| TransportError::Protocol("request escaped before body publication".into()))?;
-    data.body = body;
+    data.body = RequestBody::Runtime(body);
     Ok(request)
 }
 pub fn request_headers(request: Request) -> PyResult<List<(String, Bytes)>> {
@@ -228,17 +245,23 @@ pub fn buffered_transport_response(
     body: Vec<u8>,
     headers: &[(&str, &[u8])],
 ) -> TransportResult<Reply> {
-    let protocol = |error: PyError| TransportError::Protocol(error.to_string());
-    let mut response = response_new(i64::from(status), Bytes::from_vec(body)).map_err(protocol)?;
-    for &(name, value) in headers {
-        response = response_with_header(response, name.into(), Bytes::from_slice(value)).map_err(protocol)?;
+    if !(200..=599).contains(&status) {
+        return Err(TransportError::Protocol("final HTTP response status must be between 200 and 599".into()));
     }
-    Ok(Reply::Buffered(response))
+    transport_response(status, WireBytes::from(body), headers)
 }
 
 pub fn owned_transport_response<T: AsRef<[u8]> + Send + 'static>(
     status: u16,
     body: T,
+    headers: &[(&str, &[u8])],
+) -> TransportResult<Reply> {
+    transport_response(status, WireBytes::from_owner(body), headers)
+}
+
+fn transport_response(
+    status: u16,
+    body: WireBytes,
     headers: &[(&str, &[u8])],
 ) -> TransportResult<Reply> {
     let protocol = |error: &dyn std::fmt::Display| TransportError::Protocol(error.to_string());
@@ -252,7 +275,7 @@ pub fn owned_transport_response<T: AsRef<[u8]> + Send + 'static>(
         fields.append(name, HeaderValue::from_bytes(value).map_err(|error| protocol(&error))?);
     }
     Ok(Reply::OwnedBuffered(transport::OwnedBufferedResponse {
-        status, headers: fields, body: WireBytes::from_owner(body),
+        status, headers: fields, body,
     }))
 }
 pub fn response_status(response: Response) -> PyResult<i64> {
@@ -544,10 +567,13 @@ async fn process_request(
     let (bytes, deferred) = if matches!(handler.as_ref(),
         Handler::FastApiTransport(handler) | Handler::Transport(handler) if handler.deferred_body)
     {
-        (Bytes::default(), Some(body))
+        (RequestBody::Runtime(Bytes::default()), Some(body))
     } else {
         match body.read_with_log(request_log).await {
-            Ok(bytes) => (bytes, None),
+            Ok(bytes) if matches!(handler.as_ref(),
+                Handler::FastApiTransport(handler) | Handler::Transport(handler) if handler.shared_body
+            ) => (RequestBody::Wire(bytes), None),
+            Ok(bytes) => (RequestBody::Runtime(Bytes::from_slice(&bytes)), None),
             Err(TransportError::HttpBody { status, message }) => return wire_error(status, message),
             Err(_) => unreachable!("HTTP body reader only returns framed body errors"),
         }
@@ -650,7 +676,7 @@ mod tests {
             target: "/cards/%2F?q=%FF".parse().unwrap(),
             headers,
             header_list: OnceLock::new(),
-            body: Bytes::default(),
+            body: RequestBody::Runtime(Bytes::default()),
             version: "1.1",
             client: address,
             server: address,

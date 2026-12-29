@@ -35,8 +35,8 @@ typedef struct {
 #endif
 } Output;
 
-static int push(Output *out, const void *bytes, size_t length) {
 #ifdef PYR_SERVICE_JSON_OUTPUT
+static int reserve_output(Output *out, size_t length) {
     if (length > OUTPUT_LIMIT - out->length) {
         return 0;
     }
@@ -53,9 +53,13 @@ static int push(Output *out, const void *bytes, size_t length) {
         out->data = data;
         out->capacity = capacity;
     }
-    if (out->data != NULL && length > out->capacity - out->length) {
-        return 0;
-    }
+    return out->data == NULL || length <= out->capacity - out->length;
+}
+#endif
+
+static int push(Output *out, const void *bytes, size_t length) {
+#ifdef PYR_SERVICE_JSON_OUTPUT
+    if (!reserve_output(out, length)) return 0;
 #else
     if (length > OUTPUT_LIMIT - out->length
         || (out->data != NULL && length > out->capacity - out->length)) {
@@ -141,6 +145,23 @@ static int write_escaped(Output *out, const unsigned char *name, size_t length) 
 }
 
 static int write_string_view(Output *out, const PyrKeyView *view) {
+#ifdef PYR_SERVICE_JSON_OUTPUT
+    if (view->kind == 9 || view->kind == 16 || view->kind == 1) {
+        uint64_t length = view->kind == 1 ? view->length : view->auxiliary;
+        if (length > OUTPUT_LIMIT - 2) return 0;
+        if (plain_prefix(view->data, length, view->kind == 1) == length) {
+            if (!reserve_output(out, length + 2)) return 0;
+            if (out->data != NULL) {
+                unsigned char *token = out->data + out->length;
+                token[0] = '"';
+                if (length != 0) memcpy(token + 1, view->data, length);
+                token[length + 1] = '"';
+            }
+            out->length += length + 2;
+            return 1;
+        }
+    }
+#endif
     if (!push(out, "\"", 1)) {
         return 0;
     }
@@ -514,6 +535,12 @@ static enum PyrJsonStatus write_layout(Output *out, const void *record, const Py
                 }
                 PyrKeyView source, view;
                 memcpy(&source, address, sizeof(source));
+#ifdef PYR_SERVICE_JSON_OUTPUT
+                if (source.kind != PYR_STRING_INDEXED) {
+                    written = write_string_view(out, &source);
+                    break;
+                }
+#endif
                 direct(&view, source.data, source.length, source.kind, source.auxiliary);
                 written = write_string_view(out, &view);
                 break;

@@ -35,6 +35,7 @@ type TransportCallback = dyn Fn(Request, Option<HttpBody>) -> TransportFuture + 
 pub struct TransportHandler {
     callback: Arc<TransportCallback>,
     pub(super) deferred_body: bool,
+    pub(super) shared_body: bool,
     pub(super) drain: Option<(Arc<tokio::sync::Semaphore>, u32)>,
 }
 impl TransportHandler {
@@ -43,7 +44,7 @@ impl TransportHandler {
         F: Fn(Request) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = TransportResult<Reply>> + Send + 'static,
     {
-        Self { callback: Arc::new(move |request, _| Box::pin(handler(request))), deferred_body: false, drain: None }
+        Self { callback: Arc::new(move |request, _| Box::pin(handler(request))), deferred_body: false, shared_body: false, drain: None }
     }
 
     pub fn with_host_body<F, Fut>(handler: F) -> Self
@@ -54,8 +55,15 @@ impl TransportHandler {
         Self {
             callback: Arc::new(move |request, body| Box::pin(handler(request, body.expect("host request body")))),
             deferred_body: true,
+            shared_body: false,
             drain: None,
         }
+    }
+
+    /// Keep collected HTTP bytes available for handlers that bind through a request view.
+    pub fn with_shared_request_body(mut self) -> Self {
+        self.shared_body = true;
+        self
     }
 
     pub(super) fn call(&self, request: Request, body: Option<HttpBody>) -> TransportFuture {
@@ -71,12 +79,12 @@ pub struct HttpBody {
 
 impl HttpBody {
     pub async fn read(self) -> TransportResult<Bytes> {
-        self.read_with_log(None).await
+        self.read_with_log(None).await.map(|body| Bytes::from_slice(&body))
     }
 
-    pub(super) async fn read_with_log(self, log: Option<&mut RequestLog>) -> TransportResult<Bytes> {
+    pub(super) async fn read_with_log(self, log: Option<&mut RequestLog>) -> TransportResult<WireBytes> {
         match tokio::time::timeout(Duration::from_secs(30), Limited::new(self.body, self.maximum).collect()).await {
-            Ok(Ok(body)) => Ok(Bytes::from_slice(&body.to_bytes())),
+            Ok(Ok(body)) => Ok(body.to_bytes()),
             Ok(Err(error)) if error.is::<LengthLimitError>() =>
                 Err(TransportError::HttpBody { status: 413, message: "Body exceeds limit" }),
             Ok(Err(error)) => {
