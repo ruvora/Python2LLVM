@@ -102,6 +102,20 @@ class ServiceStateTests(unittest.TestCase):
         self.assertEqual(right[second.members[0].storage], {"fresh": 0})
         self.assertEqual(len(modules), 3)
 
+    def test_nested_initializers_preserve_import_order(self):
+        write(self.root, {
+            "pkg/__init__.py": "first = 1\nfrom . import values\nthird = 3\n",
+            "pkg/values.py": "second = 2\n",
+            "pkg/nested/__init__.py": "fourth = 4\n",
+            "pkg/nested/main.py": "from fastapi import FastAPI\nfifth = 5\napp = FastAPI()\n",
+        })
+        plan, models = plan_at(self.root, "pkg.nested.main", "app")
+        values = materialize_state(plan, models)
+        self.assertEqual([(step.symbol.name, values[step.symbol]) for step in plan.initialization], [
+            ("pkg:first", 1), ("pkg.values:second", 2), ("pkg:third", 3),
+            ("pkg.nested:fourth", 4), ("pkg.nested.main:fifth", 5),
+        ])
+
     def test_unresolved_empty_container_cannot_be_initialized(self):
         write(self.root, {"main.py": UNRESOLVED})
         plan, models = plan_at(self.root, "main", "app")

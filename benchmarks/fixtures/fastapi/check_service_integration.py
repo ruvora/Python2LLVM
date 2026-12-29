@@ -251,6 +251,106 @@ def check_holdout(cli, work):
     print("Independent parcel ledger: 11 TCP cases, 4 after source changes, 2 rejected configurations")
 
 
+def check_project_resolution(cli, work):
+    sources = {
+        "sample/settings.py": """\
+from pydantic import BaseModel, Field
+
+class Startup(BaseModel):
+    quota: int = Field(ge=1)
+
+PUBLIC = ["inventory"]
+OFFSET = 7
+""",
+        "sample/api/main.py": """\
+from fastapi import FastAPI
+from ..settings import PUBLIC as tags
+from sample.api import routes as catalog
+
+app = FastAPI(openapi_url=None)
+app.include_router(catalog.router, prefix="/v1", tags=tags)
+""",
+        "sample/api/routes.py": """\
+from typing import Annotated
+from fastapi import APIRouter, Depends
+import sample.settings as settings
+from ..settings import PUBLIC as catalog_tags
+
+router = APIRouter(tags=catalog_tags)
+
+async def offset() -> int:
+    return settings.OFFSET
+
+@router.get("/fixed", tags=catalog_tags)
+async def fixed() -> int:
+    return 1
+
+@router.get("/{item_id}")
+async def item(item_id: int, step: Annotated[int, Depends(offset)]) -> int:
+    return item_id + step
+""",
+    }
+    initializers = {
+        "sample/__init__.py": "from .settings import Startup\nfirst = Startup(quota=1)\n",
+        "sample/api/__init__.py": "from ..settings import Startup\nsecond = Startup(quota=2)\n",
+    }
+    layouts = {
+        "regular": initializers,
+        "namespace": {},
+        "mixed": {"sample/api/__init__.py": initializers["sample/api/__init__.py"]},
+    }
+    cases = [
+        ("GET", "/v1/fixed", None, 200),
+        ("GET", "/v1/5", None, 200),
+        ("GET", "/v1/-2", None, 200),
+        ("GET", "/v1/%ED%95%9C%EA%B8%80", None, 422),
+        ("POST", "/v1/5", None, 405),
+        ("GET", "/v1/5/?a=x", None, 307),
+        ("GET", "/unknown", None, 404),
+    ]
+    entry = "sample.api.main:app"
+    for name, package_files in layouts.items():
+        app = work / f"a1-{name}"
+        for path, text in (sources | package_files).items():
+            source = app / path
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(text, encoding="utf-8")
+        template = (FIXTURES / "v120-a0/pyrustc.toml").read_text(encoding="utf-8")
+        project = app / "pyrustc.toml"
+        project.write_text(template.replace("hello-fastapi", app.name).replace("main:app", entry),
+                           encoding="utf-8")
+        output = work / f"{app.name}.elf"
+        build(cli, project, output)
+        with serve(output) as native, cpython_server(app, entry) as cpython:
+            compare(native, cpython, cases)
+            assert raw_response(native, "GET", "/v1/fixed")[2] == b"1"
+            assert raw_response(native, "GET", "/v1/5")[2] == b"12"
+
+    app = work / "a1-regular"
+    project = app / "pyrustc.toml"
+    output = work / "a1-regular.elf"
+    settings = app / "sample/settings.py"
+    settings.write_text("import missing_package\n" + sources["sample/settings.py"], encoding="utf-8")
+    refused(cli, project, output,
+            "unsupported or unresolved import 'missing_package'\n"
+            "  imported 'sample.settings' at sample/__init__.py:1:1",
+            source_name="sample/settings.py")
+    settings.write_text(sources["sample/settings.py"], encoding="utf-8")
+
+    initializer = app / "sample/__init__.py"
+    initializer.write_text(initializers["sample/__init__.py"] + 'print("unsupported initializer effect")\n',
+                           encoding="utf-8")
+    refused(cli, project, output, "unsupported dynamic declaration or registration",
+            source_name="sample/__init__.py")
+    initializer.write_text(initializers["sample/__init__.py"].replace("quota=1", "quota=0"),
+                           encoding="utf-8")
+    reference = subprocess.run([sys.executable, "-B", "-c", "import sample.api.main"],
+                               cwd=app, capture_output=True, text=True, check=False)
+    assert reference.returncode == 1 and "ValidationError" in reference.stderr, reference
+    refused(cli, project, output, "invalid model state initializer", source_name="sample/__init__.py")
+    print("a1 project resolution: 21 TCP cases across 3 layouts; 3 CLI refusals preserve the ELF")
+
+
 def main():
     if sys.argv[1:2] == ["--reference"]:
         run_reference(*sys.argv[2:])
@@ -274,6 +374,7 @@ def main():
     check_a4_reviews(product, root)
     cli = product / "installed/bin/pyrustc"
     check_holdout(cli, product)
+    check_project_resolution(cli, product)
     hello = FIXTURES.parents[2] / "examples/hello/pyrustc.toml"
     build(cli, hello, product / "hello.elf", audit_generalized=False)
     assert subprocess.check_output([product / "hello.elf"]) == b"42\n"

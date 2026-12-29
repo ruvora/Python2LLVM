@@ -222,12 +222,43 @@ class RouteGraphTests(unittest.TestCase):
         graph = analyze_routes(self.root, "main", "app")
         self.assertEqual(graph.sources, ("main.py",))
 
+    def test_namespace_directory_does_not_shadow_unsupported_stdlib_module(self):
+        write(self.root, {"base64/local.py": "label = 1\n", "main.py": "from base64 import local\n"})
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:1:1: unsupported or unresolved import 'base64'"):
+            analyze_routes(self.root, "main", "app")
+
+    def test_regular_package_takes_precedence_over_module(self):
+        write(self.root, {"demo.py": "print('module was selected')\n", **MODULES})
+        graph = analyze_routes(self.root, "demo.catalog", "launch")
+        self.assertEqual(graph.sources[0], "demo/__init__.py")
+
+    def test_package_member_collision_has_source_location(self):
+        write(self.root, {
+            "pkg/__init__.py": "labels = 1\n",
+            "pkg/labels.py": "named = 2\n",
+            "main.py": "import pkg.labels as labels\n",
+        })
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:1:8: ambiguous package member 'pkg.labels'"):
+            analyze_routes(self.root, "main", "app")
+
+    def test_namespace_import_cycle_reports_original_source_and_chain(self):
+        write(self.root, {
+            "pkg/main.py": "from .cycle import value\n",
+            "pkg/cycle.py": "from .main import app\nvalue = 1\n",
+        })
+        with self.assertRaises(DeclarationError) as failure:
+            analyze_routes(self.root, "pkg.main", "app")
+        self.assertEqual(str(failure.exception).splitlines(), [
+            "pkg/cycle.py:1:1: cyclic import of 'pkg.main'",
+            "  imported 'pkg.cycle' at pkg/main.py:1:1",
+        ])
+
     def test_named_tags_metadata_through_import_alias(self):
         app = """\
 from fastapi import APIRouter, FastAPI
 from project_settings import LABELS as tags
 
-app = FastAPI(tags=tags)
+app = FastAPI()
 router = APIRouter(tags=tags)
 @router.get("/health", tags=tags)
 def health() -> int:
@@ -238,7 +269,12 @@ app.include_router(router, prefix="/v1", tags=tags)
         graph = analyze_routes(self.root, "main", "app")
         self.assertEqual([route.path for route in graph.routes], ["/v1/health"])
         write(self.root, {"project_settings.py": "LABELS = [1]\n"})
-        with self.assertRaisesRegex(DeclarationError, r"main\.py:4:\d+: expected a statically declared string list"):
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:5:\d+: expected a statically declared string list"):
+            analyze_routes(self.root, "main", "app")
+
+    def test_fastapi_constructor_rejects_router_tags_option(self):
+        write(self.root, {"main.py": "from fastapi import FastAPI\napp = FastAPI(tags=['public'])\n"})
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:2:15: unsupported or repeated declaration option tags"):
             analyze_routes(self.root, "main", "app")
 
     def test_unresolved_import_names_original_source_and_chain(self):

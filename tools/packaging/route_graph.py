@@ -5,6 +5,7 @@ from dataclasses import dataclass, field, replace
 from http import HTTPStatus
 from io import BytesIO
 import re
+import sys
 import tokenize
 from urllib.parse import quote, unquote
 
@@ -448,8 +449,9 @@ class Analyzer:
     def imported(self, name, scope, node):
         root = name.split(".", 1)[0]
         path = self.module_path(root)
-        # A namespace portion cannot shadow a known regular external package.
-        if path is not None and (not path.is_dir() or root not in EXTERNAL_MODULES):
+        # A namespace portion cannot shadow a regular standard-library or framework module.
+        external = root in EXTERNAL_MODULES or root in sys.stdlib_module_names
+        if path is not None and (not path.is_dir() or not external):
             if name == root and not scope.package:
                 self.flat_import(name, relative=False, scope=scope, node=node)
             return self.load(name, scope, node)
@@ -694,9 +696,9 @@ class Analyzer:
         is_app = constructor == "fastapi.FastAPI"
         if node.args:
             scope.fail(node, "router construction requires named options")
-        common = {"dependencies", "redirect_slashes", "tags", "deprecated", "include_in_schema"}
+        common = {"dependencies", "redirect_slashes", "deprecated", "include_in_schema"}
         docs_options = {"openapi_url", "docs_url", "redoc_url", "swagger_ui_oauth2_redirect_url"}
-        allowed = {"title", "description", "version", "root_path"} | docs_options if is_app else {"prefix"}
+        allowed = {"title", "description", "version", "root_path"} | docs_options if is_app else {"prefix", "tags"}
         keywords = options(node, common | allowed, scope)
         prefix = prefix_value(keywords["prefix"], scope) if "prefix" in keywords else ""
         root = prefix_value(keywords["root_path"], scope) if "root_path" in keywords else ""
