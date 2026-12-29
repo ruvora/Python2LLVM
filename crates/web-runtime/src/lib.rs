@@ -4,7 +4,7 @@
 use bytes::Bytes as WireBytes;
 use http_body_util::{BodyExt, LengthLimitError, Limited};
 use hyper::{
-    Request as WireRequest, Response as WireResponse, StatusCode,
+    HeaderMap, Method, Request as WireRequest, Response as WireResponse, StatusCode, Uri,
     body::Incoming,
     header::{HeaderName, HeaderValue},
     server::conn::http1,
@@ -21,7 +21,7 @@ use std::{
     net::{SocketAddr, TcpListener},
     rc::Rc,
     sync::{
-        Arc, Mutex,
+        Arc, Mutex, OnceLock,
         atomic::{AtomicBool, AtomicUsize, Ordering},
     },
     time::Duration,
@@ -55,18 +55,42 @@ fn lock_error() -> PyError {
 
 #[derive(Clone)]
 pub struct Request(Arc<RequestData>);
+enum RequestBody {
+    Runtime(Bytes),
+    Wire(WireBytes),
+}
+
+impl RequestBody {
+    fn as_slice(&self) -> &[u8] {
+        match self {
+            Self::Runtime(body) => body.as_slice(),
+            Self::Wire(body) => body.as_ref(),
+        }
+    }
+}
+
 struct RequestData {
-    method: String,
-    target: String,
-    headers: Vec<(String, Bytes)>,
-    body: Bytes,
-    version: String,
-    path: Bytes,
-    query: Bytes,
+    method: Method,
+    target: Uri,
+    headers: HeaderMap,
+    header_list: OnceLock<Vec<(String, Bytes)>>,
+    body: RequestBody,
+    version: &'static str,
     client: SocketAddr,
     server: SocketAddr,
     life: RequestLife,
 }
+
+impl RequestData {
+    fn header_list(&self) -> &[(String, Bytes)] {
+        self.header_list.get_or_init(|| {
+            self.headers.iter()
+                .map(|(name, value)| (name.to_string(), Bytes::from_slice(value.as_bytes())))
+                .collect()
+        })
+    }
+}
+
 #[derive(Clone)]
 pub struct Response(Arc<ResponseData>);
 struct ResponseData {
@@ -124,16 +148,19 @@ handle!(Response, "<HTTP Response>");
 handle!(Listener, "<HTTP Listener>");
 
 pub fn request_method(request: Request) -> PyResult<String> {
-    Ok(request.0.method.clone())
+    Ok(request_method_ref(&request).to_owned())
 }
 pub fn request_method_ref(request: &Request) -> &str {
-    &request.0.method
+    request.0.method.as_str()
 }
 pub fn request_target(request: Request) -> PyResult<String> {
-    Ok(request.0.target.clone())
+    Ok(request.0.target.to_string())
 }
 pub fn request_body(request: Request) -> PyResult<Bytes> {
-    Ok(request.0.body.clone())
+    Ok(match &request.0.body {
+        RequestBody::Runtime(body) => body.clone(),
+        RequestBody::Wire(body) => Bytes::from_slice(body),
+    })
 }
 pub fn request_body_ref(request: &Request) -> &[u8] {
     request.0.body.as_slice()
@@ -142,30 +169,29 @@ pub fn request_body_ref(request: &Request) -> &[u8] {
 pub fn with_host_body(mut request: Request, body: Bytes) -> TransportResult<Request> {
     let data = Arc::get_mut(&mut request.0)
         .ok_or_else(|| TransportError::Protocol("request escaped before body publication".into()))?;
-    data.body = body;
+    data.body = RequestBody::Runtime(body);
     Ok(request)
 }
 pub fn request_headers(request: Request) -> PyResult<List<(String, Bytes)>> {
-    Ok(List::from_vec(request.0.headers.clone()))
+    Ok(List::from_vec(request.0.header_list().to_vec()))
 }
 pub fn request_http_version(request: &Request) -> &str {
-    &request.0.version
+    request.0.version
 }
 pub fn request_raw_path(request: &Request) -> &[u8] {
-    request.0.path.as_slice()
+    request.0.target.path().as_bytes()
 }
 pub fn request_query_string(request: &Request) -> &[u8] {
-    request.0.query.as_slice()
+    request.0.target.query().unwrap_or("").as_bytes()
 }
 pub fn request_header_values_ref<'a>(
     request: &'a Request,
     name: &'a str,
 ) -> impl Iterator<Item = &'a [u8]> {
-    request.0.headers.iter().filter(move |(key, _)| key.eq_ignore_ascii_case(name))
-        .map(|(_, value)| value.as_slice())
+    request.0.headers.get_all(name).into_iter().map(HeaderValue::as_bytes)
 }
 pub fn request_header_items(request: &Request) -> impl Iterator<Item = (&[u8], &[u8])> {
-    request.0.headers.iter().map(|(name, value)| (name.as_bytes(), value.as_slice()))
+    request.0.headers.iter().map(|(name, value)| (name.as_str().as_bytes(), value.as_bytes()))
 }
 pub fn request_client(request: &Request) -> SocketAddr {
     request.0.client
@@ -190,7 +216,7 @@ pub fn request_header_values(request: Request, name: String) -> PyResult<List<By
     Ok(List::from_vec(
         request
             .0
-            .headers
+            .header_list()
             .iter()
             .filter(|(key, _)| key == name.as_str())
             .map(|(_, value)| value.clone())
@@ -219,17 +245,23 @@ pub fn buffered_transport_response(
     body: Vec<u8>,
     headers: &[(&str, &[u8])],
 ) -> TransportResult<Reply> {
-    let protocol = |error: PyError| TransportError::Protocol(error.to_string());
-    let mut response = response_new(i64::from(status), Bytes::from_vec(body)).map_err(protocol)?;
-    for &(name, value) in headers {
-        response = response_with_header(response, name.into(), Bytes::from_slice(value)).map_err(protocol)?;
+    if !(200..=599).contains(&status) {
+        return Err(TransportError::Protocol("final HTTP response status must be between 200 and 599".into()));
     }
-    Ok(Reply::Buffered(response))
+    transport_response(status, WireBytes::from(body), headers)
 }
 
 pub fn owned_transport_response<T: AsRef<[u8]> + Send + 'static>(
     status: u16,
     body: T,
+    headers: &[(&str, &[u8])],
+) -> TransportResult<Reply> {
+    transport_response(status, WireBytes::from_owner(body), headers)
+}
+
+fn transport_response(
+    status: u16,
+    body: WireBytes,
     headers: &[(&str, &[u8])],
 ) -> TransportResult<Reply> {
     let protocol = |error: &dyn std::fmt::Display| TransportError::Protocol(error.to_string());
@@ -243,7 +275,7 @@ pub fn owned_transport_response<T: AsRef<[u8]> + Send + 'static>(
         fields.append(name, HeaderValue::from_bytes(value).map_err(|error| protocol(&error))?);
     }
     Ok(Reply::OwnedBuffered(transport::OwnedBufferedResponse {
-        status, headers: fields, body: WireBytes::from_owner(body),
+        status, headers: fields, body,
     }))
 }
 pub fn response_status(response: Response) -> PyResult<i64> {
@@ -434,13 +466,21 @@ async fn serve_local(
             },
             accepted=socket.accept(),if connections.len()<256=>{
                 let (stream,peer)=accepted.map_err(io_error)?;
-                let local=stream.local_addr().map_err(io_error)?;
+                let local = if listener.0.address.ip().is_unspecified() {
+                    stream.local_addr().map_err(io_error)?
+                } else {
+                    listener.0.address
+                };
                 // The connection's clone keeps a live weak-view callback alive.
                 let handler = match handler.as_ref() {
                     Handler::Typed(callback) => Rc::new(Handler::Typed(callback.clone())),
                     Handler::Transport(_) | Handler::FastApiTransport(_) => Rc::clone(&handler),
                 };
                 let fastapi_transport = matches!(handler.as_ref(), Handler::FastApiTransport(_));
+                let track_request = match handler.as_ref() {
+                    Handler::Typed(_) => true,
+                    Handler::Transport(handler) | Handler::FastApiTransport(handler) => handler.request_checkpoints,
+                };
                 let count=count.clone();let finished=finished.clone();let limit=limit.clone();let failure=failure.clone();
                 let mut stopping=shutdown.subscribe();
                 connections.spawn_local(async move {
@@ -448,23 +488,38 @@ async fn serve_local(
                     let _connection_guard=connection_life.guard();
                     let service=service_fn(move |request:WireRequest<Incoming>| {
                         let handler = Rc::clone(&handler);
-                        let count=count.clone();let finished=finished.clone();let limit=limit.clone();let failure=failure.clone();
-                        let life=RequestLife::new(connection_life.clone());
+                        let count=count.clone();let failure=failure.clone();
+                        let life = if track_request {
+                            RequestLife::new(connection_life.clone())
+                        } else {
+                            RequestLife::for_connection(connection_life.clone())
+                        };
+                        let completion = (track_request || log_requests || max_requests != 0)
+                            .then(|| (life.clone(), finished.clone(), limit.clone()));
                         async move {
-                            let reservation=count.try_update(Ordering::AcqRel,Ordering::Acquire,|n| {
-                                if max_requests==0 || n<max_requests {Some(n+1)}else{None}
-                            });
+                            let reservation = if max_requests == 0 {
+                                Ok(count.fetch_add(1, Ordering::Relaxed))
+                            } else {
+                                count.try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                                    (n < max_requests).then(|| n + 1)
+                                })
+                            };
                             let Ok(previous) = reservation else {
                                 return Ok::<_,Infallible>(wire_error(503,"Request limit reached"));
                             };
-                            let request_log = log_requests.then(|| transport::RequestLog::new(previous + 1));
-                            let mut completion=Completion{life:life.clone(),finished,limit,maximum:max_requests,request_log};
+                            let mut completion = completion.map(|(life, finished, limit)| Completion {
+                                life, finished, limit, maximum: max_requests,
+                                request_log: log_requests.then(|| transport::RequestLog::new(previous + 1)),
+                            });
+                            let log = completion.as_mut().and_then(|state| state.request_log.as_mut());
                             let mut response=process_request(request,handler,max_body_bytes,failure,peer,local,life,
-                                completion.request_log.as_mut()).await;
-                            if let Some(log) = completion.request_log.as_mut() {
-                                log.status = Some(response.status().as_u16());
+                                log).await;
+                            if let Some(mut completion) = completion {
+                                if let Some(log) = completion.request_log.as_mut() {
+                                    log.status = Some(response.status().as_u16());
+                                }
+                                response.body_mut().attach(completion);
                             }
-                            response.body_mut().attach(completion);
                             Ok::<_,Infallible>(response)
                         }
                     });
@@ -535,36 +590,33 @@ async fn process_request(
     let (bytes, deferred) = if matches!(handler.as_ref(),
         Handler::FastApiTransport(handler) | Handler::Transport(handler) if handler.deferred_body)
     {
-        (Bytes::default(), Some(body))
+        (RequestBody::Runtime(Bytes::default()), Some(body))
     } else {
         match body.read_with_log(request_log).await {
-            Ok(bytes) => (bytes, None),
+            Ok(bytes) if matches!(handler.as_ref(),
+                Handler::FastApiTransport(handler) | Handler::Transport(handler) if handler.shared_body
+            ) => (RequestBody::Wire(bytes), None),
+            Ok(bytes) => (RequestBody::Runtime(Bytes::from_slice(&bytes)), None),
             Err(TransportError::HttpBody { status, message }) => return wire_error(status, message),
             Err(_) => unreachable!("HTTP body reader only returns framed body errors"),
         }
     };
+    let head = parts.method == Method::HEAD;
     let request = Request(Arc::new(RequestData {
-        method: parts.method.to_string(),
-        target: parts.uri.to_string(),
-        headers: parts
-            .headers
-            .iter()
-            .map(|(name, value)| (name.to_string(), Bytes::from_slice(value.as_bytes())))
-            .collect(),
+        method: parts.method,
+        target: parts.uri,
+        headers: parts.headers,
+        header_list: OnceLock::new(),
         body: bytes,
         version: if parts.version == hyper::Version::HTTP_10 {
             "1.0"
         } else {
             "1.1"
-        }
-        .into(),
-        path: Bytes::from_slice(parts.uri.path().as_bytes()),
-        query: Bytes::from_slice(parts.uri.query().unwrap_or("").as_bytes()),
+        },
         client,
         server,
         life: life.clone(),
     }));
-    let head = parts.method == hyper::Method::HEAD;
     let result = handler.call(request, deferred).await.and_then(|reply| match reply {
         Reply::Buffered(response) => wire_response(response),
         Reply::OwnedBuffered(response) => {
@@ -635,6 +687,34 @@ pub async fn shutdown_signal() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn request_metadata_preserves_duplicate_headers_and_raw_uri() {
+        let mut headers = HeaderMap::new();
+        headers.append("x-test", HeaderValue::from_static("first"));
+        headers.append("x-test", HeaderValue::from_bytes(&[0xff]).unwrap());
+        let address = "127.0.0.1:80".parse().unwrap();
+        let request = Request(Arc::new(RequestData {
+            method: Method::POST,
+            target: "/cards/%2F?q=%FF".parse().unwrap(),
+            headers,
+            header_list: OnceLock::new(),
+            body: RequestBody::Runtime(Bytes::default()),
+            version: "1.1",
+            client: address,
+            server: address,
+            life: RequestLife::new(ConnectionLife::new()),
+        }));
+        let expected: &[&[u8]] = &[b"first", &[0xff]];
+        assert_eq!(request_method_ref(&request), "POST");
+        assert_eq!(request_raw_path(&request), b"/cards/%2F");
+        assert_eq!(request_query_string(&request), b"q=%FF");
+        assert_eq!(request_target(request.clone()).unwrap(), "/cards/%2F?q=%FF");
+        assert_eq!(request_header_values_ref(&request, "X-Test").collect::<Vec<_>>(), expected);
+        assert!(request.0.header_list.get().is_none());
+        let headers = request.0.header_list();
+        assert_eq!(headers.iter().map(|(_, value)| value.as_slice()).collect::<Vec<_>>(), expected);
+    }
 
     #[tokio::test]
     async fn checkpoint_yields_and_observes_disconnect_before_resume() {

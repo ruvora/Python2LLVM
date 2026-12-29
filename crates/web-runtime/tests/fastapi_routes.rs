@@ -1,8 +1,7 @@
-use pyrustc_runtime::Bytes;
-use pyrustc_web_runtime::fastapi_routes::{RouteSpec, Routes, Selection};
+use pyrustc_web_runtime::fastapi_routes::{PathParameter, RouteSpec, Routes, Selection};
 use pyrustc_web_runtime::{
-    Reply, TransportHandler, bind, listener_address, listener_close, request_body_ref, response_new,
-    serve_fastapi_transport,
+    TransportHandler, bind, buffered_transport_response, listener_address, listener_close,
+    request_body, request_body_ref, serve_fastapi_transport,
 };
 use std::io::{Read, Write};
 use std::net::{Shutdown, TcpStream};
@@ -25,7 +24,7 @@ fn original_route_contract_keeps_matching_separate_from_type_validation() {
                             (b"/v1/lookup/%2537", "%37"), (b"/v1/lookup/no-int", "no-int")] {
         let Selection::Route { index, params } = routes.select_parts("GET", raw) else { panic!() };
         assert_eq!(routes.route(index).id, "lookup");
-        assert_eq!(params, vec![("item_id", expected.to_string())]);
+        assert_eq!(params, vec![("item_id", PathParameter::Text(expected.to_string()))]);
     }
 }
 
@@ -63,11 +62,12 @@ fn fastapi_ingress_assembles_body_and_rejects_over_limit_before_application() {
             assert_eq!(actual, *status);
         }
     });
-    let handler = TransportHandler::new(|request| async move {
+    let handler = TransportHandler::immediate(|request| {
         let routes = Routes::new(ROUTES, true).unwrap();
         assert!(matches!(routes.select(&request), Selection::Route { index: 1, .. }));
         assert_eq!(request_body_ref(&request), b"abc");
-        Ok(Reply::Buffered(response_new(200, Bytes::from_slice(b"ok")).unwrap()))
+        assert_eq!(request_body(request).unwrap().as_slice(), b"abc");
+        buffered_transport_response(200, b"ok".to_vec(), &[("content-type", b"text/plain")])
     });
     assert_eq!(serve_fastapi_transport(listener, handler, 3, 4).unwrap(), 3);
     client.join().unwrap();

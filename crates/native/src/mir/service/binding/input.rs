@@ -25,6 +25,11 @@ fn escaped_byte(bytes: &[u8]) -> Option<u8> {
 }
 
 fn query_component(mut bytes: &[u8]) -> String {
+    if let Ok(text) = std::str::from_utf8(bytes) {
+        if text.is_ascii() && !bytes.iter().any(|byte| matches!(byte, b'%' | b'+')) {
+            return text.to_owned();
+        }
+    }
     let mut result = String::new();
     while let Some((&first, rest)) = bytes.split_first() {
         if escaped_byte(bytes).is_some() {
@@ -86,14 +91,19 @@ pub(super) struct HttpValues {
 }
 
 impl HttpValues {
-    pub(super) fn read(request: &RequestView<'_>) -> Self {
+    pub(super) fn read(
+        request: &RequestView<'_>,
+        query_needed: bool,
+        headers_needed: bool,
+        cookies_needed: bool,
+    ) -> Self {
         let mut query = BTreeMap::<_, Vec<_>>::new();
         let mut headers = BTreeMap::<_, Vec<_>>::new();
         let mut cookies = BTreeMap::new();
         for pair in request
             .query
             .split(|&byte| byte == b'&')
-            .filter(|pair| !pair.is_empty())
+            .filter(|pair| query_needed && !pair.is_empty())
         {
             let equals = pair
                 .iter()
@@ -104,9 +114,12 @@ impl HttpValues {
             query.entry(name).or_default().push(value);
         }
         for (key, value) in request.headers {
-            let name = latin1(key).to_lowercase();
+            let is_cookie = key.eq_ignore_ascii_case(b"cookie");
+            if !headers_needed && !(cookies_needed && is_cookie) {
+                continue;
+            }
             let value = latin1(value);
-            if name == "cookie" {
+            if cookies_needed && is_cookie {
                 for part in value.split(';') {
                     let (key, content) = part.split_once('=').unwrap_or(("", part));
                     let (key, content) = (key.trim(), content.trim());
@@ -115,7 +128,9 @@ impl HttpValues {
                     }
                 }
             }
-            headers.entry(name).or_default().push(value);
+            if headers_needed {
+                headers.entry(latin1(key).to_lowercase()).or_default().push(value);
+            }
         }
         Self {
             query,
@@ -163,22 +178,21 @@ impl HttpValues {
     }
 }
 
-fn looks_like_json(request: &RequestView<'_>) -> bool {
-    request
-        .headers
-        .iter()
-        .find(|(key, _)| key.eq_ignore_ascii_case(b"content-type"))
-        .is_some_and(|(_, content)| {
-            let content = latin1(content);
-            let mime = content
-                .split(';')
-                .next()
-                .unwrap_or("")
-                .trim()
-                .to_ascii_lowercase();
-            mime.strip_prefix("application/")
-                .is_some_and(|part| part == "json" || part.ends_with("+json"))
+fn looks_like_json(content: &[u8]) -> bool {
+    fn json_mime(content: &str) -> bool {
+        let mime = content.split(';').next().unwrap_or("").trim();
+        mime.split_once('/').is_some_and(|(category, subtype)| {
+            category.eq_ignore_ascii_case("application")
+                && (subtype.eq_ignore_ascii_case("json")
+                    || subtype.rsplit_once('+')
+                        .is_some_and(|(_, suffix)| suffix.eq_ignore_ascii_case("json")))
         })
+    }
+
+    if content.is_ascii() {
+        return json_mime(std::str::from_utf8(content).expect("ASCII header"));
+    }
+    json_mime(&latin1(content))
 }
 
 fn unsupported_encoding(bytes: &[u8]) -> bool {
@@ -197,7 +211,7 @@ pub(super) fn decode_body(request: &RequestView<'_>, required: bool) -> Result<B
             "JSON body exceeds the V175 document limit",
         ));
     }
-    if !looks_like_json(request) {
+    if !request.content_type.is_some_and(looks_like_json) {
         return std::str::from_utf8(request.body)
             .map(|text| Body::Raw(Value::String(text.into())))
             .map_err(|_| Rejection::unsupported("non-UTF-8 raw body"));

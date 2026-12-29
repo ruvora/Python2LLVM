@@ -1,0 +1,33 @@
+{
+  "a7b": {
+    "requests": 921600,
+    "duration_s": 1799.999638665,
+    "peak_rss_kib": 2816,
+    "idle_fd": 10,
+    "drained_fd": 10,
+    "state": {
+      "sku": "notebook",
+      "available": 0
+    }
+  },
+  "a8a": {
+    "requests": 921600,
+    "duration_s": 1799.999901622,
+    "peak_rss_kib": 3072,
+    "idle_fd": 10,
+    "drained_fd": 10,
+    "state": {
+      "size": 0
+    }
+  },
+  "a8b": {
+    "requests": 921600,
+    "duration_s": 1800.001722069,
+    "peak_rss_kib": 3840,
+    "idle_fd": 10,
+    "drained_fd": 10,
+    "state": {
+      "items": 1804
+    }
+  }
+}

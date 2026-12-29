@@ -1,0 +1,34 @@
+{
+  "offline": true,
+  "hybrid_inputs_preserved": 721,
+  "rebuilt_apps": {
+    "a7a": {
+      "matches_frozen": true,
+      "bytes": 6422360
+    },
+    "a7b": {
+      "matches_frozen": true,
+      "bytes": 6695600
+    },
+    "a8a": {
+      "matches_frozen": true,
+      "bytes": 6718472
+    },
+    "a8b": {
+      "matches_frozen": true,
+      "bytes": 6691296
+    },
+    "parcel": {
+      "matches_frozen": true,
+      "bytes": 6708992
+    }
+  },
+  "cache": {
+    "cold_miss": true,
+    "repeat_hit": true,
+    "imported_source_invalidated": true
+  },
+  "rollback": true,
+  "native_bundle_bytes": 218560119,
+  "hybrid_bundle_bytes": 2000446887
+}

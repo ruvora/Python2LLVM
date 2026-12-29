@@ -1,0 +1,15 @@
+{
+  "measured_source": "35a0fec321edfe3bcfcb08ba133d09e268297856",
+  "verified_source": "7bc61f3573b63bb09beb83dd30a1a386bc62391b",
+  "common_host_identical": true,
+  "compiler_identical": false,
+  "app_elfs": {
+    "a7a": true,
+    "a7b": true,
+    "stock-2048": true,
+    "stock-4096": true,
+    "a8a": true,
+    "a8b": true,
+    "parcel": true
+  }
+}

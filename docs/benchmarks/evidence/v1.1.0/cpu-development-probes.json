@@ -1,0 +1,1233 @@
+{
+  "cpu_probes": {
+    "02": {
+      "scope": "unscored same-host Native-only probe",
+      "requests_per_arm": 4096,
+      "services": {
+        "a8a": {
+          "binaries": {
+            "before": "1fc60dd0c3a9f74713b9e52d393a98fb06f35f6d87d38a0a0a1e201cad3bb24e",
+            "after": "d933783450cc67c0a65bfc0a8ea9a078f25257a14729e7ba38d8ac4d25a09ef1"
+          },
+          "pairs": [
+            {
+              "before": {
+                "cpu_ns": 350709218,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 355043512,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 357311164,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 501640098,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 350516174,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 362664056,
+                "rss_kib": 2688,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "before": {
+                "cpu_ns": 347649658,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 349079186,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            }
+          ],
+          "cpu_change_fraction": -0.014692130276546034
+        },
+        "a8b": {
+          "binaries": {
+            "before": "8bcdc49cce465c71a7e48848aae1c733f9f9bdb813435acba19575bea7eb181a",
+            "after": "439f68c631d47ca3c59de1f6ae62b84e2929dd3d6b2aa20fb2e98af13436d659"
+          },
+          "pairs": [
+            {
+              "before": {
+                "cpu_ns": 334732346,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 343441571,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 326285209,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 337711387,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 365120341,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 429943037,
+                "rss_kib": 2944,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "before": {
+                "cpu_ns": 336022889,
+                "rss_kib": 2944,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 338076902,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            }
+          ],
+          "cpu_change_fraction": -0.013860716649001348
+        },
+        "stock-4096": {
+          "binaries": {
+            "before": "c8efe27fb47da941e854c6ac6d434378cc5ae25878ae2cd9519b75e227b5134b",
+            "after": "133c5159e956f7e73907fd28b6b7444c629bf9d1ac65d00a933485f211f75466"
+          },
+          "pairs": [
+            {
+              "before": {
+                "cpu_ns": 336967653,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 338598438,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 338685381,
+                "rss_kib": 2944,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 346258656,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 353039043,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 371990943,
+                "rss_kib": 2688,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "before": {
+                "cpu_ns": 449179045,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 335478750,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            }
+          ],
+          "cpu_change_fraction": -0.03640946786647059
+        }
+      }
+    },
+    "f79b4d6": {
+      "scope": "unscored same-host Native-only probe",
+      "requests_per_arm": 4096,
+      "services": {
+        "a8a": {
+          "binaries": {
+            "before": "1fc60dd0c3a9f74713b9e52d393a98fb06f35f6d87d38a0a0a1e201cad3bb24e",
+            "after": "4d719766c7aceb522cd6c7af4ee026110931af364e009e3f55c19a71307aaef3"
+          },
+          "pairs": [
+            {
+              "before": {
+                "cpu_ns": 497442024,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 487144861,
+                "rss_kib": 2944,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 348629816,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 344887537,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 338228855,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 344405294,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "before": {
+                "cpu_ns": 345635602,
+                "rss_kib": 2688,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 347730709,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            }
+          ],
+          "cpu_change_fraction": -0.005936014506978116
+        },
+        "a8b": {
+          "binaries": {
+            "before": "8bcdc49cce465c71a7e48848aae1c733f9f9bdb813435acba19575bea7eb181a",
+            "after": "2d494798ec13747883af5828b17b76049cb215a2e0b7799eccadbf77b8c5d8ae"
+          },
+          "pairs": [
+            {
+              "before": {
+                "cpu_ns": 343643075,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 334019800,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 494189944,
+                "rss_kib": 2944,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 348532436,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 342416113,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 337197206,
+                "rss_kib": 2944,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "before": {
+                "cpu_ns": 337813148,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 331982377,
+                "rss_kib": 2944,
+                "requests": 4096,
+                "valid": 4096
+              }
+            }
+          ],
+          "cpu_change_fraction": -0.0008915148446622112
+        },
+        "stock-4096": {
+          "binaries": {
+            "before": "c8efe27fb47da941e854c6ac6d434378cc5ae25878ae2cd9519b75e227b5134b",
+            "after": "a02f3b3e8f952162abb3bdbde056dfd3acf7d82a30416e0e7e77e3b47cc98571"
+          },
+          "pairs": [
+            {
+              "before": {
+                "cpu_ns": 338032636,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 335727501,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 331073644,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 486276085,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 330521306,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 337832952,
+                "rss_kib": 2688,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "before": {
+                "cpu_ns": 337376216,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 328226908,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            }
+          ],
+          "cpu_change_fraction": -0.02438089613417993
+        }
+      }
+    },
+    "2efde16": {
+      "scope": "unscored same-host Native-only probe",
+      "requests_per_arm": 4096,
+      "services": {
+        "a8a": {
+          "binaries": {
+            "before": "1fc60dd0c3a9f74713b9e52d393a98fb06f35f6d87d38a0a0a1e201cad3bb24e",
+            "after": "c94966d991c8e8ab85617c8f287cd8c8bebdb13275c212b21ea2380a1be27074"
+          },
+          "pairs": [
+            {
+              "before": {
+                "cpu_ns": 354025540,
+                "rss_kib": 2944,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 350003737,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 359228159,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 352047669,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 345814516,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 378663444,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "before": {
+                "cpu_ns": 380141311,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 502065149,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            }
+          ],
+          "cpu_change_fraction": 0.004518075678049405
+        },
+        "a8b": {
+          "binaries": {
+            "before": "8bcdc49cce465c71a7e48848aae1c733f9f9bdb813435acba19575bea7eb181a",
+            "after": "d31c31c2561a53a57ba2721a533b7db9075d1bfba9e79e63344a9f30a07419ea"
+          },
+          "pairs": [
+            {
+              "before": {
+                "cpu_ns": 333952185,
+                "rss_kib": 2688,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 404601685,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 327290688,
+                "rss_kib": 2944,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 328153472,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 369400521,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 331161835,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "before": {
+                "cpu_ns": 328949772,
+                "rss_kib": 2688,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 319303757,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            }
+          ],
+          "cpu_change_fraction": 0.05641953334612548
+        },
+        "stock-4096": {
+          "binaries": {
+            "before": "c8efe27fb47da941e854c6ac6d434378cc5ae25878ae2cd9519b75e227b5134b",
+            "after": "24794a6939a3dbfcebdea08db0937fa93b49fb10dfa442aa4127750fbfc7d3a7"
+          },
+          "pairs": [
+            {
+              "before": {
+                "cpu_ns": 475198230,
+                "rss_kib": 2688,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 330372667,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 337073368,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 352722913,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "after": {
+                "cpu_ns": 334071295,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "before": {
+                "cpu_ns": 365212960,
+                "rss_kib": 2688,
+                "requests": 4096,
+                "valid": 4096
+              }
+            },
+            {
+              "before": {
+                "cpu_ns": 355695632,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              },
+              "after": {
+                "cpu_ns": 359624264,
+                "rss_kib": 2816,
+                "requests": 4096,
+                "valid": 4096
+              }
+            }
+          ],
+          "cpu_change_fraction": -0.06481884719589237
+        }
+      }
+    }
+  },
+  "profiles": {
+    "150b80f": {
+      "a8a-rust": {
+        "elf": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8",
+        "idle_after_probe": {
+          "status_kib": {
+            "VmHWM": 2432,
+            "VmRSS": 2432,
+            "RssAnon": 128,
+            "RssFile": 2304,
+            "RssShmem": 0,
+            "VmData": 240
+          },
+          "mapped_rss_kib": {
+            "anonymous": 68,
+            "executable": 964,
+            "heap": 64,
+            "other_file": 1464
+          },
+          "resident_segments_kib": {
+            "[anonymous] ---p": 0,
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 64,
+            "[stack] rw-p": 28,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 284,
+            "libc.so.6 r-xp": 872,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 56,
+            "libgcc_s.so.1 rw-p": 4,
+            "rust-a8 r--p": 232,
+            "rust-a8 r-xp": 724,
+            "rust-a8 rw-p": 8
+          }
+        },
+        "after_8192_and_final_state_probe": {
+          "status_kib": {
+            "VmHWM": 2560,
+            "VmRSS": 2560,
+            "RssAnon": 256,
+            "RssFile": 2304,
+            "RssShmem": 0,
+            "VmData": 340
+          },
+          "mapped_rss_kib": {
+            "anonymous": 68,
+            "executable": 964,
+            "heap": 144,
+            "other_file": 1464
+          },
+          "resident_segments_kib": {
+            "[anonymous] ---p": 0,
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 144,
+            "[stack] rw-p": 28,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 284,
+            "libc.so.6 r-xp": 872,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 56,
+            "libgcc_s.so.1 rw-p": 4,
+            "rust-a8 r--p": 232,
+            "rust-a8 r-xp": 724,
+            "rust-a8 rw-p": 8
+          }
+        },
+        "cpu_ns_including_final_probe": 861235382,
+        "perf_sampling": true,
+        "requests": 8192
+      },
+      "a8a-native": {
+        "elf": "1fc60dd0c3a9f74713b9e52d393a98fb06f35f6d87d38a0a0a1e201cad3bb24e",
+        "idle_after_probe": {
+          "status_kib": {
+            "VmHWM": 2816,
+            "VmRSS": 2816,
+            "RssAnon": 256,
+            "RssFile": 2560,
+            "RssShmem": 0,
+            "VmData": 228
+          },
+          "mapped_rss_kib": {
+            "anonymous": 76,
+            "executable": 1580,
+            "heap": 84,
+            "other_file": 1104
+          },
+          "resident_segments_kib": {
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 84,
+            "[stack] rw-p": 36,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "a8a r--p": 312,
+            "a8a r-xp": 1264,
+            "a8a rw-p": 4,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 168,
+            "libc.so.6 r-xp": 628,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 56,
+            "libgcc_s.so.1 rw-p": 4
+          }
+        },
+        "after_8192_and_final_state_probe": {
+          "status_kib": {
+            "VmHWM": 2816,
+            "VmRSS": 2816,
+            "RssAnon": 256,
+            "RssFile": 2560,
+            "RssShmem": 0,
+            "VmData": 348
+          },
+          "mapped_rss_kib": {
+            "anonymous": 76,
+            "executable": 1588,
+            "heap": 164,
+            "other_file": 1104
+          },
+          "resident_segments_kib": {
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 164,
+            "[stack] rw-p": 36,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "a8a r--p": 312,
+            "a8a r-xp": 1272,
+            "a8a rw-p": 4,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 168,
+            "libc.so.6 r-xp": 628,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 56,
+            "libgcc_s.so.1 rw-p": 4
+          }
+        },
+        "cpu_ns_including_final_probe": 728608255,
+        "perf_sampling": true,
+        "requests": 8192
+      },
+      "a8b-rust": {
+        "elf": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8",
+        "idle_after_probe": {
+          "status_kib": {
+            "VmHWM": 2432,
+            "VmRSS": 2432,
+            "RssAnon": 128,
+            "RssFile": 2304,
+            "RssShmem": 0,
+            "VmData": 240
+          },
+          "mapped_rss_kib": {
+            "anonymous": 68,
+            "executable": 964,
+            "heap": 68,
+            "other_file": 1532
+          },
+          "resident_segments_kib": {
+            "[anonymous] ---p": 0,
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 68,
+            "[stack] rw-p": 28,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 332,
+            "libc.so.6 r-xp": 892,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 56,
+            "libgcc_s.so.1 rw-p": 4,
+            "rust-a8 r--p": 232,
+            "rust-a8 r-xp": 724,
+            "rust-a8 rw-p": 8
+          }
+        },
+        "after_8192_and_final_state_probe": {
+          "status_kib": {
+            "VmHWM": 2560,
+            "VmRSS": 2560,
+            "RssAnon": 256,
+            "RssFile": 2304,
+            "RssShmem": 0,
+            "VmData": 356
+          },
+          "mapped_rss_kib": {
+            "anonymous": 68,
+            "executable": 964,
+            "heap": 180,
+            "other_file": 1532
+          },
+          "resident_segments_kib": {
+            "[anonymous] ---p": 0,
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 180,
+            "[stack] rw-p": 28,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 332,
+            "libc.so.6 r-xp": 892,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 56,
+            "libgcc_s.so.1 rw-p": 4,
+            "rust-a8 r--p": 232,
+            "rust-a8 r-xp": 724,
+            "rust-a8 rw-p": 8
+          }
+        },
+        "cpu_ns_including_final_probe": 605359467,
+        "perf_sampling": true,
+        "requests": 8192
+      },
+      "a8b-native": {
+        "elf": "8bcdc49cce465c71a7e48848aae1c733f9f9bdb813435acba19575bea7eb181a",
+        "idle_after_probe": {
+          "status_kib": {
+            "VmHWM": 2688,
+            "VmRSS": 2688,
+            "RssAnon": 256,
+            "RssFile": 2432,
+            "RssShmem": 0,
+            "VmData": 228
+          },
+          "mapped_rss_kib": {
+            "anonymous": 80,
+            "executable": 1540,
+            "heap": 76,
+            "other_file": 1112
+          },
+          "resident_segments_kib": {
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 76,
+            "[stack] rw-p": 40,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "a8b r--p": 300,
+            "a8b r-xp": 1236,
+            "a8b rw-p": 4,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 168,
+            "libc.so.6 r-xp": 636,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 56,
+            "libgcc_s.so.1 rw-p": 4
+          }
+        },
+        "after_8192_and_final_state_probe": {
+          "status_kib": {
+            "VmHWM": 2944,
+            "VmRSS": 2944,
+            "RssAnon": 384,
+            "RssFile": 2560,
+            "RssShmem": 0,
+            "VmData": 436
+          },
+          "mapped_rss_kib": {
+            "anonymous": 80,
+            "executable": 1560,
+            "heap": 256,
+            "other_file": 1112
+          },
+          "resident_segments_kib": {
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 256,
+            "[stack] rw-p": 40,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "a8b r--p": 300,
+            "a8b r-xp": 1256,
+            "a8b rw-p": 4,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 168,
+            "libc.so.6 r-xp": 636,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 56,
+            "libgcc_s.so.1 rw-p": 4
+          }
+        },
+        "cpu_ns_including_final_probe": 713415489,
+        "perf_sampling": true,
+        "requests": 8192
+      }
+    },
+    "2efde16": {
+      "a8a-rust": {
+        "elf": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8",
+        "idle_after_probe": {
+          "status_kib": {
+            "VmHWM": 2432,
+            "VmRSS": 2432,
+            "RssAnon": 128,
+            "RssFile": 2304,
+            "RssShmem": 0,
+            "VmData": 240
+          },
+          "mapped_rss_kib": {
+            "anonymous": 64,
+            "executable": 964,
+            "heap": 64,
+            "other_file": 1516
+          },
+          "resident_segments_kib": {
+            "[anonymous] ---p": 0,
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 64,
+            "[stack] rw-p": 24,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 328,
+            "libc.so.6 r-xp": 872,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 64,
+            "libgcc_s.so.1 rw-p": 4,
+            "rust-a8 r--p": 232,
+            "rust-a8 r-xp": 724,
+            "rust-a8 rw-p": 8
+          }
+        },
+        "after_8192_and_final_state_probe": {
+          "status_kib": {
+            "VmHWM": 2560,
+            "VmRSS": 2560,
+            "RssAnon": 256,
+            "RssFile": 2304,
+            "RssShmem": 0,
+            "VmData": 352
+          },
+          "mapped_rss_kib": {
+            "anonymous": 64,
+            "executable": 964,
+            "heap": 132,
+            "other_file": 1516
+          },
+          "resident_segments_kib": {
+            "[anonymous] ---p": 0,
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 132,
+            "[stack] rw-p": 24,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 328,
+            "libc.so.6 r-xp": 872,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 64,
+            "libgcc_s.so.1 rw-p": 4,
+            "rust-a8 r--p": 232,
+            "rust-a8 r-xp": 724,
+            "rust-a8 rw-p": 8
+          }
+        },
+        "cpu_ns_including_final_probe": 863974585,
+        "perf_sampling": true,
+        "requests": 8192
+      },
+      "a8a-native": {
+        "elf": "c94966d991c8e8ab85617c8f287cd8c8bebdb13275c212b21ea2380a1be27074",
+        "idle_after_probe": {
+          "status_kib": {
+            "VmHWM": 2944,
+            "VmRSS": 2944,
+            "RssAnon": 256,
+            "RssFile": 2688,
+            "RssShmem": 0,
+            "VmData": 228
+          },
+          "mapped_rss_kib": {
+            "anonymous": 76,
+            "executable": 1592,
+            "heap": 84,
+            "other_file": 1200
+          },
+          "resident_segments_kib": {
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 84,
+            "[stack] rw-p": 36,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "a8a r--p": 312,
+            "a8a r-xp": 1276,
+            "a8a rw-p": 4,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 168,
+            "libc.so.6 r-xp": 708,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 72,
+            "libgcc_s.so.1 rw-p": 4
+          }
+        },
+        "after_8192_and_final_state_probe": {
+          "status_kib": {
+            "VmHWM": 2944,
+            "VmRSS": 2944,
+            "RssAnon": 256,
+            "RssFile": 2688,
+            "RssShmem": 0,
+            "VmData": 344
+          },
+          "mapped_rss_kib": {
+            "anonymous": 76,
+            "executable": 1604,
+            "heap": 156,
+            "other_file": 1200
+          },
+          "resident_segments_kib": {
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 156,
+            "[stack] rw-p": 36,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "a8a r--p": 312,
+            "a8a r-xp": 1288,
+            "a8a rw-p": 4,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 168,
+            "libc.so.6 r-xp": 708,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 72,
+            "libgcc_s.so.1 rw-p": 4
+          }
+        },
+        "cpu_ns_including_final_probe": 690137536,
+        "perf_sampling": true,
+        "requests": 8192
+      },
+      "a8b-rust": {
+        "elf": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8",
+        "idle_after_probe": {
+          "status_kib": {
+            "VmHWM": 2432,
+            "VmRSS": 2432,
+            "RssAnon": 128,
+            "RssFile": 2304,
+            "RssShmem": 0,
+            "VmData": 240
+          },
+          "mapped_rss_kib": {
+            "anonymous": 64,
+            "executable": 964,
+            "heap": 68,
+            "other_file": 1524
+          },
+          "resident_segments_kib": {
+            "[anonymous] ---p": 0,
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 68,
+            "[stack] rw-p": 24,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 324,
+            "libc.so.6 r-xp": 884,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 64,
+            "libgcc_s.so.1 rw-p": 4,
+            "rust-a8 r--p": 232,
+            "rust-a8 r-xp": 724,
+            "rust-a8 rw-p": 8
+          }
+        },
+        "after_8192_and_final_state_probe": {
+          "status_kib": {
+            "VmHWM": 2560,
+            "VmRSS": 2560,
+            "RssAnon": 256,
+            "RssFile": 2304,
+            "RssShmem": 0,
+            "VmData": 336
+          },
+          "mapped_rss_kib": {
+            "anonymous": 64,
+            "executable": 964,
+            "heap": 172,
+            "other_file": 1524
+          },
+          "resident_segments_kib": {
+            "[anonymous] ---p": 0,
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 172,
+            "[stack] rw-p": 24,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 324,
+            "libc.so.6 r-xp": 884,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 64,
+            "libgcc_s.so.1 rw-p": 4,
+            "rust-a8 r--p": 232,
+            "rust-a8 r-xp": 724,
+            "rust-a8 rw-p": 8
+          }
+        },
+        "cpu_ns_including_final_probe": 604353344,
+        "perf_sampling": true,
+        "requests": 8192
+      },
+      "a8b-native": {
+        "elf": "d31c31c2561a53a57ba2721a533b7db9075d1bfba9e79e63344a9f30a07419ea",
+        "idle_after_probe": {
+          "status_kib": {
+            "VmHWM": 2816,
+            "VmRSS": 2816,
+            "RssAnon": 256,
+            "RssFile": 2560,
+            "RssShmem": 0,
+            "VmData": 228
+          },
+          "mapped_rss_kib": {
+            "anonymous": 76,
+            "executable": 1560,
+            "heap": 76,
+            "other_file": 1120
+          },
+          "resident_segments_kib": {
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 76,
+            "[stack] rw-p": 36,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "a8b r--p": 284,
+            "a8b r-xp": 1272,
+            "a8b rw-p": 4,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 168,
+            "libc.so.6 r-xp": 636,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 64,
+            "libgcc_s.so.1 rw-p": 4
+          }
+        },
+        "after_8192_and_final_state_probe": {
+          "status_kib": {
+            "VmHWM": 2944,
+            "VmRSS": 2944,
+            "RssAnon": 384,
+            "RssFile": 2560,
+            "RssShmem": 0,
+            "VmData": 332
+          },
+          "mapped_rss_kib": {
+            "anonymous": 76,
+            "executable": 1560,
+            "heap": 224,
+            "other_file": 1120
+          },
+          "resident_segments_kib": {
+            "[anonymous] rw-p": 36,
+            "[heap] rw-p": 224,
+            "[stack] rw-p": 36,
+            "[vdso] r-xp": 4,
+            "[vvar] r--p": 0,
+            "a8b r--p": 284,
+            "a8b r-xp": 1272,
+            "a8b rw-p": 4,
+            "ld-linux-x86-64.so.2 r--p": 48,
+            "ld-linux-x86-64.so.2 r-xp": 152,
+            "ld-linux-x86-64.so.2 rw-p": 8,
+            "libc.so.6 r--p": 168,
+            "libc.so.6 r-xp": 636,
+            "libc.so.6 rw-p": 8,
+            "libgcc_s.so.1 r--p": 32,
+            "libgcc_s.so.1 r-xp": 64,
+            "libgcc_s.so.1 rw-p": 4
+          }
+        },
+        "cpu_ns_including_final_probe": 692950852,
+        "perf_sampling": true,
+        "requests": 8192
+      }
+    }
+  },
+  "format_oracle": {
+    "finite_values": 119950,
+    "byte_mismatches": 0
+  }
+}

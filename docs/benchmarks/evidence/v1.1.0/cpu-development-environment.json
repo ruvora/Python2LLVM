@@ -1,0 +1,586 @@
+{
+  "balanced": {
+    "4,6": {
+      "scope": "unscored short environment probe",
+      "binary": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c",
+      "wire": "8d39ed649a7fea8891f0d05a5bbf69d96a0b3437546f2d75083f2916b639a09e",
+      "cpus": [
+        4,
+        6
+      ],
+      "thread_siblings": [
+        "4-5",
+        "6-7"
+      ],
+      "requests_per_arm": 512,
+      "rate": 512,
+      "rows": [
+        {
+          "pair": 1,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 528084,
+          "dispatch_p95_ns": 128767,
+          "dispatch_to_first_byte_p95_ns": 351099,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.41666666666666663,
+            "cpu6": 0.0,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 799571\nuser_usec 682462\nsystem_usec 117108\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 1050189\nuser_usec 829526\nsystem_usec 220662\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 1,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 782763,
+          "dispatch_p95_ns": 225506,
+          "dispatch_to_first_byte_p95_ns": 440459,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.038461538461538436
+          },
+          "cgroup_cpu_before": "usage_usec 1051894\nuser_usec 831232\nsystem_usec 220662\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 1296951\nuser_usec 938745\nsystem_usec 358205\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 2,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 512332,
+          "dispatch_p95_ns": 123104,
+          "dispatch_to_first_byte_p95_ns": 347838,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 1298546\nuser_usec 938745\nsystem_usec 359800\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 1535636\nuser_usec 1030656\nsystem_usec 504980\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 2,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 512943,
+          "dispatch_p95_ns": 121881,
+          "dispatch_to_first_byte_p95_ns": 352124,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.038461538461538436
+          },
+          "cgroup_cpu_before": "usage_usec 1535891\nuser_usec 1030827\nsystem_usec 505064\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 1773812\nuser_usec 1163018\nsystem_usec 610794\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 3,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 522133,
+          "dispatch_p95_ns": 124595,
+          "dispatch_to_first_byte_p95_ns": 362049,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 1774980\nuser_usec 1163784\nsystem_usec 611196\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 2015764\nuser_usec 1293131\nsystem_usec 722632\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 3,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 5319943,
+          "dispatch_p95_ns": 3148557,
+          "dispatch_to_first_byte_p95_ns": 2749559,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.15384615384615385,
+            "cpu5": 0.18518518518518523,
+            "cpu6": 0.15384615384615385,
+            "cpu7": 0.14814814814814814
+          },
+          "cgroup_cpu_before": "usage_usec 2017001\nuser_usec 1293925\nsystem_usec 723075\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 2465709\nuser_usec 1535808\nsystem_usec 929900\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 4,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 595639,
+          "dispatch_p95_ns": 170102,
+          "dispatch_to_first_byte_p95_ns": 409623,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 2466054\nuser_usec 1536023\nsystem_usec 930030\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 2712500\nuser_usec 1668586\nsystem_usec 1043914\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 4,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 620613,
+          "dispatch_p95_ns": 151987,
+          "dispatch_to_first_byte_p95_ns": 419912,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.038461538461538436,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 2713904\nuser_usec 1669990\nsystem_usec 1043914\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 2966277\nuser_usec 1790492\nsystem_usec 1175784\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        }
+      ]
+    },
+    "8,10": {
+      "scope": "unscored short environment probe",
+      "binary": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c",
+      "wire": "8d39ed649a7fea8891f0d05a5bbf69d96a0b3437546f2d75083f2916b639a09e",
+      "cpus": [
+        8,
+        10
+      ],
+      "thread_siblings": [
+        "8-9",
+        "10-11"
+      ],
+      "requests_per_arm": 512,
+      "rate": 512,
+      "rows": [
+        {
+          "pair": 1,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 509501,
+          "dispatch_p95_ns": 123144,
+          "dispatch_to_first_byte_p95_ns": 340998,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 3620259\nuser_usec 2386173\nsystem_usec 1234086\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 3868683\nuser_usec 2493151\nsystem_usec 1375531\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 1,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 509043,
+          "dispatch_p95_ns": 123859,
+          "dispatch_to_first_byte_p95_ns": 344568,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 3869760\nuser_usec 2493845\nsystem_usec 1375914\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 4104982\nuser_usec 2586588\nsystem_usec 1518393\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 2,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 520297,
+          "dispatch_p95_ns": 125639,
+          "dispatch_to_first_byte_p95_ns": 353688,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 4106405\nuser_usec 2587485\nsystem_usec 1518919\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 4346174\nuser_usec 2710694\nsystem_usec 1635479\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 2,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 1265746,
+          "dispatch_p95_ns": 537506,
+          "dispatch_to_first_byte_p95_ns": 761855,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 4347492\nuser_usec 2712012\nsystem_usec 1635479\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 4619699\nuser_usec 2850802\nsystem_usec 1768896\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 3,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 5569527,
+          "dispatch_p95_ns": 2907119,
+          "dispatch_to_first_byte_p95_ns": 2322886,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.038461538461538436,
+            "cpu9": 0.038461538461538436,
+            "cpu10": 0.038461538461538436,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 4620754\nuser_usec 2851454\nsystem_usec 1769300\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 4998342\nuser_usec 3071768\nsystem_usec 1926573\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 3,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 514007,
+          "dispatch_p95_ns": 123955,
+          "dispatch_to_first_byte_p95_ns": 350309,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 4999817\nuser_usec 3072675\nsystem_usec 1927142\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 5238859\nuser_usec 3183997\nsystem_usec 2054861\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 4,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 509361,
+          "dispatch_p95_ns": 124800,
+          "dispatch_to_first_byte_p95_ns": 347049,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 5240095\nuser_usec 3184748\nsystem_usec 2055346\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 5479817\nuser_usec 3304559\nsystem_usec 2175258\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 4,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 506924,
+          "dispatch_p95_ns": 124838,
+          "dispatch_to_first_byte_p95_ns": 340958,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 5480751\nuser_usec 3305122\nsystem_usec 2175629\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 5718656\nuser_usec 3442015\nsystem_usec 2276641\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        }
+      ]
+    }
+  },
+  "high-performance": {
+    "4,6": {
+      "scope": "unscored short environment probe",
+      "binary": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c",
+      "wire": "8d39ed649a7fea8891f0d05a5bbf69d96a0b3437546f2d75083f2916b639a09e",
+      "cpus": [
+        4,
+        6
+      ],
+      "thread_siblings": [
+        "4-5",
+        "6-7"
+      ],
+      "requests_per_arm": 512,
+      "rate": 512,
+      "rows": [
+        {
+          "pair": 1,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 579531,
+          "dispatch_p95_ns": 125935,
+          "dispatch_to_first_byte_p95_ns": 377170,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.07692307692307687,
+            "cpu6": 0.84,
+            "cpu7": 0.15384615384615385
+          },
+          "cgroup_cpu_before": "usage_usec 746897\nuser_usec 643281\nsystem_usec 103615\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 1001639\nuser_usec 776270\nsystem_usec 225368\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 1,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 795271,
+          "dispatch_p95_ns": 254153,
+          "dispatch_to_first_byte_p95_ns": 522168,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.1923076923076923,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 1001799\nuser_usec 776394\nsystem_usec 225404\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 1255972\nuser_usec 907324\nsystem_usec 348647\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 2,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 519966,
+          "dispatch_p95_ns": 125275,
+          "dispatch_to_first_byte_p95_ns": 349989,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 1257393\nuser_usec 908351\nsystem_usec 349042\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 1498386\nuser_usec 1021061\nsystem_usec 477325\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 2,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 9014862,
+          "dispatch_p95_ns": 3534448,
+          "dispatch_to_first_byte_p95_ns": 3924326,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.038461538461538436,
+            "cpu5": 0.0,
+            "cpu6": 0.038461538461538436,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 1499642\nuser_usec 1021061\nsystem_usec 478581\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 1879009\nuser_usec 1175923\nsystem_usec 703086\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 3,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 540189,
+          "dispatch_p95_ns": 133226,
+          "dispatch_to_first_byte_p95_ns": 355448,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 1880571\nuser_usec 1176900\nsystem_usec 703671\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 2121778\nuser_usec 1304771\nsystem_usec 817006\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 3,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 521182,
+          "dispatch_p95_ns": 122601,
+          "dispatch_to_first_byte_p95_ns": 348634,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 2123216\nuser_usec 1305656\nsystem_usec 817560\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 2365852\nuser_usec 1452787\nsystem_usec 913064\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 4,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 520587,
+          "dispatch_p95_ns": 126294,
+          "dispatch_to_first_byte_p95_ns": 353779,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 2366565\nuser_usec 1453225\nsystem_usec 913340\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 2607873\nuser_usec 1569591\nsystem_usec 1038282\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 4,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 569273,
+          "dispatch_p95_ns": 144990,
+          "dispatch_to_first_byte_p95_ns": 368500,
+          "guest_cpu_busy_before": {
+            "cpu4": 0.0,
+            "cpu5": 0.0,
+            "cpu6": 0.0,
+            "cpu7": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 2608591\nuser_usec 1570023\nsystem_usec 1038568\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 2854122\nuser_usec 1678418\nsystem_usec 1175704\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        }
+      ]
+    },
+    "8,10": {
+      "scope": "unscored short environment probe",
+      "binary": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c",
+      "wire": "8d39ed649a7fea8891f0d05a5bbf69d96a0b3437546f2d75083f2916b639a09e",
+      "cpus": [
+        8,
+        10
+      ],
+      "thread_siblings": [
+        "8-9",
+        "10-11"
+      ],
+      "requests_per_arm": 512,
+      "rate": 512,
+      "rows": [
+        {
+          "pair": 1,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 514929,
+          "dispatch_p95_ns": 124610,
+          "dispatch_to_first_byte_p95_ns": 346528,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.038461538461538436,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 3475581\nuser_usec 2216549\nsystem_usec 1259032\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 3729903\nuser_usec 2343352\nsystem_usec 1386551\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 1,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 518564,
+          "dispatch_p95_ns": 121184,
+          "dispatch_to_first_byte_p95_ns": 349158,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 3730975\nuser_usec 2344025\nsystem_usec 1386949\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 3970757\nuser_usec 2467541\nsystem_usec 1503215\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 2,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 37818812,
+          "dispatch_p95_ns": 21690931,
+          "dispatch_to_first_byte_p95_ns": 15724740,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 3972028\nuser_usec 2468331\nsystem_usec 1503696\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 4326991\nuser_usec 2665264\nsystem_usec 1661727\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 2,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 524091,
+          "dispatch_p95_ns": 125165,
+          "dispatch_to_first_byte_p95_ns": 358389,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 4328805\nuser_usec 2666381\nsystem_usec 1662423\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 4568234\nuser_usec 2795304\nsystem_usec 1772929\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 3,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 520515,
+          "dispatch_p95_ns": 123165,
+          "dispatch_to_first_byte_p95_ns": 358098,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.040000000000000036,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 4569486\nuser_usec 2796071\nsystem_usec 1773415\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 4806353\nuser_usec 2916987\nsystem_usec 1889366\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 3,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 517667,
+          "dispatch_p95_ns": 124170,
+          "dispatch_to_first_byte_p95_ns": 356328,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 4807609\nuser_usec 2917749\nsystem_usec 1889859\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 5050318\nuser_usec 3036686\nsystem_usec 2013631\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 4,
+          "arm": "b",
+          "valid": 512,
+          "p95_ns": 514663,
+          "dispatch_p95_ns": 124832,
+          "dispatch_to_first_byte_p95_ns": 351628,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 5051649\nuser_usec 3037487\nsystem_usec 2014162\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 5292307\nuser_usec 3143064\nsystem_usec 2149242\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        },
+        {
+          "pair": 4,
+          "arm": "a",
+          "valid": 512,
+          "p95_ns": 515818,
+          "dispatch_p95_ns": 123714,
+          "dispatch_to_first_byte_p95_ns": 356702,
+          "guest_cpu_busy_before": {
+            "cpu8": 0.0,
+            "cpu9": 0.0,
+            "cpu10": 0.0,
+            "cpu11": 0.0
+          },
+          "cgroup_cpu_before": "usage_usec 5292735\nuser_usec 3143318\nsystem_usec 2149416\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+          "cgroup_cpu_after": "usage_usec 5533228\nuser_usec 3283454\nsystem_usec 2249774\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+        }
+      ]
+    }
+  }
+}

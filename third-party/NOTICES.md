@@ -1,5 +1,7 @@
 # Python2LLVM third-party notices
 
+[v1.1.0 Native engine and HTTP host supplement](v1.1.0/README.md) lists the additional bundled Rust dependencies and the relinking inputs.
+
 Third-party components retain their upstream terms. Use the dependency and license inventory for the particular profile and artifact being distributed.
 
 | Area | Notice or inventory in this tree |
@@ -13,5 +15,7 @@ Third-party components retain their upstream terms. Use the dependency and licen
 | Bundled Debian LLVM 19.1.7 and Hybrid nightly Rust | `third-party/llvm19/` and `third-party/rust-nightly/` in both release archives. |
 | CPython standard-library adaptations, Pydantic Core, and filetype | `third-party/bundled-portions/` in both release archives. |
 | Malachite | The five locked crate sources, LGPL/GPL texts, and compiler rebuild and installation materials accompany the reviewed installer. [Malachite notice](NOTICE-MALACHITE.md) · [Release licensing record](../archive/releases/v1.0.0/licensing.md) |
+
+The [v1.1.0 notice supplement](v1.1.0/README.md) covers locked additions for the generalized service host. [Candidate relinking kit](relink/v1.1.0.md)
 
 Examples copied from the V180-r1 release retain their source and configuration. Preserve the upstream license files supplied with any redistributed dependencies.

@@ -1,0 +1,78 @@
+{
+  "APP03_same_Rust": {
+    "sample_sha256": "21b1e3598ec34ba9aeb5f5d72adf88ed330e2eee0e4858067dbc049ca31bfc87",
+    "pairs": 8,
+    "eligible": false,
+    "ratios": [
+      0.2186236562356329,
+      3.555302601213814,
+      9.588780084836221,
+      8.890815026370705,
+      0.8859053609026616,
+      6.774800326410353,
+      0.9823315607659667,
+      0.26211471032789524
+    ],
+    "inside": 2
+  },
+  "historical_same_v180": {
+    "sample_sha256": "6f676fa11f4a5745e30b4b164779a7780f1891f10a78387464df321d5ec62910",
+    "pairs": 8,
+    "eligible": false,
+    "ratios": [
+      1.119383351683153,
+      1.0312293952504235,
+      1.0944132526335613,
+      0.9187762832857324,
+      1.0317658203513482,
+      1.016486741364104,
+      0.9590187001600755,
+      1.0729715276505167
+    ],
+    "inside": 4
+  },
+  "APP03": {
+    "status": "NOT_RUN",
+    "reason": "APP03_same_Rust"
+  },
+  "APP01": {
+    "sample_sha256": "f464295a0884a15cc737228fe7ea59b30ba4277a9620156208ccb1b262bc9fb6",
+    "pairs": 30,
+    "relative_cpu": {
+      "interval": [
+        0.9816418681841024,
+        1.084854336709884
+      ],
+      "limit": 1.05,
+      "verdict": "UNRESOLVED"
+    }
+  },
+  "APP06": {
+    "sample_sha256": "94761a8d97d42296a385dfa52aff39943ec2eb6e3e108bbc260f7caabb0b7f69",
+    "pairs": 30,
+    "relative_cpu": {
+      "interval": [
+        1.046058203279463,
+        1.1598775595450568
+      ],
+      "limit": 1.05,
+      "verdict": "UNRESOLVED"
+    }
+  },
+  "APP07": {
+    "sample_sha256": "a5c5f64eb08f5e9a6a5007e2c021094d17b8daa05cb329451af0c010e6ed2fd2",
+    "pairs": 30,
+    "relative_cpu": {
+      "interval": [
+        0.9924220903910529,
+        1.0217248887861785
+      ],
+      "limit": 1.05,
+      "verdict": "PASS"
+    }
+  },
+  "historical_relative_cpu": {
+    "status": "NOT_RUN",
+    "reason": "historical_same_v180"
+  }
+}

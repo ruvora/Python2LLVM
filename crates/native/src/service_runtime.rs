@@ -2,7 +2,7 @@
 
 use crate::SemanticType as Ty;
 use crate::mir::service::{
-    binding::{PathValue, RequestView},
+    binding::{PathValue, Rejection, RequestView},
     handoff::{NativeEntryPoint, OutputSlot, RuntimeEntry, SERVICE_TABLE_ABI, SequentialGate},
 };
 use pyrustc_web_runtime as web;
@@ -13,7 +13,7 @@ use std::{
     ptr, slice,
     sync::{Arc, Mutex},
 };
-use web::fastapi_routes::{PathParameter, RouteSpec, Routes, Selection};
+use web::fastapi_routes::{PathParameter, RoutePattern, Selection, select_compiled};
 use web::{Reply, Request, TransportError, TransportHandler, TransportResult};
 
 #[derive(Deserialize)]
@@ -141,27 +141,20 @@ enum Dispatch {
 }
 
 impl ServiceTable {
-    fn select(&self, request: &Request) -> TransportResult<Dispatch> {
+    fn registrations(&self) -> impl Iterator<Item = (&str, &[String])> + Clone {
+        self.framework_routes.iter().map(|route| (route.path.as_str(), route.methods.as_slice()))
+            .chain(self.routes.iter().map(|route| (route.path.as_str(), std::slice::from_ref(&route.method))))
+    }
+
+    fn select(&self, patterns: &[RoutePattern], request: &Request) -> Dispatch {
         let reserved = self.framework_routes.len();
-        let paths = self.framework_routes.iter().map(|route| route.path.as_str())
-            .chain(self.routes.iter().map(|route| route.path.as_str()));
-        let methods = self.framework_routes.iter()
-            .map(|route| route.methods.iter().map(String::as_str).collect::<Vec<_>>())
-            .chain(self.routes.iter().map(|route| vec![route.method.as_str()]))
-            .collect::<Vec<_>>();
-        let specs = paths.zip(&methods).map(|(path, methods)| RouteSpec {
-            id: path,
-            path,
-            methods,
-        }).collect::<Vec<_>>();
-        let routes = Routes::new(&specs, self.redirect_slashes)
-            .ok_or_else(|| protocol("invalid compiled route table"))?;
         let raw = web::request_raw_path(request);
         let path = raw
             .strip_prefix(self.root_path.as_bytes())
             .filter(|rest| rest.starts_with(b"/"))
             .unwrap_or(raw);
-        Ok(match routes.select_parts(web::request_method_ref(request), path) {
+        let routes = patterns.iter().zip(self.registrations().map(|(_, methods)| methods));
+        match select_compiled(routes, self.redirect_slashes, web::request_method_ref(request), path) {
             // A selected framework route retains its place in matching,
             // even though the public Native profile does not serve its UI.
             Selection::Route { index, .. } if index < reserved => Dispatch::NotFound,
@@ -171,115 +164,165 @@ impl ServiceTable {
                     let value = match value {
                         PathParameter::Text(value) => PathValue::Text(value),
                         PathParameter::Integer(value) => PathValue::Integer(value),
-                        PathParameter::OutOfRange => return Ok(Dispatch::UnsupportedPath),
+                        PathParameter::OutOfRange => return Dispatch::UnsupportedPath,
                     };
                     path.insert(name.into(), value);
                 }
                 Dispatch::Route(index - reserved, path)
             }
             Selection::MethodNotAllowed { index } => {
-                Dispatch::MethodNotAllowed(methods[index].join(", "))
+                let methods = if index < reserved {
+                    self.framework_routes[index].methods.join(", ")
+                } else {
+                    self.routes[index - reserved].method.clone()
+                };
+                Dispatch::MethodNotAllowed(methods)
             }
             Selection::Redirect => Dispatch::Redirect,
             Selection::NotFound => Dispatch::NotFound,
-        })
+        }
     }
 
     async fn dispatch(
         &self,
+        patterns: &[RoutePattern],
         callbacks: &[RouteSymbols],
         state: &Mutex<Application>,
         request: Request,
     ) -> TransportResult<Reply> {
-        match self.select(&request)? {
+        match self.select(patterns, &request) {
             Dispatch::Route(index, path) => {
-                let headers = web::request_header_items(&request)
-                    .map(|(name, value)| (name.to_vec(), value.to_vec()))
-                    .collect::<Vec<_>>();
                 let route = &self.routes[index].entry;
                 let symbols = &callbacks[index];
+                if route.initial_yields() == 0 {
+                    return invoke_immediate(route, symbols, state, &request, &path);
+                }
+                let headers = request_headers(route, &request);
                 let call = symbols
                     .call
                     .ok_or_else(|| protocol("missing compiled route"))?;
-                let view = RequestView {
-                    path: &path,
-                    query: web::request_query_string(&request),
-                    headers: &headers,
-                    body: web::request_body_ref(&request),
-                };
-                let result = if route.initial_yields() == 0 {
-                    let state = state
-                        .lock()
-                        .map_err(|_| protocol("Native service executor is poisoned"))?;
-                    unsafe {
-                        route.invoke_http(call, symbols.dependencies, view, state.frames(route), &state.gate)
-                    }
-                } else {
-                    let life = web::request_life(&request);
-                    // The prepared values own their storage. No native pointers,
-                    // request borrows, or application locks cross the checkpoint.
-                    let prepared = route.prepare_checkpoint(view);
-                    drop(request);
-                    drop(headers);
-                    drop(path);
-                    match prepared {
-                        Err(rejection) => Err(rejection),
-                        Ok(prepared) => {
-                            for _ in 0..route.initial_yields() {
-                                web::request_checkpoint(&life).await?;
-                            }
-                            let state = state
-                                .lock()
-                                .map_err(|_| protocol("Native service executor is poisoned"))?;
-                            unsafe {
-                                route.resume_checkpoint(call, prepared, state.frames(route), &state.gate)
-                            }
+                let life = web::request_life(&request);
+                // Keep only owned binding results across the checkpoint.
+                let prepared = route.prepare_checkpoint(request_view(&request, &path, &headers));
+                drop(request);
+                drop(headers);
+                drop(path);
+                let result = match prepared {
+                    Err(rejection) => Err(rejection),
+                    Ok(prepared) => {
+                        for _ in 0..route.initial_yields() {
+                            web::request_checkpoint(&life).await?;
                         }
+                        let state = state.lock().map_err(|_| protocol("Native service executor is poisoned"))?;
+                        unsafe { route.resume_checkpoint(call, prepared, state.frames(route), &state.gate) }
                     }
                 };
-                let response = match result {
-                    Ok((0, output)) if *route.result() == Ty::Bytes => {
-                        let owner = Body {
-                            slot: output,
-                            release: symbols
-                                .body_drop
-                                .ok_or_else(|| protocol("missing compiled response destructor"))?,
-                        };
-                        return web::owned_transport_response(
-                            route.response_status(),
-                            owner,
-                            &[("content-type", b"application/json")],
-                        );
-                    }
-                    Ok((status, output)) => route
-                        .project_response(status, &output, &[])
-                        .map_err(protocol)?,
-                    Err(rejection) => match rejection.response().map_err(protocol)? {
-                        Some(response) => response,
-                        None => return unsupported_input(),
-                    },
-                };
-                let header = response
-                    .content_type
-                    .map(|value| ("content-type", value.as_bytes()));
-                web::buffered_transport_response(response.status, response.body, header.as_slice())
+                route_reply(route, symbols, result)
             }
-            Dispatch::MethodNotAllowed(allow) => web::buffered_transport_response(
-                405,
-                br#"{"detail":"Method Not Allowed"}"#.to_vec(),
-                &[
-                    ("content-type", b"application/json"),
-                    ("allow", allow.as_bytes()),
-                ],
-            ),
-            Dispatch::NotFound => web::buffered_transport_response(
-                404,
-                br#"{"detail":"Not Found"}"#.to_vec(),
-                &[("content-type", b"application/json")],
-            ),
-            Dispatch::Redirect => redirect(&request),
-            Dispatch::UnsupportedPath => unsupported_input(),
+            missing => dispatch_error(missing, &request),
         }
+    }
+
+    fn dispatch_immediate(
+        &self,
+        patterns: &[RoutePattern],
+        callbacks: &[RouteSymbols],
+        state: &Mutex<Application>,
+        request: Request,
+    ) -> TransportResult<Reply> {
+        match self.select(patterns, &request) {
+            Dispatch::Route(index, path) => {
+                invoke_immediate(&self.routes[index].entry, &callbacks[index], state, &request, &path)
+            }
+            missing => dispatch_error(missing, &request),
+        }
+    }
+}
+
+fn request_headers(route: &RuntimeEntry, request: &Request) -> Vec<(Vec<u8>, Vec<u8>)> {
+    if route.needs_headers() {
+        web::request_header_items(request)
+            .map(|(name, value)| (name.to_vec(), value.to_vec()))
+            .collect()
+    } else {
+        Vec::new()
+    }
+}
+
+fn request_view<'a>(
+    request: &'a Request,
+    path: &'a BTreeMap<String, PathValue>,
+    headers: &'a [(Vec<u8>, Vec<u8>)],
+) -> RequestView<'a> {
+    let body = web::request_body_ref(request);
+    RequestView {
+        path,
+        query: web::request_query_string(request),
+        headers,
+        content_type: if body.is_empty() { None } else {
+            web::request_header_values_ref(request, "content-type").next()
+        },
+        body,
+    }
+}
+
+fn invoke_immediate(
+    route: &RuntimeEntry,
+    symbols: &RouteSymbols,
+    state: &Mutex<Application>,
+    request: &Request,
+    path: &BTreeMap<String, PathValue>,
+) -> TransportResult<Reply> {
+    debug_assert_eq!(route.initial_yields(), 0);
+    let call = symbols.call.ok_or_else(|| protocol("missing compiled route"))?;
+    let headers = request_headers(route, request);
+    let view = request_view(request, path, &headers);
+    let result = {
+        let state = state.lock().map_err(|_| protocol("Native service executor is poisoned"))?;
+        unsafe { route.invoke_http(call, symbols.dependencies, view, state.frames(route), &state.gate) }
+    };
+    route_reply(route, symbols, result)
+}
+
+fn route_reply(route: &RuntimeEntry, symbols: &RouteSymbols, result: Result<(i32, OutputSlot), Rejection>)
+    -> TransportResult<Reply>
+{
+    let response = match result {
+        Ok((0, output)) if *route.result() == Ty::Bytes => {
+            let owner = Body {
+                slot: output,
+                release: symbols.body_drop.ok_or_else(|| protocol("missing compiled response destructor"))?,
+            };
+            return web::owned_transport_response(route.response_status(), owner, &[("content-type", b"application/json")]);
+        }
+        Ok((status, output)) => route.project_response(status, &output, &[]).map_err(protocol)?,
+        Err(rejection) => match rejection.response().map_err(protocol)? {
+            Some(response) => response,
+            None => return unsupported_input(),
+        },
+    };
+    let header = response.content_type.map(|value| ("content-type", value.as_bytes()));
+    web::buffered_transport_response(response.status, response.body, header.as_slice())
+}
+
+fn dispatch_error(missing: Dispatch, request: &Request) -> TransportResult<Reply> {
+    match missing {
+        Dispatch::MethodNotAllowed(allow) => web::buffered_transport_response(
+            405,
+            br#"{"detail":"Method Not Allowed"}"#.to_vec(),
+            &[
+                ("content-type", b"application/json"),
+                ("allow", allow.as_bytes()),
+            ],
+        ),
+        Dispatch::NotFound => web::buffered_transport_response(
+            404,
+            br#"{"detail":"Not Found"}"#.to_vec(),
+            &[("content-type", b"application/json")],
+        ),
+        Dispatch::Redirect => redirect(request),
+        Dispatch::UnsupportedPath => unsupported_input(),
+        Dispatch::Route(..) => unreachable!("route was selected"),
     }
 }
 
@@ -321,6 +364,9 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
     if table.abi != SERVICE_TABLE_ABI || table.routes.len() != callbacks.len() || callbacks.is_empty() {
         return Err("compiled service table is incompatible with its Native host".into());
     }
+    let patterns = table.registrations().map(|(path, methods)| {
+        if methods.is_empty() { None } else { RoutePattern::compile(path) }
+    }).collect::<Option<Vec<_>>>().ok_or("invalid compiled route table")?;
     let mut module_factory = None;
     let mut application_factory = None;
     for (route, symbols) in table.routes.iter().zip(&callbacks) {
@@ -355,14 +401,22 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
         module,
         gate: SequentialGate::default(),
     });
-    let service = Arc::new((table, callbacks, state));
-    let handler = TransportHandler::new(move |request| {
-        let service = Arc::clone(&service);
-        async move {
-            let (table, callbacks, state) = service.as_ref();
-            table.dispatch(callbacks, state, request).await
-        }
-    });
+    let checkpoints = table.routes.iter().any(|route| route.entry.initial_yields() != 0);
+    let service = Arc::new((table, patterns, callbacks, state));
+    let handler = if checkpoints {
+        TransportHandler::new(move |request| {
+            let service = Arc::clone(&service);
+            async move {
+                let (table, patterns, callbacks, state) = service.as_ref();
+                table.dispatch(patterns, callbacks, state, request).await
+            }
+        }).with_shared_request_body()
+    } else {
+        TransportHandler::immediate(move |request| {
+            let (table, patterns, callbacks, state) = service.as_ref();
+            table.dispatch_immediate(patterns, callbacks, state, request)
+        })
+    };
     let listener = web::bind_transport("127.0.0.1", port).map_err(|error| error.to_string())?;
     eprintln!(
         "Python2LLVM service listening {}",

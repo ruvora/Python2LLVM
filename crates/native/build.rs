@@ -36,7 +36,7 @@ fn main() {
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     for kind in ["string", "list", "dict", "strdict", "ref_list", "ref_elements", "ref_string",
         "error_string", "ref_error_string", "json_syntax", "json_scalar_output", "bytes", "io", "io_reactor", "io_task",
-        "strrefdict", "strpackeddict", "record_list", "record_dict", "compound_record_dict", "strrecord_dict", "strrecord_dict_uncached"] {
+        "service_json_scalar_output", "strrefdict", "strpackeddict", "record_list", "record_dict", "compound_record_dict", "strrecord_dict", "strrecord_dict_uncached"] {
         let mut command = Command::new(env::var_os("CC").unwrap_or_else(|| "cc".into()));
         let source = match kind {
             "ref_string" | "error_string" | "ref_error_string" => {
@@ -54,6 +54,10 @@ fn main() {
                     command.arg("-DPYR_STRDICT_PACKED_VALUES");
                 }
                 "strdict"
+            }
+            "service_json_scalar_output" => {
+                command.arg("-DPYR_SERVICE_JSON_OUTPUT");
+                "json_scalar_output"
             }
             "ref_elements" => {
                 command.arg("-DPYR_REF_ELEMENT_EXPORTS");

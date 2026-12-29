@@ -447,6 +447,19 @@ def main():
         request(port, "POST", "/products/", 200, json.dumps(item).encode())
         assert request(port, "GET", "/products/37", 200) == item
         assert request(port, "GET", "/products/", 200)[-1] == item
+        # Exercise direct serialization and string escaping through the installed ELF.
+        products = request(port, "GET", "/products/", 200)
+        for product_id, price in enumerate((-0.0, 0.0001, 0.00001, 1e15, 1e16), start=40):
+            description = 'a' * (product_id - 25) + 'é한글 "quoted"\n\\' + 'b' * 32
+            product = {**item, "id": product_id, "price": price, "description": description}
+            expected = json.dumps(product, ensure_ascii=False, separators=(",", ":")).encode()
+            request(port, "POST", "/products/", 200, expected)
+            status, _, wire = tcp_request(port, "GET", f"/products/{product_id}", b"")
+            assert (status, wire) == (200, expected), (status, wire, expected)
+            products.append(product)
+        status, _, wire = tcp_request(port, "GET", "/products/", b"")
+        expected = json.dumps(products, ensure_ascii=False, separators=(",", ":")).encode()
+        assert (status, wire) == (200, expected), (status, wire, expected)
     source = work / "a8b/main.py"
     source.write_text(source.read_text().replace('return "Hello world"', 'return "Compiled catalog"'))
     build(cli, work / "a8b/pyrustc.toml", work / "a8b-modified.elf")

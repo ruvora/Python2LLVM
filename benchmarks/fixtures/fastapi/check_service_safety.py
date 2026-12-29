@@ -20,7 +20,8 @@ from route_graph import service_analyzer
 from service_ir import compiler_input
 
 
-def build(compiler, host, source, module, entry, concurrency, output, *, fault_output=None):
+def build(compiler, host, source, module, entry, concurrency, output, *,
+          fault_output=None, fail_list_growth=False):
     analyzer, graph = service_analyzer(source, module, entry)
     plan = compiler_input(graph, analyzer, concurrency=concurrency)
     with tempfile.TemporaryDirectory() as place:
@@ -32,7 +33,7 @@ def build(compiler, host, source, module, entry, concurrency, output, *, fault_o
                         *sorted(stage.glob("*.o")), host, "-ldl", "-lpthread", "-lm", "-o", output],
                        check=True)
         if fault_output is not None:
-            link_allocation_failure(stage, host, fault_output)
+            link_allocation_failure(stage, host, fault_output, fail_list_growth=fail_list_growth)
     symbols = subprocess.check_output(["nm", "-u", output], text=True)
     assert "__asan_report_" in symbols, symbols
     # LLVM-generated code uses ASan. UBSan handlers are emitted by the C
@@ -41,18 +42,35 @@ def build(compiler, host, source, module, entry, concurrency, output, *, fault_o
         assert "__ubsan_handle_" in symbols, symbols
 
 
-def link_allocation_failure(stage, host, output):
+def link_allocation_failure(stage, host, output, *, fail_list_growth):
     # Rewrite only the generated guest's calls. The Rust host, binder,
     # interpreter and sanitizer retain their ordinary allocators.
     objects = sorted(stage.glob("*.o"))
-    for guest in objects:
-        subprocess.run([
-            "objcopy", "--redefine-sym", "malloc=service_test_malloc",
-            "--redefine-sym", "calloc=service_test_calloc",
-            "--redefine-sym", "realloc=service_test_realloc", guest,
-        ], check=True)
     hook = stage / "allocation-failure.c"
-    hook.write_text("""
+    if fail_list_growth:
+        encoder = stage / "support-json-output.o"
+        assert encoder in objects
+        subprocess.run(["objcopy", "--redefine-sym", "realloc=service_test_realloc", encoder], check=True)
+        hook.write_text("""
+#include <stdlib.h>
+
+void *service_test_realloc(void *value, size_t size) {
+    static int pending = 1;
+    if (value != NULL && pending) {
+        pending = 0;
+        return NULL;
+    }
+    return realloc(value, size);
+}
+""")
+    else:
+        for guest in objects:
+            subprocess.run([
+                "objcopy", "--redefine-sym", "malloc=service_test_malloc",
+                "--redefine-sym", "calloc=service_test_calloc",
+                "--redefine-sym", "realloc=service_test_realloc", guest,
+            ], check=True)
+        hook.write_text("""
 #include <stdlib.h>
 
 static int remaining = 1;
@@ -120,7 +138,8 @@ def main():
             request(port, "DELETE", path, 204)
             request(port, "GET", path, 404)
 
-        build(args.compiler, args.host, args.external.resolve(), "main", "app", "sequential", target / "a8b")
+        build(args.compiler, args.host, args.external.resolve(), "main", "app", "sequential", target / "a8b",
+              fault_output=target / "a8b-growth-failure", fail_list_growth=True)
         with serve(target / "a8b") as port:
             item = {"id": 91, "name": "Large", "description": "x" * (1 << 19), "price": 0.99, "quantity": 2}
             content = json.dumps(item).encode()
@@ -142,6 +161,14 @@ def main():
                     assert len(prefix) == 1024
                     assert request(port, "GET", "/", 200) == "Hello world"
                     assert json.loads(prefix + response.read())[-1] == item
+        with serve(target / "a8b-growth-failure") as port:
+            item = {"id": 99, "name": "Growth", "description": "x" * 4096, "price": 0.99, "quantity": 2}
+            request(port, "POST", "/products/", 200, json.dumps(item).encode())
+            status, headers, wire = tcp_request(port, "GET", "/products/", b"")
+            assert (status, headers.get("content-type"), wire) == (
+                500, "text/plain; charset=utf-8", b"Internal Server Error",
+            )
+            assert request(port, "GET", "/products/", 200)[-1] == item
         checkpoint_fixture(target / "checkpoints")
         build(args.compiler, args.host, target / "checkpoints", "main", "app", "preserve",
               target / "wait", fault_output=target / "wait-allocation-failure")

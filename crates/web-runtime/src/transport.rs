@@ -29,12 +29,18 @@ impl std::fmt::Display for TransportError {
 impl std::error::Error for TransportError {}
 pub type TransportResult<T> = Result<T, TransportError>;
 pub type TransportFuture = Pin<Box<dyn Future<Output = TransportResult<Reply>> + Send>>;
-type TransportCallback = dyn Fn(Request, Option<HttpBody>) -> TransportFuture + Send + Sync;
+#[derive(Clone)]
+enum TransportCallback {
+    Async(Arc<dyn Fn(Request, Option<HttpBody>) -> TransportFuture + Send + Sync>),
+    Immediate(Arc<dyn Fn(Request) -> TransportResult<Reply> + Send + Sync>),
+}
 
 #[derive(Clone)]
 pub struct TransportHandler {
-    callback: Arc<TransportCallback>,
+    callback: TransportCallback,
     pub(super) deferred_body: bool,
+    pub(super) shared_body: bool,
+    pub(super) request_checkpoints: bool,
     pub(super) drain: Option<(Arc<tokio::sync::Semaphore>, u32)>,
 }
 impl TransportHandler {
@@ -43,7 +49,13 @@ impl TransportHandler {
         F: Fn(Request) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = TransportResult<Reply>> + Send + 'static,
     {
-        Self { callback: Arc::new(move |request, _| Box::pin(handler(request))), deferred_body: false, drain: None }
+        Self {
+            callback: TransportCallback::Async(Arc::new(move |request, _| Box::pin(handler(request)))),
+            deferred_body: false,
+            shared_body: false,
+            request_checkpoints: true,
+            drain: None,
+        }
     }
 
     pub fn with_host_body<F, Fut>(handler: F) -> Self
@@ -52,14 +64,41 @@ impl TransportHandler {
         Fut: Future<Output = TransportResult<Reply>> + Send + 'static,
     {
         Self {
-            callback: Arc::new(move |request, body| Box::pin(handler(request, body.expect("host request body")))),
+            callback: TransportCallback::Async(Arc::new(move |request, body| {
+                Box::pin(handler(request, body.expect("host request body")))
+            })),
             deferred_body: true,
+            shared_body: false,
+            request_checkpoints: true,
             drain: None,
         }
     }
 
-    pub(super) fn call(&self, request: Request, body: Option<HttpBody>) -> TransportFuture {
-        (self.callback)(request, body)
+    /// Run a non-suspending handler on the reactor without allocating a request future.
+    pub fn immediate<F>(handler: F) -> Self
+    where
+        F: Fn(Request) -> TransportResult<Reply> + Send + Sync + 'static,
+    {
+        Self {
+            callback: TransportCallback::Immediate(Arc::new(handler)),
+            deferred_body: false,
+            shared_body: true,
+            request_checkpoints: false,
+            drain: None,
+        }
+    }
+
+    /// Keep collected HTTP bytes available for handlers that bind through a request view.
+    pub fn with_shared_request_body(mut self) -> Self {
+        self.shared_body = true;
+        self
+    }
+
+    pub(super) async fn call(&self, request: Request, body: Option<HttpBody>) -> TransportResult<Reply> {
+        match &self.callback {
+            TransportCallback::Async(handler) => handler(request, body).await,
+            TransportCallback::Immediate(handler) => handler(request),
+        }
     }
 }
 
@@ -71,12 +110,12 @@ pub struct HttpBody {
 
 impl HttpBody {
     pub async fn read(self) -> TransportResult<Bytes> {
-        self.read_with_log(None).await
+        self.read_with_log(None).await.map(|body| Bytes::from_slice(&body))
     }
 
-    pub(super) async fn read_with_log(self, log: Option<&mut RequestLog>) -> TransportResult<Bytes> {
+    pub(super) async fn read_with_log(self, log: Option<&mut RequestLog>) -> TransportResult<WireBytes> {
         match tokio::time::timeout(Duration::from_secs(30), Limited::new(self.body, self.maximum).collect()).await {
-            Ok(Ok(body)) => Ok(Bytes::from_slice(&body.to_bytes())),
+            Ok(Ok(body)) => Ok(body.to_bytes()),
             Ok(Err(error)) if error.is::<LengthLimitError>() =>
                 Err(TransportError::HttpBody { status: 413, message: "Body exceeds limit" }),
             Ok(Err(error)) => {
@@ -371,26 +410,38 @@ impl Drop for ConnectionGuard {
 }
 #[derive(Clone)]
 pub struct RequestLife {
-    request: Arc<Signal>,
+    request: Option<Arc<Signal>>,
     connection: ConnectionLife,
 }
 impl RequestLife {
     pub(super) fn new(connection: ConnectionLife) -> Self {
         Self {
-            request: Arc::new(Signal {
+            request: Some(Arc::new(Signal {
                 closed: AtomicBool::new(false),
                 changed: Notify::new(),
-            }),
+            })),
             connection,
         }
     }
+    pub(super) fn for_connection(connection: ConnectionLife) -> Self {
+        Self { request: None, connection }
+    }
     pub fn is_disconnected(&self) -> bool {
-        self.request.closed.load(Ordering::Acquire)
+        self.request.as_ref().is_some_and(|request| request.closed.load(Ordering::Acquire))
             || self.connection.0.closed.load(Ordering::Acquire)
     }
     pub async fn disconnected(&self) {
+        let Some(request_signal) = &self.request else {
+            let connection = self.connection.0.changed.notified();
+            tokio::pin!(connection);
+            connection.as_mut().enable();
+            if !self.is_disconnected() {
+                connection.await;
+            }
+            return;
+        };
         loop {
-            let request = self.request.changed.notified();
+            let request = request_signal.changed.notified();
             let connection = self.connection.0.changed.notified();
             tokio::pin!(request);
             tokio::pin!(connection);
@@ -403,8 +454,10 @@ impl RequestLife {
         }
     }
     fn complete(&self) {
-        self.request.closed.store(true, Ordering::Release);
-        self.request.changed.notify_waiters();
+        if let Some(request) = &self.request {
+            request.closed.store(true, Ordering::Release);
+            request.changed.notify_waiters();
+        }
     }
 }
 pub(super) struct RequestLog {
@@ -452,9 +505,11 @@ pub(super) struct Completion {
 impl Drop for Completion {
     fn drop(&mut self) {
         self.life.complete();
-        let n = self.finished.fetch_add(1, Ordering::AcqRel) + 1;
-        if self.maximum != 0 && n >= self.maximum {
-            self.limit.notify_one();
+        if self.maximum != 0 {
+            let n = self.finished.fetch_add(1, Ordering::AcqRel) + 1;
+            if n >= self.maximum {
+                self.limit.notify_one();
+            }
         }
     }
 }

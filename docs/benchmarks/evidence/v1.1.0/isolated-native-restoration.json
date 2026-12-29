@@ -1,0 +1,17 @@
+{
+  "source_revision": "7bc61f3573b63bb09beb83dd30a1a386bc62391b",
+  "source_archive_sha256": "af25b2680794aefa93385d542eb5fbc9f19e55e96441504bacbf903afe2db7ac",
+  "network": "none",
+  "compiler_byte_match": true,
+  "host_byte_match": true,
+  "bundle_manifest_match": true,
+  "app_elf_byte_matches": [
+    "a7a",
+    "a7b",
+    "a8a",
+    "a8b",
+    "parcel",
+    "stock-2048",
+    "stock-4096"
+  ]
+}

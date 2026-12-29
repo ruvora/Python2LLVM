@@ -1,0 +1,61 @@
+{
+  "release": "v1.1.0",
+  "platform": "Debian 12 Linux x86-64",
+  "supersedes": "v1.0.0 / V180-r1",
+  "frozen_product_source_revision": "a44b916ffd2d45aa1d08409fd77087457e2dfc60",
+  "frozen_native_bundle_manifest_sha256": "45f27168d6194985292204952871d809e079da645f76a27136605bbe429d3b29",
+  "compiler_sha256": "702403a21672a5f80eeba7f95becf5ad6595ee0fc7b19184fc6e2bba2578329b",
+  "common_http_host_sha256": "53b70dd0d2dcb621e8bd14528af06fd23d352e40a50d587b04ce0af049f71ab8",
+  "frozen_service_elf_sha256": {
+    "a7a": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+    "a7b": "9dfa1b7b8da8c7e3b6de404d586bd63898d36c8d73c61133d862fe4537c7f4ac",
+    "stock-2048": "ea58369db937759e1a76b4dca46f3d63f8ef93b9b230960bb968e54b890db77c",
+    "stock-4096": "e864702c86551d3c0f07a810bf93334caaf16fa12f5abba0a6649012b24d1526",
+    "a8a": "801fc8d3c54edcb1e26024c1bffa5504f427cb4adf45ce71496a76f2de1eca6b",
+    "a8b": "fe8d33de027c47ce497006f4adb665338e904623a0ad8f3f2ebfd1bf2a58cc2c",
+    "parcel": "be07c301dc513810dd8c9faf22121099e84c3820246b88df9606d3322214f2f3"
+  },
+  "qualification": {
+    "app_gates_passed": 36,
+    "app_gates_total": 36,
+    "rust_relative_passed": 42,
+    "rust_relative_total": 44,
+    "relative_v1_0_0_passed": 20,
+    "relative_v1_0_0_total": 20,
+    "common_elf_regressions_passed": 197,
+    "common_elf_regressions_total": 197,
+    "offline_service_elf_matches": 7,
+    "offline_service_elf_total": 7,
+    "soak_requests": 2764800,
+    "soak_unexpected_errors": 0
+  },
+  "release_performance_exceptions": [
+    {
+      "gate": "A8-A CPU",
+      "metric": "rust_relative_cpu_efficiency",
+      "confidence_interval_95_percent": [
+        87.86,
+        94.9
+      ],
+      "verdict": "UNRESOLVED",
+      "release_exception_approved": true,
+      "release_scope": "v1.1.0",
+      "equivalent_eligible": false,
+      "required_lower_bound_percent": 90
+    },
+    {
+      "gate": "A8-B CPU",
+      "metric": "rust_relative_cpu_efficiency",
+      "confidence_interval_95_percent": [
+        86.66,
+        92.17
+      ],
+      "verdict": "UNRESOLVED",
+      "release_exception_approved": true,
+      "release_scope": "v1.1.0",
+      "equivalent_eligible": false,
+      "required_lower_bound_percent": 90
+    }
+  ],
+  "performance_gate_evidence": "docs/benchmarks/evidence/v1.1.0/cpu-followup-gates.json"
+}

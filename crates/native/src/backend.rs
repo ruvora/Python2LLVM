@@ -164,6 +164,16 @@ pub fn json_scalar_output_support_object() -> &'static [u8] {
 }
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+fn service_json_scalar_output_support_object() -> &'static [u8] {
+    include_bytes!(concat!(env!("OUT_DIR"), "/native-service_json_scalar_output.o"))
+}
+
+#[cfg(not(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu")))]
+fn service_json_scalar_output_support_object() -> &'static [u8] {
+    &[]
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
 pub fn bytes_support_object() -> &'static [u8] {
     include_bytes!(concat!(env!("OUT_DIR"), "/native-bytes.o"))
 }
@@ -327,6 +337,7 @@ struct Module {
     records: Vec<LLVMTypeRef>,
     reference_lists: bool,
     service_json: bool,
+    encoded_json_layout_keys: bool,
     reference_dicts: bool,
     strrecord_dict_hash_memo: Cell<bool>,
     packed_dict_values: bool,
@@ -426,6 +437,7 @@ impl Module {
             records: Vec::new(),
             reference_lists: false,
             service_json: false,
+            encoded_json_layout_keys: false,
             reference_dicts: false,
             strrecord_dict_hash_memo: Cell::new(false),
             packed_dict_values: false,
@@ -2411,6 +2423,7 @@ fn emit_unit(
     unsafe {
         let mut llvm = Module::new(path, optimized)?;
         llvm.service_json = service.is_some();
+        llvm.encoded_json_layout_keys = service.as_ref().is_some_and(|export| export.encoded_layout_keys);
         let mut layouts = Vec::new();
         for record in plan.records() {
             let mut fields = record

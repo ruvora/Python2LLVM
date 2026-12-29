@@ -76,7 +76,10 @@ def main():
         destination.chmod(mode)
         files[name] = digest(destination)
     if args.service_workspace:
-        for path in install_service_tools(payload, args.service_workspace, args.service_hosts, here / "service-entry.c"):
+        # The generalized CLI can fall back only to the composed service path.
+        for path in install_service_tools(payload, args.service_workspace, args.service_hosts,
+                                          here / "service-entry.c",
+                                          include_inventory=args.generalized_service_host is None):
             files[path.relative_to(payload).as_posix()] = digest(path)
     (payload / "release.json").write_text(
         json.dumps({"version": args.version, "target": TARGET, "files": files}, indent=2) + "\n",

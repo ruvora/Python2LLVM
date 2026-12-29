@@ -170,6 +170,11 @@ impl NativeEntry {
 
 impl RuntimeEntry {
     #[cfg(feature = "service-runtime")]
+    pub(crate) fn needs_headers(&self) -> bool {
+        self.binding.needs_headers()
+    }
+
+    #[cfg(feature = "service-runtime")]
     pub(crate) fn initial_yields(&self) -> u16 {
         self.initial_yields
     }
@@ -178,7 +183,7 @@ impl RuntimeEntry {
     pub(crate) fn prepare_checkpoint(
         &self,
         request: RequestView<'_>,
-    ) -> Result<BoundArguments, Rejection> {
+    ) -> Result<BoundArguments<'_>, Rejection> {
         if self.initial_yields == 0 || !self.path_captures.is_empty() {
             return Err(Rejection::unsupported(
                 "invalid Native request checkpoint layout",
@@ -194,7 +199,7 @@ impl RuntimeEntry {
     pub(crate) unsafe fn resume_checkpoint(
         &self,
         entry: NativeEntryPoint,
-        prepared: BoundArguments,
+        prepared: BoundArguments<'_>,
         state: [*mut std::ffi::c_void; 2],
         sequential_gate: &SequentialGate,
     ) -> Result<(i32, OutputSlot), Rejection> {
@@ -350,7 +355,7 @@ impl RuntimeEntry {
     unsafe fn invoke_bound(
         &self,
         entry: NativeEntryPoint,
-        bound: Option<&BoundArguments>,
+        bound: Option<&BoundArguments<'_>>,
         path: Option<&BTreeMap<String, PathValue>>,
         [module, application]: [*mut std::ffi::c_void; 2],
         sequential_gate: Option<&SequentialGate>,
@@ -371,15 +376,16 @@ impl RuntimeEntry {
             None
         };
         let mut packet = Packet {
-            slots: Vec::new(),
+            slots: smallvec::SmallVec::new(),
             arrays: Vec::new(),
             references: Vec::new(),
         };
         if let Some(bound) = bound {
-            if self.inputs.len() != bound.slots().len() {
+            let values = bound.values();
+            if self.inputs.len() != values.len() {
                 return Err(bad_slot());
             }
-            for (input, (_, argument)) in self.inputs.iter().zip(bound.slots()) {
+            for (input, argument) in self.inputs.iter().zip(values) {
                 packet.pack(input, argument)?;
             }
         }
@@ -421,7 +427,7 @@ impl RuntimeEntry {
 }
 
 struct Packet {
-    slots: Vec<InputSlot>,
+    slots: smallvec::SmallVec<[InputSlot; 8]>,
     arrays: Vec<Vec<u8>>,
     references: Vec<Vec<ReferenceInput>>,
 }

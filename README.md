@@ -39,7 +39,11 @@ flowchart TD
 
 Native FastAPI compilation incorporates supported routes and user functions into the generated application code. A prebuilt HTTP transport host provides the network and request-execution boundary. The compiler preserves the supported application's request binding, response contracts, and lifetime behavior.
 
-The `v1.0.0` release package is based on the approved V180-r1 build, with Native compiler engine 0.176.0. The validated platform is Debian 12 on Linux x86-64. The approved installer uses `pyrustc` as the command and `pyrustc.toml` as the project configuration filename.
+The current release is v1.1.0. The validated platform is Debian 12 on Linux x86-64. The approved installer uses `pyrustc` as the command and `pyrustc.toml` as the project configuration filename.
+
+### Generalized FastAPI compilation
+
+v1.1.0 extends Native FastAPI compilation to supported application structures across modules and packages. It compiles route declarations, typed request and response models, dependencies, and shared state into an application object that links against a common HTTP host. It preserves the approved v1.0.0 order service path. [Supported patterns](docs/guides/compatibility.md#generalized-native-services) · [Release qualification](archive/releases/v1.1.0/official-release.md)
 
 ## Architecture
 
@@ -140,7 +144,7 @@ The validated build and deployment environment is Debian 12, Linux x86-64. The b
 
 Follow the [installation and deployment guide](docs/guides/getting-started.md) for prerequisites and release-bundle layout.
 
-From the extracted `python2llvm-v1.0.0-linux-x86_64.tar.gz` archive, enter the `install/native` directory and install under your home directory:
+From the extracted `python2llvm-v1.1.0-linux-x86_64.tar.gz` archive, enter the `install/native` directory and install under your home directory:
 
 ```sh
 ./install.sh --prefix "$HOME/.local"
@@ -213,7 +217,11 @@ This configuration is not a general-purpose FastAPI adapter. The service compile
 
 Performance is evaluated on executable applications, with CPython serving as the behavioral reference and functionally equivalent Rust services serving as a Native performance reference.
 
-### V180-r1: approved baseline
+### v1.1.0 qualification
+
+The release passed 36/36 existing APP gates and 20/20 relative regression gates against v1.0.0. It passed 42/44 gates against practical Rust. CPU efficiency for A8-A (87.86–94.90%) and A8-B (86.66–92.17%) remained `UNRESOLVED` at the 90% lower confidence bound requirement. Both have v1.1.0-only release exceptions. [Measurements and release decision](archive/releases/v1.1.0/official-release.md)
+
+### v1.0.0 (V180-r1) results
 
 The V180-r1 baseline passed 36 of 36 service-performance gates across nine workloads. Each gate uses a predefined bound on a 95% confidence interval for paired measurements against the corresponding practical Rust implementation.
 
@@ -237,14 +245,14 @@ Python2LLVM does not aim to treat every valid Python program as a statically com
 - Native requires supported types and constructs, and uses signed 64-bit integers rather than CPython's arbitrary-precision integer semantics.
 - Dynamic language features, general CPython C API compatibility, and arbitrary third-party packages are not universally supported. Hybrid provides selected compatibility behavior, not automatic full Python compatibility.
 - Native FastAPI support is limited to the application structures and behaviors covered by the current compiler and transport contracts.
-- The approved deployment target is Debian 12 on Linux x86-64. V180-r1 supports loopback binding for HTTP/1.1 services.
+- The approved deployment target is Debian 12 on Linux x86-64. v1.1.0 supports loopback binding for HTTP/1.1 services.
 - Internal verification and differential tests provide evidence for the supported paths, not a guarantee of security or correctness for every input.
 
 The [language contract](docs/design/language-spec.md) describes intended semantics. It is not, by itself, a declaration that every described feature is implemented in the current Native profile.
 
 ### Release status
 
-v1.0.0 ships the V180-r1 baseline. Planned work is described in the [roadmap](docs/ROADMAP.md).
+The official development baseline is v1.1.0. Planned work is described in the [roadmap](docs/ROADMAP.md).
 
 ## Open questions
 
@@ -264,6 +272,7 @@ The following areas remain of interest for future development:
 - [Compiler, runtime, and transport design](docs/design/README.md)
 - [End-to-end FastAPI execution](docs/design/fastapi.md)
 - [Service performance methodology](docs/benchmarks/README.md)
+- [v1.1.0 release record](archive/releases/v1.1.0/official-release.md)
 - [Approved V180-r1 release record](archive/releases/v1.0.0/official-release.md)
 - [Development roadmap](docs/ROADMAP.md)
 

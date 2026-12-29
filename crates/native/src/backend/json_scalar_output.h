@@ -14,6 +14,7 @@ int pyr_native_service_json_write_record(PyrBytes *out, const PyrJsonScalarField
                                         const PyrKeyView *strings);
 
 typedef struct PyrJsonLayoutField {
+    /* The service support object uses an encoded key prefix in these slots. */
     const unsigned char *name;
     size_t name_length;
     enum PyrJsonScalarKind kind;

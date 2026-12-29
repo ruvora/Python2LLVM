@@ -9,3 +9,4 @@
 /crates/web-compat-runtime/src/slots/identifiers.rs -text
 /crates/web-compat-runtime/src/strings/decimal.rs -text
 /crates/web-compat-runtime/tests/generate_sre_unicode.py -text
+/third-party/v1.1.0/** -text

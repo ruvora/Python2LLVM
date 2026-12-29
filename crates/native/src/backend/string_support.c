@@ -29,7 +29,7 @@ _Static_assert(sizeof(NativeString) == 40 && offsetof(NativeString, allocation) 
 _Static_assert(sizeof(IndexedRoot) == 40 && _Alignof(IndexedRoot) == 8, "unexpected index layout");
 
 enum { IO_ERROR = 7, MEMORY_ERROR = 8, OVERFLOW_ERROR = 9 };
-enum { ASCII = 9, UTF8 = 16, INDEXED = 17, INDEX_STEP = 64 };
+enum { ASCII = 9, UTF8 = 16, INDEXED = PYR_STRING_INDEXED, INDEX_STEP = 64 };
 enum { DEFAULT = 0, COMPACT_UTF8 = 1, BUILD_INDEX = 2 };
 static const unsigned char empty[1];
 

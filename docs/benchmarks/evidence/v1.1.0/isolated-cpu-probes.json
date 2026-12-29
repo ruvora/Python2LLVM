@@ -1,0 +1,404 @@
+{
+  "bulk_strings": {
+    "scope": "unscored same-host Native-only probe",
+    "requests_per_arm": 4096,
+    "services": {
+      "a8a": {
+        "binaries": {
+          "before": "1fc60dd0c3a9f74713b9e52d393a98fb06f35f6d87d38a0a0a1e201cad3bb24e",
+          "after": "a730ed4e8908be201cdd48490525a4eb9ac06eed2b92b559a7120bcc59e29872"
+        },
+        "pairs": [
+          {
+            "before": {
+              "cpu_ns": 433924604,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 339180163,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 348816570,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 491454763,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 320387724,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 334759929,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "before": {
+              "cpu_ns": 325798157,
+              "rss_kib": 2944,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 322426593,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          }
+        ],
+        "cpu_change_fraction": -0.13063798318824926
+      },
+      "a8b": {
+        "binaries": {
+          "before": "8bcdc49cce465c71a7e48848aae1c733f9f9bdb813435acba19575bea7eb181a",
+          "after": "0935296f8a9423efa8dba0f69ab57d784da6cecc967031fd16d62c010085e1ad"
+        },
+        "pairs": [
+          {
+            "before": {
+              "cpu_ns": 311211963,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 307607999,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 312550971,
+              "rss_kib": 2944,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 317540354,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 322740383,
+              "rss_kib": 3072,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 420056067,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "before": {
+              "cpu_ns": 313367242,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 312200385,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          }
+        ],
+        "cpu_change_fraction": -0.013646505540643394
+      },
+      "stock-4096": {
+        "binaries": {
+          "before": "c8efe27fb47da941e854c6ac6d434378cc5ae25878ae2cd9519b75e227b5134b",
+          "after": "1691fb815f846d554f9f9e9cc1af33a88e13e044269f3abe025d79533771e444"
+        },
+        "pairs": [
+          {
+            "before": {
+              "cpu_ns": 318075426,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 317080803,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 336262557,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 316994611,
+              "rss_kib": 2688,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 317369362,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 324186360,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "before": {
+              "cpu_ns": 458092287,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 309003642,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          }
+        ],
+        "cpu_change_fraction": -0.012077512935114942
+      }
+    }
+  },
+  "layout_labels": {
+    "scope": "unscored same-host Native-only probe",
+    "requests_per_arm": 4096,
+    "services": {
+      "a8a": {
+        "binaries": {
+          "before": "1fc60dd0c3a9f74713b9e52d393a98fb06f35f6d87d38a0a0a1e201cad3bb24e",
+          "after": "a58209fa39490d7f2229522d1e283c56d068286ee6ae1acaddc7bcee728cc4f8"
+        },
+        "pairs": [
+          {
+            "before": {
+              "cpu_ns": 418027383,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 331772426,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 314199662,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 318913693,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 460573128,
+              "rss_kib": 2944,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 321888632,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "before": {
+              "cpu_ns": 331181573,
+              "rss_kib": 2944,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 318564754,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          }
+        ],
+        "cpu_change_fraction": -0.026438952848170993
+      },
+      "a8b": {
+        "binaries": {
+          "before": "8bcdc49cce465c71a7e48848aae1c733f9f9bdb813435acba19575bea7eb181a",
+          "after": "094961c38fcf114e8579b653833f7659c11b5095601b6c837a8c6a02200f7556"
+        },
+        "pairs": [
+          {
+            "before": {
+              "cpu_ns": 307329854,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 296870622,
+              "rss_kib": 2944,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 305974049,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 308336366,
+              "rss_kib": 2944,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 296349887,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 317373708,
+              "rss_kib": 2944,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "before": {
+              "cpu_ns": 425709316,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 300947726,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          }
+        ],
+        "cpu_change_fraction": -0.050137851054489424
+      },
+      "stock-4096": {
+        "binaries": {
+          "before": "c8efe27fb47da941e854c6ac6d434378cc5ae25878ae2cd9519b75e227b5134b",
+          "after": "35b8327b25786d32a829f299410a26467a943810063a6604232a19efa530cbbb"
+        },
+        "pairs": [
+          {
+            "before": {
+              "cpu_ns": 326348506,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 301120859,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 311235970,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 322639695,
+              "rss_kib": 2688,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "after": {
+              "cpu_ns": 306218538,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "before": {
+              "cpu_ns": 317045249,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          },
+          {
+            "before": {
+              "cpu_ns": 319192589,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            },
+            "after": {
+              "cpu_ns": 340864325,
+              "rss_kib": 2816,
+              "requests": 4096,
+              "valid": 4096
+            }
+          }
+        ],
+        "cpu_change_fraction": -0.03474693272092322
+      }
+    }
+  }
+}

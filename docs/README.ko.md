@@ -2,7 +2,7 @@
 
 Python2LLVM은 정적으로 분석할 수 있는 Python 부분집합을 위한 AOT 컴파일러입니다. 지원되는 CLI 프로그램과 FastAPI 애플리케이션을 CPython 없이 실행할 수 있는 Linux x86-64 실행 파일로 빌드합니다.
 
-공개 버전 `v1.0.0`의 기준은 V180-r1이며, Native 컴파일러 엔진은 0.176.0입니다. 승인된 설치본의 명령명은 `pyrustc`, 프로젝트 설정 파일명은 `pyrustc.toml`입니다.
+현재 공개 버전과 공식 개발 기준선은 `v1.1.0`입니다. 승인된 설치본의 명령명은 `pyrustc`, 프로젝트 설정 파일명은 `pyrustc.toml`입니다.
 
 타입과 호출 대상, 객체의 수명과 저장 방식을 빌드 시점에 분석합니다. 서비스 로직을 Python으로 작성하면서 같은 일을 하는 Rust 프로그램에 가까운 실행 비용을 얻는 것이 목표입니다.
 
@@ -25,6 +25,8 @@ Python2LLVM은 정적으로 분석할 수 있는 Python 부분집합을 위한 A
 
 Native 서비스는 생성된 콜백을 사전 빌드된 HTTP 전송 호스트와 링크합니다. 생성 코드는 지원되는 앱 실행과 자원 정리를 맡고, 호스트는 연결과 부분 I/O를 처리하며 중단·취소·응답 게시를 조율합니다. [아키텍처](design/architecture.md) · [FastAPI 요청 실행 설계](design/fastapi.md)
 
+v1.1.0은 다중 모듈 FastAPI의 라우트·모델·의존성·공유 상태를 분석해 공통 HTTP 호스트에 연결합니다. 기본 `preserve` 정책과 명시적 `sequential` 정책의 적용 범위는 호환성 가이드에 있습니다. [지원 범위](guides/compatibility.md#generalized-native-services) · [출시 기록](../archive/releases/v1.1.0/official-release.md)
+
 ## 저장소 구조
 
 | 경로 | 역할 |
@@ -36,7 +38,7 @@ Native 서비스는 생성된 콜백을 사전 빌드된 HTTP 전송 호스트�
 
 ## 빠른 시작
 
-[설치 가이드](guides/getting-started.md)에 따라 Debian 12 x86-64에서 V180-r1 배포본을 설치합니다. 저장소 루트에서 다음을 실행합니다.
+[설치 가이드](guides/getting-started.md)에 따라 Debian 12 x86-64에서 v1.1.0 배포본을 설치합니다. 저장소 루트에서 다음을 실행합니다.
 
 ```sh
 cd examples/hello
@@ -56,7 +58,9 @@ pyrustc build --project pyrustc.toml -o order-service
 
 ## 성능
 
-공식 기준선 V180-r1은 동일한 요청과 상태 계약을 구현한 Rust 대조군을 상대로 9개 워크로드의 CPU·최대 RSS·p95·처리량 게이트 36개를 통과했습니다. [측정 결과와 재현 방법](benchmarks/README.md)
+v1.1.0은 기존 APP 정량 36/36과 v1.0.0 상대 회귀 20/20을 통과했습니다. Rust 대비 전체 정량은 42/44 통과이며 A8-A·A8-B CPU는 미확정 판정과 v1.1.0 한정 출시 예외를 유지합니다. [출시 판정](../archive/releases/v1.1.0/official-release.md)
+
+v1.0.0(V180-r1)은 동일한 요청과 상태 계약을 구현한 Rust 대조군을 상대로 9개 워크로드의 CPU·최대 RSS·p95·처리량 게이트 36개를 통과했습니다. [측정 결과와 재현 방법](benchmarks/README.md)
 
 ## 한계
 

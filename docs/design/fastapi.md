@@ -13,3 +13,9 @@ The CLI resolves a `module:object` entry, checks the source and service shape, a
 3. Once the response head has been published, the frame either finishes sending the response or follows the error or cancellation cleanup path. Supported background work and stream cleanup follow the selected response path. [HTTP transport](http-transport.md)
 
 The v1.0.0 service executable listens on `127.0.0.1:PORT` over HTTP/1.1. Build the examples through `pyrustc` to check the product path. [Service build and deployment](../guides/getting-started.md#build-a-fastapi-service)
+
+## Generalized path in the v1.1.0 candidate
+
+The public CLI resolves the service entry and constructs a route graph, typed schemas, binding and response rules, dependency order, state initialization, and effect information. These feed Service HIR and MIR. VerifiedMir checks the supported lowering invariants before LLVM emits the app object; the object links with the common prebuilt host.
+
+The installed generalized host enables this path. The order example keeps its approved legacy path. The inventory service uses the generalized path under the default `preserve` concurrency policy. The card and product catalogs explicitly request `sequential` to serialize application-state access. The generalized path retains live request state across its supported checkpoints and applies the host's completion and cancellation contract. [Service compiler design](service-compiler.md) · [Candidate support limits](../guides/compatibility.md#v110-release-candidate)

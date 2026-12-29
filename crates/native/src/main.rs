@@ -272,7 +272,7 @@ fn bind_service(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<()
     let requests = Vec::<Request>::deserialize(&mut input).map_err(|error| error.to_string())?;
     input.end().map_err(|error| error.to_string())?;
     let results = requests.iter().map(|request| match control_flow.bind_request(route, request.view()) {
-        Ok(bound) => Ok(json!({"arguments": bound.slots()})),
+        Ok(bound) => Ok(json!({"arguments": bound.slots().collect::<Vec<_>>()})),
         Err(error) => Ok(json!({"response": error.response()?, "rejection": error})),
     }).collect::<Result<Vec<_>, String>>()?;
     serde_json::to_writer(std::io::stdout().lock(), &results).map_err(|error| error.to_string())

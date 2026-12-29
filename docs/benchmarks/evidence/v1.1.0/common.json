@@ -1,0 +1,18 @@
+{
+  "elf_matches": 197,
+  "historical_cpu_equivalent": 189,
+  "historical_rss_equivalent": 190,
+  "e06_relative_cpu_ci95": [
+    0.9897546561346448,
+    1.0172057205364102
+  ],
+  "b10": {
+    "median": 0.8296983798121844,
+    "ci95": [
+      0.8222896291845287,
+      0.838059049822703
+    ],
+    "verdict": "PERFORMANCE_FAIL"
+  },
+  "b10_exception_scope": "V179-r1/B10/same_c_storage/absolute_cpu"
+}

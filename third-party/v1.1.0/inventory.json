@@ -1,0 +1,56 @@
+[
+  {
+    "name": "httpdate",
+    "version": "1.0.4",
+    "checksum": "62d75c6c4b2ce8385bdbe2bd2355b3df6a50f75d42b18d460d05c6e094c025b3",
+    "declared_license": "MIT OR Apache-2.0",
+    "files": {
+      "httpdate-1.0.4/Cargo.toml.orig": "f0e542d24d682e138b1d47f51f30ae15405921de940592f5124c7feb173b8112",
+      "httpdate-1.0.4/LICENSE-APACHE": "4d10fe5f3aa176b05b229a248866bad70b834c173f1252a814ff4748d8a13837",
+      "httpdate-1.0.4/LICENSE-MIT": "934887691e05d69d7c86ad3f2c360980fa30c15b035e351f3c9865e99da4debc"
+    }
+  },
+  {
+    "name": "indexmap",
+    "version": "2.15.0",
+    "checksum": "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78",
+    "declared_license": "Apache-2.0 OR MIT",
+    "files": {
+      "indexmap-2.15.0/Cargo.toml.orig": "e75741809329f7e553fea2698f4db780d4939fe5e3376547055d7232cabe39d5",
+      "indexmap-2.15.0/LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "indexmap-2.15.0/LICENSE-MIT": "ecc269ef87fd38a1d98e30bfac9ba964a9dbd9315c3770fed98d4d7cb5882055"
+    }
+  },
+  {
+    "name": "mio",
+    "version": "1.2.6",
+    "checksum": "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b",
+    "declared_license": "MIT",
+    "files": {
+      "mio-1.2.6/Cargo.toml.orig": "523f8f779e331bd67ac437a20c7b2ca30aca3243e270b9ab7e6fed0d2a64e21e",
+      "mio-1.2.6/LICENSE": "07919255c7e04793d8ea760d6c2ce32d19f9ff02bdbdde3ce90b1e1880929a9b"
+    }
+  },
+  {
+    "name": "smallvec",
+    "version": "1.16.7",
+    "checksum": "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b",
+    "declared_license": "MIT OR Apache-2.0",
+    "files": {
+      "smallvec-1.16.7/Cargo.toml.orig": "b0d536b448cd6c06cf0b58760b6b84f76751c65afc88426df63fb0322e270a5b",
+      "smallvec-1.16.7/LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "smallvec-1.16.7/LICENSE-MIT": "0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9"
+    }
+  },
+  {
+    "name": "socket2",
+    "version": "0.6.7",
+    "checksum": "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b",
+    "declared_license": "MIT OR Apache-2.0",
+    "files": {
+      "socket2-0.6.7/Cargo.toml.orig": "8822209a276bf952ba9a8e4c811976b7ed597ab675bb20ab33951b00d0fadc8c",
+      "socket2-0.6.7/LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "socket2-0.6.7/LICENSE-MIT": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+    }
+  }
+]

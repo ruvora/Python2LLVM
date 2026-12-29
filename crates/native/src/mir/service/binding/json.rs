@@ -214,6 +214,7 @@ impl Parser<'_> {
 
     fn string(&mut self) -> Result<String, Rejection> {
         let start = self.cursor;
+        let mut escaped = false;
         self.cursor += 1;
         loop {
             match self.head() {
@@ -222,6 +223,7 @@ impl Parser<'_> {
                     break;
                 }
                 Some(b'\\') => {
+                    escaped = true;
                     let slash = self.cursor;
                     self.cursor += 1;
                     match self.head() {
@@ -246,17 +248,21 @@ impl Parser<'_> {
                 None => return Err(self.syntax_at("Unterminated string starting at", start)),
             }
         }
-        let decoded: String = match serde_json::from_str(&self.text[start..self.cursor]) {
-            Ok(decoded) => decoded,
-            Err(_) => {
-                self.unsupported = Some("unpaired Unicode surrogate");
-                return Ok(String::new());
+        let decoded = if escaped {
+            match serde_json::from_str::<String>(&self.text[start..self.cursor]) {
+                Ok(decoded) => std::borrow::Cow::Owned(decoded),
+                Err(_) => {
+                    self.unsupported = Some("unpaired Unicode surrogate");
+                    return Ok(String::new());
+                }
             }
+        } else {
+            std::borrow::Cow::Borrowed(&self.text[start + 1..self.cursor - 1])
         };
         if decoded.len() > 16 * 1024 * 1024 {
             self.unsupported = Some("JSON string exceeds the V175 UTF-8 size limit");
             return Ok(String::new());
         }
-        Ok(decoded)
+        Ok(decoded.into_owned())
     }
 }

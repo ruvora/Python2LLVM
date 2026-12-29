@@ -160,7 +160,7 @@ unsafe extern "C" fn request_header(request: *const Request, index: u64, out: *m
         return INVALID;
     }
     let Some((name, value)) = (unsafe { request.as_ref() })
-        .and_then(|request| usize::try_from(index).ok().and_then(|i| request.0.headers.get(i))) else {
+        .and_then(|request| usize::try_from(index).ok().and_then(|i| request.0.header_list().get(i))) else {
         unsafe { ptr::write_bytes(out, 0, 1) };
         return INVALID;
     };
