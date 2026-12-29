@@ -203,11 +203,18 @@ impl ServiceTable {
                 let call = symbols
                     .call
                     .ok_or_else(|| protocol("missing compiled route"))?;
+                let body = web::request_body_ref(&request);
+                let content_type = if body.is_empty() {
+                    None
+                } else {
+                    web::request_header_values_ref(&request, "content-type").next()
+                };
                 let view = RequestView {
                     path: &path,
                     query: web::request_query_string(&request),
                     headers: &headers,
-                    body: web::request_body_ref(&request),
+                    content_type,
+                    body,
                 };
                 let result = if route.initial_yields() == 0 {
                     let state = state
@@ -218,8 +225,9 @@ impl ServiceTable {
                     }
                 } else {
                     let life = web::request_life(&request);
-                    // The prepared values own their storage. No native pointers,
-                    // request borrows, or application locks cross the checkpoint.
+                    // Prepared values own their payloads and borrow the immutable
+                    // binding plan. Request borrows, native pointers and application
+                    // locks end before the checkpoint.
                     let prepared = route.prepare_checkpoint(view);
                     drop(request);
                     drop(headers);

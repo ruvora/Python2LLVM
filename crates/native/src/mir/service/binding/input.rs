@@ -173,22 +173,21 @@ impl HttpValues {
     }
 }
 
-fn looks_like_json(request: &RequestView<'_>) -> bool {
-    request
-        .headers
-        .iter()
-        .find(|(key, _)| key.eq_ignore_ascii_case(b"content-type"))
-        .is_some_and(|(_, content)| {
-            let content = latin1(content);
-            let mime = content
-                .split(';')
-                .next()
-                .unwrap_or("")
-                .trim()
-                .to_ascii_lowercase();
-            mime.strip_prefix("application/")
-                .is_some_and(|part| part == "json" || part.ends_with("+json"))
+fn looks_like_json(content: &[u8]) -> bool {
+    fn json_mime(content: &str) -> bool {
+        let mime = content.split(';').next().unwrap_or("").trim();
+        mime.split_once('/').is_some_and(|(category, subtype)| {
+            category.eq_ignore_ascii_case("application")
+                && (subtype.eq_ignore_ascii_case("json")
+                    || subtype.rsplit_once('+')
+                        .is_some_and(|(_, suffix)| suffix.eq_ignore_ascii_case("json")))
         })
+    }
+
+    if content.is_ascii() {
+        return json_mime(std::str::from_utf8(content).expect("ASCII header"));
+    }
+    json_mime(&latin1(content))
 }
 
 fn unsupported_encoding(bytes: &[u8]) -> bool {
@@ -207,7 +206,7 @@ pub(super) fn decode_body(request: &RequestView<'_>, required: bool) -> Result<B
             "JSON body exceeds the V175 document limit",
         ));
     }
-    if !looks_like_json(request) {
+    if !request.content_type.is_some_and(looks_like_json) {
         return std::str::from_utf8(request.body)
             .map(|text| Body::Raw(Value::String(text.into())))
             .map_err(|_| Rejection::unsupported("non-UTF-8 raw body"));

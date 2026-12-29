@@ -93,6 +93,7 @@ pub struct RequestView<'a> {
     pub path: &'a BTreeMap<String, PathValue>,
     pub query: &'a [u8],
     pub headers: &'a [(Vec<u8>, Vec<u8>)],
+    pub content_type: Option<&'a [u8]>,
     pub body: &'a [u8],
 }
 
@@ -102,19 +103,27 @@ impl Request {
             path: &self.path,
             query: &self.query,
             headers: &self.headers,
+            content_type: self.headers.iter()
+                .find(|(name, _)| name.eq_ignore_ascii_case(b"content-type"))
+                .map(|(_, value)| value.as_slice()),
             body: &self.body,
         }
     }
 }
 
-#[derive(Debug, Serialize)]
-pub struct BoundArguments {
-    slots: Vec<(String, ArgumentValue)>,
+#[derive(Debug)]
+pub struct BoundArguments<'a> {
+    names: &'a [String],
+    values: Vec<Option<ArgumentValue>>,
 }
 
-impl BoundArguments {
-    pub fn slots(&self) -> &[(String, ArgumentValue)] {
-        &self.slots
+impl BoundArguments<'_> {
+    pub fn slots(&self) -> impl ExactSizeIterator<Item = (&str, &ArgumentValue)> {
+        self.names.iter().map(String::as_str).zip(self.values())
+    }
+
+    pub(super) fn values(&self) -> impl ExactSizeIterator<Item = &ArgumentValue> {
+        self.values.iter().map(|value| value.as_ref().expect("validated argument slot"))
     }
 }
 
@@ -252,7 +261,7 @@ pub(super) fn prove_state_field(ty: &TypeRef, raw: &Value, site: &Location) -> R
     let ty = lower_type(ty, &BTreeMap::new(), site)?;
     let mut binder = values::Binder::new(&[]);
     let options = Options { strict: true, ..Options::default() };
-    match binder.convert(&ty, raw, options, false, &mut Vec::new()) {
+    match binder.convert(&ty, raw, options, false, &values::LocationPath::root("state")) {
         Ok(Some(_)) => Ok(()),
         Ok(None) => Err(format!(
             "{site}: invalid model state initializer ({})",
@@ -508,7 +517,7 @@ impl BindingProgram {
         Some(types)
     }
 
-    pub fn bind(&self, request: RequestView<'_>) -> Result<BoundArguments, Rejection> {
+    pub fn bind(&self, request: RequestView<'_>) -> Result<BoundArguments<'_>, Rejection> {
         self.bind_for_execution(request).map_err(|error| match error {
             BindingFailure::Preflight(rejection) | BindingFailure::Arguments(rejection) => rejection,
         })
@@ -517,22 +526,21 @@ impl BindingProgram {
     pub(super) fn bind_for_execution(
         &self,
         request: RequestView<'_>,
-    ) -> Result<BoundArguments, BindingFailure> {
+    ) -> Result<BoundArguments<'_>, BindingFailure> {
         let body = decode_body(&request, !self.body.is_empty()).map_err(BindingFailure::Preflight)?;
         self.bind_arguments(request, body).map_err(BindingFailure::Arguments)
     }
 
     #[cfg(feature = "service-runtime")]
     pub(super) fn needs_headers(&self) -> bool {
-        !self.body.is_empty()
-            || self.http.iter().any(|binding| matches!(binding.source, HttpSource::Header | HttpSource::Cookie))
+        self.http.iter().any(|binding| matches!(binding.source, HttpSource::Header | HttpSource::Cookie))
     }
 
     fn bind_arguments(
         &self,
         request: RequestView<'_>,
         body: Body,
-    ) -> Result<BoundArguments, Rejection> {
+    ) -> Result<BoundArguments<'_>, Rejection> {
         let uses = |source| self.http.iter().any(|binding| binding.source == source);
         let http_values = HttpValues::read(
             &request,
@@ -556,24 +564,24 @@ impl BindingProgram {
                 &parameter.field.key,
                 binding.repeated,
             );
+            let root = values::LocationPath::root(source);
             arguments[parameter.slot] = state.field(
                 &parameter.field,
                 raw.as_ref(),
                 parameter.options,
                 false,
                 Value::Null,
-                vec![name(source), name(&parameter.field.key)],
+                &root.field(&parameter.field.key),
             )?;
         }
         for parameter in &self.body {
-            let mut loc = vec![name("body")];
-            if self.embedded {
-                loc.push(name(&parameter.field.key));
-            }
+            let root = values::LocationPath::root("body");
+            let child = root.field(&parameter.field.key);
+            let loc = if self.embedded { &child } else { &root };
             let raw = match (&body, self.embedded) {
                 (Body::Json(value), true) if value.is_object() => value.get(&parameter.field.key),
                 (Body::Json(_), true) => {
-                    state.issue(&loc, "missing", &Value::Null, None);
+                    state.issue(loc, "missing", &Value::Null, None);
                     continue;
                 }
                 (Body::Raw(_), true) | (Body::Missing, _) => None,
@@ -592,14 +600,10 @@ impl BindingProgram {
             // Dropping the partially initialized frame retires only initialized values.
             return Err(Rejection::invalid(state.issues));
         }
-        let slots = self
-            .slots
-            .iter()
-            .zip(arguments)
-            .map(|(name, value)| value.map(|value| (name.clone(), value)))
-            .collect::<Option<_>>()
-            .ok_or_else(|| Rejection::unsupported("incomplete Native arguments"))?;
-        Ok(BoundArguments { slots })
+        if arguments.iter().any(Option::is_none) {
+            return Err(Rejection::unsupported("incomplete Native arguments"));
+        }
+        Ok(BoundArguments { names: &self.slots, values: arguments })
     }
 }
 

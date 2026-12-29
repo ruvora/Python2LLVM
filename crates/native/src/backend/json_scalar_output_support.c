@@ -23,13 +23,39 @@ typedef struct {
     size_t length;
     size_t capacity;
     int fastapi;
+#ifdef PYR_SERVICE_JSON_OUTPUT
+    int grow;
+    int allocation_failed;
+#endif
 } Output;
 
 static int push(Output *out, const void *bytes, size_t length) {
+#ifdef PYR_SERVICE_JSON_OUTPUT
+    if (length > OUTPUT_LIMIT - out->length) {
+        return 0;
+    }
+    if (out->grow && length > out->capacity - out->length) {
+        size_t capacity = out->capacity ? out->capacity * 2 : 512;
+        size_t required = out->length + length;
+        if (capacity < required) capacity = required;
+        if (capacity > OUTPUT_LIMIT) capacity = OUTPUT_LIMIT;
+        unsigned char *data = realloc(out->data, capacity);
+        if (data == NULL) {
+            out->allocation_failed = 1;
+            return 0;
+        }
+        out->data = data;
+        out->capacity = capacity;
+    }
+    if (out->data != NULL && length > out->capacity - out->length) {
+        return 0;
+    }
+#else
     if (length > OUTPUT_LIMIT - out->length
         || (out->data != NULL && length > out->capacity - out->length)) {
         return 0;
     }
+#endif
     if (out->data != NULL) {
         memcpy(out->data + out->length, bytes, length);
     }
@@ -296,7 +322,7 @@ static PyrJsonDiagnostic write_model(PyrBytes *out, const PyrJsonScalarField *fi
     if (data == NULL) {
         return (PyrJsonDiagnostic){PYR_JSON_MEMORY, 0};
     }
-    Output encoded = {data, 0, size.length, fastapi};
+    Output encoded = { .data = data, .capacity = size.length, .fastapi = fastapi };
     cursor.cursor = 0;
     status = write_object(&encoded, fields, &cursor, count, 0);
     if (status.status != PYR_JSON_OK) {
@@ -479,6 +505,19 @@ static int encode_root(PyrBytes *out, const void *input, const PyrJsonLayoutFiel
                        PyrJsonDirectString direct, enum PyrJsonScalarKind kind, int fastapi) {
     enum { OVERFLOW_ERROR = 9 };
     *out = (PyrBytes){0};
+#ifdef PYR_SERVICE_JSON_OUTPUT
+    if (kind == PYR_JSON_RECORD_LIST) {
+        Output encoded = { .fastapi = fastapi, .grow = 1 };
+        enum PyrJsonStatus status = write_root(&encoded, input, fields, count, direct, kind);
+        if (status == PYR_JSON_OK) {
+            *out = (PyrBytes){encoded.data, encoded.length, encoded.data};
+            return 0;
+        }
+        free(encoded.data);
+        if (encoded.allocation_failed) return MEMORY_ERROR;
+        return status == PYR_JSON_OUTPUT_LIMIT ? OVERFLOW_ERROR : VALUE_ERROR;
+    }
+#endif
     Output size = { .fastapi = fastapi };
     enum PyrJsonStatus status = write_root(&size, input, fields, count, direct, kind);
     if (status == PYR_JSON_OK) {
@@ -486,7 +525,7 @@ static int encode_root(PyrBytes *out, const void *input, const PyrJsonLayoutFiel
         if (data == NULL) {
             return MEMORY_ERROR;
         }
-        Output encoded = {data, 0, size.length, fastapi};
+        Output encoded = { .data = data, .capacity = size.length, .fastapi = fastapi };
         status = write_root(&encoded, input, fields, count, direct, kind);
         if (status == PYR_JSON_OK) {
             *out = (PyrBytes){data, encoded.length, data};

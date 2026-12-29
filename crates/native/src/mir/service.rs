@@ -63,7 +63,7 @@ impl ServiceMir<'_> {
         &self,
         route: usize,
         request: binding::RequestView<'_>,
-    ) -> Result<binding::BoundArguments, binding::Rejection> {
+    ) -> Result<binding::BoundArguments<'_>, binding::Rejection> {
         let route = self
             .routes
             .get(route)

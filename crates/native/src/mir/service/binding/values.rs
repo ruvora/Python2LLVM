@@ -1,10 +1,47 @@
 use super::{
     ArgumentValue as Arg, Field, Issue, LocationItem, Options, Record, Rejection, Scalar, Shape,
-    Type, name,
+    Type,
 };
 use serde_json::{Value, json};
 
 type Bound = Result<Option<Arg>, Rejection>;
+
+enum LocationPart<'a> {
+    Name(&'a str),
+    Index(usize),
+}
+
+/// Keep validation paths on the call stack until an issue needs an owned path.
+pub(super) struct LocationPath<'a> {
+    parent: Option<&'a LocationPath<'a>>,
+    part: LocationPart<'a>,
+}
+
+impl<'a> LocationPath<'a> {
+    pub(super) fn root(name: &'a str) -> Self {
+        Self { parent: None, part: LocationPart::Name(name) }
+    }
+
+    pub(super) fn field<'b>(&'b self, name: &'b str) -> LocationPath<'b> {
+        LocationPath { parent: Some(self), part: LocationPart::Name(name) }
+    }
+
+    fn index(&self, index: usize) -> LocationPath<'_> {
+        LocationPath { parent: Some(self), part: LocationPart::Index(index) }
+    }
+
+    fn for_issue(&self) -> Vec<LocationItem> {
+        let mut path = Vec::new();
+        for node in std::iter::successors(Some(self), |node| node.parent) {
+            path.push(match node.part {
+                LocationPart::Name(name) => LocationItem::Name(name.into()),
+                LocationPart::Index(index) => LocationItem::Index(index),
+            });
+        }
+        path.reverse();
+        path
+    }
+}
 
 pub(super) struct Binder<'a> {
     records: &'a [Record],
@@ -21,13 +58,13 @@ impl<'a> Binder<'a> {
 
     pub(super) fn issue(
         &mut self,
-        loc: &[LocationItem],
+        loc: &LocationPath<'_>,
         code: &'static str,
         raw: &Value,
         ctx: Option<Value>,
     ) {
         self.issues.push(Issue {
-            loc: loc.to_vec(),
+            loc: loc.for_issue(),
             code,
             input: raw.clone(),
             ctx,
@@ -36,7 +73,7 @@ impl<'a> Binder<'a> {
 
     fn invalid(
         &mut self,
-        loc: &[LocationItem],
+        loc: &LocationPath<'_>,
         code: &'static str,
         raw: &Value,
         ctx: Option<Value>,
@@ -52,14 +89,14 @@ impl<'a> Binder<'a> {
         options: Options,
         raw_is_bytes: bool,
         missing_input: Value,
-        mut loc: Vec<LocationItem>,
+        loc: &LocationPath<'_>,
     ) -> Bound {
         if let Some(raw) = raw {
-            self.convert(&field.ty, raw, options, raw_is_bytes, &mut loc)
+            self.convert(&field.ty, raw, options, raw_is_bytes, loc)
         } else if let Some(default) = &field.default {
             Ok(Some(default.clone()))
         } else {
-            self.invalid(&loc, "missing", &missing_input, None)
+            self.invalid(loc, "missing", &missing_input, None)
         }
     }
 
@@ -69,7 +106,7 @@ impl<'a> Binder<'a> {
         raw: &Value,
         options: Options,
         raw_is_bytes: bool,
-        loc: &mut Vec<LocationItem>,
+        loc: &LocationPath<'_>,
     ) -> Bound {
         match ty.shape {
             Shape::Optional(_) if raw.is_null() => Ok(Some(Arg::Null)),
@@ -86,7 +123,7 @@ impl<'a> Binder<'a> {
         item: &Type,
         raw: &Value,
         options: Options,
-        loc: &mut Vec<LocationItem>,
+        loc: &LocationPath<'_>,
     ) -> Bound {
         let Some(items) = raw.as_array() else {
             return self.invalid(loc, "list_type", raw, None);
@@ -98,10 +135,7 @@ impl<'a> Binder<'a> {
         let start = self.issues.len();
         let mut values = Vec::with_capacity(items.len());
         for (index, value) in items.iter().enumerate() {
-            loc.push(LocationItem::Index(index));
-            let converted = self.convert(item, value, options, false, loc);
-            loc.pop();
-            if let Some(value) = converted? {
+            if let Some(value) = self.convert(item, value, options, false, &loc.index(index))? {
                 values.push(value);
             }
         }
@@ -115,7 +149,7 @@ impl<'a> Binder<'a> {
         Ok(Some(Arg::List(values)))
     }
 
-    fn model(&mut self, index: usize, raw: &Value, loc: &mut Vec<LocationItem>) -> Bound {
+    fn model(&mut self, index: usize, raw: &Value, loc: &LocationPath<'_>) -> Bound {
         let Some(object) = raw.as_object() else {
             return self.invalid(loc, "model_attributes_type", raw, None);
         };
@@ -123,15 +157,14 @@ impl<'a> Binder<'a> {
         let start = self.issues.len();
         let mut fields = Vec::with_capacity(record.fields.len());
         for field in &record.fields {
-            loc.push(name(&field.key));
+            let field_path = loc.field(&field.key);
             let value = if let Some(value) = object.get(&field.key) {
-                self.convert(&field.ty, value, Options::default(), false, loc)
+                self.convert(&field.ty, value, Options::default(), false, &field_path)
             } else if let Some(default) = &field.default {
                 Ok(Some(default.clone()))
             } else {
-                self.invalid(loc, "missing", raw, None)
+                self.invalid(&field_path, "missing", raw, None)
             };
-            loc.pop();
             if let Some(value) = value? {
                 fields.push(value);
             }
@@ -139,9 +172,7 @@ impl<'a> Binder<'a> {
         if record.forbid_extra {
             for (key, value) in object {
                 if !record.fields.iter().any(|field| field.key == *key) {
-                    loc.push(name(key));
-                    self.issue(loc, "extra_forbidden", value, None);
-                    loc.pop();
+                    self.issue(&loc.field(key), "extra_forbidden", value, None);
                 }
             }
         }
@@ -161,7 +192,7 @@ impl<'a> Binder<'a> {
         raw: &Value,
         options: Options,
         raw_is_bytes: bool,
-        loc: &[LocationItem],
+        loc: &LocationPath<'_>,
     ) -> Bound {
         let source = match scalar {
             Scalar::String => {
