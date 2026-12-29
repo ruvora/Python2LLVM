@@ -252,7 +252,7 @@ The [language contract](docs/design/language-spec.md) describes intended semanti
 
 ### Release status
 
-The official development baseline is v1.1.0. Planned work is described in the [roadmap](docs/ROADMAP.md).
+The official development baseline is v1.1.0. The v1.2.0 candidate adds local namespace package support, bounded FastAPI resource lifetimes, and common HTTP-path optimizations. [Compatibility](docs/guides/compatibility.md#v120-preview) · [Candidate qualification](docs/benchmarks/v1.2.0-r1.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Open questions
 

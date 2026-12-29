@@ -1,0 +1,1468 @@
+{
+  "candidate": {
+    "source_revision": "21cc10c66c1dd34751c640334b5c1c4d1fdcf1e9",
+    "compiler": "72a82ff57367c419545271ffea18e0bed3800e3628dfb7c0ec9a34982b95737f",
+    "common_host": "fa3015e5423816a2f0d113f18129a08556bd4ff20b0a619b8eef33f82c03df9e",
+    "legacy_host": "aca53bbd7c43bea2ad1d3d3c3a78dd013d142c3f1057385fa7a4102c51c2757d",
+    "llvm": "e7f2b36074692218cb7bbd3db64f76f1e4c6771c5411ff23376639dbfdd6f516",
+    "bundle_manifest": "e371dbf098fde46b0f5e90bfc1aaf53b9cbbb6c30c80894d4ab93c25796b39e6",
+    "binaries": {
+      "a7a": {
+        "path": "a7a",
+        "sha256": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+        "against_v110_sha256": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+        "project": {
+          "__init__.py": "42cc254e066d2b275cb5770cd2820f9f31868b704eec39657c74e4c8980acc85",
+          "app.py": "6dfb18a8c26180f3a960dd807110949e9353f7aef20f0c860601c12307c05704",
+          "native_mvp.py": "232df6d91d6f7e9cd90d37d249b98f9847f44a8bd06ec0bef24eacbf31ab919e",
+          "pyrustc.toml": "c288875d8dd25f2452c94df1619d371787c94e135af48a192b0ecf04ba1ce645"
+        }
+      },
+      "a7b": {
+        "path": "a7b",
+        "sha256": "e26d412cd489be2e37b94fdc861fa65b66b146a76357b5a9b614f26e3642f7f3",
+        "against_v110_sha256": "9dfa1b7b8da8c7e3b6de404d586bd63898d36c8d73c61133d862fe4537c7f4ac",
+        "project": {
+          "app.py": "794e812311e654f6194b8eb1af21617153c6c076d75c83dbf0dbf1d0e7531909",
+          "dependencies.py": "11911b6373b94cb4679d94daf9efa51ac25660dd7a0c33fc8b2ce3b50433582d",
+          "pyrustc.toml": "b2a4c8f19dc702e9e2b2552cff3385f590cdb989283ac251bd7e22e67b6dab50",
+          "reservations.py": "4be9c67d0977bbd2e678c0883f4d5c882fa13322df6984c6193658a32918f229",
+          "stock.py": "ebce56f9cd6bbd8fb466330d80dd170692c4d2e02e277ec37272237e5a32a689"
+        }
+      },
+      "stock-2048": {
+        "path": "stock-2048",
+        "sha256": "58ec8fd059b7efec4e8bf559cdaa99d5362b4c70e079cafc7ecc20a041d4bc9e",
+        "against_v110_sha256": "ea58369db937759e1a76b4dca46f3d63f8ef93b9b230960bb968e54b890db77c",
+        "project": {
+          "app.py": "228fe947b65f4bfcc2d1d1634d033dc3d8113c06846f6285116de95897800ba5",
+          "dependencies.py": "11911b6373b94cb4679d94daf9efa51ac25660dd7a0c33fc8b2ce3b50433582d",
+          "pyrustc.toml": "b2a4c8f19dc702e9e2b2552cff3385f590cdb989283ac251bd7e22e67b6dab50",
+          "reservations.py": "4be9c67d0977bbd2e678c0883f4d5c882fa13322df6984c6193658a32918f229",
+          "stock.py": "ebce56f9cd6bbd8fb466330d80dd170692c4d2e02e277ec37272237e5a32a689"
+        }
+      },
+      "stock-4096": {
+        "path": "stock-4096",
+        "sha256": "edb669ec0d948fff913a797831124a1bade8c7d24b0aa1e7426d8b7f2e8d401c",
+        "against_v110_sha256": "e864702c86551d3c0f07a810bf93334caaf16fa12f5abba0a6649012b24d1526",
+        "project": {
+          "app.py": "7dddab8c442cf9b9be93618e01a90713d9c4c5080617fa502182b7e54f4d6724",
+          "dependencies.py": "11911b6373b94cb4679d94daf9efa51ac25660dd7a0c33fc8b2ce3b50433582d",
+          "pyrustc.toml": "b2a4c8f19dc702e9e2b2552cff3385f590cdb989283ac251bd7e22e67b6dab50",
+          "reservations.py": "4be9c67d0977bbd2e678c0883f4d5c882fa13322df6984c6193658a32918f229",
+          "stock.py": "ebce56f9cd6bbd8fb466330d80dd170692c4d2e02e277ec37272237e5a32a689"
+        }
+      },
+      "a8a": {
+        "path": "a8a",
+        "sha256": "de26b5ec08860460e5d8a663ccf1ed9ed3418d11ab5e536f5f17cdbb2b93b2db",
+        "against_v110_sha256": "801fc8d3c54edcb1e26024c1bffa5504f427cb4adf45ce71496a76f2de1eca6b",
+        "project": {
+          "main.py": "bb0c689f95dea17cc32d6c91b1444b372d340b68c86e919a11a5260742f25b92",
+          "models.py": "0415fa6d791d6a1189e4bf1879d9b601206c3fe1b5340afdbb3d289233d7db45",
+          "pyrustc.toml": "5cc4194d9c590bb66ededd8688e33cfe7cdd25be48c42d9914a3bd4caf36339b",
+          "routes.py": "5d368f9716983481055e71db43eb0b0a0e9d528b35cb3220306d341ebff16d25"
+        }
+      },
+      "a8b": {
+        "path": "a8b",
+        "sha256": "ee9699ca285cd041245d9ba7c800c79e2e205a981f9324797283fb61b4db7281",
+        "against_v110_sha256": "fe8d33de027c47ce497006f4adb665338e904623a0ad8f3f2ebfd1bf2a58cc2c",
+        "project": {
+          "LICENSE": "12d8ec5bce30b5cb58cd416674326f5c2c1349b7b7c0b5ffb37d325021a39e1b",
+          "main.py": "a83ba3f1cb63362805ad23d98e9840f209cc7dc3b03de0a3363b7c5766f8ae9a",
+          "models.py": "9a6f7f0d15cd121db9d8b1ed824b0cd11754e711d1e85b619fe9b9cb012ff9f2",
+          "pyrustc.toml": "ea7eb881af4f6301d4999037a7722cf7a1335581b8c4b6e557c9bbff1bf7bbfe"
+        }
+      },
+      "parcel": {
+        "path": "parcel",
+        "sha256": "4b52ae47f4fcd0530d378ca11582cba63231c5a30b52cfb5e8c6c9c805b91b00",
+        "against_v110_sha256": "be07c301dc513810dd8c9faf22121099e84c3820246b88df9606d3322214f2f3",
+        "project": {
+          "ledger/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "ledger/bootstrap.py": "d32633caee9e8820814aa49a68f70dd3c301443e9ddc384e1ae96c15d00cf72f",
+          "ledger/endpoints.py": "6006c9897e0e075754836130a2002c64a3182aefdbca96a97550298f3b2bef2c",
+          "ledger/providers.py": "ffccb3fd9f9d62c5261812cb04cb9f2580962503c716ed74f32749fb7d27c2ad",
+          "ledger/schema.py": "0821ab621478ec5f0bf004a2ebbd1153000e3f5a00806d34b4336e399e7a2ea8",
+          "pyrustc.toml": "79c47de0c88dbbf27322224d078c2860a9b1601ecb60578bf01639d3f76c5fab"
+        }
+      }
+    }
+  },
+  "candidate_receipt": "299072871dc2adf2e7099191661d6b974214bda4649deed55d64c02c657b3be9",
+  "v110_gate_receipt": "95e812ce4af610243bd1ab15dda601ac3d271e9997c5712b990f9b1355c0cd0c",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "cpus": [
+    4,
+    6
+  ],
+  "partition": "4-7",
+  "container_memory": 4294967296,
+  "limits": {
+    "cpu_efficiency_lower": 0.9,
+    "p95_ratio_upper": 1.2,
+    "relative_cpu_ratio_upper": 1.05,
+    "relative_rss_ratio_upper": 1.1,
+    "rss_ratio_upper": 1.2,
+    "throughput_ratio_lower": 0.9
+  },
+  "diagnostic": {
+    "order": [
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ],
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ],
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ],
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ]
+    ],
+    "minimum_inside": 6,
+    "range": [
+      0.9523809523809523,
+      1.05
+    ],
+    "single_batch_per_workload": true
+  },
+  "history": "/build/v110-r1/wsl-environment-01/history",
+  "wire_sha256": "8d39ed649a7fea8891f0d05a5bbf69d96a0b3437546f2d75083f2916b639a09e",
+  "measurement_lock_sha256": "b2e89a4d46fdc2db401c54ae91bfef28a669353ce100335ac32c2948918b2246",
+  "historical_mixed": {
+    "verdict": "EQUIVALENT",
+    "prior": {
+      "cpu": {
+        "interval": [
+          0.9868678418204138,
+          1.0243523009325255
+        ],
+        "limit": 1.05,
+        "verdict": "PASS"
+      },
+      "rss": {
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    "elf": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460"
+  },
+  "carried": {
+    "APP01": {
+      "elf": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+      "asset": "a7a",
+      "prior": {
+        "rust": {
+          "cpu": {
+            "interval": [
+              1.010168415555167,
+              1.0277968238607547
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.1304347826086956,
+              1.173913043478261
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "p95": {
+            "interval": [
+              0.9796009240400567,
+              1.0090160563407404
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "throughput": {
+            "interval": [
+              0.9930859408728612,
+              1.010142079116789
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          }
+        },
+        "relative": {
+          "cpu": {
+            "interval": [
+              0.9810266037849161,
+              1.0021054818433144
+            ],
+            "limit": 1.05,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.0,
+              1.0384615384615385
+            ],
+            "limit": 1.1,
+            "verdict": "PASS"
+          }
+        },
+        "source": "reused exact A7-A ELF evidence; CPU eligibility unmet; expanded relative CPU protocol"
+      }
+    },
+    "APP02": {
+      "elf": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+      "asset": "a7a",
+      "prior": {
+        "rust": {
+          "cpu": {
+            "interval": [
+              1.007931357730865,
+              1.0150963310632384
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.1304347826086956,
+              1.1818181818181819
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "p95": {
+            "interval": [
+              0.9802332269731742,
+              1.0193107241881074
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "throughput": {
+            "interval": [
+              0.9935890879088688,
+              1.0101260322375976
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          }
+        },
+        "relative": {
+          "cpu": {
+            "interval": [
+              0.9913228864931067,
+              1.017813585491764
+            ],
+            "limit": 1.05,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.0,
+              1.0
+            ],
+            "limit": 1.1,
+            "verdict": "PASS"
+          }
+        },
+        "source": "reused exact A7-A ELF evidence"
+      }
+    },
+    "APP03": {
+      "elf": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+      "asset": "a7a",
+      "prior": {
+        "rust": {
+          "cpu": {
+            "interval": [
+              0.9908557689340589,
+              1.008803527046151
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.1551383399209487,
+              1.1818181818181819
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "p95": {
+            "interval": [
+              0.9624079483075785,
+              1.0336173091059007
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "throughput": {
+            "interval": [
+              0.9972493179712701,
+              1.0099864364335909
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          }
+        },
+        "relative": {
+          "cpu": {
+            "interval": [
+              0.9825459791906546,
+              1.0309085430530476
+            ],
+            "limit": 1.05,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.0,
+              1.0
+            ],
+            "limit": 1.1,
+            "verdict": "PASS"
+          }
+        },
+        "source": "reused exact A7-A ELF evidence; p95 confirmed"
+      }
+    },
+    "APP04": {
+      "elf": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+      "asset": "a7a",
+      "prior": {
+        "rust": {
+          "cpu": {
+            "interval": [
+              1.003256884994944,
+              1.0201124073978884
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.1785714285714286,
+              1.1851851851851851
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "p95": {
+            "interval": [
+              0.9307427177368857,
+              1.013248406230375
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "throughput": {
+            "interval": [
+              0.991615359591751,
+              1.0117386380449056
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          }
+        },
+        "relative": {
+          "cpu": {
+            "interval": [
+              0.9752594406458073,
+              1.0103978483965548
+            ],
+            "limit": 1.05,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.0,
+              1.0
+            ],
+            "limit": 1.1,
+            "verdict": "PASS"
+          }
+        },
+        "source": "reused exact A7-A ELF evidence"
+      }
+    },
+    "APP08": {
+      "elf": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+      "asset": "a7a",
+      "prior": {
+        "rust": {
+          "cpu": {
+            "interval": [
+              1.001523773025994,
+              1.033060826612004
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.110671936758893,
+              1.1363636363636365
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "p95": {
+            "interval": [
+              0.97356889310487,
+              1.0167196137452033
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "throughput": {
+            "interval": [
+              0.9970901226159194,
+              1.0094366459737665
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          }
+        },
+        "relative": {
+          "cpu": {
+            "interval": [
+              0.9773819247932232,
+              1.013098981034148
+            ],
+            "limit": 1.05,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              0.9615384615384616,
+              1.0
+            ],
+            "limit": 1.1,
+            "verdict": "PASS"
+          }
+        },
+        "source": "reused exact A7-A ELF evidence"
+      }
+    },
+    "APP09": {
+      "elf": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+      "asset": "a7a",
+      "prior": {
+        "rust": {
+          "cpu": {
+            "interval": [
+              0.9939205801819211,
+              1.0146958910088402
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              1.1538461538461537,
+              1.2
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "p95": {
+            "interval": [
+              0.9166705551463434,
+              1.0048852764659748
+            ],
+            "limit": 1.2,
+            "verdict": "PASS"
+          },
+          "throughput": {
+            "interval": [
+              0.9961077364999091,
+              1.0087386472470472
+            ],
+            "limit": 0.9,
+            "verdict": "PASS"
+          }
+        },
+        "relative": {
+          "cpu": {
+            "interval": [
+              0.9804940433881374,
+              1.013149875633573
+            ],
+            "limit": 1.05,
+            "verdict": "PASS"
+          },
+          "rss": {
+            "interval": [
+              0.9838709677419355,
+              1.0
+            ],
+            "limit": 1.1,
+            "verdict": "PASS"
+          }
+        },
+        "source": "reused exact A7-A ELF evidence"
+      }
+    }
+  },
+  "pending": {
+    "APP05": {
+      "asset": "stock-4096",
+      "initial": 4096,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v120-r1/candidate/stock-4096",
+          "sha256": "edb669ec0d948fff913a797831124a1bade8c7d24b0aa1e7426d8b7f2e8d401c"
+        },
+        "approved": {
+          "path": "/build/v110-r1/s13-final/stock-4096",
+          "sha256": "e864702c86551d3c0f07a810bf93334caaf16fa12f5abba0a6649012b24d1526"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-stock",
+          "sha256": "fe57d3da44898775e6391ba6b415f52bfdd0f6f361ee6a70ccf77799f8b227c2"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1
+    },
+    "APP06": {
+      "asset": "stock-4096",
+      "initial": 4096,
+      "phases": {
+        "cpu": [
+          6144,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          6144,
+          1,
+          null
+        ],
+        "sat4": [
+          6144,
+          4,
+          null
+        ],
+        "sat16": [
+          6144,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 2,
+      "relative_resets": 8,
+      "relative_min_ns": 2000000000,
+      "programs": {
+        "native": {
+          "path": "/build/v120-r1/candidate/stock-4096",
+          "sha256": "edb669ec0d948fff913a797831124a1bade8c7d24b0aa1e7426d8b7f2e8d401c"
+        },
+        "approved": {
+          "path": "/build/v110-r1/s13-final/stock-4096",
+          "sha256": "e864702c86551d3c0f07a810bf93334caaf16fa12f5abba0a6649012b24d1526"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-stock",
+          "sha256": "fe57d3da44898775e6391ba6b415f52bfdd0f6f361ee6a70ccf77799f8b227c2"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 8
+    },
+    "APP07": {
+      "asset": "stock-2048",
+      "initial": 2048,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v120-r1/candidate/stock-2048",
+          "sha256": "58ec8fd059b7efec4e8bf559cdaa99d5362b4c70e079cafc7ecc20a041d4bc9e"
+        },
+        "approved": {
+          "path": "/build/v110-r1/s13-final/stock-2048",
+          "sha256": "ea58369db937759e1a76b4dca46f3d63f8ef93b9b230960bb968e54b890db77c"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-stock",
+          "sha256": "fe57d3da44898775e6391ba6b415f52bfdd0f6f361ee6a70ccf77799f8b227c2"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1
+    },
+    "A8-A": {
+      "asset": "a8a",
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1
+        ],
+        "sat16": [
+          8192,
+          16
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "programs": {
+        "native": {
+          "path": "/build/v120-r1/candidate/a8a",
+          "sha256": "de26b5ec08860460e5d8a663ccf1ed9ed3418d11ab5e536f5f17cdbb2b93b2db"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-a8",
+          "sha256": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8"
+        }
+      },
+      "order": [
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ]
+      ],
+      "aa_role": "rust",
+      "aa_resets": 1
+    },
+    "A8-B": {
+      "asset": "a8b",
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1
+        ],
+        "sat16": [
+          8192,
+          16
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 2,
+      "programs": {
+        "native": {
+          "path": "/build/v120-r1/candidate/a8b",
+          "sha256": "ee9699ca285cd041245d9ba7c800c79e2e205a981f9324797283fb61b4db7281"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-a8",
+          "sha256": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8"
+        }
+      },
+      "order": [
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ]
+      ],
+      "aa_role": "rust",
+      "aa_resets": 2
+    }
+  }
+}
