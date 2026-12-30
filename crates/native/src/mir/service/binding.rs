@@ -69,7 +69,7 @@ impl Rejection {
     }
 }
 
-pub(super) enum BindingFailure {
+pub(crate) enum BindingFailure {
     Preflight(Rejection),
     Arguments(Rejection),
 }

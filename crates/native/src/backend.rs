@@ -31,6 +31,7 @@ mod bytes;
 mod json;
 mod io;
 mod lists;
+mod coroutine;
 mod optional;
 mod strings;
 use crate::mir::string::Representation;
@@ -944,6 +945,9 @@ struct FunctionEmitter<'a> {
     targets: &'a [Option<Callee>],
     can_fail: bool,
     fallible_targets: &'a [bool],
+    suspending_targets: &'a BTreeSet<usize>,
+    suspends: bool,
+    coroutine: Option<coroutine::Coroutine>,
     align_loops: bool,
     blocks: Vec<LLVMBasicBlockRef>,
     values: Vec<LLVMValueRef>,
@@ -1286,8 +1290,21 @@ impl FunctionEmitter<'_> {
         let llvm = self.llvm;
         let order = reachable(self.function);
         let mut loop_ids = BTreeMap::new();
+        let coroutine_entry = self.suspends.then(|| llvm.block(self.target, c"coro.entry"));
         for id in &order {
             self.blocks[id.0] = llvm.block(self.target, c"mir");
+        }
+        if let Some(entry) = coroutine_entry {
+            llvm.at(entry);
+            let end = LLVMCountParams(self.target.function);
+            let outcome = llvm.outcome(llvm.return_type(self.function));
+            let error = llvm.pack(outcome, &[LLVMConstNull(llvm.return_type(self.function)),
+                llvm.status(Fault::Memory), llvm.c_int(32, 0)]);
+            self.coroutine = Some(coroutine::Coroutine::begin(
+                llvm, self.target, LLVMGetParam(self.target.function, end - 2),
+                LLVMGetParam(self.target.function, end - 1), error,
+            ));
+            llvm.go(self.blocks[0]);
         }
         for id in &order {
             llvm.at(self.blocks[id.0]);
@@ -1593,7 +1610,7 @@ impl FunctionEmitter<'_> {
                     } else {
                         value
                     };
-                    LLVMBuildRet(llvm.builder, value);
+                    self.return_outcome(value);
                 }
                 Term::Throw { fault, span, message } => {
                     assert!(self.can_fail);
@@ -1736,6 +1753,14 @@ impl FunctionEmitter<'_> {
         Ok(())
     }
 
+    unsafe fn return_outcome(&self, value: LLVMValueRef) {
+        if let Some(coroutine) = &self.coroutine {
+            coroutine.finish(self.llvm, value);
+        } else {
+            LLVMBuildRet(self.llvm.builder, value);
+        }
+    }
+
     unsafe fn route_error(&self, block: BlockId, status: LLVMValueRef, site: LLVMValueRef) {
         let llvm = self.llvm;
         if let Some(&handler) = self.function.failure_targets.get(&block) {
@@ -1756,7 +1781,7 @@ impl FunctionEmitter<'_> {
                 llvm.outcome(llvm.return_type(self.function)),
                 &[LLVMConstNull(llvm.return_type(self.function)), status, site],
             );
-            LLVMBuildRet(llvm.builder, result);
+            self.return_outcome(result);
         }
     }
 
@@ -2103,6 +2128,8 @@ impl FunctionEmitter<'_> {
         let zero = llvm.c_int(32, 0);
         let value = |id: ValueId| self.values[id.0];
         let payload = match op {
+            Fallible::ServiceCheckpoint => (llvm.c_int(8, 0),
+                self.coroutine.as_ref().ok_or("unlowered service checkpoint")?.checkpoint(llvm)),
             Fallible::BytesIndex(bytes, index) => llvm.bytes_index(value(*bytes), value(*index)),
             Fallible::BytesSlice(bytes, lower, upper, step) =>
                 llvm.bytes_slice(value(*bytes), value(*lower), value(*upper), *step),
@@ -2368,10 +2395,13 @@ impl FunctionEmitter<'_> {
                 if callee.explicit_error_message {
                     arguments.push(self.explicit_error_pointer(block));
                 }
-                let result = llvm.call(
-                    self.targets[*id].expect("verified reachable call"),
-                    &mut arguments,
-                );
+                let target = self.targets[*id].expect("verified reachable call");
+                let result = if self.suspending_targets.contains(id) {
+                    self.coroutine.as_ref().ok_or("suspending call outside a verified service frame")?
+                        .await_call(llvm, target, arguments, llvm.outcome(llvm.return_type(callee)))
+                } else {
+                    llvm.call(target, &mut arguments)
+                };
                 let (mut data, status, site) = if self.fallible_targets[*id] {
                     (
                         out.unwrap_or_else(|| llvm.extract(result, 0)),
@@ -2489,10 +2519,15 @@ fn emit_unit(
             });
             llvm.records.push(ty);
         }
+        let suspending = if service.is_some() {
+            crate::mir::suspension::transitive(plan.functions())
+        } else {
+            BTreeSet::new()
+        };
         let may_fail = plan
             .functions()
-            .iter()
-            .map(|function| function.effects.may_fail)
+            .iter().enumerate()
+            .map(|(id, function)| function.effects.may_fail || suspending.contains(&id))
             .collect::<Vec<_>>();
         let entry_fallible = plan.entry().effects.may_fail;
         let functions = plan
@@ -2569,6 +2604,12 @@ fn emit_unit(
                 if function.explicit_error_message {
                     params.push(llvm.ptr());
                 }
+                let result = if suspending.contains(&index) {
+                    params.extend([llvm.ptr(), llvm.ptr()]);
+                    llvm.ptr()
+                } else {
+                    result
+                };
                 Some(llvm.define(&name, result, &mut params, true, false))
             })
             .collect::<Vec<_>>();
@@ -2642,6 +2683,9 @@ fn emit_unit(
                 targets: &targets,
                 can_fail: may_fail.get(id).copied().unwrap_or(entry_fallible),
                 fallible_targets: &may_fail,
+                suspending_targets: &suspending,
+                suspends: suspending.contains(&id),
+                coroutine: None,
                 align_loops: optimized,
                 blocks: vec![null_mut(); function.blocks.len()],
                 values: vec![null_mut(); function.values.len()],
@@ -2686,7 +2730,7 @@ fn emit_unit(
             .generate()?;
         }
         if let Some(export) = &service {
-            service_entry::emit(&llvm, export, &targets, heap, &record_field_releases)?;
+            service_entry::emit(&llvm, export, &targets, &suspending, heap, &record_field_releases)?;
         }
         let string_support = llvm.reference_lists || [
             c"pyr_native_string_concat",
@@ -2826,6 +2870,9 @@ fn emit_unit(
         llvm.verify()
             .map_err(|error| format!("LLVM verification before optimization: {error}"))?;
         let original = message(LLVMPrintModuleToString(llvm.module));
+        if !suspending.is_empty() {
+            llvm.passes(c"coro-early,cgscc(coro-split),coro-cleanup")?;
+        }
         if optimized {
             llvm.optimize()?;
             if plan.functions().iter().chain(std::iter::once(plan.entry()))

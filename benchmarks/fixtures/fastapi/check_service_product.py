@@ -281,17 +281,17 @@ def check_checkpoints(cli, work):
             wanted = dict(headers).get(b"content-type", b"").decode()
             assert (actual_status, actual_headers.get("content-type"), wire) == (status, wanted, body)
 
-    # An await after Native value creation must be refused with a source location.
-    previous = output.read_bytes()
+    # The first argument value remains live between both checkpoints.
     source.write_text(CHECKPOINT_APP.replace(
         "    await checkpoint(0)\n    return payload.count + len(payload.label)",
         "    saved = payload.count\n    await checkpoint(0)\n    return saved + len(payload.label)",
     ))
-    refusal = subprocess.run([cli, "build", "--project", project, "-o", output],
-                             capture_output=True, text=True, check=False)
-    assert refusal.returncode == 1 and "main.py:" in refusal.stderr, refusal
-    assert "leading asyncio.sleep(0)" in refusal.stderr, refusal
-    assert output.read_bytes() == previous
+    build(cli, project, output)
+    with serve(output) as port:
+        assert request(port, "POST", "/wait", 200, b'{"label":"waiting","count":7}') == 14
+
+    source.write_text(CHECKPOINT_APP.replace("await checkpoint(0)", "await checkpoint(1)", 1))
+    refused(cli, project, output, "unresolved call or await checkpoint")
 
 
 def refused(cli, project, output, diagnostic, *, source_name="main.py"):

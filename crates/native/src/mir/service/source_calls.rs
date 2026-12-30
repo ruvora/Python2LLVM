@@ -40,7 +40,7 @@ pub(super) fn rewrite(
         .iter()
         .filter(|call| {
             call.function == *function
-                && (call.kind == "project" || matches!(
+                && (matches!(call.kind.as_str(), "project" | "checkpoint") || matches!(
                     call.name.as_str(),
                     "model constructor" | "fastapi.HTTPException" | "base64.b64encode"
                 ))
@@ -142,9 +142,19 @@ impl Fold<TextRange> for ConstructorSites<'_> {
         let Some(site) = self.site(call) else {
             return fold::fold_expr(self, expr);
         };
+        if site.kind == "checkpoint" && site.name == "asyncio.sleep" {
+            let mut checkpoint = call.clone();
+            checkpoint.args.clear();
+            checkpoint.func = Box::new(py::Expr::Name(py::ExprName {
+                range: call.func.range(),
+                id: "<service-checkpoint>".into(),
+                ctx: py::ExprContext::Load,
+            }));
+            return Ok(py::Expr::Call(checkpoint));
+        }
         let direct = if site.kind == "project" {
             let index = site.target.as_ref().and_then(|target| self.helpers.get(target))
-                .ok_or_else(|| fail("call has no verified synchronous helper"))?;
+                .ok_or_else(|| fail("call has no verified helper"))?;
             Some(format!("_ServiceCallable{index}"))
         } else if site.name == "base64.b64encode" {
             Some("<service-base64-encode>".into())
@@ -240,10 +250,11 @@ pub(super) fn helpers<'a>(
             finished.insert(symbol);
             ordered.push(signatures[symbol]);
         } else if !finished.contains(symbol) {
-            let fail = || format!("{}: direct call requires an acyclic synchronous helper with verified effects", symbol.source);
+            let fail = || format!("{}: direct call requires an acyclic helper with verified effects", symbol.source);
             let signature = signatures.get(symbol).ok_or_else(fail)?;
             let effect = effects.get(symbol).ok_or_else(fail)?;
-            if signature.asynchronous || effect.flow.asynchronous || effect.may_suspend
+            if signature.asynchronous != effect.flow.asynchronous
+                || (!signature.asynchronous && effect.may_suspend)
                 || !effect.reads.is_empty() || !effect.writes.is_empty()
                 || !effect.obligations.is_empty() || !active.insert(symbol)
             {

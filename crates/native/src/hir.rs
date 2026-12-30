@@ -90,6 +90,7 @@ pub enum Fault {
     ValueMessage = 18,
     NoActiveException = 19,
     ServiceHttp = 20,
+    ServiceCancelled = 21,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -111,6 +112,7 @@ pub enum Expr {
     BytesLength(Box<Expression>),
     BytesFromArray(Box<Expression>),
     BytesBase64(Box<Expression>),
+    ServiceCheckpoint,
     JsonSyntaxOffset(Box<Expression>),
     BytesIndex(Box<Expression>, Box<Expression>),
     BytesSlice(Box<Expression>, Box<Expression>, Box<Expression>, u8),
@@ -1161,6 +1163,12 @@ impl Body {
         let at = span(call);
         if self.bindings.contains(name) {
             return Err(unsupported(call, "a local binding cannot be a native coroutine target"));
+        }
+        if name == "<service-checkpoint>" && allow_io {
+            if !call.args.is_empty() || !call.keywords.is_empty() {
+                return Err(unsupported(call, "invalid verified service checkpoint"));
+            }
+            return Ok(Expression { ty: Ty::None, span: at, kind: Expr::ServiceCheckpoint });
         }
         let await_io = match name {
             "__pyrustc_tcp_receive" => Some(IoKind::AwaitTcpReceive),

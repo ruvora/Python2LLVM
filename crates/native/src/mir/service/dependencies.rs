@@ -137,7 +137,6 @@ struct Callable<'a> {
     name: String,
     params: Vec<Ty>,
     result: Ty,
-    initial_yields: u16,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -184,55 +183,6 @@ fn split_resource_body(
     Ok(())
 }
 
-fn split_checkpoints(
-    body: &mut Vec<py::Stmt>,
-    service: &Service,
-    function: &Symbol,
-    source: &str,
-    count: u16,
-) -> Result<(), String> {
-    let file = &function.source.file;
-    let matches_checkpoint = |stmt: &py::Stmt| {
-        let py::Stmt::Expr(statement) = stmt else {
-            return false;
-        };
-        let py::Expr::Await(awaited) = &*statement.value else {
-            return false;
-        };
-        let py::Expr::Call(call) = &*awaited.value else {
-            return false;
-        };
-        let [py::Expr::Constant(value)] = call.args.as_slice() else {
-            return false;
-        };
-        if !call.keywords.is_empty()
-            || !matches!(&value.value, py::Constant::Int(value) if value.to_string() == "0")
-        {
-            return false;
-        }
-        let start = super::location_at(file, source, usize::from(call.start()));
-        let end = &source[..usize::from(call.end())];
-        let end_line = end.bytes().filter(|&byte| byte == b'\n').count() + 1;
-        let end_column = end.rsplit('\n').next().unwrap_or("").len();
-        service.state.calls.iter().any(|site| {
-            site.function == *function
-                && site.source == start
-                && site.syntax_end == (end_line, end_column)
-                && site.kind == "checkpoint"
-                && site.name == "asyncio.sleep"
-        })
-    };
-    let count = usize::from(count);
-    if body.len() <= count || !body[..count].iter().all(matches_checkpoint) {
-        return Err(format!(
-            "{}: Native suspension requires leading asyncio.sleep(0) checkpoints",
-            function.source
-        ));
-    }
-    body.drain(..count);
-    Ok(())
-}
-
 fn lower_callable<'a>(
     service: &Service,
     signature: &'a CallSignature,
@@ -246,7 +196,6 @@ fn lower_callable<'a>(
     state_slots: &BTreeMap<&Symbol, (StateLifetime, usize)>,
     constructors: &mut BTreeSet<usize>,
     http: &mut Vec<(u16, String)>,
-    initial_yields: u16,
     phase: ResourcePhase,
 ) -> Result<(Callable<'a>, py::Stmt), String> {
     let lifespan = service.lifespan.as_ref().filter(|life| {
@@ -302,9 +251,6 @@ fn lower_callable<'a>(
     }
     if matches!(phase, ResourcePhase::Acquire | ResourcePhase::Cleanup) {
         split_resource_body(&mut def.body, phase, location)?;
-    }
-    if initial_yields != 0 {
-        split_checkpoints(&mut def.body, service, &signature.symbol, text, initial_yields)?;
     }
     if !def.args.posonlyargs.is_empty()
         || !def.args.kwonlyargs.is_empty()
@@ -485,15 +431,23 @@ fn lower_callable<'a>(
     let name = format!("_ServiceCallable{callable}");
     def.name = name.as_str().into();
     def.decorator_list.clear();
+    let definition = if signature.asynchronous && matches!(phase, ResourcePhase::Ordinary | ResourcePhase::Direct) {
+        py::Stmt::AsyncFunctionDef(py::StmtAsyncFunctionDef {
+            range: def.range, name: def.name, args: def.args, body: def.body,
+            decorator_list: def.decorator_list, returns: def.returns,
+            type_comment: def.type_comment, type_params: def.type_params,
+        })
+    } else {
+        py::Stmt::FunctionDef(def)
+    };
     Ok((
         Callable {
             signature,
             name,
             params,
             result,
-            initial_yields,
         },
-        py::Stmt::FunctionDef(def),
+        definition,
     ))
 }
 
@@ -715,6 +669,14 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             obligation.source, obligation.kind, obligation.description
         ));
     }
+    // Worker entry and exit are reference scheduling effects. Only an
+    // explicit checkpoint in the resolved async graph creates a Native frame.
+    let suspends = effects.suspensions.iter().any(|site| site["kind"].as_str() == Some("suspend"));
+    if suspends && service.concurrency == crate::hir::service::Concurrency::Sequential
+        && (!effects.reads.is_empty() || !effects.writes.is_empty())
+    {
+        return Err(format!("{site}: suspending Native execution cannot share sequential state"));
+    }
     let mut callables = Vec::new();
     let mut suite = Vec::new();
     let mut constructors = BTreeSet::new();
@@ -775,7 +737,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         let (callable, ast) = lower_callable(
             service, signature, index, &ids, &helpers, &mut records, None, &BTreeSet::new(),
             state::Classes::default(), &BTreeMap::new(), &mut constructors, &mut http,
-            0, ResourcePhase::Direct,
+            ResourcePhase::Direct,
         )?;
         callables.push(callable);
         suite.push(ast);
@@ -800,19 +762,14 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             .iter()
             .find(|function| function.flow.symbol == signature.symbol)
             .ok_or("missing verified effects for native dependency")?;
-        let initial_yields = if function.may_suspend
-            && signature.asynchronous
-            && signature.symbol == boundary.endpoint
-            && cache.uses.is_empty()
-            && effects.reads.is_empty()
-            && effects.writes.is_empty()
-            && signature.inputs.iter().all(|input| input.source != "context")
-        {
-            u16::try_from(effects.suspensions.len()).map_err(|_| "too many Native checkpoints")?
-        } else {
-            0
-        };
-        if (function.may_suspend && initial_yields == 0)
+        if function.may_suspend && (!function.reads.is_empty() || !function.writes.is_empty()) {
+            return Err(format!(
+                "{}: a suspending Native body cannot borrow shared service state",
+                signature.symbol.source,
+            ));
+        }
+        if (function.may_suspend && (!signature.asynchronous || signature.symbol != boundary.endpoint
+                || service.lifespan.as_ref().is_some_and(|life| signature.symbol == life.start || signature.symbol == life.stop)))
             || !function.obligations.is_empty()
             || (!signature.asynchronous && !effects.serial_sync.contains(&signature.symbol))
         {
@@ -850,16 +807,23 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             &slots,
             &mut constructors,
             &mut http,
-            initial_yields,
             phase,
         )?;
+        if suspends && (!function.reads.is_empty() || !function.writes.is_empty())
+            && !matches!(callable.result, Ty::None | Ty::Bool | Ty::Int | Ty::Float)
+        {
+            return Err(format!(
+                "{}: a suspending Native request cannot retain a reference from a shared-state dependency",
+                signature.symbol.source,
+            ));
+        }
         callables.push(callable);
         suite.push(ast);
         if phase == ResourcePhase::Acquire && lifespan_phase.is_none() {
             let id = offset + cache.signatures.len() + cleanup_defs.len();
             let cleanup = lower_callable(
                 service, signature, id, &ids, &helpers, &mut records, None, &path_captures, classes,
-                &slots, &mut constructors, &mut http, 0, ResourcePhase::Cleanup,
+                &slots, &mut constructors, &mut http, ResourcePhase::Cleanup,
             )?;
             cleanups.insert(index, id);
             cleanup_defs.push(cleanup);
@@ -1013,6 +977,17 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         .collect::<Vec<_>>();
     let verified = super::super::lower_with_exports(program, &exports)
         .map_err(|error| format!("{site}: {error}"))?;
+    let suspension_targets = super::super::suspension::transitive(&verified.functions);
+    for (index, function) in verified.functions.iter().enumerate() {
+        if function.name == handoff::ADAPTER && suspension_targets.contains(&index) != suspends {
+            return Err(format!("{site}: route effects disagree with VerifiedMir suspension"));
+        }
+        if function.name != handoff::ADAPTER && exports.contains(&function.name.as_str())
+            && suspension_targets.contains(&index)
+        {
+            return Err(format!("{site}: service setup and cleanup must complete without suspension"));
+        }
+    }
     Ok(handoff::NativeEntry {
         verified,
         endpoint: handler.name.clone(),
@@ -1027,7 +1002,8 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             concurrency: service.concurrency,
             response_status: boundary.response.status,
             http,
-            initial_yields: handler.initial_yields,
+            initial_yields: 0,
+            coroutine: suspends,
             dependencies_on_invalid,
             request_cleanup: request_class.is_some(),
         },

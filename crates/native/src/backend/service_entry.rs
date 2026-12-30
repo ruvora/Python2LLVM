@@ -1,4 +1,4 @@
-//! Emit the synchronous request ABI around a verified Native direct call.
+//! Emit the Native request ABI around verified direct and resumable calls.
 
 use super::*;
 use crate::hir::service::Service;
@@ -149,7 +149,9 @@ pub fn emit_service(
             "path": route.path, "method": route.method, "entry": entry.runtime(),
     })).collect::<Vec<_>>();
     let lifespan = service.lifespan.as_ref().map(|_| routes.split_off(routes.len() - 2));
-    let abi = if lifespan.is_some() {
+    let abi = if entries.iter().any(|entry| entry.runtime().coroutine) {
+        crate::mir::service::handoff::COROUTINE_SERVICE_TABLE_ABI
+    } else if lifespan.is_some() {
         crate::mir::service::handoff::LIFESPAN_SERVICE_TABLE_ABI
     } else {
         crate::mir::service::handoff::SERVICE_TABLE_ABI
@@ -342,6 +344,7 @@ pub(super) unsafe fn emit(
     llvm: &Module,
     export: &Export<'_>,
     targets: &[Option<Callee>],
+    suspending: &BTreeSet<usize>,
     heap: Option<Heap>,
     releases: &BTreeMap<usize, Callee>,
 ) -> Result<(), String> {
@@ -385,7 +388,7 @@ pub(super) unsafe fn emit(
             &symbols.request_new, &symbols.request_drop,
         )?;
         emit_adapter(
-            llvm, entry, targets, REQUEST_CLEANUP, &symbols.request_cleanup, &symbols.drop_body, None,
+            llvm, entry, targets, suspending, REQUEST_CLEANUP, &symbols.request_cleanup, &symbols.drop_body, None,
         )?;
     }
     let counter = if *count_calls {
@@ -414,11 +417,11 @@ pub(super) unsafe fn emit(
     };
 
     emit_adapter(
-        llvm, entry, targets, ADAPTER, &symbols.entry, &symbols.drop_body, counter,
+        llvm, entry, targets, suspending, ADAPTER, &symbols.entry, &symbols.drop_body, counter,
     )?;
     if entry.runtime().dependencies_on_invalid {
         emit_adapter(
-            llvm, entry, targets, DEPENDENCIES_ADAPTER, &symbols.dependencies, &symbols.drop_body, None,
+            llvm, entry, targets, suspending, DEPENDENCIES_ADAPTER, &symbols.dependencies, &symbols.drop_body, None,
         )?;
     }
     Ok(())
@@ -428,6 +431,7 @@ unsafe fn emit_adapter(
     llvm: &Module,
     entry: &NativeEntry,
     targets: &[Option<Callee>],
+    suspending: &BTreeSet<usize>,
     name: &str,
     export: &CStr,
     body_drop: &CStr,
@@ -440,18 +444,25 @@ unsafe fn emit_adapter(
     if adapter.explicit_error_message || adapter.memory.result == ReturnAbi::CallerSlot {
         return Err("unsupported Native handoff error or return ABI".into());
     }
-    let wrapper = llvm.define(
-        export,
-        llvm.int(32),
-        &mut [llvm.ptr(); 5],
-        false,
-        false,
-    );
+    let suspends = suspending.contains(&id);
+    if suspends != (name == ADAPTER && entry.runtime().coroutine) {
+        return Err("service suspension disagrees with the verified entry plan".into());
+    }
+    let wrapper = if suspends {
+        let frame = CString::new(format!("{}.frame", export.to_string_lossy())).expect("static symbol");
+        llvm.define(&frame, llvm.ptr(), &mut [llvm.ptr(); 7], true, false)
+    } else {
+        llvm.define(export, llvm.int(32), &mut [llvm.ptr(); 5], false, false)
+    };
     let start = llvm.block(wrapper, c"entry");
     let cleanup = llvm.block(wrapper, c"cleanup");
     llvm.at(cleanup);
     let status = LLVMBuildPhi(llvm.builder, llvm.int(32), c"status".as_ptr());
     llvm.at(start);
+    let coroutine = suspends.then(|| coroutine::Coroutine::begin(
+        llvm, wrapper, LLVMGetParam(wrapper.function, 5), LLVMGetParam(wrapper.function, 6),
+        llvm.status(Fault::Memory),
+    ));
     let out = LLVMGetParam(wrapper.function, 0);
     let slots = LLVMGetParam(wrapper.function, 1);
     let body_type = llvm.value_type(&Ty::Bytes);
@@ -600,8 +611,12 @@ unsafe fn emit_adapter(
         params.push(key);
         key
     });
-    let call = llvm.call(target, &mut params);
-    let (exit, value) = if adapter.effects.may_fail {
+    let call = if let Some(coroutine) = &coroutine {
+        coroutine.await_call(llvm, target, params, llvm.outcome(llvm.return_type(adapter)))
+    } else {
+        llvm.call(target, &mut params)
+    };
+    let (exit, value) = if suspends || adapter.effects.may_fail {
         let site = LLVMBuildZExt(
             llvm.builder,
             llvm.extract(call, 2),
@@ -678,7 +693,12 @@ unsafe fn emit_adapter(
         let output = LLVMBuildStructGEP2(llvm.builder, out_type, out, 1, c"entered.slot".as_ptr());
         LLVMBuildStore(llvm.builder, entered, output);
     }
-    LLVMBuildRet(llvm.builder, status);
+    if let Some(coroutine) = coroutine {
+        coroutine.finish(llvm, status);
+        coroutine::emit_service_driver(llvm, wrapper, export, out_type);
+    } else {
+        LLVMBuildRet(llvm.builder, status);
+    }
     if adapter.result == Ty::Bytes {
         let drop_body = llvm.define(
             body_drop,
