@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild a v1.1.0 candidate Native engine and HTTP host with editable Malachite."""
+"""Rebuild the release Native engine and HTTP host with editable Malachite."""
 
 from argparse import ArgumentParser
 import json
@@ -16,6 +16,7 @@ from relink import CRATES, TOOLCHAINS, checksum, locked_identities, make_patch_c
 TOOLCHAIN, COMMIT = TOOLCHAINS["hybrid"]
 NATIVE_PATH = "bin/pyrustc-native"
 HOST_PATH = "service/generalized.a"
+SOURCE_ARCHIVES = {"native-v1.1.0-source.tar.gz": None, "native-v1.2.0-source.tar.gz": "thin"}
 
 
 def prepare(kit, work, source_archive):
@@ -29,6 +30,8 @@ def prepare(kit, work, source_archive):
         if checksum(archive) != expected[name, version]:
             raise ValueError(f"{archive.name} does not match the Native lock file")
         unpack(archive, work / "libraries")
+    if host_lto := SOURCE_ARCHIVES[source_archive]:
+        (work / "host-lto.txt").write_text(host_lto + "\n", encoding="utf-8")
 
 
 def build(work):
@@ -45,6 +48,14 @@ def build(work):
     for key in ("HOME", "RUSTUP_HOME"):
         if key in os.environ:
             environment[key] = os.environ[key]
+    host_environment = environment.copy()
+    host_profile = work / "host-lto.txt"
+    if host_profile.is_file():
+        host_lto = host_profile.read_text(encoding="utf-8").strip()
+        if host_lto != "thin":
+            raise ValueError("unsupported common HTTP host LTO profile")
+        host_environment["CARGO_PROFILE_RELEASE_LTO"] = host_lto
+        print(f"Rebuilding the common HTTP host with release LTO={host_lto}", flush=True)
     options = ["--offline", "--release", "--manifest-path", "crates/native/Cargo.toml",
                "--target-dir", str(target), "--config", str(make_patch_config(work))]
     try:
@@ -52,7 +63,7 @@ def build(work):
                        cwd=source, env=environment, check=True)
         subprocess.run(["cargo", f"+{TOOLCHAIN}", "rustc", *options, "--no-default-features",
                         "--features", "service-runtime", "--lib", "--crate-type", "staticlib"],
-                       cwd=source, env=environment, check=True)
+                       cwd=source, env=host_environment, check=True)
         rows = {row["name"]: row for row in tomllib.loads(lock.read_text())["package"] if row["name"] in CRATES}
         if locked_identities(lock) != expected or rows.keys() != CRATES.keys() or any(
             row.get("source") for row in rows.values()
@@ -111,7 +122,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     preparation = commands.add_parser("prepare")
     preparation.add_argument("--source-archive", default="native-v1.1.0-source.tar.gz",
-                             choices=("native-v1.1.0-source.tar.gz", "native-v1.2.0-source.tar.gz"))
+                             choices=SOURCE_ARCHIVES)
     commands.add_parser("build")
     bundler = commands.add_parser("bundle")
     bundler.add_argument("profile", choices=("native", "hybrid"))

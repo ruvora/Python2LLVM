@@ -39,7 +39,7 @@ flowchart TD
 
 Native FastAPI compilation incorporates supported routes and user functions into the generated application code. A prebuilt HTTP transport host provides the network and request-execution boundary. The compiler preserves the supported application's request binding, response contracts, and lifetime behavior.
 
-The current release is v1.1.0. The validated platform is Debian 12 on Linux x86-64. The approved installer uses `pyrustc` as the command and `pyrustc.toml` as the project configuration filename.
+The current release is v1.2.0. The validated platform is Debian 12 on Linux x86-64. The approved installer uses `pyrustc` as the command and `pyrustc.toml` as the project configuration filename.
 
 ### Generalized FastAPI compilation
 
@@ -144,7 +144,7 @@ The validated build and deployment environment is Debian 12, Linux x86-64. The b
 
 Follow the [installation and deployment guide](docs/guides/getting-started.md) for prerequisites and release-bundle layout.
 
-From the extracted `python2llvm-v1.1.0-linux-x86_64.tar.gz` archive, enter the `install/native` directory and install under your home directory:
+From the extracted `python2llvm-v1.2.0-linux-x86_64.tar.gz` archive, enter the `install/native` directory and install under your home directory:
 
 ```sh
 ./install.sh --prefix "$HOME/.local"
@@ -217,6 +217,10 @@ This configuration is not a general-purpose FastAPI adapter. The service compile
 
 Performance is evaluated on executable applications, with CPython serving as the behavioral reference and functionally equivalent Rust services serving as a Native performance reference.
 
+### v1.2.0 qualification
+
+v1.2.0 passed 44/44 Rust-relative performance gates with zero exceptions, 36/36 existing APP gates, and 20/20 regressions against v1.1.0. A8-A CPU efficiency measured 90.97–91.63% and A8-B measured 94.06–94.57% at 95% confidence. The three 30-minute service runs processed 2,764,800 requests with zero unexpected errors. [Release qualification](docs/benchmarks/v1.2.0-r1-s01.md)
+
 ### v1.1.0 qualification
 
 The release passed 36/36 existing APP gates and 20/20 relative regression gates against v1.0.0. It passed 42/44 gates against practical Rust. CPU efficiency for A8-A (87.86–94.90%) and A8-B (86.66–92.17%) remained `UNRESOLVED` at the 90% lower confidence bound requirement. Both have v1.1.0-only release exceptions. [Measurements and release decision](archive/releases/v1.1.0/official-release.md)
@@ -245,14 +249,14 @@ Python2LLVM does not aim to treat every valid Python program as a statically com
 - Native requires supported types and constructs, and uses signed 64-bit integers rather than CPython's arbitrary-precision integer semantics.
 - Dynamic language features, general CPython C API compatibility, and arbitrary third-party packages are not universally supported. Hybrid provides selected compatibility behavior, not automatic full Python compatibility.
 - Native FastAPI support is limited to the application structures and behaviors covered by the current compiler and transport contracts.
-- The approved deployment target is Debian 12 on Linux x86-64. v1.1.0 supports loopback binding for HTTP/1.1 services.
+- The approved deployment target is Debian 12 on Linux x86-64. Native HTTP/1.1 services support IPv4 loopback binding.
 - Internal verification and differential tests provide evidence for the supported paths, not a guarantee of security or correctness for every input.
 
 The [language contract](docs/design/language-spec.md) describes intended semantics. It is not, by itself, a declaration that every described feature is implemented in the current Native profile.
 
 ### Release status
 
-The official development baseline is v1.1.0. The v1.2.0 candidate adds local namespace package support, bounded FastAPI resource lifetimes, and common HTTP-path optimizations. The ThinLTO candidate passed all performance gates and remains in release review. [Compatibility](docs/guides/compatibility.md#v120-preview) · [Candidate qualification](docs/benchmarks/v1.2.0-r1-s01.md) · [Roadmap](docs/ROADMAP.md)
+The official development baseline is v1.2.0. This release adds local namespace package support, bounded FastAPI resource lifetimes, and common HTTP-path optimizations. [GitHub release](https://github.com/ruvora/Python2LLVM/releases/tag/v1.2.0) · [Compatibility](docs/guides/compatibility.md#v120-preview) · [Release baseline](archive/releases/v1.2.0/RELEASE-BASELINE.json) · [Roadmap](docs/ROADMAP.md)
 
 ## Open questions
 
@@ -272,6 +276,7 @@ The following areas remain of interest for future development:
 - [Compiler, runtime, and transport design](docs/design/README.md)
 - [End-to-end FastAPI execution](docs/design/fastapi.md)
 - [Service performance methodology](docs/benchmarks/README.md)
+- [v1.2.0 release record](archive/releases/v1.2.0/official-release.md)
 - [v1.1.0 release record](archive/releases/v1.1.0/official-release.md)
 - [Approved V180-r1 release record](archive/releases/v1.0.0/official-release.md)
 - [Development roadmap](docs/ROADMAP.md)

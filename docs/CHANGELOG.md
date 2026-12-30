@@ -1,12 +1,12 @@
 # Changelog
 
-## v1.2.0 (candidate)
+## v1.2.0
 
 - Added static resolution of supported local namespace packages and nested imports.
 - Added bounded FastAPI lifespan and async single-yield dependencies with function and request scope.
 - Reduced request buffering, binding, and scheduling costs on the shared Native HTTP path.
-- Added version-aware rollback coverage across the v1.1.0 and v1.2.0 installer layouts. [Candidate release notes](releases/v1.2.0.md)
-- Qualified the common Native HTTP host with ThinLTO. A8-A passes the original CPU efficiency gate. [S01 qualification](benchmarks/v1.2.0-r1-s01.md)
+- Added version-aware rollback coverage across the v1.1.0 and v1.2.0 installer layouts. [Release notes](releases/v1.2.0.md)
+- Built the common Native HTTP host with ThinLTO and passed all 44 Rust-relative gates and all 20 v1.1.0 regression gates. Both A8 CPU gates passed at the existing 90% lower-confidence-bound requirement. [S01 qualification](benchmarks/v1.2.0-r1-s01.md)
 
 ## v1.1.0
 

@@ -1,8 +1,8 @@
-# Roadmap from v1.1.0
+# Roadmap
 
 The first public release ships the V180-r1 compiler, its Debian 12 x86-64 installer, and examples for the supported Native and Hybrid profiles. The next goal is to make the supported subset easier to adopt and to extend it where real projects expose concrete gaps. [v1.0.0 release record](../archive/releases/v1.0.0/README.md)
 
-## v1.1.0 design priorities
+## Adoption and compatibility priorities
 
 | Priority | Proposed work | Evidence for acceptance |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ The first public release ships the V180-r1 compiler, its Debian 12 x86-64 instal
 | Native FastAPI coverage | Collect small cases from independent apps. Identify the route, model, initialization, or lifecycle constraints that block compilation. Generalize one coherent pattern at a time. | A new case compiles within a documented contract. Normal, error, and cleanup behavior can be checked against the original application. |
 | Reliable release checks | Add targeted checks around the project manifest, dependency lock, build cache, CLI packaging, and Native HTTP linkage. | A documented clean-build smoke test exercises `check`, `build`, installation, and an actual TCP response. |
 
-These are design priorities. The v1.1.0 scope and any new compatibility guarantees will be set after the motivating cases have been reviewed. The [current compatibility guide](guides/compatibility.md) describes the available product today.
+The [current compatibility guide](guides/compatibility.md) describes the v1.2.0 support scope. [v1.2.0 release record](../archive/releases/v1.2.0/official-release.md)
 
 ## Candidates for later releases
 

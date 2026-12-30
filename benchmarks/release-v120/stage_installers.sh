@@ -1,5 +1,5 @@
 #!/bin/bash
-# Preserve the reviewed installers and offline relinking inputs locally.
+# Assemble and verify the release installers and offline relinking inputs.
 set -euo pipefail
 
 approved=${1:?extracted and verified v1.1.0 distribution}
@@ -7,6 +7,7 @@ candidate=${2:?frozen v1.2.0 Native bundle}
 hybrid=${3:?qualified v1.2.0 Hybrid bundle}
 source=${4:?frozen v1.2.0 git archive with a source prefix}
 out=${5:?new output directory}
+projects=${6:-}
 
 release=python2llvm-v1.2.0-linux-x86_64
 mkdir "$out"
@@ -19,6 +20,7 @@ cp -al "$candidate" "$distribution/install/native"
 cp -al "$hybrid" "$distribution/install/hybrid"
 cp -a "$approved/third-party" "$distribution/third-party"
 cp LICENSE "$distribution/"
+cp third-party/NOTICES.md "$distribution/third-party/"
 cp "$relink"/{relink_native_v110.py,v1.2.0.md} "$distribution/$relink/"
 
 # The frozen source archive and the old registry seed are both needed. Reuse
@@ -32,9 +34,9 @@ gzip -n -2 -c "$stage/native-source.tar" > "$distribution/$relink/native-v1.2.0-
 rm -- "$distribution/$relink/native-v1.1.0-source.tar.gz"
 
 cat > "$distribution/START-HERE.md" <<'MARKDOWN'
-# Python2LLVM v1.2.0 candidate
+# Python2LLVM v1.2.0
 
-This installer is staged for release review on Debian 12 Linux x86-64.
+Install Python2LLVM on Debian 12 Linux x86-64.
 
 ```sh
 ./install/native/install.sh --prefix "$HOME/.local"
@@ -43,7 +45,7 @@ This installer is staged for release review on Debian 12 Linux x86-64.
 
 Use `install/hybrid/install.sh` for the Hybrid-enabled installer. The installer checks the files listed in its payload manifest against their recorded digests.
 
-- [Candidate release notes](https://github.com/ruvora/Python2LLVM/blob/release/v1.2.0/docs/releases/v1.2.0.md)
+- [Release notes](https://github.com/ruvora/Python2LLVM/releases/tag/v1.2.0)
 - [MIT license](LICENSE)
 - [Third-party notices](third-party/NOTICES.md)
 - [Relink with modified Malachite](third-party/relink/v1.2.0.md)
@@ -76,4 +78,14 @@ print("Packaged Native and Hybrid manifests match the qualified payload")
 PY
 python3 -B "$tested/$relink/relink_native_v110.py" "$out/relink-work" \
     prepare --source-archive native-v1.2.0-source.tar.gz
-find "$out/relink-work/libraries" -mindepth 1 -maxdepth 1 -type d | wc -l
+if [[ -n "$projects" ]]; then
+    PYTHONPATH=tools/packaging:benchmarks/release-v110 python3 -B benchmarks/release-v120/verify_release_installers.py \
+        "$tested" "$approved" "$projects" "$out/installer-verification.json"
+
+    python3 -B "$tested/$relink/relink_native_v110.py" "$out/relink-work" build
+    python3 -B "$tested/$relink/relink_native_v110.py" "$out/relink-work" bundle native "$stage/relinked"
+    "$stage/relinked/install.sh" --prefix "$stage/relinked-prefix"
+    "$stage/relinked-prefix/bin/pyrustc" build --project examples/hello/pyrustc.toml -o "$stage/relinked-hello"
+    test "$("$stage/relinked-hello")" = 42
+    printf '%s\n' 'ThinLTO relink, installation and offline CLI build passed' > "$out/relink-verification.txt"
+fi
