@@ -406,6 +406,7 @@ fn try_type(
             arguments(function, &[*a, *b], &[Ty::Bytes, Ty::Bytes])?;
             (Ty::Bytes, vec![*a, *b])
         }
+        Fallible::ServiceCheckpoint => (Ty::None, vec![]),
         Fallible::BytesBase64(value) => {
             arguments(function, &[*value], &[Ty::Bytes])?;
             (Ty::Bytes, vec![*value])

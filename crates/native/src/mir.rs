@@ -122,6 +122,7 @@ pub(crate) enum Fallible {
     BytesConcat(ValueId, ValueId),
     BytesFromArray(ValueId),
     BytesBase64(ValueId),
+    ServiceCheckpoint,
     JsonScalarRecordArgs(ValueId, usize, Option<ValueId>),
     JsonArrayNext(ValueId, ValueId, ValueId),
     JsonEncode(ValueId, hir::JsonOutput),
@@ -573,6 +574,7 @@ impl Builder {
                 let input = self.expression(input)?;
                 self.emit(ty, Op::BytesLength(input))
             }
+            Expr::ServiceCheckpoint => self.checked(ty, Fallible::ServiceCheckpoint, at),
             Expr::BytesBase64(input) => {
                 let input = self.expression(input)?;
                 self.checked(ty, Fallible::BytesBase64(input), at)

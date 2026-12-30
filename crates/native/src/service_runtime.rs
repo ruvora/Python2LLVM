@@ -2,16 +2,19 @@
 
 use crate::SemanticType as Ty;
 use crate::mir::service::{
-    binding::{PathValues, Rejection, RequestHeaders, RequestView},
-    handoff::{LIFESPAN_SERVICE_TABLE_ABI, NativeEntryPoint, OutputSlot, RuntimeEntry,
-              SERVICE_TABLE_ABI, SequentialGate},
+    binding::{BindingFailure, PathValues, Rejection, RequestHeaders, RequestView},
+    handoff::{
+        COROUTINE_SERVICE_TABLE_ABI, CoroutineSlot, InputSlot, LIFESPAN_SERVICE_TABLE_ABI,
+        NativeEntryPoint, OutputSlot, Packet, RuntimeEntry, SERVICE_TABLE_ABI, SequentialGate,
+    },
 };
 use pyrustc_web_runtime as web;
 use serde::Deserialize;
 use std::{
     ffi::{CStr, c_char, c_void},
-    ptr, slice,
-    sync::{Arc, Mutex},
+    ptr::{self, NonNull},
+    slice,
+    sync::{Arc, Mutex, atomic::{AtomicU64, Ordering}},
 };
 use web::fastapi_routes::{PathParameter, RoutePattern, Selection, select_compiled};
 use web::{Reply, Request, RequestRef, TransportError, TransportHandler, TransportResult};
@@ -233,6 +236,9 @@ impl ServiceTable {
             Dispatch::Route(index, path) => {
                 let route = &self.routes[index].entry;
                 let symbols = &callbacks[index];
+                if route.coroutine {
+                    return invoke_coroutine(route, symbols, state, &request, &path).await;
+                }
                 if route.initial_yields() == 0 {
                     return invoke_immediate(route, symbols, state, request.borrowed(), &path);
                 }
@@ -302,30 +308,51 @@ fn invoke_immediate(
     debug_assert_eq!(route.initial_yields(), 0);
     let call = symbols.call.ok_or_else(|| protocol("missing compiled route"))?;
     let view = request_view(request, path);
-    let resources = if let Some(cleanup) = symbols.request_cleanup {
-        let frame = State::new(symbols.request_new.zip(symbols.request_drop), ptr::null_mut());
-        let Ok(frame) = frame else {
-            return web::buffered_transport_response(
-                500, b"Internal Server Error".to_vec(),
-                &[("content-type", b"text/plain; charset=utf-8")],
-            );
-        };
-        Some(RequestResources {
-            frame: Some(frame),
-            application: Arc::clone(state),
-            scopes: route.state_scopes(),
-            cleanup,
-        })
-    } else {
-        None
+    let resources = match request_resources(route, symbols, state) {
+        Ok(resources) => resources,
+        Err(error) => return error,
     };
-    let frame = resources.as_ref().and_then(|resources| resources.frame.as_ref())
-        .map_or(ptr::null_mut(), |frame| frame.handle);
+    let frame = request_frame(&resources);
     let result = {
         let state = state.lock().map_err(|_| protocol("Native service executor is poisoned"))?;
         let [module, app] = state.frames(route);
         unsafe { route.invoke_http(call, symbols.dependencies, view, [module, app, frame], &state.gate) }
     };
+    complete_response(route, symbols, result, resources)
+}
+
+fn request_resources(
+    route: &RuntimeEntry,
+    symbols: &RouteSymbols,
+    state: &Arc<Mutex<Application>>,
+) -> Result<Option<RequestResources>, TransportResult<Reply>> {
+    let Some(cleanup) = symbols.request_cleanup else {
+        return Ok(None);
+    };
+    let frame = State::new(symbols.request_new.zip(symbols.request_drop), ptr::null_mut())
+        .map_err(|_| web::buffered_transport_response(
+            500, b"Internal Server Error".to_vec(),
+            &[("content-type", b"text/plain; charset=utf-8")],
+        ))?;
+    Ok(Some(RequestResources {
+        frame: Some(frame),
+        application: Arc::clone(state),
+        scopes: route.state_scopes(),
+        cleanup,
+    }))
+}
+
+fn request_frame(resources: &Option<RequestResources>) -> *mut c_void {
+    resources.as_ref().and_then(|resources| resources.frame.as_ref())
+        .map_or(ptr::null_mut(), |frame| frame.handle)
+}
+
+fn complete_response(
+    route: &RuntimeEntry,
+    symbols: &RouteSymbols,
+    result: Result<(i32, OutputSlot), Rejection>,
+    resources: Option<RequestResources>,
+) -> TransportResult<Reply> {
     let Some(mut resources) = resources else {
         return route_reply(route, symbols, result);
     };
@@ -342,6 +369,301 @@ fn invoke_immediate(
     // publication. An exception raised by cleanup supersedes the old one.
     let cleanup = resources.run();
     route_reply(route, symbols, if cleanup.0 == 0 { result } else { Ok(cleanup) })
+}
+
+// A wakeup grants exactly one step to the frame that issued it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct ResumeTicket {
+    request: u64,
+    generation: u64,
+}
+
+struct ResumeGate {
+    next: ResumeTicket,
+    pending: Option<ResumeTicket>,
+}
+
+impl ResumeGate {
+    fn new() -> Self {
+        static NEXT_REQUEST: AtomicU64 = AtomicU64::new(0);
+        let request = NEXT_REQUEST.try_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
+            .expect("Native coroutine request identifiers exhausted");
+        Self { next: ResumeTicket { request, generation: 0 }, pending: None }
+    }
+
+    fn suspend(&mut self) -> ResumeTicket {
+        self.next.generation = self.next.generation.checked_add(1)
+            .expect("Native coroutine resume identifiers exhausted");
+        self.pending = Some(self.next);
+        self.next
+    }
+
+    fn take(&mut self, ticket: ResumeTicket) -> bool {
+        if self.pending != Some(ticket) {
+            return false;
+        }
+        self.pending = None;
+        true
+    }
+}
+
+const COROUTINE_PENDING: i32 = -1;
+
+// The generated frame can retain pointers into the entire slot across calls.
+struct OwnedCoroutineSlot(NonNull<CoroutineSlot>);
+
+impl Default for OwnedCoroutineSlot {
+    fn default() -> Self {
+        let slot = Box::into_raw(Box::new(CoroutineSlot::default()));
+        Self(NonNull::new(slot).expect("Box returned a null coroutine slot"))
+    }
+}
+
+impl OwnedCoroutineSlot {
+    fn active(&self) -> bool {
+        unsafe { !(*self.0.as_ptr()).continuation.is_null() }
+    }
+
+    fn cancel(&mut self) {
+        unsafe { (*self.0.as_ptr()).cancelled = 1 };
+    }
+
+    fn callback_ptr(&self) -> *mut OutputSlot {
+        // OutputSlot is the first field, and a pointer cast preserves the
+        // provenance of the full allocation used by the coroutine ABI.
+        self.0.as_ptr().cast()
+    }
+
+    fn take_output(&mut self) -> OutputSlot {
+        assert!(!self.active(), "coroutine output is still in use");
+        unsafe { ptr::replace(self.callback_ptr(), OutputSlot::default()) }
+    }
+}
+
+impl Drop for OwnedCoroutineSlot {
+    fn drop(&mut self) {
+        assert!(!self.active(), "coroutine slot dropped with a live continuation");
+        // CoroutineRequest has already completed or cancelled the frame.
+        unsafe { drop(Box::from_raw(self.0.as_ptr())) };
+    }
+}
+
+struct CoroutineRequest<'a> {
+    slot: OwnedCoroutineSlot,
+    packet: Box<Packet<'a>>,
+    application: &'a Arc<Mutex<Application>>,
+    resources: &'a Option<RequestResources>,
+    scopes: (bool, bool),
+    callback: NativeEntryPoint,
+    body_drop: Option<DropBody>,
+    resume: ResumeGate,
+}
+
+// The slot has one owner and the generated frames never run concurrently.
+// The packet and request resources outlive the final native step.
+unsafe impl Send for CoroutineRequest<'_> {}
+
+impl CoroutineRequest<'_> {
+    fn step(&mut self, start: bool) -> i32 {
+        let application = self.application.lock().unwrap_or_else(|error| error.into_inner());
+        let [module, app] = application.frame_handles(self.scopes);
+        let input: *const InputSlot = if start { self.packet.as_ptr() } else { ptr::null() };
+        unsafe {
+            (self.callback)(self.slot.callback_ptr(), input, module, app, request_frame(self.resources))
+        }
+    }
+
+    fn resume(&mut self, ticket: ResumeTicket) -> TransportResult<i32> {
+        if !self.resume.take(ticket) {
+            return Err(protocol("stale or duplicate Native coroutine resume"));
+        }
+        Ok(self.step(false))
+    }
+}
+
+impl Drop for CoroutineRequest<'_> {
+    fn drop(&mut self) {
+        if !self.slot.active() {
+            return;
+        }
+        self.resume.pending = None;
+        self.slot.cancel();
+        // A cancelled native checkpoint unwinds through the generated MIR;
+        // freeing a suspended frame directly would skip its cleanup edges.
+        while self.step(false) == COROUTINE_PENDING {}
+        if let Some(release) = self.body_drop {
+            unsafe { release(self.slot.callback_ptr()) };
+        }
+    }
+}
+
+async fn invoke_coroutine(
+    route: &RuntimeEntry,
+    symbols: &RouteSymbols,
+    state: &Arc<Mutex<Application>>,
+    request: &Request,
+    path: &[(&str, PathParameter)],
+) -> TransportResult<Reply> {
+    let callback = symbols.call.ok_or_else(|| protocol("missing compiled coroutine route"))?;
+    let resources = match request_resources(route, symbols, state) {
+        Ok(resources) => resources,
+        Err(error) => return error,
+    };
+    let view = request_view(request.borrowed(), path);
+    let captures = view.path;
+    let bound = match route.bind_coroutine(view) {
+        Ok(bound) => bound,
+        Err(BindingFailure::Preflight(rejection)) => {
+            return complete_response(route, symbols, Err(rejection), resources);
+        }
+        Err(BindingFailure::Arguments(rejection)) => {
+            let result = if symbols.dependencies.is_some() {
+                let application = state.lock().map_err(|_| protocol("Native service executor is poisoned"))?;
+                let [module, app] = application.frames(route);
+                unsafe { route.invoke_invalid(
+                    symbols.dependencies, captures, [module, app, request_frame(&resources)],
+                    &application.gate, rejection,
+                ) }
+            } else {
+                Err(rejection)
+            };
+            return complete_response(route, symbols, result, resources);
+        }
+    };
+    let packet = match route.pack_request(Some(&bound), Some(captures)) {
+        Ok(packet) => Box::new(packet),
+        Err(rejection) => return complete_response(route, symbols, Err(rejection), resources),
+    };
+    let life = web::request_life(request);
+    let result = {
+        let mut frame = CoroutineRequest {
+            slot: OwnedCoroutineSlot::default(), packet, application: state, resources: &resources,
+            scopes: route.state_scopes(), callback, body_drop: symbols.body_drop,
+            resume: ResumeGate::new(),
+        };
+        let mut status = frame.step(true);
+        while status == COROUTINE_PENDING {
+            let ticket = frame.resume.suspend();
+            web::request_checkpoint(&life).await?;
+            status = frame.resume(ticket)?;
+        }
+        Ok((status, frame.slot.take_output()))
+    };
+    complete_response(route, symbols, result, resources)
+}
+
+#[cfg(test)]
+mod coroutine_tests {
+    use super::*;
+
+    #[derive(Default)]
+    struct CallbackTrace {
+        resumes: usize,
+        returned: usize,
+        cancelled: usize,
+    }
+
+    struct RetainedPointers {
+        slot: *mut CoroutineSlot,
+        result: *mut u64,
+        cancelled: *const u8,
+    }
+
+    unsafe extern "C" fn retaining_callback(
+        output: *mut OutputSlot,
+        input: *const InputSlot,
+        module: *mut c_void,
+        _app: *mut c_void,
+        _request: *mut c_void,
+    ) -> i32 {
+        let slot = output.cast::<CoroutineSlot>();
+        unsafe {
+            if !input.is_null() {
+                assert!((*slot).continuation.is_null());
+                let frame = Box::new(RetainedPointers {
+                    slot,
+                    result: &raw mut (*slot).output.bits,
+                    cancelled: &raw const (*slot).cancelled,
+                });
+                (*slot).continuation = Box::into_raw(frame).cast();
+                return COROUTINE_PENDING;
+            }
+
+            let frame = (*slot).continuation.cast::<RetainedPointers>();
+            assert_eq!((*frame).slot, slot);
+            // Read and write through the pointers saved by the first call.
+            *(*frame).result += 1;
+            let cancelled = *(*frame).cancelled != 0;
+            let trace = &mut *module.cast::<CallbackTrace>();
+            trace.resumes += 1;
+            if !cancelled && trace.resumes < 3 {
+                return COROUTINE_PENDING;
+            }
+
+            (*slot).continuation = ptr::null_mut();
+            drop(Box::from_raw(frame));
+            if cancelled {
+                trace.cancelled += 1;
+                crate::hir::Fault::ServiceCancelled as i32
+            } else {
+                trace.returned += 1;
+                0
+            }
+        }
+    }
+
+    #[test]
+    fn native_slot_retains_first_call_pointers_through_resume_and_cancel() {
+        for cancel_after in [None, Some(0), Some(1), Some(2)] {
+            let mut trace = CallbackTrace::default();
+            let application = Arc::new(Mutex::new(Application {
+                app: State { handle: ptr::null_mut(), drop: None },
+                module: State { handle: (&raw mut trace).cast(), drop: None },
+                gate: SequentialGate::default(),
+            }));
+            let mut request = CoroutineRequest {
+                slot: OwnedCoroutineSlot::default(),
+                packet: Box::default(),
+                application: &application,
+                resources: &None,
+                scopes: (true, false),
+                callback: retaining_callback,
+                body_drop: None,
+                resume: ResumeGate::new(),
+            };
+            assert_eq!(request.step(true), COROUTINE_PENDING);
+            for _ in 0..cancel_after.unwrap_or(2) {
+                let ticket = request.resume.suspend();
+                assert_eq!(request.resume(ticket).unwrap(), COROUTINE_PENDING);
+            }
+
+            if let Some(waiting) = cancel_after {
+                drop(request);
+                assert_eq!((trace.resumes, trace.returned, trace.cancelled), (waiting + 1, 0, 1));
+            } else {
+                let ticket = request.resume.suspend();
+                assert_eq!(request.resume(ticket).unwrap(), 0);
+                assert_eq!(request.slot.take_output().bits, 3);
+                drop(request);
+                assert_eq!((trace.resumes, trace.returned, trace.cancelled), (3, 1, 0));
+            }
+        }
+    }
+
+    #[test]
+    fn tickets_are_request_scoped_and_one_shot() {
+        let mut first = ResumeGate::new();
+        let mut second = ResumeGate::new();
+        let old = first.suspend();
+        let unrelated = second.suspend();
+        assert!(!first.take(unrelated));
+        assert!(first.take(old));
+        assert!(!first.take(old));
+        let current = first.suspend();
+        assert!(!first.take(old));
+        assert!(first.take(current));
+        assert!(second.take(unrelated));
+    }
 }
 
 fn route_reply(route: &RuntimeEntry, symbols: &RouteSymbols, result: Result<(i32, OutputSlot), Rejection>)
@@ -419,10 +741,14 @@ fn redirect(request: RequestRef<'_>) -> TransportResult<Reply> {
 }
 
 fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result<(), String> {
-    let (abi, extra) = if table.lifespan.is_some() {
-        (LIFESPAN_SERVICE_TABLE_ABI, 2)
+    let extra = if table.lifespan.is_some() { 2 } else { 0 };
+    let coroutines = table.routes.iter().any(|route| route.entry.coroutine);
+    let abi = if coroutines {
+        COROUTINE_SERVICE_TABLE_ABI
+    } else if extra != 0 {
+        LIFESPAN_SERVICE_TABLE_ABI
     } else {
-        (SERVICE_TABLE_ABI, 0)
+        SERVICE_TABLE_ABI
     };
     if table.abi != abi || table.routes.len() + extra != callbacks.len() || table.routes.is_empty() {
         return Err("compiled service table is incompatible with its Native host".into());
@@ -441,7 +767,7 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
             || route.entry.request_cleanup != symbols.request_cleanup.is_some()
             || route.entry.request_cleanup != symbols.request_new.is_some()
             || route.entry.request_cleanup != symbols.request_drop.is_some()
-            || (route.entry.request_cleanup && route.entry.initial_yields() != 0)
+            || ((route.entry.request_cleanup || route.entry.coroutine) && route.entry.initial_yields() != 0)
         {
             return Err("compiled service route has incomplete Native callbacks".into());
         }
@@ -469,7 +795,7 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
         module,
         gate: SequentialGate::default(),
     }));
-    let checkpoints = table.routes.iter().any(|route| route.entry.initial_yields() != 0);
+    let checkpoints = coroutines || table.routes.iter().any(|route| route.entry.initial_yields() != 0);
     let service = Arc::new((table, patterns, callbacks, state));
     if let Some([start, _]) = &service.0.lifespan {
         invoke_lifespan("startup", &start.entry, &service.2[service.0.routes.len()], &service.3)?;
@@ -515,7 +841,7 @@ fn invoke_lifespan(
     symbols: &RouteSymbols,
     state: &Mutex<Application>,
 ) -> Result<(), String> {
-    if entry.result() != &Ty::None || entry.initial_yields() != 0 || symbols.dependencies.is_some() {
+    if entry.result() != &Ty::None || entry.initial_yields() != 0 || entry.coroutine || symbols.dependencies.is_some() {
         return Err(format!("invalid Native lifespan {phase} callback"));
     }
     let callback = symbols.call.ok_or_else(|| format!("missing Native lifespan {phase} callback"))?;
@@ -578,7 +904,7 @@ pub unsafe extern "C" fn pyr_service_run(
             return 3;
         }
     };
-    if !matches!(table.abi, SERVICE_TABLE_ABI | LIFESPAN_SERVICE_TABLE_ABI) {
+    if !matches!(table.abi, SERVICE_TABLE_ABI | LIFESPAN_SERVICE_TABLE_ABI | COROUTINE_SERVICE_TABLE_ABI) {
         eprintln!("compiled service table is incompatible with its Native host");
         return 3;
     }

@@ -87,6 +87,8 @@ jobs:
                 --manifest-path crates/native/Cargo.toml --lib --crate-type staticlib
               cargo +nightly-2026-12-03 test --locked --no-default-features --features service-runtime \
                 --manifest-path crates/native/Cargo.toml --lib service_exponents_and_signed_zero_match_json
+              cargo +nightly-2026-12-03 test --locked --no-default-features --features service-runtime \
+                --manifest-path crates/native/Cargo.toml --lib service_runtime::coroutine_tests
               python -B benchmarks/fixtures/fastapi/check_service_product.py \
                 --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native" \
                 --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" \
@@ -96,6 +98,9 @@ jobs:
               install -m 755 crates/native/tests/service-sanitizer-cc /tmp/service-sanitizer-cc
               CC=/tmp/service-sanitizer-cc CARGO_TARGET_DIR="$CARGO_TARGET_DIR/sanitized" \
                 cargo +nightly-2026-12-03 build --locked --manifest-path crates/native/Cargo.toml
+              python -B benchmarks/fixtures/fastapi/check_v130_coroutines.py \
+                --compiler "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" \
+                --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" --product /qualification
               python -B benchmarks/fixtures/fastapi/check_service_safety.py \
                 --compiler "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" \
                 --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" --external .ci-fixtures/a8b

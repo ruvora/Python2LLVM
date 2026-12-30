@@ -1,5 +1,7 @@
 //! Request-to-Native handoff and owned checkpoint arguments.
 
+#[cfg(feature = "service-runtime")]
+use super::binding::BindingFailure;
 use super::binding::{
     ArgumentValue, BindingProgram, BoundArguments, Issue, LocationItem, PathValueRef, PathValues, Rejection,
     RequestView, ResponseBytes,
@@ -14,7 +16,7 @@ use rustpython_parser::{
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::ptr;
+use std::{marker::PhantomData, ptr};
 use std::sync::Mutex;
 
 pub const ADAPTER: &str = "<service-entry>";
@@ -79,6 +81,24 @@ impl OutputSlot {
     }
 }
 
+#[cfg(feature = "service-runtime")]
+#[repr(C)]
+#[derive(Default)]
+pub(crate) struct CoroutineSlot {
+    pub output: OutputSlot,
+    pub continuation: *mut std::ffi::c_void,
+    pub status: i32,
+    pub cancelled: u8,
+}
+
+#[cfg(all(feature = "service-runtime", target_arch = "x86_64"))]
+const _: () = {
+    assert!(std::mem::offset_of!(CoroutineSlot, output) == 0);
+    assert!(std::mem::offset_of!(CoroutineSlot, continuation) == 48);
+    assert!(std::mem::offset_of!(CoroutineSlot, status) == 56);
+    assert!(std::mem::offset_of!(CoroutineSlot, cancelled) == 60);
+};
+
 pub type NativeEntryPoint = unsafe extern "C" fn(
     *mut OutputSlot,
     *const InputSlot,
@@ -109,6 +129,8 @@ pub struct NativeEntry {
 pub(crate) const SERVICE_TABLE_ABI: u32 = 5;
 #[cfg(any(feature = "llvm", feature = "service-runtime"))]
 pub(crate) const LIFESPAN_SERVICE_TABLE_ABI: u32 = 6;
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+pub(crate) const COROUTINE_SERVICE_TABLE_ABI: u32 = 7;
 
 #[derive(Serialize, Deserialize)]
 pub struct RuntimeEntry {
@@ -121,8 +143,14 @@ pub struct RuntimeEntry {
     pub(super) response_status: u16,
     pub(super) http: Vec<(u16, String)>,
     pub(super) initial_yields: u16,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub(crate) coroutine: bool,
     pub(crate) dependencies_on_invalid: bool,
     pub(crate) request_cleanup: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !value
 }
 
 impl NativeEntry {
@@ -208,6 +236,11 @@ impl RuntimeEntry {
         unsafe {
             self.invoke_bound(entry, Some(&prepared), None, [state[0], state[1], ptr::null_mut()], Some(sequential_gate))
         }
+    }
+
+    #[cfg(feature = "service-runtime")]
+    pub(crate) fn bind_coroutine(&self, request: RequestView<'_>) -> Result<BoundArguments<'_>, BindingFailure> {
+        self.binding.bind_for_execution(request)
     }
 
     pub fn result(&self) -> &Ty {
@@ -306,7 +339,7 @@ impl RuntimeEntry {
         application: *mut std::ffi::c_void,
         sequential_gate: Option<&SequentialGate>,
     ) -> Result<(i32, OutputSlot), Rejection> {
-        if self.initial_yields != 0 {
+        if self.initial_yields != 0 || self.coroutine {
             return Err(Rejection::unsupported(
                 "Native request requires its checkpoint executor",
             ));
@@ -331,27 +364,37 @@ impl RuntimeEntry {
         gate: &SequentialGate,
     ) -> Result<(i32, OutputSlot), Rejection> {
         let path = request.path;
-        use super::binding::BindingFailure;
-
         match self.binding.bind_for_execution(request) {
             Ok(bound) => unsafe {
                 self.invoke_bound(entry, Some(&bound), Some(path), state, Some(gate))
             },
             Err(BindingFailure::Preflight(rejection)) => Err(rejection),
-            Err(BindingFailure::Arguments(rejection)) => {
-                if let Some(invalid) = invalid
-                    && rejection.status == Some(422)
-                {
-                    let result = unsafe {
-                        self.invoke_bound(invalid, None, Some(path), state, Some(gate))
-                    }?;
-                    if result.0 != 0 {
-                        return Ok(result);
-                    }
-                }
-                Err(rejection)
+            Err(BindingFailure::Arguments(rejection)) => unsafe {
+                self.invoke_invalid(invalid, path, state, gate, rejection)
+            },
+        }
+    }
+
+    /// # Safety
+    /// The optional callback and state frames must belong to this route.
+    #[cfg(feature = "service-runtime")]
+    pub(crate) unsafe fn invoke_invalid(
+        &self,
+        invalid: Option<NativeEntryPoint>,
+        path: PathValues<'_>,
+        state: [*mut std::ffi::c_void; 3],
+        gate: &SequentialGate,
+        rejection: Rejection,
+    ) -> Result<(i32, OutputSlot), Rejection> {
+        if let Some(invalid) = invalid
+            && rejection.status == Some(422)
+        {
+            let result = unsafe { self.invoke_bound(invalid, None, Some(path), state, Some(gate)) }?;
+            if result.0 != 0 {
+                return Ok(result);
             }
         }
+        Err(rejection)
     }
 
     unsafe fn invoke_bound(
@@ -379,11 +422,18 @@ impl RuntimeEntry {
         } else {
             None
         };
-        let mut packet = Packet {
-            slots: smallvec::SmallVec::new(),
-            arrays: Vec::new(),
-            references: Vec::new(),
-        };
+        let packet = self.pack_request(bound, path)?;
+        let mut output = OutputSlot::default();
+        let status = unsafe { entry(&mut output, packet.as_ptr(), module, application, frame) };
+        Ok((status, output))
+    }
+
+    pub(crate) fn pack_request<'a>(
+        &self,
+        bound: Option<&'a BoundArguments<'_>>,
+        path: Option<PathValues<'a>>,
+    ) -> Result<Packet<'a>, Rejection> {
+        let mut packet = Packet::default();
         if let Some(bound) = bound {
             let values = bound.values();
             if self.inputs.len() != values.len() {
@@ -423,18 +473,22 @@ impl RuntimeEntry {
                 }
             }
         }
-        let mut output = OutputSlot::default();
-        // The packet and the typed argument frame both outlive the generated call.
-        let status = unsafe { entry(&mut output, packet.slots.as_ptr(), module, application, frame) };
-        Ok((status, output))
+        Ok(packet)
     }
 }
 
-struct Packet {
+#[derive(Default)]
+pub(crate) struct Packet<'a> {
     slots: smallvec::SmallVec<[InputSlot; 8]>,
     arrays: Vec<Vec<u8>>,
     references: Vec<Vec<ReferenceInput>>,
+    borrowed: PhantomData<&'a str>,
 }
+
+// Pointers refer to owned arrays or immutable arguments held for 'a.
+// Moving the packet between reactor polls keeps all referenced backing live.
+#[cfg(feature = "service-runtime")]
+unsafe impl Send for Packet<'_> {}
 
 // PyrRefInput from ref_list_support.h. Each view points into the bound
 // arguments until the native list acquires an independent owner.
@@ -462,7 +516,11 @@ fn bad_slot() -> Rejection {
     Rejection::unsupported("validated argument disagrees with Native handoff layout")
 }
 
-impl Packet {
+impl Packet<'_> {
+    pub(crate) fn as_ptr(&self) -> *const InputSlot {
+        self.slots.as_ptr()
+    }
+
     fn pack(&mut self, input: &Input, value: &ArgumentValue) -> Result<(), Rejection> {
         match (input, value) {
             (Input::Leaf(ty), _) => {
@@ -892,6 +950,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
             response_status: boundary.response.status,
             http,
             initial_yields: 0,
+            coroutine: false,
             dependencies_on_invalid: false,
             request_cleanup: false,
         },
