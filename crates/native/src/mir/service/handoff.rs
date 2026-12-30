@@ -633,6 +633,7 @@ pub(super) fn annotation(ty: &Ty, records: &[hir::Record]) -> String {
         Ty::Bool => "bool".into(),
         Ty::Float => "float".into(),
         Ty::Str => "str".into(),
+        Ty::Bytes => "bytes".into(),
         Ty::None => "None".into(),
         Ty::Record(index) => records[*index].name.clone(),
         Ty::Optional(inner) => format!("{} | None", annotation(inner, records)),
@@ -663,6 +664,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
         .find(|signature| signature.symbol == *endpoint)
         .ok_or_else(|| fail("missing endpoint signature"))?;
     if signature.asynchronous
+        || service.state.calls.iter().any(|call| call.function == *endpoint && call.kind == "project")
         || !effects.cache.uses.is_empty()
         || !service.state.initialization.is_empty()
         || !effects.reads.is_empty()
@@ -779,6 +781,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
         endpoint,
         text,
         &ids,
+        &BTreeMap::new(),
         &records,
         &mut constructors,
         &mut http,

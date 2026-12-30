@@ -1,0 +1,28 @@
+schema_version = 1
+
+[[package]]
+name = "codecpack"
+version = "1.0.0"
+root = "vendor"
+requires = ["weightcore"]
+
+[[package.module]]
+name = "codecpack"
+path = "vendor/codecpack/__init__.py"
+sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+[[package.module]]
+name = "codecpack.formatter"
+path = "vendor/codecpack/formatter.py"
+sha256 = "517539080694134acf645ea1f57fde9fc3ecd4344bbc8b91d4e46ad653053182"
+
+[[package]]
+name = "weightcore"
+version = "1.0.0"
+root = "vendor"
+requires = []
+
+[[package.module]]
+name = "weightcore"
+path = "vendor/weightcore.py"
+sha256 = "e5e88192b96e8c6f0d3ffac966ebcde1826d2aff2da29ac98f94948574e9d16f"

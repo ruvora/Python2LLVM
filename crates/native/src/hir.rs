@@ -110,6 +110,7 @@ pub enum Expr {
     Bytes(Vec<u8>),
     BytesLength(Box<Expression>),
     BytesFromArray(Box<Expression>),
+    BytesBase64(Box<Expression>),
     JsonSyntaxOffset(Box<Expression>),
     BytesIndex(Box<Expression>, Box<Expression>),
     BytesSlice(Box<Expression>, Box<Expression>, Box<Expression>, u8),
@@ -1352,6 +1353,9 @@ impl Body {
                     return Err(unsupported(call, "discard requires one Native expression"));
                 }
                 (Ty::Int, Expr::EvaluateThen(Box::new(args.remove(0)), Box::new(constant(at, Constant::Int(0)))))
+            } else if target == "<service-base64-encode>" {
+                check_args(at, &[Ty::Bytes], &args)?;
+                (Ty::Bytes, Expr::BytesBase64(Box::new(args.remove(0))))
             } else if target == "<service-json>" {
                 let [value] = args.as_slice() else {
                     return Err(unsupported(call, "expected one Native JSON value"));
@@ -2485,6 +2489,9 @@ fn binary(op: py::Operator, node: &impl Ranged) -> Result<Binary, Diagnostic> {
 }
 
 pub(crate) fn binary_type(op: Binary, left: &Ty, right: &Ty, at: Span) -> Result<Ty, Diagnostic> {
+    if op.comparison() && matches!((left, right), (Ty::Int, Ty::Float) | (Ty::Float, Ty::Int)) {
+        return Ok(Ty::Bool);
+    }
     if left != right {
         return Err(mismatch(at, left, right));
     }

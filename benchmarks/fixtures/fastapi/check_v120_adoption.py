@@ -24,6 +24,7 @@ PGSTAC_REV = "569df22c01ccc7e72d80bac5b63d8fad0f636e40"
 WEBUI_REV = "b8112d72b95e480f946f0688bed29321b61e65af"
 APPROVED_VERSION = "v1.1.0"
 PREVIEW_VERSION = "v1.2.0-a4-preview"
+CALCULATOR_REV = "75eabc9fb0bd2fa6d851c43dd690411072346854"
 
 
 def invoke(*command, expected=0):
@@ -168,6 +169,29 @@ def check_import_cache(cli, work):
     }
 
 
+def check_calculator(cli, checkout, work):
+    fixture = FIXTURES / "v130-a0"
+    app = work / "calculator"
+    export(checkout, CALCULATOR_REV, app)
+    originals = {file: digest(file) for file in app.rglob("*") if file.is_file()}
+    project = app / "pyrustc.toml"
+    shutil.copyfile(fixture / "pyrustc.toml", project)
+    output = work / "calculator.elf"
+    build(cli, project, output)
+
+    cases = json.loads((fixture / "requests.json").read_text(encoding="utf-8"))
+    expected = json.loads((fixture / "expected.json").read_text(encoding="utf-8"))
+    assert len(cases) == len(expected) == 13
+    with cpython_server(app, "app.main:app") as port:
+        assert responses(port, cases) == expected
+    with serve(output) as port:
+        assert responses(port, cases) == expected
+    assert {file for file in app.rglob("*") if file.is_file()} == {*originals, project}
+    assert all(digest(file) == value for file, value in originals.items())
+    print("calculator: unchanged upstream, public Native build, locked CPython and Native TCP 13/13")
+    return {"revision": CALCULATOR_REV, "cpython_cases": len(cases), "native_cases": len(cases)}
+
+
 def audit_blocker(cli, checkout, work, name, revision, entry, expected, subtree=None):
     app = work / name
     export(checkout, revision, app, subtree)
@@ -192,6 +216,7 @@ def main():
     for name in ("acceptance", "pgstac", "open-webui", "candidate", "approved", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--candidate-version", default=PREVIEW_VERSION)
+    parser.add_argument("--calculator", type=Path)
     args = parser.parse_args()
     assert sorted(path.name for path in Path("/sys/class/net").iterdir()) == ["lo"]
     assert sys.version_info[:3] == (3, 14, 8)
@@ -206,23 +231,25 @@ def main():
         acceptance, cli = check_hello(
             hello, work, args.out, args.candidate, args.approved, args.candidate_version,
         )
+        calculator = check_calculator(cli, args.calculator.resolve(), work) if args.calculator else None
         blockers = {
             "pgstac": audit_blocker(
                 cli, args.pgstac.resolve(), work, "pgstac", PGSTAC_REV,
                 "stac_fastapi.pgstac.app:create_app",
-                "P180-S02 stac_fastapi/pgstac/app.py:9:20: "
-                "unsupported framework or typing symbol typing.AsyncContextManager",
+                "P180-S02 stac_fastapi/pgstac/app.py:9:51: "
+                "unsupported framework or typing symbol typing.Type",
             ),
             "open-webui": audit_blocker(
                 cli, args.open_webui.resolve(), work, "open-webui", WEBUI_REV,
                 "open_webui.main:app",
-                "P180-S02 open_webui/__init__.py:1:8: unsupported or unresolved import 'base64'",
+                "P180-S02 open_webui/__init__.py:2:8: unsupported or unresolved import 'os'",
                 subtree="backend",
             ),
         }
     (args.out / "adoption.json").write_text(json.dumps({
         "offline_build": True, "preview": args.candidate_version, "approved": APPROVED_VERSION,
         "acceptance": acceptance, "blockers": blockers,
+        **({"calculator": calculator} if calculator is not None else {}),
     }, indent=2) + "\n", encoding="utf-8")
 
 

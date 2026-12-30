@@ -349,6 +349,8 @@ pub struct Service {
     pub models: Vec<Model>,
     pub state: State,
     pub functions: Vec<FunctionEffects>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub direct_helpers: Vec<CallSignature>,
     pub routes: Vec<Route>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lifespan: Option<Lifespan>,

@@ -119,7 +119,8 @@ def load_project(manifest):
         entry = resolve(root, name, "project.entry")
     if entry.suffix != ".py" or (kind == "cli" and profile == "native" and entry.parent != root):
         raise ProjectError("project.entry: expected a Python file in the supported project directory")
-    locked = load_lock(root, data["dependencies"]) if "dependencies" in data else LockedSources()
+    locked = (load_lock(root, data["dependencies"], native_service=kind == "service" and profile == "native")
+              if "dependencies" in data else LockedSources())
     if locked.inventory and profile != "hybrid":
         raise ProjectError("lockfile.inventory requires the Hybrid profile")
     return Project(manifest, entry, frozenset({manifest, entry} | locked.inputs),
@@ -132,7 +133,8 @@ def inspect_service(project, emit):
     if project.kind != "service" or project.profile != "native":
         raise ProjectError("route inspection requires a Native service project")
     try:
-        analyzer, graph = service_analyzer(project.manifest.parent, project.service_module, project.entry_object)
+        analyzer, graph = service_analyzer(project.manifest.parent, project.service_module, project.entry_object,
+                                           locked=project.locked)
         if emit == "bindings":
             output = {"entry": graph.entry, "bindings": [
                 {"method": route.method, "path": route.path, **asdict(route.http_plan()),
@@ -237,9 +239,9 @@ def compile_app(installation, project, command, output, cache_dir):
     if service and general_services:
         try:
             plan = plan_general_service(project.manifest.parent, project.service_module,
-                                        project.entry_object, project.concurrency)
+                                        project.entry_object, project.concurrency, locked=project.locked)
         except ServiceUnsupported as error:
-            if (project.concurrency != "preserve" or not legacy_services
+            if (project.locked.native_modules or project.concurrency != "preserve" or not legacy_services
                     or project.entry.parent != project.manifest.parent):
                 raise
             try:
@@ -250,6 +252,8 @@ def compile_app(installation, project, command, output, cache_dir):
                 raise
             plan = legacy
     elif service:
+        if project.locked.native_modules:
+            raise Unsupported(f"{project.entry}: locked packages require the generalized Native host")
         if project.entry.parent != project.manifest.parent or project.entry.name == "__init__.py":
             raise Unsupported(f"{project.entry}: packaged services require the generalized Native host")
         plan = plan_service(installation, project.entry, project.entry_object)

@@ -2,7 +2,7 @@
 
 use crate::hir::{
     self,
-    service::{Service, StateCall, Symbol},
+    service::{CallSignature, Service, StateCall, Symbol},
 };
 use rustpython_parser::ast::{
     self as py, Ranged,
@@ -17,6 +17,7 @@ struct ConstructorSites<'a> {
     file: &'a str,
     sites: BTreeMap<(usize, usize, usize, usize), &'a StateCall>,
     ids: &'a BTreeMap<&'a Symbol, usize>,
+    helpers: &'a BTreeMap<&'a Symbol, usize>,
     records: &'a [hir::Record],
     enabled: &'a mut BTreeSet<usize>,
     http: &'a mut Vec<(u16, String)>,
@@ -28,6 +29,7 @@ pub(super) fn rewrite(
     function: &Symbol,
     source: &str,
     ids: &BTreeMap<&Symbol, usize>,
+    helpers: &BTreeMap<&Symbol, usize>,
     records: &[hir::Record],
     enabled: &mut BTreeSet<usize>,
     http: &mut Vec<(u16, String)>,
@@ -38,10 +40,10 @@ pub(super) fn rewrite(
         .iter()
         .filter(|call| {
             call.function == *function
-                && matches!(
+                && (call.kind == "project" || matches!(
                     call.name.as_str(),
-                    "model constructor" | "fastapi.HTTPException"
-                )
+                    "model constructor" | "fastapi.HTTPException" | "base64.b64encode"
+                ))
         })
         .map(|call| {
             (
@@ -61,6 +63,7 @@ pub(super) fn rewrite(
         file: &function.source.file,
         sites,
         ids,
+        helpers,
         records,
         enabled,
         http,
@@ -136,12 +139,30 @@ impl Fold<TextRange> for ConstructorSites<'_> {
         {
             return Err(fail("source uses a reserved Native model constructor name"));
         }
-        let Some(site) = self
-            .site(call)
-            .filter(|site| site.name == "model constructor")
-        else {
+        let Some(site) = self.site(call) else {
             return fold::fold_expr(self, expr);
         };
+        let direct = if site.kind == "project" {
+            let index = site.target.as_ref().and_then(|target| self.helpers.get(target))
+                .ok_or_else(|| fail("call has no verified synchronous helper"))?;
+            Some(format!("_ServiceCallable{index}"))
+        } else if site.name == "base64.b64encode" {
+            Some("<service-base64-encode>".into())
+        } else {
+            None
+        };
+        if let Some(target) = direct {
+            let mut call = call.clone();
+            call.func = Box::new(py::Expr::Name(py::ExprName {
+                range: call.func.range(),
+                id: target.into(),
+                ctx: py::ExprContext::Load,
+            }));
+            return fold::fold_expr(self, py::Expr::Call(call));
+        }
+        if site.name != "model constructor" {
+            return fold::fold_expr(self, expr);
+        }
         let model = site
             .target
             .as_ref()
@@ -193,6 +214,46 @@ impl Fold<TextRange> for ConstructorSites<'_> {
         self.enabled.insert(class);
         Ok(py::Expr::Call(call))
     }
+}
+
+pub(super) fn helpers<'a>(
+    service: &'a Service,
+    roots: &[CallSignature],
+) -> Result<Vec<&'a CallSignature>, String> {
+    let mut edges = BTreeMap::<&Symbol, Vec<&Symbol>>::new();
+    for site in service.state.calls.iter().filter(|site| site.kind == "project") {
+        let target = site.target.as_ref().ok_or_else(|| format!("{}: unresolved direct call", site.source))?;
+        edges.entry(&site.function).or_default().push(target);
+    }
+    let signatures: BTreeMap<_, _> = service.direct_helpers.iter()
+        .map(|helper| (&helper.symbol, helper)).collect();
+    let effects: BTreeMap<_, _> = service.functions.iter()
+        .map(|function| (&function.flow.symbol, function)).collect();
+    let mut pending = roots.iter().filter_map(|signature| edges.get(&signature.symbol))
+        .flat_map(|targets| targets.iter().map(|target| (*target, false))).collect::<Vec<_>>();
+    let mut active = BTreeSet::new();
+    let mut finished = BTreeSet::new();
+    let mut ordered = Vec::new();
+    while let Some((symbol, returning)) = pending.pop() {
+        if returning {
+            active.remove(symbol);
+            finished.insert(symbol);
+            ordered.push(signatures[symbol]);
+        } else if !finished.contains(symbol) {
+            let fail = || format!("{}: direct call requires an acyclic synchronous helper with verified effects", symbol.source);
+            let signature = signatures.get(symbol).ok_or_else(fail)?;
+            let effect = effects.get(symbol).ok_or_else(fail)?;
+            if signature.asynchronous || effect.flow.asynchronous || effect.may_suspend
+                || !effect.reads.is_empty() || !effect.writes.is_empty()
+                || !effect.obligations.is_empty() || !active.insert(symbol)
+            {
+                return Err(fail());
+            }
+            pending.push((symbol, true));
+            pending.extend(edges.get(symbol).into_iter().flatten().map(|target| (*target, false)));
+        }
+    }
+    Ok(ordered)
 }
 
 fn http_exception(call: &py::ExprCall) -> Option<(u16, String)> {

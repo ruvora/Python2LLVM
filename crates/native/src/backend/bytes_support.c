@@ -45,3 +45,37 @@ int pyr_native_bytes_concat(PyrBytes *out, const unsigned char *left, uint64_t l
     *out = (PyrBytes){data, length, data};
     return 0;
 }
+
+int pyr_native_bytes_base64(PyrBytes *out, const unsigned char *input, uint64_t length) {
+    static const unsigned char alphabet[] =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    *out = (PyrBytes){empty, 0, NULL};
+    uint64_t groups = length / 3 + (length % 3 != 0);
+    if (groups > (uint64_t)PTRDIFF_MAX / 4) {
+        return OVERFLOW_ERROR;
+    }
+    if (groups == 0) {
+        return 0;
+    }
+    size_t size = (size_t)groups * 4;
+    unsigned char *data = malloc(size);
+    if (data == NULL) {
+        return MEMORY_ERROR;
+    }
+    unsigned char *output = data;
+    for (; length >= 3; length -= 3, input += 3, output += 4) {
+        output[0] = alphabet[input[0] >> 2];
+        output[1] = alphabet[((input[0] & 3) << 4) | (input[1] >> 4)];
+        output[2] = alphabet[((input[1] & 15) << 2) | (input[2] >> 6)];
+        output[3] = alphabet[input[2] & 63];
+    }
+    if (length != 0) {
+        unsigned int second = length == 2 ? input[1] : 0;
+        output[0] = alphabet[input[0] >> 2];
+        output[1] = alphabet[((input[0] & 3) << 4) | (second >> 4)];
+        output[2] = length == 2 ? alphabet[(second & 15) << 2] : '=';
+        output[3] = '=';
+    }
+    *out = (PyrBytes){data, size, data};
+    return 0;
+}

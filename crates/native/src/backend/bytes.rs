@@ -68,6 +68,15 @@ impl Module {
 impl FunctionEmitter<'_> {
     pub(super) unsafe fn checked_bytes(&self, operation: &Fallible) -> (LLVMValueRef, LLVMValueRef) {
         let llvm = self.llvm;
+        if let Fallible::BytesBase64(input) = operation {
+            let input = self.values[input.0];
+            let encode = llvm.define(c"pyr_native_bytes_base64", llvm.int(32),
+                &mut [llvm.ptr(), llvm.ptr(), llvm.int(64)], false, false);
+            let status = llvm.call(encode, &mut [
+                self.bytes_out, llvm.extract(input, 0), llvm.extract(input, 1),
+            ]);
+            return (llvm.load(&Ty::Bytes, self.bytes_out), status);
+        }
         let (left, left_len, right, right_len) = match operation {
             Fallible::BytesConcat(left, right) => {
                 let left = self.values[left.0];

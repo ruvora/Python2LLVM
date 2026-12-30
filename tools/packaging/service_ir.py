@@ -4,11 +4,12 @@ import ast
 from copy import copy
 from dataclasses import asdict, replace
 
+from dependency_graph import CallInput, CallSignature
 from model_schema import Symbol, TypeRef
 from request_ownership import compile_service_boundary
 from resource_lifetimes import check_cleanup_bindings, native_yield_resources, resource_body, resource_declaration
 from route_graph import Route, TypeHint
-from service_effects import compile_execution_plan
+from service_effects import compile_execution_plan, ordered
 
 
 def with_lifespan_entries(graph, analyzer):
@@ -70,6 +71,14 @@ def compiler_input(graph, analyzer, *, concurrency="preserve"):
             "boundary": asdict(boundary),
             "effects": asdict(effects),
         })
+    targets = ordered({site.target for site in execution.state.calls if site.kind == "project"})
+    helpers = []
+    for target in targets:
+        fn = analyzer.functions[target]
+        helpers.append(CallSignature(
+            target, isinstance(fn.node, ast.AsyncFunctionDef), fn.returns.type_ref if fn.returns else None,
+            tuple(CallInput(param, "direct") for param in fn.parameters),
+        ))
     result = {
         "version": 1,
         "entry": graph.entry,
@@ -83,6 +92,8 @@ def compiler_input(graph, analyzer, *, concurrency="preserve"):
         "functions": [asdict(function) for function in execution.functions],
         "routes": routes,
     }
+    if helpers:
+        result["direct_helpers"] = [asdict(helper) for helper in helpers]
     if lifespan is not None:
         result["lifespan"] = lifespan
     return result
