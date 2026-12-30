@@ -97,6 +97,7 @@ def launch(container, command, pattern, *, exec_options=(), expected_trace=None)
     reader = Thread(target=read_log, daemon=True)
     reader.start()
     pid = None
+    port = None
     try:
         deadline = time.monotonic() + 12
         while time.monotonic() < deadline:
@@ -109,9 +110,12 @@ def launch(container, command, pattern, *, exec_options=(), expected_trace=None)
             match = re.fullmatch(rb"process (\d+)\r?\n", line)
             if match:
                 pid = match[1].decode()
+            # Docker multiplexes stdout and stderr, so either notice can arrive first.
             ready = re.search(pattern, line)
-            if ready and pid:
-                yield int(ready[1])
+            if ready:
+                port = int(ready[1])
+            if port is not None and pid is not None:
+                yield port
                 return
         raise AssertionError(b"".join(output).decode(errors="replace"))
     finally:
