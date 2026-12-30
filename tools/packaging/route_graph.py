@@ -407,6 +407,17 @@ def is_passive(node):
             isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str))
 
 
+def module_files(stem):
+    for suffix in (".py", ".pyc"):
+        for path in (stem.with_suffix(suffix), stem / f"__init__{suffix}"):
+            if path.is_file():
+                yield path
+    for paths in (stem.parent.glob(f"{stem.name}.*"), stem.glob("__init__.*")):
+        for path in sorted(paths):
+            if path.suffix in {".so", ".pyd"} and path.is_file():
+                yield path
+
+
 class Analyzer:
     def __init__(self, root, locked=None):
         self.root = root.resolve()
@@ -437,28 +448,36 @@ class Analyzer:
         external_root = "." not in name and name in RESERVED_NAMESPACE_ROOTS
         return path if path.is_dir() and not external_root else None
 
+    def reject_dependency_shadow(self, name, scope, node, *, owner=None):
+        for directory in sorted(self.locked.native_roots):
+            if directory == owner:
+                continue
+            stem = directory / name
+            shadow = next(module_files(stem), None)
+            if shadow is None and stem.is_dir():
+                shadow = stem
+            if shadow is not None:
+                scope.fail(node, f"import root {name!r} conflicts with dependency source "
+                                 f"{shadow.relative_to(self.root).as_posix()!r}")
+
     def import_path(self, name, scope, node):
         root = name.split(".", 1)[0]
         origin = self.locked.native_modules.get(scope.module)
         target = self.locked.native_modules.get(name)
         if root in self.locked_imports:
-            native_shadow = any(
-                candidate.suffix in {".so", ".pyd"} and candidate.is_file()
-                for candidate in (*self.root.glob(f"{root}.*"), *(self.root / root).glob("__init__.*"))
-            )
-            if root in RESERVED_NAMESPACE_ROOTS or self.module_path(root) is not None or native_shadow:
+            if (root in RESERVED_NAMESPACE_ROOTS or self.module_path(root) is not None
+                    or next(module_files(self.root / root), None) is not None):
                 scope.fail(node, f"locked import root {root!r} conflicts with a project or external module")
+            top = self.locked.native_modules[root].path
+            owner = top.parent.parent if top.name == "__init__.py" else top.parent
+            self.reject_dependency_shadow(root, scope, node, owner=owner)
             if target is None:
                 scope.fail(node, f"Native module {name!r} is missing from the dependency lock")
             if origin and target.package != origin.package and target.package not in origin.requires:
                 scope.fail(node, f"locked package {origin.package!r} does not declare dependency {target.package!r}")
             path = target.path
-            module_path = path.parent if path.name == "__init__.py" else path.with_suffix("")
-            alternative = (module_path.with_suffix(".py") if path.name == "__init__.py"
-                           else module_path / "__init__.py")
-            extensions = (*path.parent.glob(f"{path.stem}.*"), *alternative.parent.glob(f"{alternative.stem}.*"))
-            if (path.resolve() != path or alternative.is_file()
-                    or any(item.suffix in {".so", ".pyd"} and item.is_file() for item in extensions)):
+            stem = path.parent if path.name == "__init__.py" else path.with_suffix("")
+            if path.resolve() != path or any(candidate != path for candidate in module_files(stem)):
                 scope.fail(node, f"ambiguous source or unsupported extension for locked module {name!r}")
             return path
         path = self.module_path(name)
@@ -466,6 +485,8 @@ class Analyzer:
             scope.fail(node, f"locked package {origin.package!r} cannot import unpinned project module {name!r}")
         if path is not None and any(path.resolve().is_relative_to(root) for root in self.locked.native_roots):
             scope.fail(node, f"dependency source {name!r} must be imported by its locked module name")
+        if path is not None:
+            self.reject_dependency_shadow(root, scope, node)
         return path
 
     def load(self, name, scope, node):
@@ -533,6 +554,8 @@ class Analyzer:
             if name == root and not scope.package:
                 self.flat_import(name, relative=False, scope=scope, node=node)
             return self.load(name, scope, node)
+        if root in RESERVED_NAMESPACE_ROOTS:
+            self.reject_dependency_shadow(root, scope, node)
         if name in EXTERNAL_MODULES:
             return External(name)
         scope.fail(node, f"unsupported or unresolved import {name!r}")

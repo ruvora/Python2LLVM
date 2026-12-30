@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -122,6 +123,51 @@ def verify_locks(cli, project, binary, cache):
     expect_refusal(cli, project, binary, cache, 1, "unsupported dynamic declaration or registration")
 
 
+def verify_import_collisions(cli, work):
+    app = work / "collisions"
+    shutil.copytree(FIXTURE, app)
+    project = app / "pyrustc.toml"
+    binary = work / "collisions.elf"
+    cache = work / "collisions-cache"
+    vendor = app / "vendor"
+    secondary = app / "secondary"
+    secondary.mkdir()
+    (vendor / "weightcore.py").rename(secondary / "weightcore.py")
+    lock = app / "dependencies.lock.toml"
+    source = lock.read_text(encoding="utf-8")
+    section = 'name = "weightcore"\nversion = "1.0.0"\nroot = "vendor"'
+    assert source.count(section) == 1
+    lock.write_text(source.replace(section, section.replace('root = "vendor"', 'root = "secondary"'))
+                    .replace('path = "vendor/weightcore.py"', 'path = "secondary/weightcore.py"'),
+                    encoding="utf-8")
+
+    cached(cli, project, binary, cache, "miss")
+    cached(cli, project, binary, cache, "hit")
+    with serve(binary) as port:
+        assert responses(port, CASES)[6]["body"] == "12"
+
+    cases = (
+        ("weightcore", "def adjust(value: int) -> int:\n    return value + 100\n",
+         "import weightcore; print(weightcore.adjust(1))", "101", "vendor/codecpack/formatter.py:3:1"),
+        ("base64", "def b64encode(value: bytes) -> bytes:\n    return b'local'\n",
+         "import base64; print(base64.b64encode(b'x'))", "b'local'", "vendor/codecpack/formatter.py:1:8"),
+        ("fastapi", "MARKER = 'local'\n",
+         "import fastapi; print(fastapi.MARKER)", "local", "adoption/main.py:1:1"),
+    )
+    for name, source, command, result, location in cases:
+        shadow = vendor / f"{name}.py"
+        shadow.write_text(source, encoding="utf-8")
+        with patch.dict(os.environ, {"PYTHONPATH": os.pathsep.join(map(str, (vendor, secondary)))}):
+            assert subprocess.check_output(
+                [sys.executable, "-B", "-c", command], cwd=app, text=True, timeout=15,
+            ).strip() == result
+        expect_refusal(cli, project, binary, cache, 1,
+                       f"{location}: import root {name!r} conflicts with dependency source 'vendor/{name}.py'")
+        shadow.unlink()
+        cached(cli, project, binary, cache, "hit")
+    print(f"Lock root collisions: {len(cases)}/{len(cases)} CPython shadows refused with a warm cache and the prior ELF retained")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -141,6 +187,7 @@ def main():
         cached(cli, project, binary, cache, "miss")
         cached(cli, project, binary, cache, "hit")
         verify_locks(cli, project, binary, cache)
+        verify_import_collisions(cli, work)
     print(f"Static compatibility: {len(CASES)}/{len(CASES)} TCP, {faults}/{faults} clean allocation failures, locked cache and diagnostics")
 
 
