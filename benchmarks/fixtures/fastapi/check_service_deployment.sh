@@ -38,6 +38,16 @@ probe() {
     printf '%s TCP PASS\n' "$name"
 }
 
+if [[ ${2:-} == --v130 ]]; then
+    probe calculator 18045 / '{"message":"Welcome to FastAPI Calculator!"}' exact
+    probe hello-v13 18045 / '{"Hello":"World"}' exact
+    probe hello-v12 18045 / '{"Hello":"World"}' exact
+    probe combined 18045 '/combined?value=2' '19' exact
+    test "$("$root/hybrid-hello.elf")" = 42
+    printf 'v1.3.0 offline Native and Hybrid deployment PASS\n'
+    exit
+fi
+
 if [[ ${2:-} == --adoption ]]; then
     probe adoption/hello-v12 18045 / '{"Hello":"World"}' exact
     probe adoption/hello-v11 18045 / '{"Hello":"World"}' exact

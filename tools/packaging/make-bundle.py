@@ -30,6 +30,18 @@ def hybrid_files(compiler, sysroot):
             yield f"hybrid/sysroot/{relative}", library, mode
 
 
+def approved_hybrid_files(bundle):
+    from install import hybrid_file, verify
+
+    payload = (bundle / "payload").resolve()
+    names = sorted(name for name in verify(payload)["files"] if hybrid_file(name))
+    if HYBRID_ENGINE not in names:
+        raise ValueError("the approved bundle requires a Hybrid payload")
+    for name in names:
+        path = payload / name
+        yield name, path, path.stat().st_mode & 0o777
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
@@ -38,6 +50,7 @@ def main():
     parser.add_argument("--version", default="v180-a1-preview")
     parser.add_argument("--hybrid-compiler", type=Path)
     parser.add_argument("--hybrid-sysroot", type=Path)
+    parser.add_argument("--hybrid-from-bundle", type=Path)
     parser.add_argument("--service-workspace", type=Path)
     parser.add_argument("--service-hosts", type=Path)
     parser.add_argument("--generalized-service-host", type=Path)
@@ -46,6 +59,8 @@ def main():
         parser.error("invalid product version")
     if bool(args.hybrid_compiler) != bool(args.hybrid_sysroot):
         parser.error("Hybrid compiler and sysroot must be provided together")
+    if args.hybrid_from_bundle and args.hybrid_compiler:
+        parser.error("choose one Hybrid payload source")
     if bool(args.service_workspace) != bool(args.service_hosts):
         parser.error("service workspace and prebuilt service hosts must be provided together")
     here = Path(__file__).resolve().parent
@@ -64,7 +79,9 @@ def main():
         (ENGINE, args.engine, 0o755),
         ("lib/libLLVM.so.19.1", args.llvm, 0o644),
     ]
-    if args.hybrid_compiler:
+    if args.hybrid_from_bundle:
+        inputs.extend(approved_hybrid_files(args.hybrid_from_bundle))
+    elif args.hybrid_compiler:
         inputs.extend(hybrid_files(args.hybrid_compiler, args.hybrid_sysroot))
     if args.generalized_service_host:
         inputs.append((GENERAL_SERVICE_HOST, args.generalized_service_host, 0o644))

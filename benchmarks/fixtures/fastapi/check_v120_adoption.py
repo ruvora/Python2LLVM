@@ -68,7 +68,8 @@ def responses(port, cases):
     return [acceptance_request(case, port) for case in cases]
 
 
-def check_hello(hello, work, out, candidate, approved, preview=PREVIEW_VERSION):
+def check_hello(hello, work, out, candidate, approved, preview=PREVIEW_VERSION, *,
+                approved_version=APPROVED_VERSION, names=("hello-v11", "hello-v12")):
     assert invoke("git", "-C", hello, "hash-object", "--no-filters", "main.py").stdout.strip() == (
         "a4903ebd101941c5fc7c4c414946dde608088758"
     )
@@ -84,9 +85,9 @@ def check_hello(hello, work, out, candidate, approved, preview=PREVIEW_VERSION):
     prefix = work / "prefix"
     cli = prefix / "bin/pyrustc"
     cache = work / "hello-cache"
-    old = out / "hello-v11.elf"
-    current = out / "hello-v12.elf"
-    install(approved, prefix, APPROVED_VERSION)
+    old = out / f"{names[0]}.elf"
+    current = out / f"{names[1]}.elf"
+    install(approved, prefix, approved_version)
     invoke(cli, "check", "--project", project)
     cached(cli, project, old, cache, "miss")
     approved_digest = digest(old)
@@ -104,20 +105,20 @@ def check_hello(hello, work, out, candidate, approved, preview=PREVIEW_VERSION):
     print("a4 hello-fastapi: unchanged upstream, public Native build, locked CPython and Native TCP 9/9")
 
     cache_probe = check_import_cache(cli, work)
-    approved_payload = prefix / "share/pyrustc/versions" / APPROVED_VERSION
+    approved_payload = prefix / "share/pyrustc/versions" / approved_version
     damaged = approved_payload / "service.py"
     original = damaged.read_bytes()
     try:
         damaged.write_bytes(original + b"\n# rollback integrity probe\n")
-        refusal = invoke(candidate / "install.sh", "--prefix", prefix, "--rollback", APPROVED_VERSION, expected=3)
+        refusal = invoke(candidate / "install.sh", "--prefix", prefix, "--rollback", approved_version, expected=3)
         assert "payload integrity check failed for service.py" in refusal.stderr, refusal
         assert cli.resolve().parent.name == preview
     finally:
         damaged.write_bytes(original)
-    install(candidate, prefix, APPROVED_VERSION, rollback=True)
+    install(candidate, prefix, approved_version, rollback=True)
     cached(cli, project, old, cache, "hit")
     assert digest(old) == approved_digest
-    cold = work / "hello-v11-cold.elf"
+    cold = work / f"{names[0]}-cold.elf"
     invoke(cli, "build", "--project", project, "-o", cold)
     assert digest(cold) == approved_digest
     with serve(cold) as port:
@@ -125,7 +126,7 @@ def check_hello(hello, work, out, candidate, approved, preview=PREVIEW_VERSION):
     install(candidate, prefix, preview, rollback=True)
     assert all(digest(file) == hash_value for file, hash_value in originals.items())
     assert set(file for file in hello.rglob("*") if file.is_file()) == {*originals, project}
-    print("rollback: damaged payload refused, v1.1.0 cache and cold build matched, TCP 9/9")
+    print(f"rollback: damaged payload refused, {approved_version} cache and cold build matched, TCP 9/9")
     return {
         "revision": HELLO_REV, "cpython_cases": len(cases), "preview_cases": len(cases),
         "rollback_cases": len(cases), "original_files_verified": len(originals),
@@ -169,14 +170,15 @@ def check_import_cache(cli, work):
     }
 
 
-def check_calculator(cli, checkout, work):
+def check_calculator(cli, checkout, work, *, output=None):
     fixture = FIXTURES / "v130-a0"
     app = work / "calculator"
     export(checkout, CALCULATOR_REV, app)
     originals = {file: digest(file) for file in app.rglob("*") if file.is_file()}
     project = app / "pyrustc.toml"
     shutil.copyfile(fixture / "pyrustc.toml", project)
-    output = work / "calculator.elf"
+    if output is None:
+        output = work / "calculator.elf"
     build(cli, project, output)
 
     cases = json.loads((fixture / "requests.json").read_text(encoding="utf-8"))

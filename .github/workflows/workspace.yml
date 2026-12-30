@@ -62,9 +62,10 @@ jobs:
             -f crates/native/tests/Dockerfile.service-proof crates/native/tests
       - name: Run generated service calls and allocation failure sweeps
         run: |
-          mkdir -p "$RUNNER_TEMP/python2llvm-service-proof"
+          mkdir -p "$RUNNER_TEMP/python2llvm-service-proof" "$RUNNER_TEMP/python2llvm-cargo"
           docker run --rm --volume "$PWD:/source:ro" --workdir /source \
             --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification" \
+            --volume "$RUNNER_TEMP/python2llvm-cargo:/candidate-cargo" -e CARGO_HOME=/candidate-cargo \
             -e CARGO_TARGET_DIR=/tmp/python2llvm-target python2llvm-service-proof:ci sh -ec '
               python -m pip --disable-pip-version-check --no-cache-dir download --require-hashes -q \
                 --dest /qualification/wheels -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt \
@@ -72,7 +73,6 @@ jobs:
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
                 --find-links /qualification/wheels \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
-              rustup toolchain install nightly-2026-12-03 --profile minimal
               cargo +nightly-2026-12-03 build --locked --features service-proof --manifest-path crates/native/Cargo.toml
               python -B crates/native/tests/mixed_numeric_contracts.py \
                 --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native"
@@ -111,45 +111,54 @@ jobs:
               bash benchmarks/fixtures/fastapi/build_ipv4_legacy.sh \
                 /qualification "$CARGO_TARGET_DIR/debug/pyrustc-native"
             '
-      - name: Compare external IPv4 service responses across containers
-        run: |
-          python3 -B benchmarks/fixtures/fastapi/check_v130_ipv4.py \
-            --image python2llvm-service-proof:ci \
-            --artifact-mount "type=bind,source=$RUNNER_TEMP/python2llvm-service-proof,target=/qualification,readonly"
-      - name: Verify offline installation, adoption, cache, and rollback
+      - name: Assemble and verify the paired candidate installers offline
         run: |
           approved="$RUNNER_TEMP/python2llvm-approved"
-          release=python2llvm-v1.1.0-linux-x86_64
+          release=python2llvm-v1.2.0-linux-x86_64
           mkdir "$approved"
           asset="$approved/$release.tar.gz"
           curl --fail --location --silent --show-error --retry 3 \
-            "https://github.com/ruvora/Python2LLVM/releases/download/v1.1.0/$release.tar.gz" -o "$asset"
-          printf '%s  %s\n' e0401a5be304afab9d59e7b8ad8dae9b5c37539d919073ce2698c0c27bc23189 "$asset" | sha256sum -c -
-          tar -xzf "$asset" -C "$approved" "$release/install/native"
+            "https://github.com/ruvora/Python2LLVM/releases/download/v1.2.0/$release.tar.gz" -o "$asset"
+          printf '%s  %s\n' a55eddd775ae5d72e8555a7285bbade64ff3399e1b22dcc407b912ddc74bb51d "$asset" | sha256sum -c -
+          tar -xzf "$asset" -C "$approved" "$release/install"
           rm -- "$asset"
           docker run --rm --network none --volume "$PWD:/source:ro" --workdir /source \
             --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification" \
-            --volume "$approved/$release/install/native:/approved:ro" \
+            --volume "$RUNNER_TEMP/python2llvm-cargo:/candidate-cargo" -e CARGO_HOME=/candidate-cargo \
+            --volume "$approved/$release/install:/approved:ro" \
             python2llvm-service-proof:ci sh -ec '
               export PYTHONDONTWRITEBYTECODE=1
               fixtures=benchmarks/fixtures/fastapi
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
                 --find-links /qualification/wheels -r "$fixtures/requirements-linux-amd64.txt"
-              python -B "$fixtures/check_v120_adoption.py" \
-                --acceptance .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
-                --open-webui .ci-fixtures/open-webui --candidate /qualification/bundle \
-                --approved /approved --out /qualification/adoption --calculator .ci-fixtures/calculator
+              bash "$fixtures/build_v130_candidate.sh" /qualification/candidate /approved /qualification/ipv4/hosts
+              python -B "$fixtures/check_v130_adoption.py" \
+                --hello .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
+                --open-webui .ci-fixtures/open-webui --calculator .ci-fixtures/calculator \
+                --candidate /qualification/candidate --approved /approved --out /qualification/deployment
               python -B "$fixtures/check_v130_compatibility.py" \
                 --cli /qualification/installed/bin/pyrustc \
                 --engine /qualification/bundle/payload/bin/pyrustc-native
             '
+      - name: Connect to the packaged services over external IPv4
+        run: |
+          python3 -B benchmarks/fixtures/fastapi/check_v130_ipv4.py \
+            --image python2llvm-service-proof:ci --packaged \
+            --artifact-dir /qualification/deployment --wheels-dir /qualification/wheels \
+            --artifact-mount "type=bind,source=$RUNNER_TEMP/python2llvm-service-proof,target=/qualification,readonly"
       - name: Run standalone ELF in an offline Debian environment
         run: |
           docker run --rm --network none \
             --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification:ro" \
             --volume "$PWD/benchmarks/fixtures/fastapi/check_service_deployment.sh:/check.sh:ro" \
             debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e \
-            /bin/bash -ec 'bash /check.sh /qualification; bash /check.sh /qualification --adoption'
+            /bin/bash -ec 'bash /check.sh /qualification; bash /check.sh /qualification/deployment --v130'
+      - name: Preserve the adoption evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: v130-a4-adoption
+          path: ${{ runner.temp }}/python2llvm-service-proof/deployment/adoption.json
+          if-no-files-found: error
 
   cargo-metadata:
     runs-on: ubuntu-24.04

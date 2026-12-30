@@ -3,4 +3,4 @@ FROM python@sha256:44e000a07b48bef1517a2b14adc93c17af728ca98858b5e24c6e1b18de1b2
 FROM ${TOOLCHAIN}
 COPY --from=reference /usr/local/bin/ /usr/local/bin/
 COPY --from=reference /usr/local/lib/ /usr/local/lib/
-RUN ldconfig
+RUN ldconfig && rustup toolchain install nightly-2026-12-03 --profile minimal
