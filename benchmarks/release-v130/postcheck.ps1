@@ -46,13 +46,40 @@ function Invoke-Offline([string] $worker) {
 }
 
 Save-Status 'loopback' 'waiting'
+$restore = Join-Path $Evidence 'scoring-restored.json'
+$stoppedSince = $null
 while ((docker ps -a --filter "name=^/$scoring$" --format '{{.Names}}') -eq $scoring) {
     Assert-Exit 'Read loopback runner'
+    $status = docker ps -a --filter "name=^/$scoring$" --format '{{.State}}'
+    Assert-Exit 'Read loopback container state'
+    if ($status -eq 'exited') {
+        if (!$stoppedSince) { $stoppedSince = Get-Date }
+        if (((Get-Date) - $stoppedSince).TotalSeconds -ge 60) {
+            $isolation = Get-Content -LiteralPath (Join-Path $Evidence 'scoring-isolation.json') -Raw | ConvertFrom-Json
+            $id = docker inspect --format '{{.Id}}' $scoring
+            Assert-Exit 'Identify exited loopback container'
+            if ($isolation.benchmark_cgroup -ne "pyrustc-env07-app03/$id") {
+                throw 'Exited container does not match the verified loopback runner'
+            }
+            docker logs $id 2>&1 | Set-Content -LiteralPath (Join-Path $Evidence 'scoring.log') -Encoding utf8NoBOM
+            docker rm $id | Out-Null
+            Assert-Exit 'Remove the exited loopback container'
+            $opts = @('run','--rm','--privileged','--network','none','--cgroupns=host','--pid=host',
+                '--volume','/sys/fs/cgroup:/cg:rw','--volume',$volume,$image)
+            $restored = docker @opts python -B /build/v110-r1/wsl-isolation-02/partition.py remove pyrustc-env07-app03 4-7
+            Assert-Exit 'Restore the loopback partition'
+            $restored | Set-Content -LiteralPath $restore -Encoding utf8NoBOM
+            break
+        }
+    } else {
+        $stoppedSince = $null
+    }
     Start-Sleep -Seconds 20
 }
-if (!(Test-Path -LiteralPath (Join-Path $Evidence 'scoring-restored.json'))) {
-    throw 'The loopback partition cleanup receipt is missing'
+for ($index = 0; $index -lt 10 -and !(Test-Path -LiteralPath $restore); $index++) {
+    Start-Sleep -Seconds 1
 }
+if (!(Test-Path -LiteralPath $restore)) { throw 'The loopback partition cleanup receipt is missing' }
 Save-Status 'loopback' 'runner exited'
 
 Invoke-Stage 'loopback-report' {
