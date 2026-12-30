@@ -201,12 +201,12 @@ def combine_support(support, candidate):
             raise ValueError("incompatible reference-list helpers")
 
 
-def plan_general_service(root, module, symbol, concurrency):
+def plan_general_service(root, module, symbol, concurrency, *, locked=None):
     from route_graph import DeclarationError, PARAMETER, service_analyzer
     from service_ir import compiler_input
 
     try:
-        analyzer, graph = service_analyzer(root, module, symbol)
+        analyzer, graph = service_analyzer(root, module, symbol, locked=locked)
         for route in graph.routes:
             if any(("{" in segment or "}" in segment) and not PARAMETER.fullmatch(segment)
                    for segment in route.path.split("/")):
@@ -214,12 +214,9 @@ def plan_general_service(root, module, symbol, concurrency):
         plan = compiler_input(graph, analyzer, concurrency=concurrency)
     except DeclarationError as error:
         raise ServiceUnsupported(str(error)) from error
-    inputs = {}
-    for name, source in analyzer.source_text.items():
-        path = local_file(root, name)
-        if path.read_text(encoding="utf-8") != source:
-            raise ServiceUnsupported(f"{path}: service source changed during analysis")
-        inputs[path] = digest(path)
+    inputs = analyzer.source_hashes
+    if any(digest(path) != expected for path, expected in inputs.items()):
+        raise ServiceUnsupported("service source changed during analysis")
     return GeneralServicePlan(json.dumps(plan, ensure_ascii=False).encode("utf-8"), inputs)
 
 

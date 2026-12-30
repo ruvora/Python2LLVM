@@ -179,6 +179,8 @@ class StateAnalysis:
             if (symbol := self.analyzer.storage_origin(node, fn.scope)) is not None:
                 return self.use(symbol, fn, node)
         if isinstance(node, ast.Constant):
+            if type(node.value) is bytes:
+                return Value(TypeRef("bytes"))
             kind = "none" if node.value is None else NATIVE_SCALARS.get(type(node.value).__name__)
             return Value(TypeRef(kind)) if kind else Value()
         target = self.resolved_name(node, fn, env)
@@ -290,6 +292,13 @@ class StateAnalysis:
                     return Value(TypeRef("none"))
                 fn.scope.fail(node, "unsupported method on shared state")
         target = self.resolved_name(node.func, fn, env)
+        if target == External("base64.b64encode"):
+            if len(arguments) != 1 or node.keywords or isinstance(node.args[0], ast.Starred):
+                fn.scope.fail(node, "Native base64.b64encode requires one positional bytes argument")
+            if arguments[0].type_ref not in {UNKNOWN, TypeRef("bytes")}:
+                fn.scope.fail(node.args[0], "Native base64.b64encode requires bytes")
+            self.record_call(fn, node, "checked", name=target.name)
+            return Value(TypeRef("bytes"))
         if isinstance(target, ModelSchema):
             self.record_call(fn, node, "checked", target.symbol, name="model constructor")
             context = "composite" if any(map(carries_alias, (*arguments, *keywords.values()))) else ""

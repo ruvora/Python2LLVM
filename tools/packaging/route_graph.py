@@ -2,6 +2,7 @@
 
 import ast
 from dataclasses import dataclass, field, replace
+from hashlib import sha256
 from http import HTTPStatus
 from io import BytesIO
 import re
@@ -11,7 +12,7 @@ from urllib.parse import quote, unquote
 
 from http_parameters import HTTP_SOURCES, HttpOptions, compile_http_plan
 from json_body import BodyOptions, compile_json_plan
-from lockfile import MODULE
+from lockfile import MODULE, LockedSources
 from model_schema import (
     ABSENT, NATIVE_SCALARS, DeclarationError, DefaultValue, FieldDeclaration, Location, ModelSchema, Symbol, TypeRef,
     element_type, field_default, make_field, native_default, read_field_declaration, static_literal, union_type,
@@ -20,7 +21,7 @@ from product import syntax_diagnostic
 
 
 METHODS = frozenset({"get", "post", "put", "patch", "delete"})
-EXTERNAL_MODULES = frozenset({"asyncio", "collections", "collections.abc", "contextlib", "fastapi",
+EXTERNAL_MODULES = frozenset({"asyncio", "base64", "collections", "collections.abc", "contextlib", "fastapi",
                               "fastapi.status", "pydantic", "typing"})
 # Top-level import roots owned by wheels in the pinned FastAPI reference environment.
 LOCKED_FASTAPI_IMPORT_ROOTS = frozenset({
@@ -50,11 +51,12 @@ EXTERNAL_MEMBERS = {
     "asyncio": frozenset({"sleep"}),
     "collections": frozenset({"abc"}),
     "collections.abc": frozenset({"AsyncGenerator", "AsyncIterator", "Generator", "Iterator"}),
-    "contextlib": frozenset({"asynccontextmanager"}),
+    "base64": frozenset({"b64encode"}),
+    "contextlib": frozenset({"AbstractAsyncContextManager", "asynccontextmanager"}),
     "fastapi": frozenset({"APIRouter", "FastAPI", "HTTPException", "Request", "Response", "status"}
                          | {name.removeprefix("fastapi.") for name in BINDERS}),
     "pydantic": frozenset({"BaseModel", "ConfigDict", "Field"}),
-    "typing": frozenset({"Annotated", "Any", "AsyncGenerator", "AsyncIterator", "Callable", "ClassVar",
+    "typing": frozenset({"Annotated", "Any", "AsyncContextManager", "AsyncGenerator", "AsyncIterator", "Callable", "ClassVar",
                         "Dict", "Generator", "Iterator", "List", "Literal", "Mapping", "Optional",
                         "Sequence", "Tuple", "TypeAlias", "Union"}),
     "fastapi.status": frozenset(f"HTTP_{name}" for name in HTTP_STATUS),
@@ -406,11 +408,14 @@ def is_passive(node):
 
 
 class Analyzer:
-    def __init__(self, root):
+    def __init__(self, root, locked=None):
         self.root = root.resolve()
+        self.locked = locked if locked is not None else LockedSources()
+        self.locked_imports = {name.split(".", 1)[0] for name in self.locked.native_modules}
         self.modules = {}
         self.local_paths = set()
         self.source_text = {}
+        self.source_hashes = {}
         self.factories = set()
         self.factory_instances = {}
         self.flat_import_styles = {}
@@ -432,7 +437,39 @@ class Analyzer:
         external_root = "." not in name and name in RESERVED_NAMESPACE_ROOTS
         return path if path.is_dir() and not external_root else None
 
+    def import_path(self, name, scope, node):
+        root = name.split(".", 1)[0]
+        origin = self.locked.native_modules.get(scope.module)
+        target = self.locked.native_modules.get(name)
+        if root in self.locked_imports:
+            native_shadow = any(
+                candidate.suffix in {".so", ".pyd"} and candidate.is_file()
+                for candidate in (*self.root.glob(f"{root}.*"), *(self.root / root).glob("__init__.*"))
+            )
+            if root in RESERVED_NAMESPACE_ROOTS or self.module_path(root) is not None or native_shadow:
+                scope.fail(node, f"locked import root {root!r} conflicts with a project or external module")
+            if target is None:
+                scope.fail(node, f"Native module {name!r} is missing from the dependency lock")
+            if origin and target.package != origin.package and target.package not in origin.requires:
+                scope.fail(node, f"locked package {origin.package!r} does not declare dependency {target.package!r}")
+            path = target.path
+            module_path = path.parent if path.name == "__init__.py" else path.with_suffix("")
+            alternative = (module_path.with_suffix(".py") if path.name == "__init__.py"
+                           else module_path / "__init__.py")
+            extensions = (*path.parent.glob(f"{path.stem}.*"), *alternative.parent.glob(f"{alternative.stem}.*"))
+            if (path.resolve() != path or alternative.is_file()
+                    or any(item.suffix in {".so", ".pyd"} and item.is_file() for item in extensions)):
+                scope.fail(node, f"ambiguous source or unsupported extension for locked module {name!r}")
+            return path
+        path = self.module_path(name)
+        if path is not None and origin:
+            scope.fail(node, f"locked package {origin.package!r} cannot import unpinned project module {name!r}")
+        if path is not None and any(path.resolve().is_relative_to(root) for root in self.locked.native_roots):
+            scope.fail(node, f"dependency source {name!r} must be imported by its locked module name")
+        return path
+
     def load(self, name, scope, node):
+        path = self.import_path(name, scope, node)
         if name in self.modules:
             module = self.modules[name]
             if module.loading:
@@ -446,7 +483,6 @@ class Analyzer:
                 scope.fail(node, f"{parent_name!r} is not a package")
             if name in self.modules:
                 return self.load(name, scope, node)
-        path = self.module_path(name)
         if path is None:
             scope.fail(node, f"cannot resolve local module {name!r}")
         is_namespace = path.is_dir()
@@ -474,6 +510,10 @@ class Analyzer:
 
     def read_module(self, path, child):
         data = path.read_bytes()
+        fingerprint = sha256(data).hexdigest()
+        locked = self.locked.native_modules.get(child.module)
+        if locked is not None and fingerprint != locked.sha256:
+            child.fail(None, "source changed after dependency lock verification")
         try:
             tree = ast.parse(data, filename=child.file)
             # The Python compiler also checks symbol rules such as duplicate parameters.
@@ -481,6 +521,7 @@ class Analyzer:
             encoding, _ = tokenize.detect_encoding(BytesIO(data).readline)
             source = data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
             self.source_text[child.file] = source
+            self.source_hashes[path] = fingerprint
             child.lines = tuple(source.split("\n"))
         except SyntaxError as error:
             raise syntax_diagnostic(error) from error
@@ -488,7 +529,7 @@ class Analyzer:
 
     def imported(self, name, scope, node):
         root = name.split(".", 1)[0]
-        if self.module_path(root) is not None:
+        if root in self.locked_imports or self.module_path(root) is not None:
             if name == root and not scope.package:
                 self.flat_import(name, relative=False, scope=scope, node=node)
             return self.load(name, scope, node)
@@ -503,6 +544,8 @@ class Analyzer:
     def member(self, base, name, scope, node):
         if isinstance(base, External):
             if name in EXTERNAL_MEMBERS.get(base.name, ()):
+                if base.name == "typing" and name == "AsyncContextManager":
+                    return External("contextlib.AbstractAsyncContextManager")
                 return External(f"{base.name}.{name}")
             scope.fail(node, f"unsupported framework or typing symbol {base.name}.{name}")
         if isinstance(base, LocalModule):
@@ -659,6 +702,14 @@ class Analyzer:
                             scope.fail(metadata, "unsupported Annotated metadata")
                 text = f"{name}[{hint.text}, {', '.join(map(ast.unparse, arguments[1:]))}]"
                 return TypeHint(text, hint.type_ref, binding, tuple(fields))
+            if base == External("typing.Callable") and len(arguments) == 2 and isinstance(arguments[0], ast.List):
+                inputs = [self.hint(arg, scope) for arg in arguments[0].elts]
+                output = self.hint(arguments[1], scope)
+                params = (*inputs, output)
+                text = f"{name}[[{', '.join(param.text for param in inputs)}], {output.text}]"
+                return TypeHint(text, TypeRef("generic", tuple(param.type_ref for param in params), name=name))
+            if base == External("contextlib.AbstractAsyncContextManager") and len(arguments) not in {1, 2}:
+                scope.fail(node, "AsyncContextManager requires one or two type arguments")
             params = [self.hint(arg, scope) for arg in arguments]
             types = tuple(element_type(param.type_ref, param.fields) for param in params)
             if base in (External("list"), External("typing.List"), External("typing.Optional")) and len(types) != 1:
@@ -682,6 +733,8 @@ class Analyzer:
         name = ident(value, scope, node)
         if isinstance(value, ModelSchema):
             type_ref = TypeRef("model", declaration=value.symbol)
+        elif value == External("bytes"):
+            type_ref = TypeRef("bytes")
         elif isinstance(value, External) and value.name in NATIVE_SCALARS:
             type_ref = TypeRef(NATIVE_SCALARS[value.name])
         elif value is None:
@@ -1087,8 +1140,8 @@ def analyze_routes(root, module, entry):
     return service_analyzer(root, module, entry)[1]
 
 
-def service_analyzer(root, module, entry):
+def service_analyzer(root, module, entry, *, locked=None):
     if not MODULE.fullmatch(entry) or any(not MODULE.fullmatch(part) for part in module.split(".")):
         raise ValueError("expected a module:object service entry")
-    analyzer = Analyzer(root)
+    analyzer = Analyzer(root, locked)
     return analyzer, analyzer.graph(module, entry)

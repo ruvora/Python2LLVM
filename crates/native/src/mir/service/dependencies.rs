@@ -143,6 +143,7 @@ struct Callable<'a> {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ResourcePhase {
     Ordinary,
+    Direct,
     Acquire,
     Cleanup,
 }
@@ -237,6 +238,7 @@ fn lower_callable<'a>(
     signature: &'a CallSignature,
     callable: usize,
     ids: &BTreeMap<&Symbol, usize>,
+    helpers: &BTreeMap<&Symbol, usize>,
     records: &mut Vec<hir::Record>,
     response: Option<&Response>,
     path_captures: &BTreeSet<String>,
@@ -287,6 +289,10 @@ fn lower_callable<'a>(
         .ok_or_else(|| format!("{location}: expected original top-level dependency or endpoint"))?;
 
     let mut def = def;
+    let direct = phase == ResourcePhase::Direct;
+    if direct && (!def.decorator_list.is_empty() || def.args.args.iter().any(|arg| arg.default.is_some())) {
+        return Err(format!("{location}: direct helpers require undecorated declarations without defaults"));
+    }
     if lifespan.is_some() {
         if def.args.posonlyargs.len() + def.args.args.len() != 1 {
             return Err(format!("{location}: invalid Native lifespan signature"));
@@ -294,7 +300,7 @@ fn lower_callable<'a>(
         def.args.posonlyargs.clear();
         def.args.args.clear();
     }
-    if phase != ResourcePhase::Ordinary {
+    if matches!(phase, ResourcePhase::Acquire | ResourcePhase::Cleanup) {
         split_resource_body(&mut def.body, phase, location)?;
     }
     if initial_yields != 0 {
@@ -329,6 +335,8 @@ fn lower_callable<'a>(
                 context.insert(param.name.clone());
                 REQUEST_STATE
             }
+            "direct" if direct && ty.kind == "bytes" => Ty::Bytes,
+            "direct" if direct => materialize::lower_type(ty, ids, &param.source)?,
             "depends" => materialize::lower_type(ty, ids, &param.source)?,
             "path" if response.is_none() && path_captures.contains(&param.name) => Ty::Str,
             "path" | "query" | "header" | "cookie" | "body" if response.is_some() => {
@@ -402,6 +410,7 @@ fn lower_callable<'a>(
         &signature.symbol,
         text,
         ids,
+        helpers,
         records,
         constructors,
         http,
@@ -443,6 +452,7 @@ fn lower_callable<'a>(
     } else {
         let result = match (phase, signature.return_type.as_ref(), response) {
             (ResourcePhase::Cleanup, _, _) => Ty::None,
+            (_, Some(result), _) if direct && result.kind == "bytes" => Ty::Bytes,
             (_, Some(result), _) => super::scalar(&result.kind)
                 .map(Ok)
                 .unwrap_or_else(|| materialize::lower_type(result, ids, location))?,
@@ -758,11 +768,24 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         .enumerate()
         .map(|(index, symbol)| (symbol, index))
         .collect::<BTreeMap<_, _>>();
+    let direct = super::source_calls::helpers(service, &cache.signatures)?;
+    let helpers = direct.iter().enumerate().map(|(index, signature)| (&signature.symbol, index))
+        .collect::<BTreeMap<_, _>>();
+    for (index, signature) in direct.into_iter().enumerate() {
+        let (callable, ast) = lower_callable(
+            service, signature, index, &ids, &helpers, &mut records, None, &BTreeSet::new(),
+            state::Classes::default(), &BTreeMap::new(), &mut constructors, &mut http,
+            0, ResourcePhase::Direct,
+        )?;
+        callables.push(callable);
+        suite.push(ast);
+    }
+    let offset = helpers.len();
     let targets: BTreeMap<_, _> = cache
         .signatures
         .iter()
         .enumerate()
-        .map(|(index, signature)| (&signature.symbol, index))
+        .map(|(index, signature)| (&signature.symbol, index + offset))
         .collect();
     let resources: BTreeSet<_> = cache.uses.iter()
         .filter(|usage| !usage.occurrence.scope.is_empty())
@@ -771,6 +794,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
     let mut cleanups = BTreeMap::new();
     let mut cleanup_defs = Vec::new();
     for (index, signature) in cache.signatures.iter().enumerate() {
+        let index = index + offset;
         let function = service
             .functions
             .iter()
@@ -818,6 +842,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             signature,
             index,
             &ids,
+            &helpers,
             &mut records,
             (signature.symbol == boundary.endpoint).then_some(&boundary.response),
             &path_captures,
@@ -831,9 +856,9 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         callables.push(callable);
         suite.push(ast);
         if phase == ResourcePhase::Acquire && lifespan_phase.is_none() {
-            let id = cache.signatures.len() + cleanup_defs.len();
+            let id = offset + cache.signatures.len() + cleanup_defs.len();
             let cleanup = lower_callable(
-                service, signature, id, &ids, &mut records, None, &path_captures, classes,
+                service, signature, id, &ids, &helpers, &mut records, None, &path_captures, classes,
                 &slots, &mut constructors, &mut http, 0, ResourcePhase::Cleanup,
             )?;
             cleanups.insert(index, id);

@@ -236,13 +236,13 @@ def main():
             "pgstac": audit_blocker(
                 cli, args.pgstac.resolve(), work, "pgstac", PGSTAC_REV,
                 "stac_fastapi.pgstac.app:create_app",
-                "P180-S02 stac_fastapi/pgstac/app.py:9:20: "
-                "unsupported framework or typing symbol typing.AsyncContextManager",
+                "P180-S02 stac_fastapi/pgstac/app.py:9:51: "
+                "unsupported framework or typing symbol typing.Type",
             ),
             "open-webui": audit_blocker(
                 cli, args.open_webui.resolve(), work, "open-webui", WEBUI_REV,
                 "open_webui.main:app",
-                "P180-S02 open_webui/__init__.py:1:8: unsupported or unresolved import 'base64'",
+                "P180-S02 open_webui/__init__.py:2:8: unsupported or unresolved import 'os'",
                 subtree="backend",
             ),
         }

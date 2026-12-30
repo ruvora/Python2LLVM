@@ -123,6 +123,9 @@ jobs:
                 --acceptance .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
                 --open-webui .ci-fixtures/open-webui --candidate /qualification/bundle \
                 --approved /approved --out /qualification/adoption --calculator .ci-fixtures/calculator
+              python -B "$fixtures/check_v130_compatibility.py" \
+                --cli /qualification/installed/bin/pyrustc \
+                --engine /qualification/bundle/payload/bin/pyrustc-native
             '
       - name: Run standalone ELF in an offline Debian environment
         run: |

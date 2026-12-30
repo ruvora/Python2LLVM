@@ -1,0 +1,13 @@
+schema_version = 1
+
+[project]
+name = "static-compatibility"
+kind = "service"
+entry = "adoption.main:app"
+
+[build]
+profile = "native"
+target = "x86_64-unknown-linux-gnu"
+
+[dependencies]
+lockfile = "dependencies.lock.toml"

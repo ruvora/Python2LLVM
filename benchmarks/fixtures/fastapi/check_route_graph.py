@@ -224,13 +224,13 @@ class RouteGraphTests(unittest.TestCase):
 
     def test_namespace_directory_does_not_shadow_unsupported_stdlib_module(self):
         write(self.root, {
-            "base64/local.py": "from fastapi import FastAPI\napp = FastAPI()\n",
-            "main.py": "from base64 import local\n",
+            "binascii/local.py": "from fastapi import FastAPI\napp = FastAPI()\n",
+            "main.py": "from binascii import local\n",
         })
-        with self.assertRaisesRegex(DeclarationError, r"main\.py:1:1: unsupported or unresolved import 'base64'"):
+        with self.assertRaisesRegex(DeclarationError, r"main\.py:1:1: unsupported or unresolved import 'binascii'"):
             analyze_routes(self.root, "main", "app")
-        with self.assertRaisesRegex(DeclarationError, r"pyrustc\.toml:1:1: cannot resolve local module 'base64'"):
-            analyze_routes(self.root, "base64.local", "app")
+        with self.assertRaisesRegex(DeclarationError, r"pyrustc\.toml:1:1: cannot resolve local module 'binascii'"):
+            analyze_routes(self.root, "binascii.local", "app")
 
     def test_namespace_directory_does_not_shadow_locked_import_root(self):
         for name in ("starlette", "uvicorn", "opentelemetry", "annotationlib", "compression"):

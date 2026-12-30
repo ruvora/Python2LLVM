@@ -53,12 +53,22 @@ def schema(table, label):
         raise ProjectError(f"{label}: schema_version must be 1")
 
 
+@dataclass(frozen=True)
+class NativeModule:
+    path: Path
+    package: str
+    requires: frozenset[str]
+    sha256: str
+
+
 @dataclass
 class LockedSources:
     inputs: set[Path] = field(default_factory=set)
     contents: dict[Path, str] = field(default_factory=dict)
     bindings: dict[Path, Path] = field(default_factory=dict)
     inventory: Path | None = None
+    native_modules: dict[str, NativeModule] = field(default_factory=dict)
+    native_roots: set[Path] = field(default_factory=set)
 
     def verify(self):
         for path, expected in self.contents.items():
@@ -129,13 +139,54 @@ def record_inventory(path, root, locked):
         locked.contents[source] = expected
 
 
-def load_lock(root, dependencies):
+def source_root(root, package, name):
+    value = Path(string(package["root"], f"{name}.root"))
+    if value.is_absolute() or ".." in value.parts or not value.parts:
+        raise ProjectError(f"{name}.root: expected a relative source directory")
+    directory = root / value
+    if directory.resolve() != directory or not directory.is_dir():
+        raise ProjectError(f"{name}.root: expected a regular directory inside the project")
+    return directory
+
+
+def record_native_module(root, module, name, requires, directory, locked):
+    qualified = string(module["name"], f"{name}.module.name")
+    components = qualified.split(".")
+    if not all(MODULE.fullmatch(part) for part in components) or qualified in locked.native_modules:
+        raise ProjectError(f"{qualified}: invalid or duplicate Native module name")
+    raw_path = root / string(module["path"], f"{name}.module.path")
+    path = record_source(root, module, f"{name}.module", locked)
+    stem = directory.joinpath(*components)
+    source, package = stem.with_suffix(".py"), stem / "__init__.py"
+    if raw_path != path or path not in (source, package):
+        raise ProjectError(f"{path}: Native module {qualified} must match its path within {directory}")
+    locked.native_modules[qualified] = NativeModule(path, name, frozenset(requires), locked.contents[path])
+
+
+def verify_native_modules(locked):
+    owners = {}
+    for qualified, module in locked.native_modules.items():
+        root, _, _ = qualified.partition(".")
+        if owners.setdefault(root, module.package) != module.package:
+            raise ProjectError(f"{root}: Native import root belongs to multiple locked packages")
+        parent, _, _ = qualified.rpartition(".")
+        if parent:
+            ancestor = locked.native_modules.get(parent)
+            if ancestor is None or ancestor.package != module.package or ancestor.path.name != "__init__.py":
+                raise ProjectError(f"{qualified}: parent must be a locked Python package in {module.package}")
+
+
+def load_lock(root, dependencies, *, native_service=False):
     keys(dependencies, "dependencies", ["lockfile"])
     lock = resolve(root, dependencies["lockfile"], "dependencies.lockfile")
-    data = read_toml(lock)
+    data_bytes = lock.read_bytes()
+    try:
+        data = tomllib.loads(data_bytes.decode("utf-8"))
+    except (UnicodeError, tomllib.TOMLDecodeError) as error:
+        raise ProjectError(f"{lock}: {error}") from error
     keys(data, "lockfile", ["schema_version"], ["source", "package", "inventory"])
     schema(data, "lockfile")
-    locked = LockedSources({lock})
+    locked = LockedSources(inputs={lock}, contents={lock: hashlib.sha256(data_bytes).hexdigest()})
     if "inventory" in data:
         inventory = data["inventory"]
         keys(inventory, "lockfile.inventory", ["path", "sha256"])
@@ -147,7 +198,7 @@ def load_lock(root, dependencies):
     graph = {}
     names = set()
     for package in entries(data, "package"):
-        keys(package, "lockfile.package", ["name", "version", "requires", "module"])
+        keys(package, "lockfile.package", ["name", "version", "requires", "module"], ["root"] if native_service else [])
         name = string(package["name"], "lockfile.package.name")
         string(package["version"], f"{name}.version")
         if not PACKAGE.fullmatch(name) or name in graph:
@@ -158,11 +209,17 @@ def load_lock(root, dependencies):
         if len(requires) != len(set(requires)) or name in requires:
             raise ProjectError(f"{name}.requires: duplicate or self dependency")
         graph[name] = requires
+        directory = source_root(root, package, name) if "root" in package else None
+        if directory is not None:
+            locked.native_roots.add(directory)
         modules = entries(package, "module")
         if not modules:
             raise ProjectError(f"{name}: expected at least one locked module")
         for module in modules:
             keys(module, f"{name}.module", ["name", "path", "sha256"])
+            if directory is not None:
+                record_native_module(root, module, name, requires, directory, locked)
+                continue
             module_name = string(module["name"], f"{name}.module.name")
             if not MODULE.fullmatch(module_name) or module_name in names:
                 raise ProjectError(f"{module_name}: invalid or duplicate module name")
@@ -175,6 +232,7 @@ def load_lock(root, dependencies):
         for dep in requires:
             if dep not in graph:
                 raise ProjectError(f"{name}: required package {dep} is missing from lockfile")
+    verify_native_modules(locked)
     if locked.inventory:
         record_inventory(locked.inventory, root, locked)
     locked.verify()

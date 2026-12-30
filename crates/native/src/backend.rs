@@ -1302,7 +1302,7 @@ impl FunctionEmitter<'_> {
         }
         llvm.at(self.blocks[0]);
         if order.iter().any(|site| matches!(self.function.blocks[site.0].end,
-            Some(Term::Try { operation: Fallible::BytesConcat(..) | Fallible::BytesFromArray(..)
+            Some(Term::Try { operation: Fallible::BytesConcat(..) | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)
                 | Fallible::JsonEncode(..)
                 | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive, _), .. })))
         {
@@ -1663,7 +1663,7 @@ impl FunctionEmitter<'_> {
                         Fallible::Call(..)
                         | Fallible::StringConcat(..)
                         | Fallible::BytesConcat(..)
-                        | Fallible::BytesFromArray(..)
+                        | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)
                         | Fallible::JsonEncode(..)
                         | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive, _)
                         | Fallible::JsonMaterializeString(..)
@@ -2106,7 +2106,7 @@ impl FunctionEmitter<'_> {
             Fallible::BytesIndex(bytes, index) => llvm.bytes_index(value(*bytes), value(*index)),
             Fallible::BytesSlice(bytes, lower, upper, step) =>
                 llvm.bytes_slice(value(*bytes), value(*lower), value(*upper), *step),
-            Fallible::BytesConcat(..) | Fallible::BytesFromArray(..) => self.checked_bytes(op),
+            Fallible::BytesConcat(..) | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..) => self.checked_bytes(op),
             Fallible::NativeIo(kind, args) => self.checked_native_io(*kind, args),
             Fallible::JsonScalarRecordArgs(input, class, window) =>
                 self.checked_json_record_args(value(*input), *class, window.map(value)),
@@ -2787,7 +2787,7 @@ fn emit_unit(
                         Some(Fault::Value),
                     Some(Term::Try { operation: Fallible::NativeIo(..), .. }) =>
                         Some(Fault::Value),
-                    Some(Term::Try { operation: Fallible::BytesConcat(..) | Fallible::BytesFromArray(..), .. }) =>
+                    Some(Term::Try { operation: Fallible::BytesConcat(..) | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..), .. }) =>
                         Some(Fault::Overflow),
                     _ => None,
                 }
@@ -2864,8 +2864,8 @@ fn emit_unit(
                 llvm.module, c"pyr_native_json_syntax_offset".as_ptr()).is_null()
                 || !LLVMGetNamedFunction(llvm.module, c"pyr_native_json_bind_record".as_ptr()).is_null(),
             json_scalar_output_support,
-            bytes_support: !LLVMGetNamedFunction(
-                llvm.module, c"pyr_native_bytes_concat".as_ptr()).is_null(),
+            bytes_support: [c"pyr_native_bytes_concat", c"pyr_native_bytes_base64"]
+                .iter().any(|name| !LLVMGetNamedFunction(llvm.module, name.as_ptr()).is_null()),
             io_support: [c"pyr_native_io_read_file", c"pyr_native_io_write_new_file",
                          c"pyr_native_io_tcp_exchange", c"pyr_native_tcp_read_into", c"pyr_native_tcp_receive"]
                 .iter().any(|name| !LLVMGetNamedFunction(llvm.module, name.as_ptr()).is_null()),

@@ -406,6 +406,10 @@ fn try_type(
             arguments(function, &[*a, *b], &[Ty::Bytes, Ty::Bytes])?;
             (Ty::Bytes, vec![*a, *b])
         }
+        Fallible::BytesBase64(value) => {
+            arguments(function, &[*value], &[Ty::Bytes])?;
+            (Ty::Bytes, vec![*value])
+        }
         Fallible::BytesFromArray(value) => {
             arguments(function, &[*value], &[Ty::List(ListElement::ByteArray)])?;
             (Ty::Bytes, vec![*value])
@@ -1057,7 +1061,7 @@ fn optional_guard(function: &Function, defs: &[Option<(BlockId, usize)>], predec
 fn owned_exception_candidate(operation: &Fallible, ty: &Ty) -> bool {
     match ty {
         Ty::Record(_) => matches!(operation, Fallible::Record(..) | Fallible::Call(..)),
-        Ty::Bytes => matches!(operation, Fallible::Call(..) | Fallible::BytesConcat(..)
+        Ty::Bytes => matches!(operation, Fallible::Call(..) | Fallible::BytesConcat(..) | Fallible::BytesBase64(..)
             | Fallible::NativeIo(IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _)),
         _ => false,
     }

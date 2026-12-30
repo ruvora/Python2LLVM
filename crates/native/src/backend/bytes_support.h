@@ -13,4 +13,6 @@ typedef struct {
 int pyr_native_bytes_concat(PyrBytes *out, const unsigned char *left, uint64_t left_length,
                             const unsigned char *right, uint64_t right_length);
 
+int pyr_native_bytes_base64(PyrBytes *out, const unsigned char *input, uint64_t length);
+
 #endif
