@@ -1,0 +1,235 @@
+{
+  "scope": "unscored diagnostic cohorts",
+  "requests_per_arm": 1024,
+  "lanes": 4,
+  "binaries": {
+    "native": "de26b5ec08860460e5d8a663ccf1ed9ed3418d11ab5e536f5f17cdbb2b93b2db",
+    "rust": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8"
+  },
+  "cohorts": {
+    "POST 201": {
+      "native": {
+        "cpu_ns_per_request": [
+          79045.96875,
+          79167.115234375,
+          80683.6083984375
+        ],
+        "median_cpu_ns_per_request": 79167.115234375,
+        "counts_per_request": {
+          "allocations": 61.1572265625,
+          "reallocations": 1.0,
+          "allocated_bytes": 31368.3212890625,
+          "copies": 80.0185546875,
+          "copied_bytes": 28208.49609375
+        }
+      },
+      "rust": {
+        "cpu_ns_per_request": [
+          71666.8564453125,
+          71512.77734375,
+          72838.2568359375
+        ],
+        "median_cpu_ns_per_request": 71666.8564453125,
+        "counts_per_request": {
+          "allocations": 41.1298828125,
+          "reallocations": 0.0,
+          "allocated_bytes": 33745.861328125,
+          "copies": 59.0,
+          "copied_bytes": 20759.748046875
+        }
+      }
+    },
+    "GET 200": {
+      "native": {
+        "cpu_ns_per_request": [
+          67458.37890625,
+          67750.455078125,
+          67481.2236328125
+        ],
+        "median_cpu_ns_per_request": 67481.2236328125,
+        "counts_per_request": {
+          "allocations": 28.9951171875,
+          "reallocations": 1.0,
+          "allocated_bytes": 28456.470703125,
+          "copies": 62.0,
+          "copied_bytes": 27920.580078125
+        }
+      },
+      "rust": {
+        "cpu_ns_per_request": [
+          60281.365234375,
+          61125.201171875,
+          62984.201171875
+        ],
+        "median_cpu_ns_per_request": 61125.201171875,
+        "counts_per_request": {
+          "allocations": 19.2587890625,
+          "reallocations": 0.0,
+          "allocated_bytes": 28300.99609375,
+          "copies": 43.0009765625,
+          "copied_bytes": 20320.8603515625
+        }
+      }
+    },
+    "POST 409": {
+      "native": {
+        "cpu_ns_per_request": [
+          74366.3564453125,
+          77998.154296875,
+          74976.068359375
+        ],
+        "median_cpu_ns_per_request": 74976.068359375,
+        "counts_per_request": {
+          "allocations": 57.15625,
+          "reallocations": 3.0,
+          "allocated_bytes": 31044.826171875,
+          "copies": 74.0009765625,
+          "copied_bytes": 28139.7763671875
+        }
+      },
+      "rust": {
+        "cpu_ns_per_request": [
+          67276.875,
+          69790.1767578125,
+          71369.525390625
+        ],
+        "median_cpu_ns_per_request": 69790.1767578125,
+        "counts_per_request": {
+          "allocations": 44.2255859375,
+          "reallocations": 0.0,
+          "allocated_bytes": 34123.33203125,
+          "copies": 55.0009765625,
+          "copied_bytes": 20750.9443359375
+        }
+      }
+    },
+    "POST 422": {
+      "native": {
+        "cpu_ns_per_request": [
+          78865.41796875,
+          78609.859375,
+          77768.0947265625
+        ],
+        "median_cpu_ns_per_request": 78609.859375,
+        "counts_per_request": {
+          "allocations": 64.138671875,
+          "reallocations": 8.0,
+          "allocated_bytes": 33102.521484375,
+          "copies": 117.0,
+          "copied_bytes": 28637.748046875
+        }
+      },
+      "rust": {
+        "cpu_ns_per_request": [
+          73232.4482421875,
+          74071.3251953125,
+          73049.068359375
+        ],
+        "median_cpu_ns_per_request": 73232.4482421875,
+        "counts_per_request": {
+          "allocations": 101.26171875,
+          "reallocations": 4.0,
+          "allocated_bytes": 40769.06640625,
+          "copies": 104.0,
+          "copied_bytes": 21248.916015625
+        }
+      }
+    },
+    "PUT 200": {
+      "native": {
+        "cpu_ns_per_request": [
+          76089.990234375,
+          79043.8486328125,
+          75452.3125
+        ],
+        "median_cpu_ns_per_request": 76089.990234375,
+        "counts_per_request": {
+          "allocations": 48.232421875,
+          "reallocations": 1.0,
+          "allocated_bytes": 30959.228515625,
+          "copies": 70.0009765625,
+          "copied_bytes": 28130.6083984375
+        }
+      },
+      "rust": {
+        "cpu_ns_per_request": [
+          73497.0556640625,
+          69387.677734375,
+          69052.4931640625
+        ],
+        "median_cpu_ns_per_request": 69387.677734375,
+        "counts_per_request": {
+          "allocations": 32.48828125,
+          "reallocations": 0.0,
+          "allocated_bytes": 34426.513671875,
+          "copies": 50.9990234375,
+          "copied_bytes": 20734.7197265625
+        }
+      }
+    },
+    "DELETE 204": {
+      "native": {
+        "cpu_ns_per_request": [
+          67557.1240234375,
+          65937.1826171875,
+          77413.515625
+        ],
+        "median_cpu_ns_per_request": 67557.1240234375,
+        "counts_per_request": {
+          "allocations": 23.296875,
+          "reallocations": 1.0,
+          "allocated_bytes": 29015.685546875,
+          "copies": 54.9990234375,
+          "copied_bytes": 27890.7197265625
+        }
+      },
+      "rust": {
+        "cpu_ns_per_request": [
+          60817.85546875,
+          60311.0576171875,
+          66492.60546875
+        ],
+        "median_cpu_ns_per_request": 60817.85546875,
+        "counts_per_request": {
+          "allocations": 16.373046875,
+          "reallocations": 0.0,
+          "allocated_bytes": 28303.26953125,
+          "copies": 36.9990234375,
+          "copied_bytes": 20300.8876953125
+        }
+      }
+    },
+    "GET 404": {
+      "native": {
+        "cpu_ns_per_request": [
+          68510.3515625,
+          66152.7529296875,
+          67018.779296875
+        ],
+        "median_cpu_ns_per_request": 67018.779296875,
+        "counts_per_request": {
+          "allocations": 26.0,
+          "reallocations": 3.0,
+          "allocated_bytes": 28193.748046875,
+          "copies": 58.0,
+          "copied_bytes": 27911.748046875
+        }
+      },
+      "rust": {
+        "cpu_ns_per_request": [
+          59669.1123046875,
+          59298.447265625,
+          62391.5439453125
+        ],
+        "median_cpu_ns_per_request": 59669.1123046875,
+        "counts_per_request": {
+          "allocations": 22.9990234375,
+          "reallocations": 0.0,
+          "allocated_bytes": 27615.80078125,
+          "copies": 41.0,
+          "copied_bytes": 20335.916015625
+        }
+      }
+    }
+  }
+}

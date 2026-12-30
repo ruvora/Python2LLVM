@@ -1,6 +1,6 @@
 # Compatibility
 
-The current product baseline is v1.1.0 on **Debian 12 Linux x86-64**. The `native` and `hybrid` build profiles are explicit choices in `pyrustc.toml`.
+The current product baseline is v1.2.0 on **Debian 12 Linux x86-64**. The `native` and `hybrid` build profiles are explicit choices in `pyrustc.toml`.
 
 | Area | Verified scope |
 | --- | --- |
@@ -11,7 +11,7 @@ The current product baseline is v1.1.0 on **Debian 12 Linux x86-64**. The `nativ
 
 The [order](../../examples/order-service/) and [inventory](../../examples/inventory-service/) examples show the supported FastAPI app shapes. Eligibility depends on their declarations, models, calls, and effects. Arbitrary app structures and general CPython C-extension interoperability are outside the verified scope. [FastAPI execution design](../design/fastapi.md)
 
-The v1.1.0 service launcher accepts `--listen 127.0.0.1:PORT` and serves HTTP/1.1. External binding, IPv6, built-in TLS termination, and HTTP/2 are outside the verified deployment scope for this release. [HTTP transport](../design/http-transport.md)
+The v1.2.0 service launcher accepts `--listen 127.0.0.1:PORT` and serves HTTP/1.1. External binding, IPv6, built-in TLS termination, and HTTP/2 are outside the verified deployment scope for this release. [HTTP transport](../design/http-transport.md)
 
 Use `pyrustc check --project pyrustc.toml` before building. Exit code `1` reports source or profile support issues, `2` reports command or project configuration errors, and `3` reports build environment or tool errors. [Diagnostics and rollback](getting-started.md#cache-diagnostics-and-rollback)
 
@@ -19,7 +19,7 @@ Use `pyrustc check --project pyrustc.toml` before building. Exit code `1` report
 
 ## Generalized Native services
 
-The v1.1.0 installers include the common HTTP host for the generalized Native service path. [Build a card catalog](getting-started.md#build-a-multi-module-service)
+The v1.2.0 installers include the common HTTP host for the generalized Native service path. [Build a card catalog](getting-started.md#build-a-multi-module-service)
 
 | Area | Supported behavior |
 | --- | --- |
@@ -32,8 +32,12 @@ The v1.1.0 installers include the common HTTP host for the generalized Native se
 
 OpenAPI and interactive documentation are outside the generalized path's scope. Reserved framework paths retain their routing precedence so they cannot fall through to a user endpoint by mistake. [Service compiler design and detailed support matrix](../design/service-compiler.md)
 
-## v1.2.0 preview
+<a id="v120-preview"></a>
 
-The Native preview extends static project resolution to local namespace packages within one project source root. It supports bounded app lifespan and statically resolved async single-yield dependencies with function and request scope. The typed request frame owns cleanup independently of final response-body ownership. Supported captures are scalar arguments and the typed `Request` context. [Resource lifetime boundaries](../design/v1.2.0-plan.md#resource-lifetime-boundaries)
+## v1.2.0 additions
+
+The Native profile extends static project resolution to local namespace packages within one project source root. It supports bounded app lifespan and statically resolved async single-yield dependencies with function and request scope. The typed request frame owns cleanup independently of final response-body ownership. Supported captures are scalar arguments and the typed `Request` context. [Resource lifetime boundaries](../design/v1.2.0-plan.md#resource-lifetime-boundaries)
 
 The adoption check uses unmodified `hello-fastapi` and a separate project manifest. Pinned PgSTAC and Open WebUI sources are also inspected through the public CLI. Their remaining requirements include dynamic application or middleware construction, broader Python imports and dependencies, and external asynchronous I/O. [Adoption and deployment evidence](../design/v1.2.0-adoption.md)
+
+Installer verification compares the files listed in the payload manifest to their recorded digests. The [qualification report](../benchmarks/v1.2.0-r1-s01.md) records the offline and rollback tests.

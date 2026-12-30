@@ -1,0 +1,1 @@
+Cold offline restoration matched the compiler, hosts, manifest and 7/7 ELFs.

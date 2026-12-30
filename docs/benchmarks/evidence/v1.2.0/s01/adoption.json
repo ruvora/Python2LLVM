@@ -1,0 +1,37 @@
+{
+  "offline_build": true,
+  "preview": "v1.2.0",
+  "approved": "v1.1.0",
+  "acceptance": {
+    "revision": "3bc81b282005586de0ecc013249884098064e896",
+    "cpython_cases": 9,
+    "preview_cases": 9,
+    "rollback_cases": 9,
+    "original_files_verified": 6,
+    "damaged_rollback_refused": true,
+    "uncached_rollback_build": true,
+    "approved_elf_sha256": "fccd0a846e9df7e0d958dfe551c5125f36ed564c135ee29b0ef3bf6813527510",
+    "preview_elf_sha256": "8579a4cfa3765b5e624007f9d8a959027c205ecf91298e72da126e2e115d4fce",
+    "cache": {
+      "repeat_hit": true,
+      "installed_version_miss": true,
+      "imported_source_miss": true,
+      "failed_build_preserved_elf": true,
+      "modified_catalog_elf_sha256": "ca1bf60247e73a095e6959b15e30a4e7dd155dcabf5d285557142b48fb7bd3da"
+    }
+  },
+  "blockers": {
+    "pgstac": {
+      "revision": "569df22c01ccc7e72d80bac5b63d8fad0f636e40",
+      "diagnostic": "P180-S02 stac_fastapi/pgstac/app.py:9:20: unsupported framework or typing symbol typing.AsyncContextManager",
+      "check_exit": 1,
+      "build_exit": 1
+    },
+    "open-webui": {
+      "revision": "b8112d72b95e480f946f0688bed29321b61e65af",
+      "diagnostic": "P180-S02 open_webui/__init__.py:1:8: unsupported or unresolved import 'base64'",
+      "check_exit": 1,
+      "build_exit": 1
+    }
+  }
+}

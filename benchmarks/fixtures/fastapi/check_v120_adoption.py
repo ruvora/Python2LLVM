@@ -67,7 +67,7 @@ def responses(port, cases):
     return [acceptance_request(case, port) for case in cases]
 
 
-def check_hello(hello, work, out, candidate, approved):
+def check_hello(hello, work, out, candidate, approved, preview=PREVIEW_VERSION):
     assert invoke("git", "-C", hello, "hash-object", "--no-filters", "main.py").stdout.strip() == (
         "a4903ebd101941c5fc7c4c414946dde608088758"
     )
@@ -90,7 +90,7 @@ def check_hello(hello, work, out, candidate, approved):
     cached(cli, project, old, cache, "miss")
     approved_digest = digest(old)
 
-    install(candidate, prefix, PREVIEW_VERSION)
+    install(candidate, prefix, preview)
     # Exercise the ordinary public build as well as the traced cache path.
     build(cli, project, current)
     preview_digest = digest(current)
@@ -110,22 +110,26 @@ def check_hello(hello, work, out, candidate, approved):
         damaged.write_bytes(original + b"\n# rollback integrity probe\n")
         refusal = invoke(candidate / "install.sh", "--prefix", prefix, "--rollback", APPROVED_VERSION, expected=3)
         assert "payload integrity check failed for service.py" in refusal.stderr, refusal
-        assert cli.resolve().parent.name == PREVIEW_VERSION
+        assert cli.resolve().parent.name == preview
     finally:
         damaged.write_bytes(original)
     install(candidate, prefix, APPROVED_VERSION, rollback=True)
     cached(cli, project, old, cache, "hit")
     assert digest(old) == approved_digest
-    with serve(old) as port:
+    cold = work / "hello-v11-cold.elf"
+    invoke(cli, "build", "--project", project, "-o", cold)
+    assert digest(cold) == approved_digest
+    with serve(cold) as port:
         assert responses(port, cases) == expected
-    install(candidate, prefix, PREVIEW_VERSION, rollback=True)
+    install(candidate, prefix, preview, rollback=True)
     assert all(digest(file) == hash_value for file, hash_value in originals.items())
     assert set(file for file in hello.rglob("*") if file.is_file()) == {*originals, project}
-    print("a4 rollback: damaged payload refused, v1.1.0 ELF restored with TCP 9/9, preview reactivated")
+    print("rollback: damaged payload refused, v1.1.0 cache and cold build matched, TCP 9/9")
     return {
         "revision": HELLO_REV, "cpython_cases": len(cases), "preview_cases": len(cases),
         "rollback_cases": len(cases), "original_files_verified": len(originals),
         "damaged_rollback_refused": True,
+        "uncached_rollback_build": True,
         "approved_elf_sha256": approved_digest, "preview_elf_sha256": preview_digest,
         "cache": cache_probe,
     }, cli
@@ -187,6 +191,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("acceptance", "pgstac", "open-webui", "candidate", "approved", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--candidate-version", default=PREVIEW_VERSION)
     args = parser.parse_args()
     assert sorted(path.name for path in Path("/sys/class/net").iterdir()) == ["lo"]
     assert sys.version_info[:3] == (3, 14, 8)
@@ -198,7 +203,9 @@ def main():
         work = Path(temporary)
         hello = work / "hello-fastapi"
         export(args.acceptance.resolve(), HELLO_REV, hello)
-        acceptance, cli = check_hello(hello, work, args.out, args.candidate, args.approved)
+        acceptance, cli = check_hello(
+            hello, work, args.out, args.candidate, args.approved, args.candidate_version,
+        )
         blockers = {
             "pgstac": audit_blocker(
                 cli, args.pgstac.resolve(), work, "pgstac", PGSTAC_REV,
@@ -214,7 +221,7 @@ def main():
             ),
         }
     (args.out / "adoption.json").write_text(json.dumps({
-        "offline_build": True, "preview": PREVIEW_VERSION, "approved": APPROVED_VERSION,
+        "offline_build": True, "preview": args.candidate_version, "approved": APPROVED_VERSION,
         "acceptance": acceptance, "blockers": blockers,
     }, indent=2) + "\n", encoding="utf-8")
 

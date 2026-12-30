@@ -1,0 +1,45 @@
+{
+  "release": "v1.2.0",
+  "platform": "Debian 12 Linux x86-64",
+  "supersedes": "v1.1.0",
+  "frozen_product_source_revision": "860861d223319faed08fc94d49c67cd12b2a0c2d",
+  "approved_qualification_revision": "6c4600431ead39b0f82760880cf107e90f286e1c",
+  "approval_ci_run": "https://github.com/ruvora/Python2LLVM/actions/runs/52656207919",
+  "frozen_native_bundle_manifest_sha256": "60edba68be12ddd635672c4a19ad79da3308ea7cd808e85d7c79ab807b015799",
+  "compiler_sha256": "72a82ff57367c419545271ffea18e0bed3800e3628dfb7c0ec9a34982b95737f",
+  "common_http_host": {
+    "sha256": "9b5f793448ef4f03c74a020005b2716cbe35d5eb47304c8399f12f0d8ff2523f",
+    "release_lto": "thin"
+  },
+  "legacy_http_host_sha256": "aca53bbd7c43bea2ad1d3d3c3a78dd013d142c3f1057385fa7a4102c51c2757d",
+  "llvm_sha256": "e7f2b36074692218cb7bbd3db64f76f1e4c6771c5411ff23376639dbfdd6f516",
+  "frozen_service_elf_sha256": {
+    "a7a": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+    "a7b": "bd33c15346c745a3e614b90aabd776b201e306df6115ad3384ae68b7e431e443",
+    "stock-2048": "92dcacfd64f02876d860f4859ad1717cdcbdf9fc5b09c7f97fb1a7fa4f158647",
+    "stock-4096": "2ed348da02e2ee77a7e585dcf866322a54772bb20ddb810905a015e3b88196bf",
+    "a8a": "62753b74476b4be6fa67442c813f064c1503b6690258bdb46dcaf1e8d616514f",
+    "a8b": "066c0d0057a134c3d1877fdda61c0acc674bbc1e80ed12afb745ae217e06349f",
+    "parcel": "6a134449ec7351d96acbff21537be08052302aaae4a791279447e10032a60684"
+  },
+  "qualification": {
+    "app_gates_passed": 36,
+    "app_gates_total": 36,
+    "rust_relative_passed": 44,
+    "rust_relative_total": 44,
+    "relative_v1_1_0_passed": 20,
+    "relative_v1_1_0_total": 20,
+    "common_elf_regressions_passed": 197,
+    "common_elf_regressions_total": 197,
+    "soak_requests": 2764800,
+    "soak_unexpected_errors": 0
+  },
+  "release_performance_exceptions": [],
+  "performance_gate_evidence": "docs/benchmarks/evidence/v1.2.0/s01/scoring-results.json",
+  "installer_verification_evidence": "archive/releases/v1.2.0/installer-verification.json",
+  "offline_relink_verification_evidence": "archive/releases/v1.2.0/relink-verification.txt",
+  "installer_asset": {
+    "name": "python2llvm-v1.2.0-linux-x86_64.tar.gz",
+    "sha256": "a55eddd775ae5d72e8555a7285bbade64ff3399e1b22dcc407b912ddc74bb51d"
+  }
+}
