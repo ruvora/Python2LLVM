@@ -81,6 +81,9 @@ def prepare(history, out, freeze_path):
 def run(history, out):
     scripts = history / "scripts/v181"
     plan_path = out / "plan.json"
+    root = Path(__file__).resolve().parents[2]
+    checked = root / "docs/benchmarks/evidence/v1.3.0/r1/external-lock.json"
+    assert digest(plan_path) == read(checked)["full_plan_sha256"]
     plan = read(plan_path)
     identity = plan["qualification"]
     for name, checksum in identity["drivers"].items():
@@ -132,6 +135,7 @@ test "$(cat "$group/cpu.max")" = "max 100000"
     )
     client = f"{NETWORK}-client"
     listener = f"{NETWORK}-server"
+    guard = f"{NETWORK}-preflight"
     docker(*partition, "create", PARTITION, "4-7")
     network_created = client_started = False
     try:
@@ -139,14 +143,25 @@ test "$(cat "$group/cpu.max")" = "max 100000"
         network_created = True
         api["create_client"](client, NETWORK, 6)
         client_started = True
-        client_pid = docker("inspect", "--format", "{{.State.Pid}}", client)
-        unrelated_pid = docker("inspect", "--format", "{{.State.Pid}}", "open-webui")
-        save(out / "isolation.json", json.loads(docker(*partition, "verify", PARTITION, "4-7",
-                                                       client_pid, unrelated_pid)))
+        isolated_docker("run", "-d", "--name", guard, "--network", "none", "--cpuset-cpus", "4,6",
+                        SERVER_IMAGE, "sleep", "infinity")
+        try:
+            guard_pid = docker("inspect", "--format", "{{.State.Pid}}", guard)
+            unrelated_pid = docker("inspect", "--format", "{{.State.Pid}}", "open-webui")
+            isolation = json.loads(docker(*partition, "verify", PARTITION, "4-7", guard_pid, unrelated_pid))
+            save(out / "isolation.json", isolation)
+        finally:
+            docker("rm", "-f", guard)
         results = {}
         for key in GROUPS:
-            results[key] = run_group(api, plan, plan_path, out, key, listener, client)
+            try:
+                results[key] = run_group(api, plan, plan_path, out, key, listener, client)
+            except (OSError, RuntimeError, ValueError, AssertionError) as error:
+                results[key] = {"status": "ERROR", "reason": str(error), "type": type(error).__name__}
+                print(f"External {key}: {error}", flush=True)
             save(out / "results.json", results)
+        if any(row.get("status") == "ERROR" for row in results.values()):
+            raise RuntimeError("One or more external groups did not finish")
     finally:
         try:
             if client_started:
@@ -191,13 +206,20 @@ def run_group(api, plan, plan_path, out, key, listener, client):
     if not aa["eligible"]:
         return {"status": "NOT_RUN", "reason": "p95 A/A ineligible", "aa": aa}
 
+    schedule = list(api["phase_schedule"](conditions))
     for index, order in enumerate(group["order"], 1):
         for arm in order:
             label = f"{index:02}-{arm}"
-            if group.get("shared_warmup"):
-                sample(arm, "shared", conditions, label)
-            else:
-                for name, condition in conditions.items():
+            shared = group.get("shared_warmup", False)
+            if shared:
+                unique = {name: condition for name, condition, reuse in schedule if reuse is None}
+                unique = {"cpu_rss": unique.pop("cpu_rss"), **unique}
+                sample(arm, "shared", unique, label)
+            for name, condition, reuse in schedule:
+                if reuse:
+                    with gzip.open(folder / f"{label}-{name}.json.gz", "xt", encoding="utf-8") as stream:
+                        json.dump({"reuse_phase": reuse}, stream)
+                elif not shared:
                     sample(arm, name, condition, label)
         print(f"External {key} scored {index}/{len(group['order'])}", flush=True)
     report = json.loads(api["docker"]("exec", client, "python", "-B",

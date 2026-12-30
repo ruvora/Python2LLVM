@@ -53,7 +53,14 @@ while ((docker ps -a --filter "name=^/$scoring$" --format '{{.Names}}') -eq $sco
 if (!(Test-Path -LiteralPath (Join-Path $Evidence 'scoring-restored.json'))) {
     throw 'The loopback partition cleanup receipt is missing'
 }
-Save-Status 'loopback' 'runner exited; review the per-suite verdicts'
+Save-Status 'loopback' 'runner exited'
+
+Invoke-Stage 'loopback-report' {
+    Invoke-Offline @'
+export PYTHONPATH=benchmarks/release-v110
+python -B benchmarks/release-v130/summarize.py /build/v130-r1/plan.json /build/v130-r1/scored /out/loopback-final.json
+'@
+}
 
 Invoke-Stage 'common-elf' {
     $opts = @('run','--rm','--network','none','--workdir','/source','--mount',$absoluteSource,
@@ -89,12 +96,19 @@ Invoke-Stage 'safety' {
 root=/build/v130-r1
 case=/build/v110-r1/apps/a8b
 san="$root/sanitized"
-export CARGO_TARGET_DIR="$san" CC=/source/crates/native/tests/service-sanitizer-cc
-cargo +nightly-2026-12-03 build --offline --locked --manifest-path crates/native/Cargo.toml
 fixtures=benchmarks/fixtures/fastapi
+product="$root/safety-product"
+mkdir "$product"
+ln -s "$root/installed-native" "$product/installed"
+python -B -m pip --disable-pip-version-check install --no-index --require-hashes -q \
+    --target "$root/safety-python" --find-links /build/v130-a3/qualification/wheels \
+    -r "$fixtures/requirements-linux-amd64.txt"
+export PYTHONPATH="$root/safety-python"
+CC=/source/crates/native/tests/service-sanitizer-cc CARGO_TARGET_DIR="$san" \
+    cargo +nightly-2026-12-03 build --offline --locked --manifest-path crates/native/Cargo.toml
 compiler="$san/debug/pyrustc-native"
 host="$root/candidate/native/payload/service/generalized.a"
-python -Bu "$fixtures/check_v130_coroutines.py" --compiler "$compiler" --host "$host"
+python -Bu "$fixtures/check_v130_coroutines.py" --compiler "$compiler" --host "$host" --product "$product"
 python -Bu "$fixtures/check_service_safety.py" --compiler "$compiler" --host "$host" --external "$case"
 printf '%s\n' 'Coroutine and service safety, failure injection and sanitizer checks passed' > /out/safety.txt
 '@
@@ -127,4 +141,46 @@ exit "$result"
 '@
 }
 
+Invoke-Stage 'record' {
+    $reportDir = 'docs/benchmarks/evidence/v1.3.0/r1'
+    $report = "$reportDir/results.md"
+    $record = "$reportDir/final-evidence.json"
+    $branch = git branch --show-current
+    Assert-Exit 'Read qualification branch'
+    if ($branch -ne 'release/v1.3.0' -or (git status --porcelain)) {
+        throw 'The qualification worktree has changes that need review'
+    }
+    $pr = gh pr view 20 --repo ruvora/Python2LLVM --json isDraft,state,headRefName,baseRefName | ConvertFrom-Json
+    Assert-Exit 'Read qualification pull request'
+    if (!$pr.isDraft -or $pr.state -ne 'OPEN' -or $pr.headRefName -ne $branch -or $pr.baseRefName -ne 'main') {
+        throw 'The release qualification needs the open draft PR targeting main'
+    }
+    python -B benchmarks/release-v130/record.py $Evidence $report $record
+    Assert-Exit 'Summarize qualification results'
+    git add -- $report $record
+    Assert-Exit 'Stage qualification receipts'
+    git diff --cached --check
+    Assert-Exit 'Validate qualification receipt formatting'
+    git commit -m 'test: record v1.3.0 release qualification results'
+    Assert-Exit 'Commit qualification receipts'
+    git push origin 'HEAD:refs/heads/release/v1.3.0'
+    Assert-Exit 'Push qualification receipts'
+    $commit = git rev-parse HEAD
+
+    $deadline = (Get-Date).AddMinutes(40)
+    while ((Get-Date) -lt $deadline) {
+        $run = gh run list --repo ruvora/Python2LLVM --workflow workspace.yml --branch $branch --commit $commit --event pull_request --limit 1 --json databaseId,status,conclusion,headSha,url |
+            ConvertFrom-Json
+        Assert-Exit 'Read final PR CI'
+        if ($run -and $run.headSha -eq $commit -and $run.status -eq 'completed') {
+            $checks = gh run view $run.databaseId --repo ruvora/Python2LLVM --json conclusion,jobs,headSha,url
+            Assert-Exit 'Record final PR CI jobs'
+            $checks | Set-Content -LiteralPath (Join-Path $Evidence 'final-ci.json') -Encoding utf8NoBOM
+            if ($run.conclusion -ne 'success') { throw "Final PR CI result $($run.conclusion)" }
+            return
+        }
+        Start-Sleep -Seconds 25
+    }
+    throw 'Final PR CI is still pending'
+}
 if ($failed) { exit 1 }
