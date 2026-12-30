@@ -67,7 +67,8 @@ jobs:
             --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification" \
             -e CARGO_TARGET_DIR=/tmp/python2llvm-target python2llvm-service-proof:ci sh -ec '
               python -m pip --disable-pip-version-check --no-cache-dir download --require-hashes -q \
-                --dest /qualification/wheels -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
+                --dest /qualification/wheels -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt \
+                -r benchmarks/fixtures/fastapi/requirements-ipv4-reference.txt
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
                 --find-links /qualification/wheels \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
@@ -79,6 +80,7 @@ jobs:
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib checkpoint_yields_and_observes_disconnect_before_resume
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib buffered_body_handoff_separates_cleanup_from_delivery
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib compiled_route_selection_preserves_registration_semantics
+              cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib listen::tests::ipv4_listen_arguments
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --test fastapi_routes
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib --features native-http-v1-a1 request_metadata_preserves_duplicate_headers_and_raw_uri
               python -B benchmarks/fixtures/fastapi/check_service_handoff.py \
@@ -104,7 +106,16 @@ jobs:
               python -B benchmarks/fixtures/fastapi/check_service_safety.py \
                 --compiler "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" \
                 --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" --external .ci-fixtures/a8b
+              cargo +nightly-2026-12-03 fetch --locked --target x86_64-unknown-linux-gnu \
+                --manifest-path tools/build-support/v180-r1/host-source/Cargo.toml
+              bash benchmarks/fixtures/fastapi/build_ipv4_legacy.sh \
+                /qualification "$CARGO_TARGET_DIR/debug/pyrustc-native"
             '
+      - name: Compare external IPv4 service responses across containers
+        run: |
+          python3 -B benchmarks/fixtures/fastapi/check_v130_ipv4.py \
+            --image python2llvm-service-proof:ci \
+            --artifact-mount "type=bind,source=$RUNNER_TEMP/python2llvm-service-proof,target=/qualification,readonly"
       - name: Verify offline installation, adoption, cache, and rollback
         run: |
           approved="$RUNNER_TEMP/python2llvm-approved"

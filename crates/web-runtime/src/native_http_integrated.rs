@@ -72,6 +72,13 @@ unsafe fn load_routes(table: *const RouteEntry, count: usize) -> Option<Vec<Rout
 #[unsafe(no_mangle)]
 unsafe extern "C" fn pyr_http_serve_a5(table: *const RouteEntry, count: usize,
                                        fallback: *const App, port: u16) -> i32 {
+    unsafe { pyr_http_serve_a5_ipv4(table, count, fallback, Ipv4Addr::LOCALHOST.into(), port) }
+}
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn pyr_http_serve_a5_ipv4(
+    table: *const RouteEntry, count: usize, fallback: *const App, ip: u32, port: u16,
+) -> i32 {
     let Some(routes) = (unsafe { load_routes(table, count) }) else { return INVALID };
     let Some(fallback) = (unsafe { callbacks(fallback) }) else { return INVALID };
     let generations = AtomicUsize::new(1);
@@ -106,5 +113,5 @@ unsafe extern "C" fn pyr_http_serve_a5(table: *const RouteEntry, count: usize,
         }
     });
     handler.drain = Some((active, 256));
-    serve_a1_transport(port, 0, handler)
+    serve_a1_transport(SocketAddrV4::new(ip.into(), port), 0, handler)
 }

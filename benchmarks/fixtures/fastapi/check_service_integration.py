@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -648,6 +649,18 @@ async def managed(app):
     with serve(output) as native, cpython_server(app, "main:app") as cpython:
         assert compare_request(native, cpython, "GET", "/state") == (200, b"1")
         assert compare_request(native, cpython, "GET", "/")[0] == 404
+
+    # A socket failure after startup still runs shutdown. With zero visits the
+    # shutdown hook reports its error, which makes execution observable.
+    with socket.socket() as occupied:
+        occupied.bind(("127.0.0.1", 0))
+        occupied.listen()
+        address = f"127.0.0.1:{occupied.getsockname()[1]}"
+        collision = subprocess.run([output, "--listen", address],
+                                   capture_output=True, text=True, timeout=5)
+    assert collision.returncode == 1 and f"cannot bind IPv4 {address}" in collision.stderr, collision
+    assert collision.stderr.count("Native lifespan shutdown failed") == 1, collision
+    assert "Python2LLVM service listening" not in collision.stderr, collision
 
     source.write_text(lifecycle.replace('flags["ready"] = flags["ready"] + 1',
                                         'raise HTTPException(409, "startup failed")'), encoding="utf-8")

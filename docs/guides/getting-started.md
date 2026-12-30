@@ -80,6 +80,20 @@ curl -fsS http://127.0.0.1:8000/api/v1/cards/summary
 
 A fresh instance returns `{"size":0}`. The supplied configuration contains `[service]` with `concurrency = "sequential"`, an explicit choice for the catalog's shared-state access. Omit the setting to request the default `preserve` policy. Under that policy, the compiler rejects a service when its analyzed effects cannot preserve the supported concurrency behavior. [Compatibility](compatibility.md#generalized-native-services)
 
+## Bind a service to IPv4
+
+In builds with v1.3.0 listener support, either Native service host defaults to `127.0.0.1:8000`. A single positional port also binds to loopback. Use `--listen` for an explicit IPv4 address.
+
+```bash
+./service --listen 127.0.0.1:8000
+./service --listen 172.18.0.2:8000
+./service --listen 0.0.0.0:8000
+```
+
+Use an address assigned to the service's network interface to listen on that interface. `0.0.0.0` listens on all IPv4 interfaces. Clients connect to an address reachable from their own network. Port `0` asks the kernel to select a port, which the launcher reports when it starts listening.
+
+Malformed addresses and ports exit with code `2`. If the kernel refuses the bind, the launcher prints the requested socket address and OS error, then exits with code `1`.
+
 ## Deploy a Native build
 
 Copy the ELF and provide its required system libraries on a compatible Debian 12 x86-64 host. The Native executable runs directly. The compiler, Python used by the CLI, and LLVM build tools belong on the build host. Check system-library dependencies and the service response on the target before switching traffic. The v1.2.0 HTTP listener uses loopback.

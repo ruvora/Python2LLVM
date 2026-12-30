@@ -14,7 +14,7 @@ extern const PyrHttpSpan pyr_a3_stock_path, pyr_a3_post_path, pyr_a3_query_error
 extern const uint16_t pyr_a3_query_status, pyr_a3_reserve_status;
 extern int32_t pyr_http_a3_check_input(uint32_t, const PyrHttpSpan *, PyrHttpBytes *);
 extern int32_t pyr_http_a3_project(uint32_t, const PyrHttpSpan *, PyrHttpBytes *);
-extern int32_t pyr_http_serve_a1(const PyrHttpAppV1 *, uint16_t, int64_t);
+extern int32_t pyr_http_serve_a1_ipv4(const PyrHttpAppV1 *, uint32_t, uint16_t, int64_t);
 
 /* The single local HTTP executor has exclusive access to this inventory.
  * A guest callback runs to completion before the executor polls another one. */
@@ -134,20 +134,25 @@ static void drop_frame(PyrHttpAppFrame *frame) {
     (void)frame;
 }
 
-int main(int argc, char **argv) {
-    char *end;
-    if (argc != 2)
-        return 2;
-    unsigned long port = strtoul(argv[1], &end, 10);
-    if (end == argv[1] || *end || port > UINT16_MAX)
-        return 2;
+extern int32_t pyr_http_legacy_parse_listen(int, char **, uint32_t *, uint16_t *);
+
+int pyr_http_legacy_ipv4_main(int argc, char **argv) {
+    uint32_t ip;
+    uint16_t port;
+    int32_t parsed = pyr_http_legacy_parse_listen(argc, argv, &ip, &port);
+    if (parsed != 0)
+        return parsed;
     if (signal(SIGPIPE, SIG_IGN) == SIG_ERR)
         return 1;
     inventory = pyr_a3_open();
     if (!inventory)
         return 1;
     static const PyrHttpAppV1 app = {PYR_HTTP_ABI_VERSION, sizeof(PyrHttpAppV1), start, resume, cancel, drop_frame};
-    int32_t status = pyr_http_serve_a1(&app, (uint16_t)port, 0);
+    int32_t status = pyr_http_serve_a1_ipv4(&app, ip, port, 0);
     pyr_a3_close(inventory);
     return status == PYR_HTTP_OK ? 0 : 1;
+}
+
+int main(int argc, char **argv) {
+    return pyr_http_legacy_ipv4_main(argc, argv);
 }

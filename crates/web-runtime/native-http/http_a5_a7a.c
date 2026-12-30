@@ -23,15 +23,16 @@ extern int pyr_http_stream_initialize(void);
 extern void pyr_http_stream_shutdown(void);
 extern int pyr_http_lifetime_initialize(void);
 extern int pyr_http_lifetime_shutdown(void);
-extern int32_t pyr_http_serve_a5(const RouteEntry *, size_t, const PyrHttpAppV1 *, uint16_t);
+extern int32_t pyr_http_serve_a5_ipv4(const RouteEntry *, size_t, const PyrHttpAppV1 *, uint32_t, uint16_t);
 
-int main(int argc, char **argv) {
-    if (argc != 2)
-        return 2;
-    char *end;
-    unsigned long port = strtoul(argv[1], &end, 10);
-    if (end == argv[1] || *end || port > UINT16_MAX)
-        return 2;
+extern int32_t pyr_http_legacy_parse_listen(int, char **, uint32_t *, uint16_t *);
+
+int pyr_http_legacy_ipv4_main(int argc, char **argv) {
+    uint32_t ip;
+    uint16_t port;
+    int32_t parsed = pyr_http_legacy_parse_listen(argc, argv, &ip, &port);
+    if (parsed != 0)
+        return parsed;
     if (signal(SIGPIPE, SIG_IGN) == SIG_ERR || !pyr_http_stream_initialize())
         return 1;
     if (!pyr_http_lifetime_initialize()) {
@@ -51,9 +52,13 @@ int main(int argc, char **argv) {
         {&pyr_context_path, &pyr_http_context_app, TIMER, 0, pyr_http_timer_micros()},
         {&pyr_raw_path, &pyr_http_headers_app, BUFFERED, 0, 0},
     };
-    int32_t result = pyr_http_serve_a5(routes, sizeof(routes) / sizeof(routes[0]),
-                                       &pyr_http_headers_app, (uint16_t)port);
+    int32_t result = pyr_http_serve_a5_ipv4(routes, sizeof(routes) / sizeof(routes[0]),
+                                       &pyr_http_headers_app, ip, port);
     int closed = pyr_http_lifetime_shutdown();
     pyr_http_stream_shutdown();
     return closed && result == PYR_HTTP_OK ? 0 : 1;
+}
+
+int main(int argc, char **argv) {
+    return pyr_http_legacy_ipv4_main(argc, argv);
 }
