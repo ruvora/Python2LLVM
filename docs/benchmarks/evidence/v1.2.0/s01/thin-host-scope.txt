@@ -1,0 +1,18 @@
+A7-B TCP: 8 ordered cases and 3 concurrent reservations per server
+A8-A TCP: 18 ordered cases and overlapping PUT/DELETE under the sequential policy
+A8-B TCP: 13 ordered cases and a response reset after committed append
+a4 review TCP: 9 dependency-order and 4 checkpoint/error cases
+a3 borrowed transport TCP: duplicate headers, larger header set, cookie and body matched
+Independent parcel ledger: 11 TCP cases, 4 after source changes, 2 rejected configurations
+a1 project resolution: 21 TCP cases across 3 layouts; 3 CLI refusals preserve the ELF
+a1 reserved namespace roots: 4 CPython and CLI refusals preserve the ELF; inventories matched
+a2 function-scoped yield TCP: 5 request outcomes and LIFO cleanup traces matched
+a2 request-scoped yield TCP: 7 outcomes, cleanup priority, cache and 12 isolated request frames matched
+a2 lifespan: startup readiness, drained shutdown, startup refusal and shutdown failure matched
+Installed Native CLI example: 42
+a4 hello-fastapi: unchanged upstream, public Native build, locked CPython and Native TCP 9/9
+a4 cache: repeat hit, version and imported-route misses, failed build preserved serving ELF
+rollback: damaged payload refused, v1.1.0 cache and cold build matched, TCP 9/9
+a2 function cleanup: 1 allocation failure paths, recovery, and peer reset
+a2 request cleanup: 2 allocation failure paths, recovery, and peer reset
+ASan/UBSan/LeakSanitizer: standalone apps, checkpoints, validation-order cleanup and unused startup rollback

@@ -1,0 +1,42 @@
+{
+  "source_revision": "860861d223319faed08fc94d49c67cd12b2a0c2d",
+  "compared_to": "21cc10c66c1dd34751c640334b5c1c4d1fdcf1e9",
+  "compiler_identical": true,
+  "legacy_host_identical": true,
+  "llvm_identical": true,
+  "common_host": {
+    "before": "fa3015e5423816a2f0d113f18129a08556bd4ff20b0a619b8eef33f82c03df9e",
+    "after": "9b5f793448ef4f03c74a020005b2716cbe35d5eb47304c8399f12f0d8ff2523f"
+  },
+  "service_elfs": {
+    "a7a": {
+      "before": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460",
+      "after": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460"
+    },
+    "a7b": {
+      "before": "e26d412cd489be2e37b94fdc861fa65b66b146a76357b5a9b614f26e3642f7f3",
+      "after": "bd33c15346c745a3e614b90aabd776b201e306df6115ad3384ae68b7e431e443"
+    },
+    "stock-2048": {
+      "before": "58ec8fd059b7efec4e8bf559cdaa99d5362b4c70e079cafc7ecc20a041d4bc9e",
+      "after": "92dcacfd64f02876d860f4859ad1717cdcbdf9fc5b09c7f97fb1a7fa4f158647"
+    },
+    "stock-4096": {
+      "before": "edb669ec0d948fff913a797831124a1bade8c7d24b0aa1e7426d8b7f2e8d401c",
+      "after": "2ed348da02e2ee77a7e585dcf866322a54772bb20ddb810905a015e3b88196bf"
+    },
+    "a8a": {
+      "before": "de26b5ec08860460e5d8a663ccf1ed9ed3418d11ab5e536f5f17cdbb2b93b2db",
+      "after": "62753b74476b4be6fa67442c813f064c1503b6690258bdb46dcaf1e8d616514f"
+    },
+    "a8b": {
+      "before": "ee9699ca285cd041245d9ba7c800c79e2e205a981f9324797283fb61b4db7281",
+      "after": "066c0d0057a134c3d1877fdda61c0acc674bbc1e80ed12afb745ae217e06349f"
+    },
+    "parcel": {
+      "before": "4b52ae47f4fcd0530d378ca11582cba63231c5a30b52cfb5e8c6c9c805b91b00",
+      "after": "6a134449ec7351d96acbff21537be08052302aaae4a791279447e10032a60684"
+    }
+  },
+  "exploratory_elfs_match": true
+}
