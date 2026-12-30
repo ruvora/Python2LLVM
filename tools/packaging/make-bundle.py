@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 import shutil
 
-from install import hybrid_file, verify
 from product import ENGINE, GENERAL_SERVICE_HOST, GENERAL_SERVICE_MODULES, HYBRID_ENGINE, TARGET, VERSION, digest
 from service_bundle import install_service_tools
 
@@ -32,6 +31,8 @@ def hybrid_files(compiler, sysroot):
 
 
 def approved_hybrid_files(bundle):
+    from install import hybrid_file, verify
+
     payload = (bundle / "payload").resolve()
     names = sorted(name for name in verify(payload)["files"] if hybrid_file(name))
     if HYBRID_ENGINE not in names:
