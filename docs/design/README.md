@@ -1,6 +1,6 @@
 # Current design
 
-These pages describe the implementation in `main` and the public behavior verified in Python2LLVM v1.0.0 (V180-r1). Use the [compatibility guide](../guides/compatibility.md) when evaluating a project for compilation.
+These pages document the compiler and its release-specific contracts. The official baseline is Python2LLVM v1.2.0. Use the [compatibility guide](../guides/compatibility.md) when evaluating a project for compilation.
 
 | Topic | Start here |
 | --- | --- |
@@ -19,3 +19,5 @@ The [v1.1.0 service compiler design](service-compiler.md) records the a0 audit
 and the planned FastAPI generalization.
 
 The [v1.2.0 design plan](v1.2.0-plan.md) records the application audit, CPU profiles, and proposed stage acceptance criteria.
+
+The [v1.3.0 design proposal](v1.3.0-plan.md) records real-project diagnostics, the proposed adoption target and criteria for each development stage.

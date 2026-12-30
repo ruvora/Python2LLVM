@@ -1,0 +1,120 @@
+[
+  {
+    "id": "root",
+    "status": 200,
+    "headers": {
+      "content-length": "44",
+      "content-type": "application/json"
+    },
+    "body": "{\"message\":\"Welcome to FastAPI Calculator!\"}"
+  },
+  {
+    "id": "addition",
+    "status": 200,
+    "headers": {
+      "content-length": "15",
+      "content-type": "application/json"
+    },
+    "body": "{\"result\":3.75}"
+  },
+  {
+    "id": "subtraction",
+    "status": 200,
+    "headers": {
+      "content-length": "15",
+      "content-type": "application/json"
+    },
+    "body": "{\"result\":-1.5}"
+  },
+  {
+    "id": "multiplication",
+    "status": 200,
+    "headers": {
+      "content-length": "14",
+      "content-type": "application/json"
+    },
+    "body": "{\"result\":4.5}"
+  },
+  {
+    "id": "division",
+    "status": 200,
+    "headers": {
+      "content-length": "14",
+      "content-type": "application/json"
+    },
+    "body": "{\"result\":1.5}"
+  },
+  {
+    "id": "zero-divisor",
+    "status": 400,
+    "headers": {
+      "content-length": "29",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Division by zero\"}"
+  },
+  {
+    "id": "invalid-operator",
+    "status": 400,
+    "headers": {
+      "content-length": "29",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid operator\"}"
+  },
+  {
+    "id": "missing-field",
+    "status": 422,
+    "headers": {
+      "content-length": "104",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"b\"],\"msg\":\"Field required\",\"input\":{\"a\":1,\"operator\":\"+\"}}]}"
+  },
+  {
+    "id": "invalid-type",
+    "status": 422,
+    "headers": {
+      "content-length": "144",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"float_parsing\",\"loc\":[\"body\",\"a\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"no\"}]}"
+  },
+  {
+    "id": "malformed-json",
+    "status": 422,
+    "headers": {
+      "content-length": "158",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",7],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in double quotes\"}}]}"
+  },
+  {
+    "id": "missing-route",
+    "status": 404,
+    "headers": {
+      "content-length": "22",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+    "id": "method-not-allowed",
+    "status": 405,
+    "headers": {
+      "allow": "POST",
+      "content-length": "31",
+      "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+  },
+  {
+    "id": "trailing-slash",
+    "status": 307,
+    "headers": {
+      "content-length": "0",
+      "location": "http://127.0.0.1:18080/calculate"
+    },
+    "body": ""
+  }
+]

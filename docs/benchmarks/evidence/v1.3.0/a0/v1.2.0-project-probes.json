@@ -1,0 +1,62 @@
+{
+  "release": "v1.2.0",
+  "tag_commit": "63e15ecab8d375fadacf8439e55da409f7e7781f",
+  "official_installer_sha256": "a55eddd775ae5d72e8555a7285bbade64ff3399e1b22dcc407b912ddc74bb51d",
+  "profile": "native",
+  "platform": "Debian 12 Linux x86-64",
+  "offline": true,
+  "projects": {
+    "hello": {
+      "revision": "3bc81b282005586de0ecc013249884098064e896",
+      "entry": "main:app",
+      "check": {
+        "exit": 0,
+        "diagnostic": ""
+      },
+      "build": {
+        "exit": 0,
+        "diagnostic": ""
+      },
+      "elf_published": true
+    },
+    "calculator": {
+      "revision": "75eabc9fb0bd2fa6d851c43dd690411072346854",
+      "entry": "app.main:app",
+      "check": {
+        "exit": 1,
+        "diagnostic": "P180-S02 app/api.py:15:12: E1605 RepresentationConflict: expected Float, got Int"
+      },
+      "build": {
+        "exit": 1,
+        "diagnostic": "P180-S02 app/api.py:15:12: E1605 RepresentationConflict: expected Float, got Int"
+      },
+      "elf_published": false
+    },
+    "pgstac": {
+      "revision": "569df22c01ccc7e72d80bac5b63d8fad0f636e40",
+      "entry": "stac_fastapi.pgstac.app:create_app",
+      "check": {
+        "exit": 1,
+        "diagnostic": "P180-S02 stac_fastapi/pgstac/app.py:9:20: unsupported framework or typing symbol typing.AsyncContextManager"
+      },
+      "build": {
+        "exit": 1,
+        "diagnostic": "P180-S02 stac_fastapi/pgstac/app.py:9:20: unsupported framework or typing symbol typing.AsyncContextManager"
+      },
+      "elf_published": false
+    },
+    "open-webui": {
+      "revision": "b8112d72b95e480f946f0688bed29321b61e65af",
+      "entry": "open_webui.main:app",
+      "check": {
+        "exit": 1,
+        "diagnostic": "P180-S02 open_webui/__init__.py:1:8: unsupported or unresolved import 'base64'"
+      },
+      "build": {
+        "exit": 1,
+        "diagnostic": "P180-S02 open_webui/__init__.py:1:8: unsupported or unresolved import 'base64'"
+      },
+      "elf_published": false
+    }
+  }
+}
