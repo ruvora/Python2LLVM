@@ -11,7 +11,8 @@ use crate::mir::service::{
 use pyrustc_web_runtime as web;
 use serde::Deserialize;
 use std::{
-    ffi::{CStr, c_char, c_void},
+    ffi::{c_char, c_void},
+    net::SocketAddrV4,
     ptr::{self, NonNull},
     slice,
     sync::{Arc, Mutex, atomic::{AtomicU64, Ordering}},
@@ -740,7 +741,28 @@ fn redirect(request: RequestRef<'_>) -> TransportResult<Reply> {
     web::buffered_transport_response(307, Vec::new(), &[("location", &location)])
 }
 
-fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result<(), String> {
+enum ServeError {
+    Bind(String),
+    Runtime(String),
+}
+
+impl From<String> for ServeError {
+    fn from(error: String) -> Self {
+        Self::Runtime(error)
+    }
+}
+
+impl From<&str> for ServeError {
+    fn from(error: &str) -> Self {
+        error.to_owned().into()
+    }
+}
+
+fn serve(
+    table: ServiceTable,
+    callbacks: Vec<RouteSymbols>,
+    address: SocketAddrV4,
+) -> Result<(), ServeError> {
     let extra = if table.lifespan.is_some() { 2 } else { 0 };
     let coroutines = table.routes.iter().any(|route| route.entry.coroutine);
     let abi = if coroutines {
@@ -816,14 +838,14 @@ fn serve(table: ServiceTable, callbacks: Vec<RouteSymbols>, port: u16) -> Result
         })
     };
     let result = (|| {
-        let listener = web::bind_transport("127.0.0.1", port).map_err(|error| error.to_string())?;
+        let listener = web::listen::bind(address).map_err(ServeError::Bind)?;
         eprintln!(
             "Python2LLVM service listening {}",
             web::listener_address(listener.clone()).map_err(|error| error.to_string())?
         );
         web::serve_fastapi_transport(listener, handler, 0, 1 << 20)
             .map(|_| ())
-            .map_err(|error| error.to_string())
+            .map_err(|error| ServeError::Runtime(error.to_string()))
     })();
     if let Some([_, stop]) = &service.0.lifespan
         && let Err(error) = invoke_lifespan(
@@ -863,6 +885,7 @@ fn invoke_lifespan(
 /// # Safety
 /// The executable must supply compiler-emitted metadata and callbacks for
 /// this ABI version. Both slices must be readable for the given lengths.
+/// argc and argv must describe the process argument vector.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pyr_service_run(
     argc: i32,
@@ -872,25 +895,12 @@ pub unsafe extern "C" fn pyr_service_run(
     metadata: *const u8,
     length: usize,
 ) -> i32 {
-    const USAGE: &str = "usage: service [--listen 127.0.0.1:PORT]";
-    let port = match argc {
-        1 => Some(8000),
-        3 if !argv.is_null() => unsafe {
-            if CStr::from_ptr(*argv.add(1)).to_bytes() != b"--listen" {
-                None
-            } else {
-                CStr::from_ptr(*argv.add(2))
-                    .to_str()
-                    .ok()
-                    .and_then(|address| address.strip_prefix("127.0.0.1:"))
-                    .and_then(|port| port.parse().ok())
-            }
-        },
-        _ => None,
-    };
-    let Some(port) = port else {
-        eprintln!("{USAGE}");
-        return 2;
+    let address = match unsafe { web::listen::from_argv(argc, argv) } {
+        Ok(address) => address,
+        Err(error) => {
+            eprintln!("service: {error}\n{}", web::listen::USAGE);
+            return 2;
+        }
     };
     if metadata.is_null() || length == 0 || callbacks.is_null() || count == 0 {
         eprintln!("compiled service has no Native routes");
@@ -915,12 +925,16 @@ pub unsafe extern "C" fn pyr_service_run(
         eprintln!("could not configure Native HTTP socket signal handling");
         return 3;
     }
-    let result = serve(table, callbacks, port);
+    let result = serve(table, callbacks, address);
     match result {
         Ok(()) => 0,
         Err(error) => {
-            eprintln!("{error}");
-            3
+            let (code, detail) = match error {
+                ServeError::Bind(detail) => (1, detail),
+                ServeError::Runtime(detail) => (3, detail),
+            };
+            eprintln!("{detail}");
+            code
         }
     }
 }

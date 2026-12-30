@@ -2,8 +2,13 @@
 #include <string.h>
 
 extern int __real_main(int argc, char **argv);
+extern int pyr_http_legacy_ipv4_main(int argc, char **argv) __attribute__((weak));
 
 int __wrap_main(int argc, char **argv) {
+    // Current archives receive the original argv. Older archives still use the
+    // numeric port bridge and are limited to their original loopback profile.
+    if (pyr_http_legacy_ipv4_main)
+        return pyr_http_legacy_ipv4_main(argc, argv);
     const char prefix[] = "127.0.0.1:";
     if (argc == 2)
         return __real_main(argc, argv);

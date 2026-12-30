@@ -41,3 +41,7 @@ The Native profile extends static project resolution to local namespace packages
 The adoption check uses unmodified `hello-fastapi` and a separate project manifest. Pinned PgSTAC and Open WebUI sources are also inspected through the public CLI. Their remaining requirements include dynamic application or middleware construction, broader Python imports and dependencies, and external asynchronous I/O. [Adoption and deployment evidence](../design/v1.2.0-adoption.md)
 
 Installer verification compares the files listed in the payload manifest to their recorded digests. The [qualification report](../benchmarks/v1.2.0-r1-s01.md) records the offline and rollback tests.
+
+## v1.3.0 preview
+
+The Legacy and Generalized launchers accept an explicit IPv4 listener address. See the [IPv4 listener guide](getting-started.md#bind-a-service-to-ipv4) for launch modes and startup errors.

@@ -1,6 +1,6 @@
 //! Buffered, non-suspending adapter for the HTTP ABI v1 a1 slice.
 use super::*;
-use std::{ffi::c_void, mem::size_of, ptr, slice};
+use std::{ffi::{c_char, c_void}, mem::size_of, net::{Ipv4Addr, SocketAddrV4}, ptr, slice};
 
 #[path = "native_http_a3.rs"]
 mod a3;
@@ -338,6 +338,32 @@ unsafe fn checked_app<'a>(app: *const App) -> Option<&'a App> {
 
 #[unsafe(no_mangle)]
 unsafe extern "C" fn pyr_http_serve_a1(app: *const App, port: u16, requests: i64) -> i32 {
+    unsafe { pyr_http_serve_a1_ipv4(app, Ipv4Addr::LOCALHOST.into(), port, requests) }
+}
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn pyr_http_legacy_parse_listen(
+    argc: i32, argv: *const *const c_char, ip: *mut u32, port: *mut u16,
+) -> i32 {
+    match unsafe { listen::from_argv(argc, argv) } {
+        Ok(address) => {
+            unsafe {
+                ip.write(u32::from(*address.ip()));
+                port.write(address.port());
+            }
+            0
+        }
+        Err(error) => {
+            eprintln!("service: {error}\n{}", listen::USAGE);
+            2
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn pyr_http_serve_a1_ipv4(
+    app: *const App, ip: u32, port: u16, requests: i64,
+) -> i32 {
     let Some(app) = (unsafe { checked_app(app) }) else { return INVALID };
     let (Some(start), Some(drop_frame), Some(_), Some(_)) = (app.start, app.drop_frame, app.resume, app.cancel) else { return INVALID };
     let fault = match std::env::var("PYR_HTTP_A1_FAULT").as_deref() {
@@ -354,11 +380,17 @@ unsafe extern "C" fn pyr_http_serve_a1(app: *const App, port: u16, requests: i64
             execute(request, generation as u64, start, drop_frame, fault)
         }
     });
-    serve_a1_transport(port, requests, handler)
+    serve_a1_transport(SocketAddrV4::new(ip.into(), port), requests, handler)
 }
 
-fn serve_a1_transport(port: u16, requests: i64, handler: TransportHandler) -> i32 {
-    let Ok(listener) = bind_transport("127.0.0.1", port) else { return IO_ERROR };
+fn serve_a1_transport(address: SocketAddrV4, requests: i64, handler: TransportHandler) -> i32 {
+    let listener = match listen::bind(address) {
+        Ok(listener) => listener,
+        Err(error) => {
+            eprintln!("{error}");
+            return IO_ERROR;
+        }
+    };
     eprintln!("pyr_http_a1 listening {}", listener.0.address.port());
     match serve_fastapi_transport(listener, handler, requests, MAX_BODY as i64) {
         Ok(_) => OK,
@@ -451,7 +483,7 @@ unsafe extern "C" fn pyr_http_serve_a2(app: *const App, port: u16, requests: i64
             execute_scoped(request, generation as u64, start, resume, cancel, drop_frame, hold)
         }
     });
-    serve_a1_transport(port, requests, handler)
+    serve_a1_transport(SocketAddrV4::new(Ipv4Addr::LOCALHOST, port), requests, handler)
 }
 
 enum TimerDispatch {
@@ -540,5 +572,5 @@ unsafe fn serve_timer_schedule(app: *const App, port: u16, schedule: [(Duration,
             }
         }
     });
-    serve_a1_transport(port, 0, handler)
+    serve_a1_transport(SocketAddrV4::new(Ipv4Addr::LOCALHOST, port), 0, handler)
 }

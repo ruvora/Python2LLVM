@@ -18,7 +18,7 @@ use pyrustc_runtime::{
 use std::{
     cell::RefCell,
     convert::Infallible,
-    net::{SocketAddr, TcpListener},
+    net::{SocketAddr, TcpListener, ToSocketAddrs},
     rc::Rc,
     sync::{
         Arc, Mutex, OnceLock,
@@ -37,6 +37,7 @@ mod native_http_a1;
 pub use request_region::{NativeCallFrame, NativeRequestPlan, RequestRegion};
 pub mod fastapi_routes;
 pub mod fastapi_item;
+pub mod listen;
 use transport::{Completion, ConnectionLife, WireBody};
 pub use transport::{
     BodyHandoff, HttpBody, NativeHttpHost, Reply, RequestLife, StreamSender, TransportError, TransportFuture, TransportHandler,
@@ -351,7 +352,11 @@ pub fn bind(host: String, port: i64) -> PyResult<Listener> {
     bind_transport(&host, port).map_err(io_error)
 }
 pub fn bind_transport(host: &str, port: u16) -> std::io::Result<Listener> {
-    let socket = TcpListener::bind((host, port))?;
+    bind_address((host, port))
+}
+
+fn bind_address(address: impl ToSocketAddrs) -> std::io::Result<Listener> {
+    let socket = TcpListener::bind(address)?;
     socket.set_nonblocking(true)?;
     let address = socket.local_addr()?;
     Ok(Listener(Arc::new(ListenerData {
