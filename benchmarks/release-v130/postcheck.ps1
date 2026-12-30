@@ -1,0 +1,130 @@
+param([Parameter(Mandatory)][string] $Evidence)
+$ErrorActionPreference = 'Stop'
+$source = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$history = (Resolve-Path (Join-Path $source '../..')).Path
+$Evidence = (Resolve-Path $Evidence).Path
+Set-Location -LiteralPath $source
+$image = 'sha256:535ececde9153ebd2c546e251baec1f5675f012e136150ffb631438860da3d0a'
+$debian = 'sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e'
+$auditImage = 'sha256:f15be38b43bc6447f171509a8112fd50b144519f5e9334f29a48e2fceab1930c'
+$volume = 'python2llvm-a4-llvm-cargo:/build'
+$absoluteSource = "type=bind,source=$source,target=/source,readonly"
+$legacyRoot = "type=bind,source=$history,target=/history,readonly"
+$outside = "type=bind,source=$Evidence,target=/out"
+$scoring = 'python2llvm-v130-r1-scoring'
+$statusPath = Join-Path $Evidence 'postcheck-status.jsonl'
+$freeze = Get-Content -LiteralPath (Join-Path $Evidence 'freeze.json') -Raw | ConvertFrom-Json
+$failed = $false
+
+function Save-Status([string] $stage, [string] $status, [string] $detail = '') {
+    $row = [ordered]@{stage=$stage; status=$status; utc=[DateTime]::UtcNow.ToString('o'); detail=$detail}
+    Add-Content -LiteralPath $statusPath -Value ($row | ConvertTo-Json -Compress) -Encoding utf8NoBOM
+}
+
+function Assert-Exit([string] $operation) {
+    if ($LASTEXITCODE -ne 0) { throw "$operation returned $LASTEXITCODE" }
+}
+
+function Invoke-Stage([string] $name, [scriptblock] $work) {
+    Save-Status $name 'running'
+    try {
+        & $work
+        Assert-Exit $name
+        Save-Status $name 'complete'
+    } catch {
+        Save-Status $name 'error' $_.Exception.Message
+        $script:failed = $true
+    }
+}
+
+function Invoke-Offline([string] $worker) {
+    $opts = @('run','--rm','--network','none','--workdir','/source','--mount',$absoluteSource,
+        '--mount',$legacyRoot,'--mount',$outside,'--volume',$volume,'-e','CARGO_HOME=/build/v130-a1/cargo',
+        '-e','CARGO_NET_OFFLINE=true','-e','LLVM_SYS_191_PREFIX=/usr/lib/llvm-19',$image)
+    docker @opts bash -euc ($worker -replace [char]13, '')
+    Assert-Exit 'Offline validation'
+}
+
+Save-Status 'loopback' 'waiting'
+while ((docker ps -a --filter "name=^/$scoring$" --format '{{.Names}}') -eq $scoring) {
+    Assert-Exit 'Read loopback runner'
+    Start-Sleep -Seconds 20
+}
+if (!(Test-Path -LiteralPath (Join-Path $Evidence 'scoring-restored.json'))) {
+    throw 'The loopback partition cleanup receipt is missing'
+}
+Save-Status 'loopback' 'runner exited; review the per-suite verdicts'
+
+Invoke-Stage 'common-elf' {
+    $opts = @('run','--rm','--network','none','--workdir','/source','--mount',$absoluteSource,
+        '--mount',$outside,'--mount',"type=bind,source=$history,target=/repo,readonly",'--volume',$volume,
+        '-e','PYRUSTC_AUDIT_RECEIPT=v130-r1',$auditImage)
+    $command = 'bash benchmarks/release-v110/replay_common.sh /build/v130-r1/candidate/native/payload/bin/pyrustc-native /build/v130-r1/common && cp /build/v130-r1/common/v130-r1-regression.json /out/common-elf-regression.json'
+    docker @opts bash -euc $command
+    Assert-Exit 'Common ELF audit'
+}
+
+Invoke-Stage 'standalone' {
+    $opts = @('run','--rm','--network','none','--workdir','/source','--mount',$absoluteSource,'--volume',$volume,$debian)
+    docker @opts bash benchmarks/release-v130/check_deployment.sh /build/v130-r1/candidate |
+        Tee-Object -FilePath (Join-Path $Evidence 'standalone.log')
+    Assert-Exit 'Standalone service tests'
+}
+
+Invoke-Stage 'distribution' {
+    $archive = Join-Path $Evidence 'source.tar'
+    git archive --format=tar --prefix=source/ -o $archive $freeze.source_revision
+    Assert-Exit 'Export frozen source'
+    Invoke-Offline @'
+root=/build/v130-r1
+out="$root/distribution"
+bash benchmarks/release-v130/stage_installers.sh "$root" /out/source.tar \
+    /build/v120-release/packaging-01/distribution/python2llvm-v1.2.0-linux-x86_64.tar.gz "$out" /build/v110-r1/apps
+cp "$out"/{SHA256SUMS,installer-verification.json,relink-verification.txt,python2llvm-v1.3.0-{linux-x86_64,source}.tar.gz} /out/
+'@
+}
+
+Invoke-Stage 'safety' {
+    Invoke-Offline @'
+root=/build/v130-r1
+case=/build/v110-r1/apps/a8b
+san="$root/sanitized"
+export CARGO_TARGET_DIR="$san" CC=/source/crates/native/tests/service-sanitizer-cc
+cargo +nightly-2026-12-03 build --offline --locked --manifest-path crates/native/Cargo.toml
+fixtures=benchmarks/fixtures/fastapi
+compiler="$san/debug/pyrustc-native"
+host="$root/candidate/native/payload/service/generalized.a"
+python -Bu "$fixtures/check_v130_coroutines.py" --compiler "$compiler" --host "$host"
+python -Bu "$fixtures/check_service_safety.py" --compiler "$compiler" --host "$host" --external "$case"
+printf '%s\n' 'Coroutine and service safety, failure injection and sanitizer checks passed' > /out/safety.txt
+'@
+}
+
+Invoke-Stage 'external' {
+    python -u benchmarks/release-v130/external.py $history (Join-Path $Evidence 'external')
+    Assert-Exit 'External IPv4 campaign'
+}
+
+Invoke-Stage 'stability' {
+    Invoke-Offline @'
+root=/build/v130-r1
+stage="$root/stability"
+mkdir "$stage"
+for app in stock-4096 a8a a8b; do ln -s "$root/candidate/$app-native" "$stage/$app"; done
+export PYTHONPATH=benchmarks/release-v110
+a7a=$(python -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["elf"]["a7a"]["programs"]["native"]["sha256"])' "$root/candidate/freeze.json")
+result=0
+bash benchmarks/release-v110/run_soak.sh "$stage" || result=1
+taskset -c 4,6 python -Bu benchmarks/release-v130/legacy_soak.py /history "$root/candidate/a7a-native" \
+    "$stage/legacy" "$a7a" || result=1
+for service in a7b a8a a8b; do
+    if test -f "$stage/soak/$service/result.json"; then
+        cp "$stage/soak/$service/result.json" "/out/soak-$service.json"
+    fi
+done
+if test -f "$stage/legacy/result.json"; then cp "$stage/legacy/result.json" /out/soak-a7a.json; fi
+exit "$result"
+'@
+}
+
+if ($failed) { exit 1 }

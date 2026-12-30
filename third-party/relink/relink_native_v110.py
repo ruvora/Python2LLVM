@@ -16,7 +16,11 @@ from relink import CRATES, TOOLCHAINS, checksum, locked_identities, make_patch_c
 TOOLCHAIN, COMMIT = TOOLCHAINS["hybrid"]
 NATIVE_PATH = "bin/pyrustc-native"
 HOST_PATH = "service/generalized.a"
-SOURCE_ARCHIVES = {"native-v1.1.0-source.tar.gz": None, "native-v1.2.0-source.tar.gz": "thin"}
+SOURCE_ARCHIVES = {
+    "native-v1.1.0-source.tar.gz": None,
+    "native-v1.2.0-source.tar.gz": "thin",
+    "native-v1.3.0-source.tar.gz": "thin",
+}
 
 
 def prepare(kit, work, source_archive):

@@ -28,5 +28,5 @@ JSON
 export PYRUSTC_AUDIT_IMAGE=sha256:f15be38b43bc6447f171509a8112fd50b144519f5e9334f29a48e2fceab1930c
 export PYRUSTC_AUDIT_COMPILER
 PYRUSTC_AUDIT_COMPILER=$(sha256sum "$candidate" | cut -d' ' -f1)
-export PYRUSTC_AUDIT_RECEIPT=v110-r1
+export PYRUSTC_AUDIT_RECEIPT=${PYRUSTC_AUDIT_RECEIPT:-v110-r1}
 python3 -B /repo/scripts/audit-v177-frozen-regression.py
