@@ -200,9 +200,10 @@ def listener_failure(container, executable, args, code, detail=None):
     assert detail is None or detail in result.stderr, result
 
 
-def verify(binary_root, container, reference, peer, host, oracle):
+def verify(binary_root, container, reference, peer, host, oracle, *, packaged=False):
     python = "/tmp/ipv4-reference/bin/python"
-    for name in ("legacy-order", "legacy-inventory", "a7b"):
+    services = ("legacy-order", "a7b") if packaged else ("legacy-order", "legacy-inventory", "a7b")
+    for name in services:
         executable = f"{binary_root}/{name}.elf"
         order = name == "legacy-order"
         entry = "order-service.app:create_app" if order else "inventory-service.app:create_app"
@@ -250,24 +251,36 @@ def main():
             host, port = sys.argv[2:]
             return refuse_connection(host, int(port))
         if sys.argv[1] == "--alive":
-            host, port, path = sys.argv[2:]
-            assert tcp(host, int(port), "GET", path, "")[0] == 200
+            host, port, path, *body = sys.argv[2:]
+            result = tcp(host, int(port), "GET", path, "")
+            assert result[0] == 200 and (not body or result[3] == body[0].encode()), result
             return
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--image", required=True)
     parser.add_argument("--artifact-mount", required=True)
     parser.add_argument("--artifact-dir", default="/qualification")
+    parser.add_argument("--wheels-dir")
+    parser.add_argument("--packaged", action="store_true")
     args = parser.parse_args()
     with sandbox(args.image, args.artifact_mount) as (native, reference, peer, host, oracle):
         docker("exec", native, "sh", "-ec", "! command -v python3 && ! command -v cc")
         docker("exec", reference, "python", "-m", "venv", "/tmp/ipv4-reference")
         docker("exec", reference, "/tmp/ipv4-reference/bin/pip", "install",
                "--disable-pip-version-check", "--no-index", "--require-hashes", "-q",
-               "--find-links", f"{args.artifact_dir}/wheels",
+               "--find-links", args.wheels_dir or f"{args.artifact_dir}/wheels",
                "-r", "/source/benchmarks/fixtures/fastapi/requirements-linux-amd64.txt",
                "-r", "/source/benchmarks/fixtures/fastapi/requirements-ipv4-reference.txt")
-        verify(args.artifact_dir, native, reference, peer, host, oracle)
+        verify(args.artifact_dir, native, reference, peer, host, oracle, packaged=args.packaged)
+        if args.packaged:
+            paths = (("calculator", "/", '{"message":"Welcome to FastAPI Calculator!"}'),
+                     ("hello-v13", "/", '{"Hello":"World"}'),
+                     ("combined", "/combined?value=2", "19"))
+            for name, path, body in paths:
+                with launch(native, [f"{args.artifact_dir}/{name}.elf", "--listen", f"{host}:0"],
+                            NATIVE_READY) as port:
+                    docker("exec", peer, "python", "-B", SCRIPT, "--alive", host, port, path, body)
+            print("Calculator, hello-fastapi and combined app: packaged ELF reachable over external IPv4")
 
 
 if __name__ == "__main__":

@@ -45,3 +45,5 @@ Installer verification compares the files listed in the payload manifest to thei
 ## v1.3.0 preview
 
 The Legacy and Generalized launchers accept an explicit IPv4 listener address. See the [IPv4 listener guide](getting-started.md#bind-a-service-to-ipv4) for launch modes and startup errors.
+
+The preview has been checked against pinned versions of [FastAPI Calculator](https://github.com/bhagatpandey369/fastapi-calculator/tree/75eabc9fb0bd2fa6d851c43dd690411072346854) and [hello-fastapi](https://github.com/nateraw/hello-fastapi/tree/3bc81b282005586de0ecc013249884098064e896). At the pinned PgSTAC revision the first diagnostic is `typing.Type` in `stac_fastapi/pgstac/app.py`. At the pinned Open WebUI revision it is the `os` import in `open_webui/__init__.py`. [Adoption and deployment checks](../design/v1.3.0-plan.md#a4-adoption-and-deployment)
