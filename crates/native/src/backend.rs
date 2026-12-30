@@ -506,6 +506,52 @@ impl Module {
             self.value_type(&function.result)
         }
     }
+    unsafe fn mixed_numeric_compare(
+        &self,
+        op: Binary,
+        left_type: &Ty,
+        left: LLVMValueRef,
+        right: LLVMValueRef,
+    ) -> LLVMValueRef {
+        let (op, integer, float) = if *left_type == Ty::Int {
+            (op, left, right)
+        } else {
+            let reversed = match op {
+                Binary::Lt => Binary::Gt,
+                Binary::Le => Binary::Ge,
+                Binary::Gt => Binary::Lt,
+                Binary::Ge => Binary::Le,
+                _ => op,
+            };
+            (reversed, right, left)
+        };
+
+        let float_type = self.value_type(&Ty::Float);
+        let zero = LLVMConstReal(float_type, 0.0);
+        let limit = LLVMConstReal(float_type, -(i64::MIN as f64));
+        let minimum = LLVMConstReal(float_type, i64::MIN as f64);
+        let above_minimum = self.binary(Binary::Ge, &Ty::Float, float, minimum);
+        let below_limit = self.binary(Binary::Lt, &Ty::Float, float, limit);
+        let in_range = LLVMBuildAnd(self.builder, above_minimum, below_limit, c"".as_ptr());
+
+        // Guard the conversion against NaN, infinity and values outside i64.
+        let safe_float = self.choose(in_range, float, zero);
+        let truncated = LLVMBuildFPToSI(self.builder, safe_float, self.int(64), c"".as_ptr());
+        let same_integer = self.icmp(Int::LLVMIntEQ, integer, truncated);
+        let whole = self.binary(op, &Ty::Int, integer, truncated);
+
+        // Truncating a binary64 value gives an integer exactly representable
+        // as binary64. Only equal integer parts need a fractional comparison.
+        let truncated_float = LLVMBuildSIToFP(self.builder, truncated, float_type, c"".as_ptr());
+        let fractional = self.binary(op, &Ty::Float, truncated_float, safe_float);
+        let bounded = self.choose(same_integer, fractional, whole);
+
+        // Any ordered out-of-range float is on the same side of both zero
+        // and every i64. The ordered/unordered predicates also handle NaN.
+        let outside = self.binary(op, &Ty::Float, zero, float);
+        self.choose(in_range, bounded, outside)
+    }
+
     unsafe fn constant(&self, value: Constant) -> LLVMValueRef {
         match value {
             Constant::Int(n) => self.c_int(64, n),
@@ -1876,6 +1922,8 @@ impl FunctionEmitter<'_> {
                     )
                 } else if *type_of(*left) == Ty::Bytes {
                     llvm.bytes_compare(*op, value(*left), value(*right))
+                } else if type_of(*left) != type_of(*right) {
+                    llvm.mixed_numeric_compare(*op, type_of(*left), value(*left), value(*right))
                 } else {
                     llvm.binary(*op, type_of(*left), value(*left), value(*right))
                 }

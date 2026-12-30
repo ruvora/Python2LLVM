@@ -2485,6 +2485,9 @@ fn binary(op: py::Operator, node: &impl Ranged) -> Result<Binary, Diagnostic> {
 }
 
 pub(crate) fn binary_type(op: Binary, left: &Ty, right: &Ty, at: Span) -> Result<Ty, Diagnostic> {
+    if op.comparison() && matches!((left, right), (Ty::Int, Ty::Float) | (Ty::Float, Ty::Int)) {
+        return Ok(Ty::Bool);
+    }
     if left != right {
         return Err(mismatch(at, left, right));
     }

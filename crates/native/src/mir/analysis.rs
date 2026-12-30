@@ -274,7 +274,11 @@ impl<'a> Cfg<'a> {
                 Op::Unary(Unary::Not, value) if function.values[value.0] == Ty::Bool => {
                     Condition::Copy(*value, true)
                 }
-                Op::Binary(op, a, b) if op.comparison() && function.values[a.0] == Ty::Int => {
+                Op::Binary(op, a, b)
+                    if op.comparison()
+                        && function.values[a.0] == Ty::Int
+                        && function.values[b.0] == Ty::Int =>
+                {
                     Condition::Compare(*op, *a, *b)
                 }
                 _ => Condition::Unknown,

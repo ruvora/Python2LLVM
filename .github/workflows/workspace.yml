@@ -32,6 +32,13 @@ jobs:
           ref: 3bc81b282005586de0ecc013249884098064e896
           path: .ci-fixtures/v120-app
           persist-credentials: false
+      - name: Check out the pinned FastAPI Calculator
+        uses: actions/checkout@v4
+        with:
+          repository: bhagatpandey369/fastapi-calculator
+          ref: 75eabc9fb0bd2fa6d851c43dd690411072346854
+          path: .ci-fixtures/calculator
+          persist-credentials: false
       - name: Check out the pinned PgSTAC project
         uses: actions/checkout@v4
         with:
@@ -66,6 +73,8 @@ jobs:
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
               rustup toolchain install nightly-2026-12-03 --profile minimal
               cargo +nightly-2026-12-03 build --locked --features service-proof --manifest-path crates/native/Cargo.toml
+              python -B crates/native/tests/mixed_numeric_contracts.py \
+                --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native"
               cargo +nightly-2026-12-03 test --locked --lib --manifest-path crates/native/Cargo.toml
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib checkpoint_yields_and_observes_disconnect_before_resume
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib buffered_body_handoff_separates_cleanup_from_delivery
@@ -113,7 +122,7 @@ jobs:
               python -B "$fixtures/check_v120_adoption.py" \
                 --acceptance .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
                 --open-webui .ci-fixtures/open-webui --candidate /qualification/bundle \
-                --approved /approved --out /qualification/adoption
+                --approved /approved --out /qualification/adoption --calculator .ci-fixtures/calculator
             '
       - name: Run standalone ELF in an offline Debian environment
         run: |
