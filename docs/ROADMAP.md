@@ -1,6 +1,6 @@
 # Roadmap
 
-The first public release ships the V180-r1 compiler, its Debian 12 x86-64 installer, and examples for the supported Native and Hybrid profiles. The next goal is to make the supported subset easier to adopt and to extend it where real projects expose concrete gaps. [v1.0.0 release record](../archive/releases/v1.0.0/README.md)
+The official baseline is v1.2.0 on Debian 12 Linux x86-64. The v1.3.0 proposal focuses on compiling more unmodified FastAPI projects, starting with demonstrated import, typing and numeric compatibility gaps, followed by verified multi-suspension execution and explicit IPv4 deployment. [v1.3.0 design proposal](design/v1.3.0-plan.md)
 
 ## Adoption and compatibility priorities
 
@@ -14,7 +14,6 @@ The [current compatibility guide](guides/compatibility.md) describes the v1.2.0 
 
 ## Candidates for later releases
 
-- Review explicit IPv4 binding for deployment using the [V181 candidate record](../archive/pre-1.0.0/experiments/v181-service-benchmarks.md). A new release decision must account for the unresolved p95 results and any affected regression checks.
 - Expand package, language, and platform coverage when real applications justify the work and suitable tests exist.
 - Publish an English edition alongside a versioned technical white paper.
 
