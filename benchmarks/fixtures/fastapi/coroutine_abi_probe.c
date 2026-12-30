@@ -23,6 +23,7 @@ typedef struct {
     uint8_t cancelled;
 } Coroutine;
 
+_Static_assert(offsetof(Coroutine, output) == 0, "output ABI");
 _Static_assert(offsetof(Coroutine, continuation) == 48, "continuation ABI");
 _Static_assert(offsetof(Coroutine, status) == 56, "status ABI");
 _Static_assert(offsetof(Coroutine, cancelled) == 60, "cancel ABI");
@@ -77,21 +78,22 @@ static unsigned scenario(const Route *routes, unsigned cancel_at, unsigned fail)
     int status = work->request_new(&frame, NULL);
     unsigned waiting = 0;
     Coroutine request = {0};
+    Output *const control = (Output *)&request;
     if (status == 0) {
         const Input input[] = {{.number = 2, .present = 1}, {.present = 1}};
-        status = work->call(&request.output, input, module, NULL, frame);
+        status = work->call(control, input, module, NULL, frame);
         while (status == PENDING) {
             assert(request.continuation);
             assert(++waiting <= 4);
             assert(trace(routes, module) == 123);
             request.cancelled = waiting == cancel_at;
-            status = work->call(&request.output, NULL, module, NULL, frame);
+            status = work->call(control, NULL, module, NULL, frame);
             if (request.cancelled) {
                 assert(status == CANCELLED);
             }
         }
         assert(!request.continuation);
-        assert(work->call(&request.output, NULL, module, NULL, frame) == INACTIVE);
+        assert(work->call(control, NULL, module, NULL, frame) == INACTIVE);
     }
     unsigned attempts = allocations;
     fail_at = 0;

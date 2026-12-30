@@ -93,6 +93,7 @@ pub(crate) struct CoroutineSlot {
 
 #[cfg(all(feature = "service-runtime", target_arch = "x86_64"))]
 const _: () = {
+    assert!(std::mem::offset_of!(CoroutineSlot, output) == 0);
     assert!(std::mem::offset_of!(CoroutineSlot, continuation) == 48);
     assert!(std::mem::offset_of!(CoroutineSlot, status) == 56);
     assert!(std::mem::offset_of!(CoroutineSlot, cancelled) == 60);
@@ -432,12 +433,7 @@ impl RuntimeEntry {
         bound: Option<&'a BoundArguments<'_>>,
         path: Option<PathValues<'a>>,
     ) -> Result<Packet<'a>, Rejection> {
-        let mut packet = Packet {
-            slots: smallvec::SmallVec::new(),
-            arrays: Vec::new(),
-            references: Vec::new(),
-            borrowed: PhantomData,
-        };
+        let mut packet = Packet::default();
         if let Some(bound) = bound {
             let values = bound.values();
             if self.inputs.len() != values.len() {
@@ -481,6 +477,7 @@ impl RuntimeEntry {
     }
 }
 
+#[derive(Default)]
 pub(crate) struct Packet<'a> {
     slots: smallvec::SmallVec<[InputSlot; 8]>,
     arrays: Vec<Vec<u8>>,

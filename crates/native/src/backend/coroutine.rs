@@ -145,7 +145,9 @@ impl Coroutine {
 }
 
 /// The public route callback multiplexes start and resume through an extended
-/// output slot. A pending result exclusively owns the LLVM continuation.
+/// output slot. The host passes a pointer to the whole CoroutineSlot allocation
+/// at the same address on every call. A pending result holds that pointer until
+/// the continuation finishes or unwinds on cancellation.
 pub(super) unsafe fn emit_service_driver(llvm: &Module, frame: Callee, export: &CStr, output: LLVMTypeRef) {
     let wrapper = llvm.define(export, llvm.int(32), &mut [llvm.ptr(); 5], false, false);
     let entry = llvm.block(wrapper, c"entry");

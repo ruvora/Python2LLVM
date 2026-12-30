@@ -12,7 +12,8 @@ use pyrustc_web_runtime as web;
 use serde::Deserialize;
 use std::{
     ffi::{CStr, c_char, c_void},
-    ptr, slice,
+    ptr::{self, NonNull},
+    slice,
     sync::{Arc, Mutex, atomic::{AtomicU64, Ordering}},
 };
 use web::fastapi_routes::{PathParameter, RoutePattern, Selection, select_compiled};
@@ -408,8 +409,47 @@ impl ResumeGate {
 
 const COROUTINE_PENDING: i32 = -1;
 
+// The generated frame can retain pointers into the entire slot across calls.
+struct OwnedCoroutineSlot(NonNull<CoroutineSlot>);
+
+impl Default for OwnedCoroutineSlot {
+    fn default() -> Self {
+        let slot = Box::into_raw(Box::new(CoroutineSlot::default()));
+        Self(NonNull::new(slot).expect("Box returned a null coroutine slot"))
+    }
+}
+
+impl OwnedCoroutineSlot {
+    fn active(&self) -> bool {
+        unsafe { !(*self.0.as_ptr()).continuation.is_null() }
+    }
+
+    fn cancel(&mut self) {
+        unsafe { (*self.0.as_ptr()).cancelled = 1 };
+    }
+
+    fn callback_ptr(&self) -> *mut OutputSlot {
+        // OutputSlot is the first field, and a pointer cast preserves the
+        // provenance of the full allocation used by the coroutine ABI.
+        self.0.as_ptr().cast()
+    }
+
+    fn take_output(&mut self) -> OutputSlot {
+        assert!(!self.active(), "coroutine output is still in use");
+        unsafe { ptr::replace(self.callback_ptr(), OutputSlot::default()) }
+    }
+}
+
+impl Drop for OwnedCoroutineSlot {
+    fn drop(&mut self) {
+        assert!(!self.active(), "coroutine slot dropped with a live continuation");
+        // CoroutineRequest has already completed or cancelled the frame.
+        unsafe { drop(Box::from_raw(self.0.as_ptr())) };
+    }
+}
+
 struct CoroutineRequest<'a> {
-    slot: Box<CoroutineSlot>,
+    slot: OwnedCoroutineSlot,
     packet: Box<Packet<'a>>,
     application: &'a Arc<Mutex<Application>>,
     resources: &'a Option<RequestResources>,
@@ -428,7 +468,9 @@ impl CoroutineRequest<'_> {
         let application = self.application.lock().unwrap_or_else(|error| error.into_inner());
         let [module, app] = application.frame_handles(self.scopes);
         let input: *const InputSlot = if start { self.packet.as_ptr() } else { ptr::null() };
-        unsafe { (self.callback)(&mut self.slot.output, input, module, app, request_frame(self.resources)) }
+        unsafe {
+            (self.callback)(self.slot.callback_ptr(), input, module, app, request_frame(self.resources))
+        }
     }
 
     fn resume(&mut self, ticket: ResumeTicket) -> TransportResult<i32> {
@@ -441,16 +483,16 @@ impl CoroutineRequest<'_> {
 
 impl Drop for CoroutineRequest<'_> {
     fn drop(&mut self) {
-        if self.slot.continuation.is_null() {
+        if !self.slot.active() {
             return;
         }
         self.resume.pending = None;
-        self.slot.cancelled = 1;
+        self.slot.cancel();
         // A cancelled native checkpoint unwinds through the generated MIR;
         // freeing a suspended frame directly would skip its cleanup edges.
         while self.step(false) == COROUTINE_PENDING {}
         if let Some(release) = self.body_drop {
-            unsafe { release(&mut self.slot.output) };
+            unsafe { release(self.slot.callback_ptr()) };
         }
     }
 }
@@ -495,7 +537,7 @@ async fn invoke_coroutine(
     let life = web::request_life(request);
     let result = {
         let mut frame = CoroutineRequest {
-            slot: Box::default(), packet, application: state, resources: &resources,
+            slot: OwnedCoroutineSlot::default(), packet, application: state, resources: &resources,
             scopes: route.state_scopes(), callback, body_drop: symbols.body_drop,
             resume: ResumeGate::new(),
         };
@@ -505,14 +547,108 @@ async fn invoke_coroutine(
             web::request_checkpoint(&life).await?;
             status = frame.resume(ticket)?;
         }
-        Ok((status, std::mem::take(&mut frame.slot.output)))
+        Ok((status, frame.slot.take_output()))
     };
     complete_response(route, symbols, result, resources)
 }
 
 #[cfg(test)]
 mod coroutine_tests {
-    use super::ResumeGate;
+    use super::*;
+
+    #[derive(Default)]
+    struct CallbackTrace {
+        resumes: usize,
+        returned: usize,
+        cancelled: usize,
+    }
+
+    struct RetainedPointers {
+        slot: *mut CoroutineSlot,
+        result: *mut u64,
+        cancelled: *const u8,
+    }
+
+    unsafe extern "C" fn retaining_callback(
+        output: *mut OutputSlot,
+        input: *const InputSlot,
+        module: *mut c_void,
+        _app: *mut c_void,
+        _request: *mut c_void,
+    ) -> i32 {
+        let slot = output.cast::<CoroutineSlot>();
+        unsafe {
+            if !input.is_null() {
+                assert!((*slot).continuation.is_null());
+                let frame = Box::new(RetainedPointers {
+                    slot,
+                    result: &raw mut (*slot).output.bits,
+                    cancelled: &raw const (*slot).cancelled,
+                });
+                (*slot).continuation = Box::into_raw(frame).cast();
+                return COROUTINE_PENDING;
+            }
+
+            let frame = (*slot).continuation.cast::<RetainedPointers>();
+            assert_eq!((*frame).slot, slot);
+            // Read and write through the pointers saved by the first call.
+            *(*frame).result += 1;
+            let cancelled = *(*frame).cancelled != 0;
+            let trace = &mut *module.cast::<CallbackTrace>();
+            trace.resumes += 1;
+            if !cancelled && trace.resumes < 3 {
+                return COROUTINE_PENDING;
+            }
+
+            (*slot).continuation = ptr::null_mut();
+            drop(Box::from_raw(frame));
+            if cancelled {
+                trace.cancelled += 1;
+                crate::hir::Fault::ServiceCancelled as i32
+            } else {
+                trace.returned += 1;
+                0
+            }
+        }
+    }
+
+    #[test]
+    fn native_slot_retains_first_call_pointers_through_resume_and_cancel() {
+        for cancel_after in [None, Some(0), Some(1), Some(2)] {
+            let mut trace = CallbackTrace::default();
+            let application = Arc::new(Mutex::new(Application {
+                app: State { handle: ptr::null_mut(), drop: None },
+                module: State { handle: (&raw mut trace).cast(), drop: None },
+                gate: SequentialGate::default(),
+            }));
+            let mut request = CoroutineRequest {
+                slot: OwnedCoroutineSlot::default(),
+                packet: Box::default(),
+                application: &application,
+                resources: &None,
+                scopes: (true, false),
+                callback: retaining_callback,
+                body_drop: None,
+                resume: ResumeGate::new(),
+            };
+            assert_eq!(request.step(true), COROUTINE_PENDING);
+            for _ in 0..cancel_after.unwrap_or(2) {
+                let ticket = request.resume.suspend();
+                assert_eq!(request.resume(ticket).unwrap(), COROUTINE_PENDING);
+            }
+
+            if let Some(waiting) = cancel_after {
+                drop(request);
+                assert_eq!((trace.resumes, trace.returned, trace.cancelled), (waiting + 1, 0, 1));
+            } else {
+                let ticket = request.resume.suspend();
+                assert_eq!(request.resume(ticket).unwrap(), 0);
+                assert_eq!(request.slot.take_output().bits, 3);
+                drop(request);
+                assert_eq!((trace.resumes, trace.returned, trace.cancelled), (3, 1, 0));
+            }
+        }
+    }
 
     #[test]
     fn tickets_are_request_scoped_and_one_shot() {
