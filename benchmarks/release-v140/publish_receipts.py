@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 
 RESULTS = (
-    "gate-results.json", "followup-status.jsonl", "scoring-isolation.json", "scoring-restored.json",
+    "gate-results.json", "paired-ratios.json", "installer-entrypoints.sha256", "followup-status.jsonl", "scoring-isolation.json", "scoring-restored.json",
     "postgresql-isolation.json", "postgresql-restored.json", "postgresql-smoke.json",
     "postgresql-eligibility.json", "postgresql-score.json", "postgresql-soak.json",
     "installer-verification.json", "common-elf-regression.json", "raw-linux.sha256",
