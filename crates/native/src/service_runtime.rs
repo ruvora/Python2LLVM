@@ -886,41 +886,41 @@ fn serve(
         })
     };
     let handler = if external_io { handler.with_shutdown_cancellation() } else { handler };
-    let result = (|| {
-        let listener = web::listen::bind(address).map_err(ServeError::Bind)?;
+    let open_listener = || {
+        let listener = web::listen::bind(address)?;
         let address = web::listener_address(listener.clone()).map_err(|error| error.to_string())?;
-        let handler = if async_lifespan {
-            let service = Arc::clone(&service);
-            handler.with_lifecycle(move |phase, life| {
-                let service = Arc::clone(&service);
-                let address = address.clone();
-                async move {
-                    let [start, stop] = service.0.lifespan.as_ref().expect("known lifespan");
-                    let (index, entry, label) = match phase {
-                        web::ServicePhase::Startup => (0, &start.entry, "startup"),
-                        web::ServicePhase::Shutdown => (1, &stop.entry, "shutdown"),
-                    };
-                    let symbols = &service.2[service.0.routes.len() + index];
-                    if entry.coroutine {
-                        invoke_async_lifespan(entry, symbols, &service.3, &life).await?;
-                    } else {
-                        invoke_lifespan(label, entry, symbols, &service.3).map_err(protocol)?;
-                    }
-                    if index == 0 {
-                        eprintln!("Python2LLVM service listening {address}");
-                    }
-                    Ok(())
+        eprintln!("Python2LLVM service listening {address}");
+        Ok(listener)
+    };
+    if async_lifespan {
+        return web::serve_fastapi_with_lifespan(handler, 0, 1 << 20, |phase, life| {
+            let service = &service;
+            async move {
+                let [start, stop] = service.0.lifespan.as_ref().expect("known lifespan");
+                let (index, entry, label) = match phase {
+                    web::ServicePhase::Startup => (0, &start.entry, "startup"),
+                    web::ServicePhase::Shutdown => (1, &stop.entry, "shutdown"),
+                };
+                let symbols = &service.2[service.0.routes.len() + index];
+                if entry.coroutine {
+                    invoke_async_lifespan(entry, symbols, &service.3, &life).await
+                } else {
+                    invoke_lifespan(label, entry, symbols, &service.3).map_err(protocol)
                 }
-            })
-        } else {
-            eprintln!("Python2LLVM service listening {address}");
-            handler
-        };
+            }
+        }, open_listener)
+        .map(|_| ())
+        .map_err(|error| match error {
+            web::LifespanServeError::Bind(message) => ServeError::Bind(message),
+            web::LifespanServeError::Runtime(error) => ServeError::Runtime(error.to_string()),
+        });
+    }
+    let result = open_listener().map_err(ServeError::Bind).and_then(|listener| {
         web::serve_fastapi_transport(listener, handler, 0, 1 << 20)
             .map(|_| ())
             .map_err(|error| ServeError::Runtime(error.to_string()))
-    })();
-    if !async_lifespan && let Some([_, stop]) = &service.0.lifespan
+    });
+    if let Some([_, stop]) = &service.0.lifespan
         && let Err(error) = invoke_lifespan(
             "shutdown", &stop.entry, &service.2[service.0.routes.len() + 1], &service.3,
         )

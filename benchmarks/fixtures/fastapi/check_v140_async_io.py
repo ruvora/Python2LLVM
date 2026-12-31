@@ -3,6 +3,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+import errno
 import os
 from pathlib import Path
 import socket
@@ -82,7 +83,8 @@ PORT = int(environ["P140_LIFESPAN_PEER"])
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    await tcp_exchange(b"127.0.0.1", PORT, b"startup", 0, 2.0)
+    token = await tcp_exchange(b"127.0.0.1", PORT, b"acquire", 8, 2.0)
+    await tcp_exchange(b"127.0.0.1", PORT, token, 0, 10.0)
     try:
         yield
     finally:
@@ -97,7 +99,7 @@ async def ready() -> int:
 
 
 @contextmanager
-def peer(handle, *, connections=1):
+def peer(handle, *, connections=1, exact=False):
     with socket.socket() as listening, ThreadPoolExecutor(max_workers=1) as worker:
         listening.bind(("127.0.0.1", 0))
         listening.listen()
@@ -113,6 +115,14 @@ def peer(handle, *, connections=1):
         future = worker.submit(serve_peer)
         yield listening.getsockname()[1]
         future.result(timeout=8)
+        if exact:
+            listening.setblocking(False)
+            try:
+                extra, _ = listening.accept()
+            except BlockingIOError:
+                return
+            with extra:
+                raise AssertionError("unexpected extra connection to the lifespan peer")
 
 
 def read_peer(connection):
@@ -216,44 +226,89 @@ def stop_active(executable):
             release.set()
 
 
-def lifecycle(binary):
-    messages = []
-    with peer(lambda connection: messages.append(read_peer(connection)), connections=2) as external:
-        with patch.dict(os.environ, {"P140_LIFESPAN_PEER": str(external)}):
-            with serve(binary, forbidden_diagnostic="Sanitizer") as port:
-                assert request(port, "GET", "/", 200) == 1 and messages == [b"startup"]
-    assert messages == [b"startup", b"shutdown"]
-    with socket.socket() as unserved:
-        unserved.bind(("127.0.0.1", 0))
-        with patch.dict(os.environ, {"P140_LIFESPAN_PEER": str(unserved.getsockname()[1])}):
-            result = subprocess.run([binary, "--listen", "127.0.0.1:0"], capture_output=True, timeout=5)
-    assert result.returncode != 0 and b"listening" not in result.stderr and b"Sanitizer" not in result.stderr
-
-    started, release = Event(), Event()
-
-    def pending_startup(connection):
-        assert read_peer(connection) == b"startup"
-        started.set()
-        release.wait(5)
-
-    with peer(pending_startup) as external:
+@contextmanager
+def lifespan_process(binary, port, external):
+    with subprocess.Popen(
+        [binary, "--listen", f"127.0.0.1:{port}"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        env={**os.environ, "P140_LIFESPAN_PEER": str(external)},
+    ) as process:
         try:
-            with patch.dict(os.environ, {"P140_LIFESPAN_PEER": str(external)}), subprocess.Popen(
-                [binary, "--listen", "127.0.0.1:0"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-            ) as process:
-                if not started.wait(5):
-                    process.kill()
-                    raise AssertionError("startup did not reach outbound I/O")
-                process.terminate()
-                try:
-                    _, diagnostic = process.communicate(timeout=5)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                    raise
-                assert process.returncode == 3 and b"startup cancelled" in diagnostic, diagnostic
-                assert b"listening" not in diagnostic and b"Sanitizer" not in diagnostic
+            yield process
         finally:
-            release.set()
+            if process.poll() is None:
+                process.kill()
+
+
+def assert_connection_refused(port):
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        assert probe.connect_ex(("127.0.0.1", port)) == errno.ECONNREFUSED, port
+
+
+def wait_for_lifespan_http(process, port):
+    deadline = time.monotonic() + 5
+    while process.poll() is None and time.monotonic() < deadline:
+        try:
+            assert request(port, "GET", "/", 200) == 1
+            return
+        except ConnectionRefusedError:
+            time.sleep(0.01)
+    raise AssertionError(f"service did not accept HTTP after startup on port {port}")
+
+
+def lifecycle_case(binary, outcome, status, expected_diagnostic):
+    started, release = Event(), Event()
+    messages = []
+
+    def handle(connection):
+        message = read_peer(connection)
+        messages.append(message)
+        if message == b"acquire":
+            connection.sendall(b"startup")
+        elif message == b"startup":
+            started.set()
+            assert release.wait(5), "startup peer did not resume"
+            if outcome == "failure":
+                connection.sendall(b"invalid reply")
+
+    shutdown_expected = outcome in {"success", "bind failure"}
+    with socket.socket() as reserved:
+        reserved.bind(("127.0.0.1", 0))
+        port = reserved.getsockname()[1]
+        if outcome != "bind failure":
+            reserved.close()
+        with peer(handle, connections=3 if shutdown_expected else 2, exact=True) as external:
+            try:
+                with lifespan_process(binary, port, external) as process:
+                    assert started.wait(5), "startup did not reach outbound I/O"
+                    assert process.poll() is None, "service exited while startup was suspended"
+                    assert_connection_refused(port)
+                    if outcome == "cancel":
+                        process.terminate()
+                    else:
+                        release.set()
+                    if outcome == "success":
+                        wait_for_lifespan_http(process, port)
+                        process.terminate()
+                    _, diagnostic = process.communicate(timeout=5)
+                    assert process.returncode == status, diagnostic
+                    assert expected_diagnostic in diagnostic and b"Sanitizer" not in diagnostic, diagnostic
+                    assert (b"listening" in diagnostic) == (outcome == "success"), diagnostic
+                    assert_connection_refused(port)
+            finally:
+                release.set()
+    expected = [b"acquire", b"startup"]
+    if shutdown_expected:
+        expected.append(b"shutdown")
+    assert messages == expected, (outcome, messages)
+
+
+def lifecycle(binary):
+    lifecycle_case(binary, "success", 0, b"service listening")
+    lifecycle_case(binary, "failure", 3, b"Native lifespan failed")
+    lifecycle_case(binary, "cancel", 3, b"startup cancelled")
+    lifecycle_case(binary, "bind failure", 1, b"cannot bind IPv4")
+    print("v1.4 async I/O lifespan: TCP closed while startup is pending, ready after success, cleanup on bind failure")
 
 
 def main():
