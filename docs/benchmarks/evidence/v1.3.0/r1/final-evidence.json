@@ -1,0 +1,1078 @@
+{
+  "source_revision": "8907f127d9a5e99879a059d9dfe78f99dec94086",
+  "candidate_sha256": "01054136dd39daaeb6694edf4994b958a86c1ab9029faeaf3457ed2ee6b802f1",
+  "loopback": {
+    "plan_sha256": "176e235cf637de4c9e4fcc1ac93fe041f68ea20e4735e553d9f6af61c6e58d6c",
+    "counts": {
+      "rust": {
+        "PASS": 44
+      },
+      "relative_v120": {
+        "PASS": 20
+      }
+    },
+    "workloads": {
+      "A8-A": {
+        "receipt": {
+          "sample_sha256": "5d47cc858bc335a86db5e9e98b7fb5322a8d3e963b40dccb54c4649e877a62d3",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                0.9085087472999318,
+                0.92151137249906
+              ],
+              "median": 0.9123065524135978,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.05,
+                1.1
+              ],
+              "median": 1.1,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9932861095955323,
+                1.0620658139879116
+              ],
+              "median": 1.039557520487014,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.9847931936215479,
+                0.9992687031553464
+              ],
+              "median": 0.9914053612273828,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            0.9723575101602094,
+            1.0057975599808322,
+            1.0041022186957573,
+            0.9565170866880769,
+            0.9966463069850912,
+            0.9919544943289629,
+            1.0039037680272855,
+            0.9799559168382653
+          ],
+          "samples_sha256": "098d9f0c18c8ea7260c4e678b2aa8cad179e559b15156745ee8d21e602904388"
+        }
+      },
+      "A8-B": {
+        "receipt": {
+          "sample_sha256": "ad5bcded49a6c58e3b84b10cd34eb4425178b2222bc04aa1e213ca3f73ed3f65",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                0.9333818052313696,
+                0.9534151206761765
+              ],
+              "median": 0.945344023177202,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.15,
+                1.15
+              ],
+              "median": 1.15,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                1.008521253744501,
+                1.0437941894877283
+              ],
+              "median": 1.0217963001945227,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.9948252205508851,
+                1.0034711240448564
+              ],
+              "median": 0.9978137502721698,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            1.00897164448157,
+            0.9864414823433173,
+            1.0093377901027423,
+            1.0037564364496128,
+            1.0099430713233704,
+            0.9888224382077446,
+            0.9848248315291294,
+            1.0092861848494277
+          ],
+          "samples_sha256": "f4b281788357ad9fa79d165dc3ea0853b273e175241be5a251e2c60c0e33441a"
+        }
+      },
+      "APP06": {
+        "receipt": {
+          "sample_sha256": "62dbf64352534e250302dea712c0b8b8d1c18583effa76a065e51439c2dd9e9d",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                0.9919546465845308,
+                0.9980053354453087
+              ],
+              "median": 0.9942955574159411,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.9565217391304348,
+                1.0
+              ],
+              "median": 0.9565217391304348,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9739864407677004,
+                1.003041319744311
+              ],
+              "median": 0.9916236992734735,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.9795349274667071,
+                1.0107065483814879
+              ],
+              "median": 0.9932128155423223,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          },
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                0.9971332004004041,
+                1.0009852030330761
+              ],
+              "median": 0.9998414889409821,
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.0,
+                1.0
+              ],
+              "median": 1.0,
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            1.0035890314693456,
+            1.015879893418755,
+            1.0001795161607934,
+            1.0165720520407266,
+            0.9825978572576175,
+            1.0150638474199944,
+            0.9899080096796061,
+            1.000746694884743
+          ],
+          "samples_sha256": "b11b230d29b3e9f7309c9a5dc85c7f682bf33af0c033fd5d2f19ee0f612187ad"
+        }
+      },
+      "APP07": {
+        "receipt": {
+          "sample_sha256": "6c43f77a1ad5eff09f58d0a7317fd02006135fd89fb5a4bd36c16b3ed1e62966",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                1.0197290816800737,
+                1.025129117424757
+              ],
+              "median": 1.0215821082977485,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.9782608695652174,
+                1.0
+              ],
+              "median": 1.0,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9818494908192013,
+                0.9997014789415695
+              ],
+              "median": 0.9905620614185822,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.9967970269775213,
+                1.0098447939569826
+              ],
+              "median": 1.0012693808776103,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          },
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                0.995599645783183,
+                1.003069032438956
+              ],
+              "median": 0.9983914792987559,
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.0,
+                1.0
+              ],
+              "median": 1.0,
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            1.0107298696752547,
+            1.0025562928699012,
+            0.9968592605776009,
+            0.9892969869809097,
+            1.000306611686768,
+            1.0123666498285462,
+            1.0204029711665932,
+            1.007766761909656
+          ],
+          "samples_sha256": "0ecbfd640dbf1c943e583d4d094002e97721817db3921841a77d3452802d5c3d"
+        }
+      },
+      "APP01": {
+        "receipt": {
+          "sample_sha256": "c8af3ecc3c8d507ae403210bc656fde0ef1d4ac7ce207ebf6ecb7912e73a0389",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                1.0155986482613493,
+                1.0239071090436502
+              ],
+              "median": 1.0208849380849845,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.0434782608695652,
+                1.0909090909090908
+              ],
+              "median": 1.0652173913043477,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9831865399707405,
+                1.0040239718846196
+              ],
+              "median": 0.9925130750065211,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.9986921898035724,
+                1.0147499763506649
+              ],
+              "median": 1.0090432549573234,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          },
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                1.0061815742447382,
+                1.0175780523774143
+              ],
+              "median": 1.0084552382525749,
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.9230769230769231,
+                0.96
+              ],
+              "median": 0.96,
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            1.0148147553368405,
+            0.9939898161444591,
+            1.002429319393947,
+            1.010903440632252,
+            0.9915218542890523,
+            1.0076433875240711,
+            1.002886745225187,
+            0.994456169044285
+          ],
+          "samples_sha256": "a5e57d70b6e2346cae10e2337cd9ccb3f9269ab5340dbd126c0c711816b43ce4"
+        }
+      },
+      "APP02": {
+        "receipt": {
+          "sample_sha256": "5f8cbad9ec3283ce09379456b118b105fc4f94cf2296b4e94586af39ba083535",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                1.005912634488906,
+                1.012868122789671
+              ],
+              "median": 1.009428163814155,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.0909090909090908,
+                1.1363636363636365
+              ],
+              "median": 1.1136363636363638,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9783748780327857,
+                1.0009825133070558
+              ],
+              "median": 0.9901213801639757,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.995451972174896,
+                1.009318917908001
+              ],
+              "median": 0.9995192897326093,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          },
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                0.9998730264539604,
+                1.0071948154778219
+              ],
+              "median": 1.0054822925603115,
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.9415384615384615,
+                0.9615384615384616
+              ],
+              "median": 0.96,
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            1.0003969952468894,
+            1.0031117749091807,
+            0.9934742672494399,
+            0.9873408910987624,
+            0.9972893856809353,
+            0.9952704939368282,
+            0.9910923295302757,
+            1.0049696283088692
+          ],
+          "samples_sha256": "743e6498f1037c387a541c365a4567cebfe69b68e65bcef4794b4cc4b234f7e3"
+        }
+      },
+      "APP03": {
+        "receipt": {
+          "sample_sha256": "029c608d54f6caa27b0b5d05cf84c91828c7d0c8cefba437e049e25aff32dbce",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                1.0156723572074435,
+                1.0212585267967622
+              ],
+              "median": 1.0178055701268354,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.0909090909090908,
+                1.0909090909090908
+              ],
+              "median": 1.0909090909090908,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9891601992356496,
+                1.0057572065360352
+              ],
+              "median": 0.9982256255027436,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.9915588872969046,
+                1.0092859433399888
+              ],
+              "median": 1.0050262413318913,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          },
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                0.9773564884553868,
+                0.9859559197521666
+              ],
+              "median": 0.9842900895246334,
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.9415384615384615,
+                0.96
+              ],
+              "median": 0.96,
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            0.9932972010139783,
+            1.0114034985148086,
+            1.0081758595587338,
+            1.0014181586183384,
+            1.0257026836976721,
+            0.9913718671058815,
+            0.9882029940927677,
+            0.9906535801821889
+          ],
+          "samples_sha256": "7966840eb3707f76a7292f35f2721d194b4d10b055c5cb050fcd76baa8d981fc"
+        },
+        "latency-eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            0.9847653933883496,
+            0.9753568168616712,
+            0.9847234115430724,
+            1.0054835246866174,
+            1.0417680815169128,
+            0.9924701205286076,
+            1.0070441952679814,
+            1.0471198447249241
+          ],
+          "samples_sha256": "43c7be7309f988c1fe295ba0b17fc4aa6b27640d01c45792002e5907cede8be9"
+        }
+      },
+      "APP04": {
+        "receipt": {
+          "sample_sha256": "a336b94a2f2c6159cddaf3e3d37cd23d8b8282efdcc981f82e6efb30de324eff",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                1.0200683559815107,
+                1.0334942003182874
+              ],
+              "median": 1.0265383429478945,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.1111111111111112,
+                1.1481481481481481
+              ],
+              "median": 1.1111111111111112,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9895906746960093,
+                1.0255625689510142
+              ],
+              "median": 1.001141648944233,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.9881932706672453,
+                0.9999450928842062
+              ],
+              "median": 0.9944833784660766,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          },
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                0.9771493646060709,
+                0.9926385175677181
+              ],
+              "median": 0.9808911382813984,
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.9375,
+                0.96875
+              ],
+              "median": 0.9384469696969697,
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            0.9963191749756695,
+            0.9951667820691371,
+            1.0020999621010473,
+            1.0008836327099893,
+            0.9997899827832547,
+            1.0086423730671554,
+            1.0009051532701496,
+            0.9950946297000862
+          ],
+          "samples_sha256": "d7093cf08eaa84adc672d2906d21aab3bec9ec87b55b55827b76eea9ddae654c"
+        }
+      },
+      "APP05": {
+        "receipt": {
+          "sample_sha256": "ba77d09649143fbe7ff09051cca2d7f1f1c17a854918a9c93cb00d85635fe10a",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                1.0300403095657575,
+                1.0368521564913484
+              ],
+              "median": 1.0315908085890344,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.9565217391304348,
+                1.0
+              ],
+              "median": 1.0,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9878460116270362,
+                0.9991479923305892
+              ],
+              "median": 0.9942884862227683,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.994858972193255,
+                1.0085421653124664
+              ],
+              "median": 1.0037965315780246,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          },
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                0.9955156606511837,
+                1.0072260876283954
+              ],
+              "median": 1.0035619281319352,
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.0,
+                1.0
+              ],
+              "median": 1.0,
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 7,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            0.9975398421439079,
+            1.013221559353632,
+            1.0083184058644985,
+            0.994608081256836,
+            1.0247672008514614,
+            1.0329590667527935,
+            0.9585322806652203,
+            0.9087728589321502
+          ],
+          "samples_sha256": "3bd1bee2240952dd31aa25614ddf4eb347d25fca830a261b8d616b67577b9b2c"
+        }
+      },
+      "APP09": {
+        "receipt": {
+          "sample_sha256": "e7082e83e918b21c2c9e077e6fdf1dfc80055bd131216e9e9b0d28a8e24db0c9",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                1.0191245403928924,
+                1.051049618885026
+              ],
+              "median": 1.0393174948841932,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.08,
+                1.12
+              ],
+              "median": 1.08,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9601788589073607,
+                0.9915490395960413
+              ],
+              "median": 0.9762430163765083,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.9894065694519274,
+                1.020971960765174
+              ],
+              "median": 1.0054966892397368,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          },
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                0.9694434030171739,
+                0.9967378089726684
+              ],
+              "median": 0.9840909065965928,
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.9310344827586207,
+                0.9655172413793104
+              ],
+              "median": 0.9642857142857143,
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            0.9929158092464775,
+            1.0012167199742543,
+            1.0074043976924723,
+            0.9916265254656658,
+            1.001689201127998,
+            1.0050963895469256,
+            1.0006027393799468,
+            0.9815067868312112
+          ],
+          "samples_sha256": "aba37b11d85217165acb98497c381701133a7adcdf012549a8f2cb464cfe1456"
+        }
+      },
+      "APP08": {
+        "receipt": {
+          "sample_sha256": "f70c3955624a312c4ad09b49d18df1804141bd530a2801ba4923dc9958f3b82f",
+          "pairs": 30,
+          "rust": {
+            "cpu": {
+              "interval": [
+                1.0533160333404112,
+                1.0626381773061397
+              ],
+              "median": 1.0584428738725915,
+              "limit": 0.9,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                1.0909090909090908,
+                1.1136363636363638
+              ],
+              "median": 1.0909090909090908,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "p95": {
+              "interval": [
+                0.9733788451934008,
+                0.9850604552574844
+              ],
+              "median": 0.9771170564554681,
+              "limit": 1.2,
+              "verdict": "PASS"
+            },
+            "throughput": {
+              "interval": [
+                0.9963816474077756,
+                1.0016317504644427
+              ],
+              "median": 1.000460693045126,
+              "limit": 0.9,
+              "verdict": "PASS"
+            }
+          },
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                0.961604618672435,
+                0.9787335768842764
+              ],
+              "median": 0.9730473790108978,
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.9245014245014245,
+                0.9615384615384616
+              ],
+              "median": 0.96,
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          }
+        },
+        "eligibility": {
+          "inside": 8,
+          "pairs": 8,
+          "eligible": true,
+          "ratios": [
+            0.9865266735401735,
+            0.9708239235629115,
+            0.9917776413608131,
+            1.0011237994930298,
+            1.0164592636337897,
+            0.993613969498767,
+            0.9963661693629787,
+            1.0018373000170642
+          ],
+          "samples_sha256": "8fbbc28eb2766ea3bf73a441ce978a98733cb2a590c230861beb6bc317d1a225"
+        }
+      },
+      "mixed": {
+        "receipt": {
+          "relative_v120": {
+            "cpu": {
+              "interval": [
+                0.9935625274215609,
+                1.0086876942213747
+              ],
+              "limit": 1.05,
+              "verdict": "PASS"
+            },
+            "rss": {
+              "interval": [
+                0.96,
+                0.96
+              ],
+              "limit": 1.1,
+              "verdict": "PASS"
+            }
+          },
+          "pairs": 30,
+          "sample_sha256": "938bb0689201d4d40fc613502132569b498666effb7abe3dbb793b0e267b3f3f"
+        },
+        "eligibility": {
+          "eligible": true,
+          "inside": 8,
+          "pairs": 8,
+          "ratios": [
+            1.0118818471690114,
+            1.003836649112378,
+            0.987967591959536,
+            1.044029165096254,
+            1.0047026411624136,
+            0.9851538485717882,
+            1.013435546448803,
+            1.003257024348879
+          ],
+          "samples_sha256": "a003240bb3d885f916e39213ad4f40ed4be3550a37448aa40efc321a1eaacf5c"
+        }
+      }
+    }
+  },
+  "external": {
+    "APP01": {
+      "aa": {
+        "eligible": true,
+        "inside": 8,
+        "pairs": 8,
+        "ratios": [
+          1.0455524520905994,
+          1.0490464931033288,
+          1.1505003950487227,
+          1.0870452538826605,
+          1.0781588350156557,
+          1.0247938117924287,
+          1.0070813876019686,
+          1.0893520087907624
+        ]
+      },
+      "pairs": 32,
+      "rust": {
+        "cpu": {
+          "interval": [
+            1.0139241030794706,
+            1.0397831485503661
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        },
+        "rss": {
+          "interval": [
+            1.0434782608695652,
+            1.0454545454545454
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "p95": {
+          "interval": [
+            0.9392226154693422,
+            1.0218741716045516
+          ],
+          "limit": 1.2,
+          "verdict": "PASS"
+        },
+        "throughput": {
+          "interval": [
+            0.9971685125542518,
+            1.0155838496195535
+          ],
+          "limit": 0.9,
+          "verdict": "PASS"
+        }
+      }
+    },
+    "APP06": {
+      "status": "ERROR",
+      "reason": "docker exec: Traceback (most recent call last):\n  File \"/workspace/scripts/v181/bench-client.py\", line 258, in <module>\n    main()\n    ~~~~^^\n  File \"/workspace/scripts/v181/bench-client.py\", line 254, in main\n    print(json.dumps(measured(args, plan, group, spec, plan[\"v181\"][\"oracle\"])))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scripts/v181/bench-client.py\", line 104, in measured\n    args.start.with_suffix(\".go\").touch(exist_ok=False)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line 1003, in touch\n    fd = os.open(self, flags, mode)\nFileExistsError: [Errno 17] File exists: '/workspace/target/python2llvm-v130-r1-evidence/external/APP06/01-rust.go'",
+      "type": "RuntimeError"
+    },
+    "APP07": {
+      "status": "ERROR",
+      "reason": "docker exec: Traceback (most recent call last):\n  File \"/workspace/scripts/v181/bench-client.py\", line 258, in <module>\n    main()\n    ~~~~^^\n  File \"/workspace/scripts/v181/bench-client.py\", line 254, in main\n    print(json.dumps(measured(args, plan, group, spec, plan[\"v181\"][\"oracle\"])))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scripts/v181/bench-client.py\", line 104, in measured\n    args.start.with_suffix(\".go\").touch(exist_ok=False)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line 1003, in touch\n    fd = os.open(self, flags, mode)\nFileExistsError: [Errno 17] File exists: '/workspace/target/python2llvm-v130-r1-evidence/external/APP07/01-rust.go'",
+      "type": "RuntimeError"
+    }
+  },
+  "common_elf_matches": 197,
+  "soak": {
+    "a7a": {
+      "requests": 921600,
+      "outcomes": {
+        "200": 691200,
+        "422": 115200,
+        "403": 115200
+      },
+      "unexpected": 0,
+      "descriptors_restored": true,
+      "peak_rss_kib": 24960,
+      "binary": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+    },
+    "a7b": {
+      "requests": 921600,
+      "outcomes": {
+        "200": 691200,
+        "201": 4096,
+        "422": 115200,
+        "409": 111104
+      },
+      "unexpected": 0,
+      "descriptors_restored": true,
+      "peak_rss_kib": 2816,
+      "binary": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    "a8a": {
+      "requests": 921600,
+      "outcomes": {
+        "201": 115200,
+        "200": 345600,
+        "409": 115200,
+        "422": 115200,
+        "204": 115200,
+        "404": 115200
+      },
+      "unexpected": 0,
+      "descriptors_restored": true,
+      "peak_rss_kib": 2816,
+      "binary": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa"
+    },
+    "a8b": {
+      "requests": 921600,
+      "outcomes": {
+        "200": 921600
+      },
+      "unexpected": 0,
+      "descriptors_restored": true,
+      "peak_rss_kib": 4096,
+      "binary": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434"
+    }
+  },
+  "installer": {
+    "offline": true,
+    "candidate_receipt_sha256": "01054136dd39daaeb6694edf4994b958a86c1ab9029faeaf3457ed2ee6b802f1",
+    "profiles": {
+      "native": {
+        "manifest_sha256": "875e48683d23586ecfc544650778c4b3f9451ba38e0aea7eba9e8c1c45eb145c",
+        "rebuilt_elf_sha256": {
+          "a7a": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+          "a7b": "2929185b54647632e2b64dd4b07584ea30c493ceff16eefe52d29f9f831ee348",
+          "stock-2048": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+          "stock-4096": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+          "a8a": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+          "a8b": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+          "parcel": "092f0c3a55cec9c55b9fcaec0705fb8a7ee14fb6662d7186250b5145bbb21e8e"
+        },
+        "rollback_cold_build_sha256": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460"
+      },
+      "hybrid": {
+        "manifest_sha256": "7174c83e63d4f369dc931346390a02c437afa7aa63526c0237b9c7e2b5292b46",
+        "rebuilt_elf_sha256": {
+          "a7a": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+          "a7b": "2929185b54647632e2b64dd4b07584ea30c493ceff16eefe52d29f9f831ee348",
+          "stock-2048": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+          "stock-4096": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+          "a8a": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+          "a8b": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+          "parcel": "092f0c3a55cec9c55b9fcaec0705fb8a7ee14fb6662d7186250b5145bbb21e8e"
+        },
+        "rollback_cold_build_sha256": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460"
+      }
+    }
+  },
+  "installer_elf_matches": 14,
+  "stages": {
+    "loopback": "runner exited",
+    "loopback-report": "complete",
+    "common-elf": "complete",
+    "standalone": "complete",
+    "distribution": "complete",
+    "safety": "complete",
+    "external": "error",
+    "stability": "complete"
+  },
+  "loopback_scoring_gate_pass": true,
+  "artifact_checksums": [
+    "6f7aae43431810cc98358f62882f99de2a30364ee7ad531265da1d0d256997b2  python2llvm-v1.3.0-linux-x86_64.tar.gz",
+    "c2b6cc61a1793102d7c2c7325fa8a4b2f09bc3e8a95935060bf6dabbd2fdbd68  python2llvm-v1.3.0-source.tar.gz"
+  ]
+}
