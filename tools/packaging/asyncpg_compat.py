@@ -327,6 +327,12 @@ class Normalize:
 
     def module(self, declarations):
         self.declarations = ast.Module(body=declarations, type_ignores=[])
+        fastapi = {part.asname or part.name for item in declarations
+                   if isinstance(item, ast.ImportFrom) and item.module == "fastapi" and not item.level
+                   for part in item.names if part.name == "FastAPI"}
+        self.lifespans = {name(keyword.value) for item in declarations if assigned(item)
+                          if (constructor := call(item.value)) and name(constructor.func) in fastapi
+                          for keyword in constructor.keywords if keyword.arg == "lifespan"}
         for item in declarations:
             if isinstance(item, ast.AsyncFunctionDef):
                 self.read_migrations(item)
@@ -354,10 +360,17 @@ class Normalize:
                 if (isinstance(annotation, ast.Subscript) and text(annotation.value) in {"Optional", "typing.Optional"}
                         and text(annotation.slice) == "int" and const(default, int) is not None):
                     arg.annotation = expr("int")
-        for index, stmt in enumerate(node.body):
-            if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Yield) and index + 1 < len(node.body):
-                node.body[index:] = [ast.Try(body=[stmt], handlers=[], orelse=[], finalbody=node.body[index + 1:])]
-                break
+        if node.name in self.lifespans and len(node.body) >= 2:
+            # The host owns the application's pool. Only its terminal
+            # disconnect can be normalized into the lifespan cleanup edge.
+            yielded, shutdown = node.body[-2:]
+            close = await_call(shutdown.value) if isinstance(shutdown, ast.Expr) else None
+            pool = self.facades.get(receiver(close)) if close else None
+            if (pool and close.func.attr == pool[0].close and not close.args and not close.keywords
+                    and isinstance(yielded, ast.Expr) and isinstance(yielded.value, ast.Yield)
+                    and yielded.value.value is None):
+                node.body[-2:] = [ast.copy_location(
+                    ast.Try(body=[yielded], handlers=[], orelse=[], finalbody=[shutdown]), yielded)]
         original_names = [item for item in ast.walk(node) if isinstance(item, ast.Name)]
         self.row_uses = set()
         self.rows = {}

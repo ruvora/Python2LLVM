@@ -141,6 +141,11 @@ def verify_static_rejections(cli, project, output):
                  "cannot rebind PostgreSQL compatibility name"),
                 ("return user", "return row", "PostgreSQL result escapes its typed row operation"),
             ]
+        if "\n    yield\n    await database.disconnect()\n" in original:
+            variants.append((
+                "await database.disconnect()", "await database.disconnect()\n    await database.disconnect()",
+                "yield must end the acquisition block or appear alone in try/finally",
+            ))
         for old, new, diagnostic in variants:
             try:
                 path.write_text(original.replace(old, new, 1))
@@ -148,7 +153,7 @@ def verify_static_rejections(cli, project, output):
                 checked += 1
             finally:
                 path.write_text(original)
-    assert checked == 2, checked
+    assert checked == 3, checked
 
 
 def verify(cli, upstream, output, *, receipt=None, compiler=None, host=None, rollback=None):
