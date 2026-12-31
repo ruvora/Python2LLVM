@@ -1,0 +1,2610 @@
+{
+  "b10": {
+    "approved_input": 1000000,
+    "control": "same_c_storage",
+    "cpu_efficiency_lower": 0.9,
+    "historical_record": "fb4f841832195e9d94d1ff06d00531df5c495dce3133a38256a5e0c0cf9c575f"
+  },
+  "inputs": {
+    "baseline": "2c768180464d683c014e4070643a87873c8bcdd3b240ff1466acf5ecaea33167",
+    "corpus": "0980af9855483cfad277fd2286e3dde468bace032d3ebf73f437fa63c759c535",
+    "elf": {
+      "native": {
+        "a7a": "210502aa795e77edeed28dcd07e097f1aa41c74b94e9b9b54db3b8c7fe8c81be",
+        "a7b": "98e3022ce2ff74398a9773a190befa29190ed1e63b2c842f6640c4f91c700d41"
+      },
+      "rust": {
+        "a7a": "4732b58e36c83ffba835c00eaef347900ae7f0b075f6126448597cdb4635b0cb",
+        "a7b": "fe57d3da44898775e6391ba6b415f52bfdd0f6f361ee6a70ccf77799f8b227c2"
+      }
+    },
+    "pilot_protocol": "55ad200222d625d0ca685afe2c094f57be991584db1828911421185c92381485",
+    "pilot_raw": "5fccdca027845c1129660356fdb70784392ea99dfa7674ba2b5c3001a43eb5a6",
+    "pilot_supplement_protocol": "7ce0d08d037b334e81940f819cf60f9bb0c500ee8f49efc27c0de5a05edfc479",
+    "pilot_supplement_raw": "571a3581bf73cb5700d893daaee6e857abacfe19bf4baed7bee020f0132259f1",
+    "pressure": "cc01318af6a143840f2efa1dc65386e02355049f9b9f9e635ead87075e9a2488",
+    "qualification": "0c3bc84e56364b8a6cf1e0342fd2b612647a8ae98cecd545eea02c23774b8526"
+  },
+  "limits": {
+    "cpu_efficiency_lower": 0.9,
+    "p95_ratio_upper": 1.2,
+    "relative_cpu_ratio_upper": 1.05,
+    "relative_rss_ratio_upper": 1.1,
+    "rss_ratio_upper": 1.2,
+    "throughput_ratio_lower": 0.9
+  },
+  "status": "A1 workload, comparator and measurement protocol lock; no service performance verdict",
+  "target": "Linux x86-64, one server CPU, separate load CPU, 8 MiB stack, HTTP/1.1 close, loopback",
+  "timing": {
+    "cp_python": "semantic oracle and separately reported performance",
+    "cpus": [
+      4,
+      6
+    ],
+    "expected_errors": "count when the full response contract matches",
+    "legacy_compatibility": {
+      "rate_rps": 8,
+      "requests": 96,
+      "workload": "APP01 historical reference subset"
+    },
+    "order": [
+      "rust_first",
+      "native_first",
+      "native_first",
+      "native_first",
+      "rust_first",
+      "native_first",
+      "rust_first",
+      "rust_first",
+      "native_first",
+      "rust_first",
+      "rust_first",
+      "rust_first",
+      "rust_first",
+      "rust_first",
+      "native_first",
+      "rust_first",
+      "rust_first",
+      "rust_first",
+      "native_first",
+      "native_first",
+      "rust_first",
+      "rust_first",
+      "native_first",
+      "native_first",
+      "native_first",
+      "native_first",
+      "rust_first",
+      "native_first",
+      "native_first",
+      "native_first"
+    ],
+    "pairs": 30,
+    "request_timeout_seconds": 5,
+    "service_cpu": "Linux process CPU clock including all service threads",
+    "statistics": "95% paired bootstrap for median ratios; no added samples"
+  },
+  "workloads": {
+    "APP01": {
+      "cpu_rss": {
+        "max_outstanding": 4,
+        "minimum_process_cpu_ns": 500000000,
+        "requests": 8192
+      },
+      "fixed_latency": {
+        "max_outstanding": 16,
+        "rate_rps": 512,
+        "requests": 1536,
+        "slo_p95_ns": 25000000
+      },
+      "pilot": {
+        "observed_p95_at_selected_rate_ns": {
+          "cpython": 1389203,
+          "native": 538385,
+          "rust": 510123
+        },
+        "responses": 4032
+      },
+      "saturation": {
+        "concurrency_levels": [
+          1,
+          4,
+          16
+        ],
+        "max_p95_ns": 25000000,
+        "requests_per_level": 8192,
+        "selection": "highest eligible valid requests/second across all preset levels",
+        "unexpected_error_rate": 0
+      }
+    },
+    "APP06": {
+      "cpu_rss": {
+        "max_outstanding": 4,
+        "minimum_process_cpu_ns": 500000000,
+        "requests": 6144
+      },
+      "fixed_latency": {
+        "max_outstanding": 16,
+        "rate_rps": 512,
+        "requests": 1536,
+        "slo_p95_ns": 25000000
+      },
+      "pilot": {
+        "observed_p95_at_selected_rate_ns": {
+          "cpython": 3785694,
+          "native": 478095,
+          "rust": 487063
+        },
+        "responses": 4032
+      },
+      "saturation": {
+        "concurrency_levels": [
+          1,
+          4,
+          16
+        ],
+        "max_p95_ns": 25000000,
+        "requests_per_level": 6144,
+        "selection": "highest eligible valid requests/second across all preset levels",
+        "unexpected_error_rate": 0
+      },
+      "state": {
+        "final": "check replayed state transition and final inventory",
+        "fixture": "target/native-v178/r178-s07/stock-g03-compact",
+        "initial_stock": 4096,
+        "metadata": "f043f92d84855e288680bb8be8b6a726e1271987f3bb4f6a795b0aa4211e649f",
+        "mode": "two-unit reservations, contention until depletion then expected 409",
+        "native": "904e22b86ebfecb45950d96af5931a07f4bf77631cac81588ef4a0a6ace0432b",
+        "reset": "fresh server at the start of each arm and metric batch"
+      }
+    },
+    "APP07": {
+      "cpu_rss": {
+        "max_outstanding": 4,
+        "minimum_process_cpu_ns": 500000000,
+        "requests": 8192
+      },
+      "fixed_latency": {
+        "max_outstanding": 16,
+        "rate_rps": 512,
+        "requests": 1536,
+        "slo_p95_ns": 25000000
+      },
+      "pilot": {
+        "observed_p95_at_selected_rate_ns": {
+          "cpython": 3066752,
+          "native": 1865254,
+          "rust": 666374
+        },
+        "responses": 4032
+      },
+      "saturation": {
+        "concurrency_levels": [
+          1,
+          4,
+          16
+        ],
+        "max_p95_ns": 25000000,
+        "requests_per_level": 8192,
+        "selection": "highest eligible valid requests/second across all preset levels",
+        "unexpected_error_rate": 0
+      },
+      "state": {
+        "final": "check replayed state transition and final inventory",
+        "fixture": "target/native-v178/r178-s07/stock-g07-compact",
+        "initial_stock": 2048,
+        "metadata": "a8062a21cf204a27e4c9819dd25484d7db61640974cd754da16dbfeb36fef96e",
+        "mode": "repeated read, one-unit reservation, 8192-unit conflict, invalid request",
+        "native": "4268d72c87b50ef0e66e9d2fbcfd4f479b5eee2adc1a7851bb33b57f62f6dfd1",
+        "reset": "fresh server at the start of each arm and metric batch"
+      }
+    }
+  },
+  "v181": {
+    "groups": {
+      "APP01": {
+        "workload": "APP01",
+        "arms": [
+          "native",
+          "rust"
+        ],
+        "order": [
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ]
+        ],
+        "shared_warmup": true
+      },
+      "APP06": {
+        "workload": "APP06",
+        "arms": [
+          "native",
+          "rust"
+        ],
+        "order": [
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ]
+        ],
+        "shared_warmup": false
+      },
+      "APP07": {
+        "workload": "APP07",
+        "arms": [
+          "native",
+          "rust"
+        ],
+        "order": [
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ],
+          [
+            "rust",
+            "native"
+          ],
+          [
+            "native",
+            "rust"
+          ]
+        ],
+        "shared_warmup": false
+      }
+    },
+    "app09_error_responses": [
+      [
+        1,
+        422
+      ],
+      [
+        5,
+        403
+      ]
+    ],
+    "server_cpu": 4,
+    "client_cpu": 6,
+    "server_container_stack_bytes": 8388608,
+    "rate_protocol": "HTTP/1.1, TCP connection per request, client to isolated Docker bridge",
+    "warmup_requests": 16384,
+    "warmup_window_requests": 4096,
+    "warmup_concurrency": 4,
+    "warmup_stock_policy": "read-only inventory warmup",
+    "drain_seconds": 1,
+    "measure_fixed_latency_from_scheduled_start": true,
+    "corpus": {
+      "APP01": {
+        "requests": {
+          "alias_decimal": {
+            "body_hex": "7b227469746c65223a222050656e63696c20222c227072696365223a2231322e333435227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "decimal_number": {
+            "body_hex": "7b227469746c65223a22436f66666565222c227072696365223a302e312c227175616e74697479223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "exponent": {
+            "body_hex": "7b227469746c65223a225061706572222c227072696365223a22312e3233356531227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "last_key": {
+            "body_hex": "7b227469746c65223a302c227469746c65223a22426f6f6b222c227072696365223a387d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/%37?q=a+b&q=%2531"
+          },
+          "name_default": {
+            "body_hex": "7b226e616d65223a22426f6f6b222c227072696365223a347d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/8"
+          },
+          "negative_path": {
+            "body_hex": "7b227469746c65223a2250656e222c227072696365223a322c227175616e74697479223a332c2264657461696c73223a7b226c6162656c73223a5b5d2c226e6f7465223a6e756c6c7d7d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/-11?q="
+          },
+          "nested_label": {
+            "body_hex": "7b227469746c65223a22ed959ceab880222c227072696365223a22362e3030222c2264657461696c73223a7b226c6162656c73223a5b22c3a9222c22f09f9982225d2c226e6f7465223a226d656d6f227d7d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7?q=%65xample"
+          },
+          "zero_signed": {
+            "body_hex": "7b227469746c65223a225061706572222c227072696365223a222d302e3030227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          }
+        }
+      },
+      "APP02": {
+        "requests": {
+          "alias_extra": {
+            "body_hex": "7b227469746c65223a22426f6f6b222c227072696365223a312c226e616d65223a224f74686572227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "bad_types": {
+            "body_hex": "7b227469746c65223a372c227072696365223a747275652c227175616e74697479223a2261227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "blank_and_range": {
+            "body_hex": "7b227469746c65223a222009222c227072696365223a312c227175616e74697479223a307d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "decimal_parsing": {
+            "body_hex": "7b227469746c65223a225061706572222c227072696365223a22626164227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "empty": {
+            "body_hex": "",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "empty_name": {
+            "body_hex": "7b226e616d65223a22222c227072696365223a337d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "missing": {
+            "body_hex": "7b7d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "missing_and_path": {
+            "body_hex": "",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "negative_price": {
+            "body_hex": "7b227469746c65223a225061706572222c227072696365223a222d31227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "nested_multiple": {
+            "body_hex": "7b227469746c65223a2250656e222c227072696365223a312c2264657461696c73223a7b226c6162656c73223a5b226f6b222c332c6e756c6c5d2c226e6f7465223a342c227a223a392c2261223a317d2c226578747261223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "not_object": {
+            "body_hex": "5b5d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "null": {
+            "body_hex": "6e756c6c",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          "syntax_array_comma": {
+            "body_hex": "5b22ed959ceab880222c205d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_array_delimiter": {
+            "body_hex": "5b3120325d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_bad_exponent": {
+            "body_hex": "7b2278223a31652d7d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_control_character": {
+            "body_hex": "7b2278223a22736f6d650174657874227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_escape": {
+            "body_hex": "7b2278223a225c71227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_extra_data": {
+            "body_hex": "7b2278223a22c3a9227d2021",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_missing_colon": {
+            "body_hex": "7b226f6e652220317d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_missing_value": {
+            "body_hex": "7b226f6e65223a",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_object_comma": {
+            "body_hex": "7b227469746c65223a22ed959ceab880f09f9982222c7d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_object_delimiter": {
+            "body_hex": "7b2278223a31202279223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_property": {
+            "body_hex": "7b6f6e653a317d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_unicode_escape": {
+            "body_hex": "7b2278223a225c7531327834227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_unterminated_string": {
+            "body_hex": "7b2278223a22756e7465726d696e61746564",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          "syntax_whitespace": {
+            "body_hex": "200a2009",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          }
+        }
+      },
+      "APP03": {
+        "requests": {
+          "allowed": {
+            "body_hex": null,
+            "headers": {
+              "Authorization": "bEaReR reader-token"
+            },
+            "method": "GET",
+            "path": "/protected"
+          },
+          "allowed_again": {
+            "body_hex": null,
+            "headers": {
+              "Authorization": "Bearer reader-token"
+            },
+            "method": "GET",
+            "path": "/protected"
+          },
+          "missing": {
+            "body_hex": null,
+            "headers": {},
+            "method": "GET",
+            "path": "/protected"
+          },
+          "missing_token": {
+            "body_hex": null,
+            "headers": {
+              "Authorization": "Bearer"
+            },
+            "method": "GET",
+            "path": "/protected"
+          },
+          "scope_denied": {
+            "body_hex": null,
+            "headers": {
+              "Authorization": "Bearer guest-token"
+            },
+            "method": "GET",
+            "path": "/protected"
+          },
+          "unknown": {
+            "body_hex": null,
+            "headers": {
+              "Authorization": "Bearer unknown"
+            },
+            "method": "GET",
+            "path": "/protected"
+          },
+          "wrong_scheme": {
+            "body_hex": null,
+            "headers": {
+              "Authorization": "Basic sample"
+            },
+            "method": "GET",
+            "path": "/protected"
+          }
+        }
+      },
+      "APP04": {
+        "request": {
+          "body_hex": null,
+          "headers": {},
+          "method": "GET",
+          "path": "/stream"
+        }
+      },
+      "APP05": {
+        "initial_stock": 5,
+        "sequence": [
+          {
+            "body_hex": null,
+            "headers": {},
+            "method": "GET",
+            "path": "/stock/notebook"
+          },
+          {
+            "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22756e697473223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/reservations"
+          },
+          {
+            "body_hex": null,
+            "headers": {},
+            "method": "GET",
+            "path": "/stock/notebook"
+          }
+        ]
+      },
+      "APP06": {
+        "final_stock": 1,
+        "initial_stock": 5,
+        "request": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22756e697473223a327d",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "method": "POST",
+          "path": "/reservations"
+        },
+        "simultaneous": 3
+      },
+      "APP07": {
+        "initial_stock": 5,
+        "sequence": [
+          {
+            "body_hex": null,
+            "headers": {},
+            "method": "GET",
+            "path": "/stock/notebook"
+          },
+          {
+            "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22756e697473223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/reservations"
+          },
+          {
+            "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22756e697473223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/reservations"
+          },
+          {
+            "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22756e697473223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/reservations"
+          },
+          {
+            "body_hex": "7b22736b75223a22222c22756e697473223a302c227a5f6578747261223a312c22615f6578747261223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/reservations"
+          },
+          {
+            "body_hex": null,
+            "headers": {},
+            "method": "GET",
+            "path": "/stock/notebook"
+          }
+        ]
+      },
+      "APP08": {
+        "independent": {
+          "body_hex": null,
+          "headers": {},
+          "method": "GET",
+          "path": "/health"
+        },
+        "ingress": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22756e697473223a327d",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "method": "POST",
+          "path": "/reservations"
+        },
+        "initial_stock": 5,
+        "pause_ms": 300,
+        "stream": {
+          "body_hex": null,
+          "headers": {},
+          "method": "GET",
+          "path": "/stream"
+        }
+      },
+      "APP09": {
+        "concurrency": 4,
+        "cycle": [
+          {
+            "body_hex": "7b227469746c65223a222050656e63696c20222c227072696365223a2231322e333435227d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          {
+            "body_hex": "7b227469746c65223a2250656e222c227072696365223a312c2264657461696c73223a7b226c6162656c73223a5b226f6b222c332c6e756c6c5d2c226e6f7465223a342c227a223a392c2261223a317d2c226578747261223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/bad"
+          },
+          {
+            "body_hex": "7b227469746c65223a22ed959ceab880222c227072696365223a22362e3030222c2264657461696c73223a7b226c6162656c73223a5b22c3a9222c22f09f9982225d2c226e6f7465223a226d656d6f227d7d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7?q=%65xample"
+          },
+          {
+            "body_hex": null,
+            "headers": {},
+            "method": "GET",
+            "path": "/stream"
+          },
+          {
+            "body_hex": null,
+            "headers": {
+              "Authorization": "Bearer reader-token"
+            },
+            "method": "GET",
+            "path": "/protected"
+          },
+          {
+            "body_hex": null,
+            "headers": {
+              "Authorization": "Bearer guest-token"
+            },
+            "method": "GET",
+            "path": "/protected"
+          },
+          {
+            "body_hex": "7b227469746c65223a22436f66666565222c227072696365223a302e312c227175616e74697479223a327d",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "method": "POST",
+            "path": "/v1/items/7"
+          },
+          {
+            "body_hex": null,
+            "headers": {},
+            "method": "GET",
+            "path": "/stream"
+          }
+        ],
+        "soak_seconds": 1800
+      }
+    },
+    "oracle": {
+      "APP01": {
+        "alias_decimal": {
+          "body_hex": "7b226e616d65223a2250656e63696c222c227072696365223a2231322e3334222c227175616e74697479223a312c226c6162656c73223a5b5d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        "decimal_number": {
+          "body_hex": "7b226e616d65223a22436f66666565222c227072696365223a22302e3130222c227175616e74697479223a322c226c6162656c73223a5b5d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        "exponent": {
+          "body_hex": "7b226e616d65223a225061706572222c227072696365223a2231322e3335222c227175616e74697479223a312c226c6162656c73223a5b5d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        "last_key": {
+          "body_hex": "7b226e616d65223a22426f6f6b222c227072696365223a22382e3030222c227175616e74697479223a312c226c6162656c73223a5b5d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        "name_default": {
+          "body_hex": "7b226e616d65223a22426f6f6b222c227072696365223a22342e3030222c227175616e74697479223a312c226c6162656c73223a5b5d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        "negative_path": {
+          "body_hex": "7b226e616d65223a2250656e222c227072696365223a22322e3030222c227175616e74697479223a332c226c6162656c73223a5b5d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        "nested_label": {
+          "body_hex": "7b226e616d65223a22ed959ceab880222c227072696365223a22362e3030222c227175616e74697479223a312c226c6162656c73223a5b22c3a9222c22f09f9982225d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        "zero_signed": {
+          "body_hex": "7b226e616d65223a225061706572222c227072696365223a222d302e3030222c227175616e74697479223a312c226c6162656c73223a5b5d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        }
+      },
+      "APP02": {
+        "alias_extra": {
+          "error_detail": {
+            "detail": [
+              {
+                "input": "Other",
+                "loc": [
+                  "body",
+                  "name"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "type": "extra_forbidden"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "bad_types": {
+          "error_detail": {
+            "detail": [
+              {
+                "input": "bad",
+                "loc": [
+                  "path",
+                  "item_id"
+                ],
+                "msg": "Input should be a valid integer, unable to parse string as an integer",
+                "type": "int_parsing"
+              },
+              {
+                "input": 7,
+                "loc": [
+                  "body",
+                  "title"
+                ],
+                "msg": "Input should be a valid string",
+                "type": "string_type"
+              },
+              {
+                "input": true,
+                "loc": [
+                  "body",
+                  "price"
+                ],
+                "msg": "Decimal input should be an integer, float, string or Decimal object",
+                "type": "decimal_type"
+              },
+              {
+                "input": "a",
+                "loc": [
+                  "body",
+                  "quantity"
+                ],
+                "msg": "Input should be a valid integer, unable to parse string as an integer",
+                "type": "int_parsing"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "blank_and_range": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Invalid control character at"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  11
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "decimal_parsing": {
+          "error_detail": {
+            "detail": [
+              {
+                "input": "bad",
+                "loc": [
+                  "body",
+                  "price"
+                ],
+                "msg": "Input should be a valid decimal",
+                "type": "decimal_parsing"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "empty": {
+          "error_detail": {
+            "detail": [
+              {
+                "input": null,
+                "loc": [
+                  "body"
+                ],
+                "msg": "Field required",
+                "type": "missing"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "empty_name": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "min_length": 1
+                },
+                "input": "",
+                "loc": [
+                  "body",
+                  "name"
+                ],
+                "msg": "String should have at least 1 character",
+                "type": "string_too_short"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "missing": {
+          "error_detail": {
+            "detail": [
+              {
+                "input": {},
+                "loc": [
+                  "body",
+                  "title"
+                ],
+                "msg": "Field required",
+                "type": "missing"
+              },
+              {
+                "input": {},
+                "loc": [
+                  "body",
+                  "price"
+                ],
+                "msg": "Field required",
+                "type": "missing"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "missing_and_path": {
+          "error_detail": {
+            "detail": [
+              {
+                "input": "bad",
+                "loc": [
+                  "path",
+                  "item_id"
+                ],
+                "msg": "Input should be a valid integer, unable to parse string as an integer",
+                "type": "int_parsing"
+              },
+              {
+                "input": null,
+                "loc": [
+                  "body"
+                ],
+                "msg": "Field required",
+                "type": "missing"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "negative_price": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "ge": 0
+                },
+                "input": "-1",
+                "loc": [
+                  "body",
+                  "price"
+                ],
+                "msg": "Input should be greater than or equal to 0",
+                "type": "greater_than_equal"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "nested_multiple": {
+          "error_detail": {
+            "detail": [
+              {
+                "input": "bad",
+                "loc": [
+                  "path",
+                  "item_id"
+                ],
+                "msg": "Input should be a valid integer, unable to parse string as an integer",
+                "type": "int_parsing"
+              },
+              {
+                "input": 3,
+                "loc": [
+                  "body",
+                  "details",
+                  "labels",
+                  1
+                ],
+                "msg": "Input should be a valid string",
+                "type": "string_type"
+              },
+              {
+                "input": null,
+                "loc": [
+                  "body",
+                  "details",
+                  "labels",
+                  2
+                ],
+                "msg": "Input should be a valid string",
+                "type": "string_type"
+              },
+              {
+                "input": 4,
+                "loc": [
+                  "body",
+                  "details",
+                  "note"
+                ],
+                "msg": "Input should be a valid string",
+                "type": "string_type"
+              },
+              {
+                "input": 9,
+                "loc": [
+                  "body",
+                  "details",
+                  "z"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "type": "extra_forbidden"
+              },
+              {
+                "input": 1,
+                "loc": [
+                  "body",
+                  "details",
+                  "a"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "type": "extra_forbidden"
+              },
+              {
+                "input": 2,
+                "loc": [
+                  "body",
+                  "extra"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "type": "extra_forbidden"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "not_object": {
+          "error_detail": {
+            "detail": [
+              {
+                "input": [],
+                "loc": [
+                  "body"
+                ],
+                "msg": "Input should be a valid dictionary or object to extract fields from",
+                "type": "model_attributes_type"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "null": {
+          "error_detail": {
+            "detail": [
+              {
+                "input": null,
+                "loc": [
+                  "body"
+                ],
+                "msg": "Input should be a valid dictionary or object to extract fields from",
+                "type": "model_attributes_type"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_array_comma": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Illegal trailing comma before end of array"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  5
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_array_delimiter": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Expecting ',' delimiter"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  3
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_bad_exponent": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Expecting ',' delimiter"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  6
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_control_character": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Invalid control character at"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  10
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_escape": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Invalid \\escape"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  6
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_extra_data": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Extra data"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  10
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_missing_colon": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Expecting ':' delimiter"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  7
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_missing_value": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Expecting value"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  7
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_object_comma": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Illegal trailing comma before end of object"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  14
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_object_delimiter": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Expecting ',' delimiter"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  7
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_property": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Expecting property name enclosed in double quotes"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  1
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_unicode_escape": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Invalid \\uXXXX escape"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  7
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_unterminated_string": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Unterminated string starting at"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  5
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        "syntax_whitespace": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "error": "Expecting value"
+                },
+                "input": {},
+                "loc": [
+                  "body",
+                  4
+                ],
+                "msg": "JSON decode error",
+                "type": "json_invalid"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        }
+      },
+      "APP03": {
+        "allowed": {
+          "body": "{\"subject\":\"reference-user\",\"scopes\":[\"items:read\"]}",
+          "challenge": null,
+          "middleware": "fastapi",
+          "status": 200,
+          "type": "application/json"
+        },
+        "allowed_again": {
+          "body": "{\"subject\":\"reference-user\",\"scopes\":[\"items:read\"]}",
+          "challenge": null,
+          "middleware": "fastapi",
+          "status": 200,
+          "type": "application/json"
+        },
+        "missing": {
+          "body": "{\"detail\":\"Not authenticated\"}",
+          "challenge": "Bearer",
+          "middleware": "fastapi",
+          "status": 401,
+          "type": "application/json"
+        },
+        "missing_token": {
+          "body": "{\"detail\":\"invalid reference token\"}",
+          "challenge": "Bearer",
+          "middleware": "fastapi",
+          "status": 401,
+          "type": "application/json"
+        },
+        "scope_denied": {
+          "body": "{\"detail\":\"insufficient reference scope\"}",
+          "challenge": null,
+          "middleware": "fastapi",
+          "status": 403,
+          "type": "application/json"
+        },
+        "unknown": {
+          "body": "{\"detail\":\"invalid reference token\"}",
+          "challenge": "Bearer",
+          "middleware": "fastapi",
+          "status": 401,
+          "type": "application/json"
+        },
+        "wrong_scheme": {
+          "body": "{\"detail\":\"Not authenticated\"}",
+          "challenge": "Bearer",
+          "middleware": "fastapi",
+          "status": 401,
+          "type": "application/json"
+        }
+      },
+      "APP04": [
+        200,
+        [
+          "text/plain; charset=utf-8"
+        ],
+        [
+          "fastapi"
+        ],
+        [
+          [
+            6,
+            "b640e840b19d378660b32fb51ae18d67dccb4a8596a29e7bd72c1b2ae5928f41"
+          ],
+          [
+            7,
+            "480c2336b410f1ad5f8bf1b28944490255804b65350c527787e74ebdd511e3a4"
+          ],
+          [
+            6,
+            "5eef8098ed6ec0a16249fc7c12422027fc9fd75b16130cc9382cf09102014796"
+          ]
+        ]
+      ],
+      "APP05": {
+        "final": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22617661696c61626c65223a337d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 200
+        },
+        "initial": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22617661696c61626c65223a357d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 200
+        },
+        "reserve": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c227265736572766564223a322c2272656d61696e696e67223a332c22766973697473223a5b312c312c325d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 201
+        }
+      },
+      "APP06": {
+        "final": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22617661696c61626c65223a317d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 200
+        },
+        "initial": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22617661696c61626c65223a357d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 200
+        },
+        "replies": [
+          {
+            "body_hex": "7b2264657461696c223a22696e73756666696369656e742073746f636b227d",
+            "headers": {
+              "Allow": null,
+              "Content-Type": "application/json",
+              "x-reference-framework": null
+            },
+            "status": 409
+          },
+          {
+            "body_hex": "7b22736b75223a226e6f7465626f6f6b222c227265736572766564223a322c2272656d61696e696e67223a312c22766973697473223a5b312c312c325d7d",
+            "headers": {
+              "Allow": null,
+              "Content-Type": "application/json",
+              "x-reference-framework": null
+            },
+            "status": 201
+          },
+          {
+            "body_hex": "7b22736b75223a226e6f7465626f6f6b222c227265736572766564223a322c2272656d61696e696e67223a332c22766973697473223a5b312c312c325d7d",
+            "headers": {
+              "Allow": null,
+              "Content-Type": "application/json",
+              "x-reference-framework": null
+            },
+            "status": 201
+          }
+        ]
+      },
+      "APP07": {
+        "conflict": {
+          "body_hex": "7b2264657461696c223a22696e73756666696369656e742073746f636b227d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 409
+        },
+        "final": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22617661696c61626c65223a317d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 200
+        },
+        "read": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22617661696c61626c65223a357d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 200
+        },
+        "reserve": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c227265736572766564223a322c2272656d61696e696e67223a332c22766973697473223a5b312c312c325d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 201
+        },
+        "reserve_again": {
+          "body_hex": "7b22736b75223a226e6f7465626f6f6b222c227265736572766564223a322c2272656d61696e696e67223a312c22766973697473223a5b312c312c325d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 201
+        },
+        "validation": {
+          "error_detail": {
+            "detail": [
+              {
+                "ctx": {
+                  "min_length": 1
+                },
+                "input": "",
+                "loc": [
+                  "body",
+                  "sku"
+                ],
+                "msg": "String should have at least 1 character",
+                "type": "string_too_short"
+              },
+              {
+                "ctx": {
+                  "ge": 1
+                },
+                "input": 0,
+                "loc": [
+                  "body",
+                  "units"
+                ],
+                "msg": "Input should be greater than or equal to 1",
+                "type": "greater_than_equal"
+              },
+              {
+                "input": 1,
+                "loc": [
+                  "body",
+                  "z_extra"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "type": "extra_forbidden"
+              },
+              {
+                "input": 2,
+                "loc": [
+                  "body",
+                  "a_extra"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "type": "extra_forbidden"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": null
+          },
+          "status": 422
+        }
+      },
+      "APP08": {
+        "ingress": {
+          "after_cancel": {
+            "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22617661696c61626c65223a357d",
+            "headers": {
+              "Allow": null,
+              "Content-Type": "application/json",
+              "x-reference-framework": null
+            },
+            "status": 200
+          },
+          "independent": {
+            "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22617661696c61626c65223a357d",
+            "headers": {
+              "Allow": null,
+              "Content-Type": "application/json",
+              "x-reference-framework": null
+            },
+            "status": 200
+          },
+          "initial": {
+            "body_hex": "7b22736b75223a226e6f7465626f6f6b222c22617661696c61626c65223a357d",
+            "headers": {
+              "Allow": null,
+              "Content-Type": "application/json",
+              "x-reference-framework": null
+            },
+            "status": 200
+          }
+        },
+        "output": {
+          "concurrent_health": {
+            "body_hex": "7b226f6b223a747275652c226672616d65776f726b223a2266617374617069227d",
+            "headers": {
+              "Allow": null,
+              "Content-Type": "application/json",
+              "x-reference-framework": "fastapi"
+            },
+            "status": 200
+          },
+          "first_body_hex": "66697273740a",
+          "published_status": 200
+        }
+      },
+      "APP09": [
+        {
+          "body_hex": "7b226e616d65223a2250656e63696c222c227072696365223a2231322e3334222c227175616e74697479223a312c226c6162656c73223a5b5d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        {
+          "error_detail": {
+            "detail": [
+              {
+                "input": "bad",
+                "loc": [
+                  "path",
+                  "item_id"
+                ],
+                "msg": "Input should be a valid integer, unable to parse string as an integer",
+                "type": "int_parsing"
+              },
+              {
+                "input": 3,
+                "loc": [
+                  "body",
+                  "details",
+                  "labels",
+                  1
+                ],
+                "msg": "Input should be a valid string",
+                "type": "string_type"
+              },
+              {
+                "input": null,
+                "loc": [
+                  "body",
+                  "details",
+                  "labels",
+                  2
+                ],
+                "msg": "Input should be a valid string",
+                "type": "string_type"
+              },
+              {
+                "input": 4,
+                "loc": [
+                  "body",
+                  "details",
+                  "note"
+                ],
+                "msg": "Input should be a valid string",
+                "type": "string_type"
+              },
+              {
+                "input": 9,
+                "loc": [
+                  "body",
+                  "details",
+                  "z"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "type": "extra_forbidden"
+              },
+              {
+                "input": 1,
+                "loc": [
+                  "body",
+                  "details",
+                  "a"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "type": "extra_forbidden"
+              },
+              {
+                "input": 2,
+                "loc": [
+                  "body",
+                  "extra"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "type": "extra_forbidden"
+              }
+            ]
+          },
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 422
+        },
+        {
+          "body_hex": "7b226e616d65223a22ed959ceab880222c227072696365223a22362e3030222c227175616e74697479223a312c226c6162656c73223a5b22c3a9222c22f09f9982225d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        [
+          200,
+          [
+            "text/plain; charset=utf-8"
+          ],
+          [
+            "fastapi"
+          ],
+          [
+            [
+              6,
+              "b640e840b19d378660b32fb51ae18d67dccb4a8596a29e7bd72c1b2ae5928f41"
+            ],
+            [
+              7,
+              "480c2336b410f1ad5f8bf1b28944490255804b65350c527787e74ebdd511e3a4"
+            ],
+            [
+              6,
+              "5eef8098ed6ec0a16249fc7c12422027fc9fd75b16130cc9382cf09102014796"
+            ]
+          ]
+        ],
+        {
+          "body_hex": "7b227375626a656374223a227265666572656e63652d75736572222c2273636f706573223a5b226974656d733a72656164225d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        {
+          "body_hex": "7b2264657461696c223a22696e73756666696369656e74207265666572656e63652073636f7065227d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 403
+        },
+        {
+          "body_hex": "7b226e616d65223a22436f66666565222c227072696365223a22302e3130222c227175616e74697479223a322c226c6162656c73223a5b5d7d",
+          "headers": {
+            "Allow": null,
+            "Content-Type": "application/json",
+            "x-reference-framework": "fastapi"
+          },
+          "status": 200
+        },
+        [
+          200,
+          [
+            "text/plain; charset=utf-8"
+          ],
+          [
+            "fastapi"
+          ],
+          [
+            [
+              6,
+              "b640e840b19d378660b32fb51ae18d67dccb4a8596a29e7bd72c1b2ae5928f41"
+            ],
+            [
+              7,
+              "480c2336b410f1ad5f8bf1b28944490255804b65350c527787e74ebdd511e3a4"
+            ],
+            [
+              6,
+              "5eef8098ed6ec0a16249fc7c12422027fc9fd75b16130cc9382cf09102014796"
+            ]
+          ]
+        ]
+      ]
+    },
+    "eligibility": {
+      "native": {
+        "matched": {
+          "APP01": 8,
+          "APP02": 26,
+          "APP03": 7,
+          "APP04": 1,
+          "APP05": 3,
+          "APP06": 5,
+          "APP07": 5,
+          "APP08": 2,
+          "APP09": 8
+        },
+        "mismatched_case_indices": {}
+      },
+      "rust": {
+        "matched": {
+          "APP01": 8,
+          "APP02": 26,
+          "APP03": 7,
+          "APP04": 1,
+          "APP05": 3,
+          "APP06": 5,
+          "APP07": 5,
+          "APP08": 2,
+          "APP09": 8
+        },
+        "mismatched_case_indices": {}
+      },
+      "cpython314": {
+        "matched": {
+          "APP01": 8,
+          "APP02": 26,
+          "APP03": 7,
+          "APP04": 1,
+          "APP05": 3,
+          "APP06": 5,
+          "APP07": 5,
+          "APP08": 2,
+          "APP09": 8
+        },
+        "mismatched_case_indices": {}
+      },
+      "pypy311": {
+        "matched": {
+          "APP01": 8,
+          "APP02": 12,
+          "APP03": 7,
+          "APP04": 1,
+          "APP05": 3,
+          "APP06": 5,
+          "APP07": 5,
+          "APP08": 2,
+          "APP09": 8
+        },
+        "mismatched_case_indices": {
+          "APP02": [
+            3,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            23,
+            24,
+            25
+          ]
+        }
+      },
+      "cpython311": {
+        "matched": {
+          "APP01": 8,
+          "APP02": 24,
+          "APP03": 7,
+          "APP04": 1,
+          "APP05": 3,
+          "APP06": 5,
+          "APP07": 5,
+          "APP08": 2,
+          "APP09": 8
+        },
+        "mismatched_case_indices": {
+          "APP02": [
+            16,
+            17
+          ]
+        }
+      }
+    },
+    "active_groups": [
+      "APP01",
+      "APP02",
+      "APP02-P",
+      "APP03",
+      "APP04",
+      "APP05",
+      "APP06",
+      "APP07",
+      "APP09"
+    ],
+    "deferred_groups": [
+      "APP08",
+      "APP01-PY311",
+      "APP09-PY311",
+      "APP02-P-PY311",
+      "APP01-ROUTE"
+    ],
+    "deferred_comparison_arms": {
+      "APP04": [
+        "cpython314",
+        "pypy311"
+      ],
+      "APP05": [
+        "cpython314",
+        "pypy311"
+      ],
+      "APP06": [
+        "cpython314",
+        "pypy311"
+      ],
+      "APP07": [
+        "cpython314",
+        "pypy311"
+      ]
+    },
+    "expected_round_seconds": {
+      "APP04": 105,
+      "APP05": 105,
+      "APP06": 130,
+      "APP07": 105,
+      "APP09": 500
+    },
+    "time_budget_hours": 10
+  },
+  "qualification": {
+    "candidate": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+    "drivers": {
+      "run-bench.py": "c014303c8638f324aa9d4dfa3ebe49f4d506ab38d48ef932da73435ea9f9e245",
+      "bench-client.py": "d8bbf9c66727a74e2d3c676851a4ded1cb079e99a7ecf6b266760afae8e4a32c",
+      "report-bench.py": "84ac843e2260321c22148b114bd9827a9c172a2bb03c0d2c70643991dca3e459"
+    },
+    "protocol_reused_sha256": "b2b95dba037e634ebb7ee869008ffe1d2b8fbdbb9d1963e1c81b11aaee36648f",
+    "prior_environment_sha256": "8cc662b7c602da781c932c3feff312fe5e55b9634e74c9fa4149010545052bc4",
+    "binaries": {
+      "APP01": {
+        "native": [
+          "/work/v140-r1/candidate/a7a-native",
+          "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638"
+        ],
+        "rust": [
+          "/release/rust-controls/a7a",
+          "923afeff168e8d5901da94521ef6fe558ff5a4bcfce4f7ddabc8d06be3d92fe2"
+        ]
+      },
+      "APP06": {
+        "native": [
+          "/work/v140-r1/candidate/stock-4096-native",
+          "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250"
+        ],
+        "rust": [
+          "/release/rust-controls/a7b",
+          "1f1f379d69d22f86b374a8fb4329cb88a715e9f40ae9df0f0bddb05006bce2fe"
+        ]
+      },
+      "APP07": {
+        "native": [
+          "/work/v140-r1/candidate/stock-2048-native",
+          "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0"
+        ],
+        "rust": [
+          "/release/rust-controls/a7b",
+          "1f1f379d69d22f86b374a8fb4329cb88a715e9f40ae9df0f0bddb05006bce2fe"
+        ]
+      }
+    },
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "network": "python2llvm-v140-r1-external",
+    "partition": "4-7",
+    "server_image": "sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e",
+    "client_image": "sha256:535ececde9153ebd2c546e251baec1f5675f012e136150ffb631438860da3d0a",
+    "p95_aa": {
+      "pairs": 8,
+      "interval": [
+        0.8333333333333334,
+        1.2
+      ],
+      "minimum_inside": 6
+    },
+    "scored_pairs": 32,
+    "warmup": 16384
+  }
+}
