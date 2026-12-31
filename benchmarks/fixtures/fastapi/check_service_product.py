@@ -290,8 +290,8 @@ def check_checkpoints(cli, work):
     with serve(output) as port:
         assert request(port, "POST", "/wait", 200, b'{"label":"waiting","count":7}') == 14
 
-    source.write_text(CHECKPOINT_APP.replace("await checkpoint(0)", "await checkpoint(1)", 1))
-    refused(cli, project, output, "unresolved call or await checkpoint")
+    source.write_text(CHECKPOINT_APP.replace("await checkpoint(0)", "await checkpoint(0, result=1)", 1))
+    refused(cli, project, output, "asyncio.sleep requires 1 positional arguments")
 
 
 def refused(cli, project, output, diagnostic, *, source_name="main.py"):
