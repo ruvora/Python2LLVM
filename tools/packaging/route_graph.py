@@ -58,8 +58,12 @@ EXTERNAL_MEMBERS = {
     "pydantic": frozenset({"BaseModel", "ConfigDict", "Field"}),
     "typing": frozenset({"Annotated", "Any", "AsyncContextManager", "AsyncGenerator", "AsyncIterator", "Callable", "ClassVar",
                         "Dict", "Generator", "Iterator", "List", "Literal", "Mapping", "Optional",
-                        "Sequence", "Tuple", "TypeAlias", "Union"}),
+                        "Sequence", "Tuple", "Type", "TypeAlias", "Union"}),
     "fastapi.status": frozenset(f"HTTP_{name}" for name in HTTP_STATUS),
+}
+TYPING_ALIASES = {
+    "typing.AsyncContextManager": "contextlib.AbstractAsyncContextManager",
+    "typing.Type": "type",
 }
 ROUTE_METADATA = frozenset({
     "tags", "name", "summary", "description", "response_description", "operation_id",
@@ -567,9 +571,8 @@ class Analyzer:
     def member(self, base, name, scope, node):
         if isinstance(base, External):
             if name in EXTERNAL_MEMBERS.get(base.name, ()):
-                if base.name == "typing" and name == "AsyncContextManager":
-                    return External("contextlib.AbstractAsyncContextManager")
-                return External(f"{base.name}.{name}")
+                qualified = f"{base.name}.{name}"
+                return External(TYPING_ALIASES.get(qualified, qualified))
             scope.fail(node, f"unsupported framework or typing symbol {base.name}.{name}")
         if isinstance(base, LocalModule):
             value = base.scope.lookup(name)
@@ -638,7 +641,7 @@ class Analyzer:
                 scope.fail(node, f"local declaration {node.id!r} is used before initialization")
             if result is not MISSING:
                 return result
-            if node.id in {"bool", "bytes", "dict", "float", "int", "list", "object", "set", "str", "tuple"}:
+            if node.id in {"bool", "bytes", "dict", "float", "int", "list", "object", "set", "str", "tuple", "type"}:
                 return External(node.id)
             scope.fail(node, f"unresolved declaration {node.id!r}")
         if isinstance(node, ast.Attribute):
@@ -735,7 +738,8 @@ class Analyzer:
                 scope.fail(node, "AsyncContextManager requires one or two type arguments")
             params = [self.hint(arg, scope) for arg in arguments]
             types = tuple(element_type(param.type_ref, param.fields) for param in params)
-            if base in (External("list"), External("typing.List"), External("typing.Optional")) and len(types) != 1:
+            if base in (External("list"), External("typing.List"), External("typing.Optional"),
+                        External("type")) and len(types) != 1:
                 scope.fail(node, f"{name} requires one type argument")
             if base in (External("list"), External("typing.List")):
                 type_ref = TypeRef("list", types)
