@@ -155,6 +155,16 @@ fn recipe(
     if value.kind == InitialKind::Scalar {
         return literal(ty, &value.value);
     }
+    if value.kind == InitialKind::Environment {
+        let environment = value.environment.as_ref().filter(|read| read.valid())
+            .ok_or("invalid startup environment declaration")?;
+        if &environment.result() == ty {
+            return Ok(expr(ty.clone(), hir::Expr::StartupEnvironment(environment.clone())));
+        }
+        if ty.optional_payload() != Some(&environment.result()) {
+            return Err("startup environment result does not fit its Native type".into());
+        }
+    }
     if let Some(inner) = ty.optional_payload() {
         return Ok(expr(
             ty.clone(),

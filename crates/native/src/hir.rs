@@ -103,6 +103,38 @@ pub struct Expression {
     pub kind: Expr,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EnvironmentConversion {
+    Text,
+    Int,
+    Bool,
+}
+
+#[derive(Clone, Debug, serde::Deserialize, serde::Serialize)]
+pub struct StartupEnvironment {
+    pub key: String,
+    pub default: Option<String>,
+    pub required: bool,
+    pub conversion: EnvironmentConversion,
+}
+
+impl StartupEnvironment {
+    pub(crate) fn valid(&self) -> bool {
+        !self.key.is_empty() && !self.key.contains(['=', '\0'])
+            && !(self.required && self.default.is_some())
+    }
+
+    pub(crate) fn result(&self) -> Ty {
+        match self.conversion {
+            EnvironmentConversion::Text if self.required || self.default.is_some() => Ty::Str,
+            EnvironmentConversion::Text => Ty::Optional(Box::new(Ty::Str)),
+            EnvironmentConversion::Int => Ty::Int,
+            EnvironmentConversion::Bool => Ty::Bool,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub enum Expr {
     ContainerIteratorNext(ContainerIterator),
@@ -113,6 +145,7 @@ pub enum Expr {
     BytesFromArray(Box<Expression>),
     BytesBase64(Box<Expression>),
     ServiceCheckpoint,
+    StartupEnvironment(StartupEnvironment),
     JsonSyntaxOffset(Box<Expression>),
     BytesIndex(Box<Expression>, Box<Expression>),
     BytesSlice(Box<Expression>, Box<Expression>, Box<Expression>, u8),

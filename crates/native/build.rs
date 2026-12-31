@@ -20,6 +20,7 @@ fn main() {
     println!("cargo:rerun-if-changed=src/backend/json_scalar_output_support.c");
     println!("cargo:rerun-if-changed=src/backend/json_scalar_output.h");
     println!("cargo:rerun-if-changed=src/backend/bytes_support.c");
+    println!("cargo:rerun-if-changed=src/backend/startup_environment_support.c");
     println!("cargo:rerun-if-changed=src/backend/bytes_support.h");
     println!("cargo:rerun-if-changed=src/backend/io_support.c");
     println!("cargo:rerun-if-changed=src/backend/io_support.h");
@@ -34,7 +35,7 @@ fn main() {
         return;
     }
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    for kind in ["string", "list", "dict", "strdict", "ref_list", "ref_elements", "ref_string",
+    for kind in ["startup_environment", "string", "list", "dict", "strdict", "ref_list", "ref_elements", "ref_string",
         "error_string", "ref_error_string", "json_syntax", "json_scalar_output", "bytes", "io", "io_reactor", "io_task",
         "service_json_scalar_output", "strrefdict", "strpackeddict", "record_list", "record_dict", "compound_record_dict", "strrecord_dict", "strrecord_dict_uncached"] {
         let mut command = Command::new(env::var_os("CC").unwrap_or_else(|| "cc".into()));

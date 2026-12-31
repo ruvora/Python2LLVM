@@ -109,7 +109,7 @@ class StateAnalysis:
             if member.annotation is not None:
                 self.annotations.setdefault(member.storage, []).append((member.annotation, member.symbol.source))
         for symbol, source in analyzer.state_sources.items():
-            if source.scope.outer is None and source.application in {None, self.app.instance}:
+            if source.startup or (source.scope.outer is None and source.application in {None, self.app.instance}):
                 self.require(symbol)
         for member in self.app.state.values():
             self.require(member.storage)
@@ -488,10 +488,15 @@ class StateAnalysis:
     def plan(self):
         owned_members = {member.symbol for member in self.app.state.values()}
         initialization = []
+        application_startup = False
         for symbol, source in self.analyzer.state_sources.items():
             if symbol not in self.recipes:
                 continue
             lifetime = "application" if source.scope.outer is not None or symbol in owned_members else "module"
+            if source.startup:
+                if lifetime == "module" and application_startup:
+                    raise DeclarationError(symbol.source, "startup environment reads would cross module and application initialization order")
+                application_startup |= lifetime == "application"
             type_ref = self.types[symbol]
             initialization.append(StateInitialization(
                 symbol, lifetime, type_ref if is_resolved(type_ref) else None, self.recipes[symbol],

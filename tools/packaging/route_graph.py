@@ -4,6 +4,7 @@ import ast
 from dataclasses import dataclass, field, replace
 from hashlib import sha256
 from http import HTTPStatus
+from pathlib import PurePosixPath
 from io import BytesIO
 import re
 import sys
@@ -22,7 +23,7 @@ from product import syntax_diagnostic
 
 METHODS = frozenset({"get", "post", "put", "patch", "delete"})
 EXTERNAL_MODULES = frozenset({"asyncio", "base64", "collections", "collections.abc", "contextlib", "fastapi",
-                              "fastapi.status", "pydantic", "typing"})
+                              "fastapi.status", "os", "pathlib", "pydantic", "typing"})
 # Top-level import roots owned by wheels in the pinned FastAPI reference environment.
 LOCKED_FASTAPI_IMPORT_ROOTS = frozenset({
     "annotated_doc", "annotated_types", "anyio", "click", "fastapi", "h11", "idna",
@@ -55,6 +56,9 @@ EXTERNAL_MEMBERS = {
     "contextlib": frozenset({"AbstractAsyncContextManager", "asynccontextmanager"}),
     "fastapi": frozenset({"APIRouter", "FastAPI", "HTTPException", "Request", "Response", "status"}
                          | {name.removeprefix("fastapi.") for name in BINDERS}),
+    "os": frozenset({"getenv", "environ"}),
+    "os.environ": frozenset({"get"}),
+    "pathlib": frozenset({"Path", "PosixPath", "PurePath", "PurePosixPath"}),
     "pydantic": frozenset({"BaseModel", "ConfigDict", "Field"}),
     "typing": frozenset({"Annotated", "Any", "AsyncContextManager", "AsyncGenerator", "AsyncIterator", "Callable", "ClassVar",
                         "Dict", "Generator", "Iterator", "List", "Literal", "Mapping", "Optional",
@@ -222,6 +226,24 @@ class External:
 
 
 @dataclass(frozen=True)
+class StartupEnvironment:
+    key: str
+    default: str | None
+    required: bool = False
+    conversion: str = "text"
+
+    @property
+    def type_ref(self):
+        if self.conversion == "int":
+            return TypeRef("i64")
+        if self.conversion == "bool":
+            return TypeRef("bool")
+        if self.required or self.default is not None:
+            return TypeRef("str")
+        return TypeRef("optional", (TypeRef("str"),))
+
+
+@dataclass(frozen=True)
 class TypeHint:
     text: str
     type_ref: TypeRef
@@ -295,6 +317,7 @@ class StateSource:
     expression: ast.expr
     scope: Scope
     application: Symbol | None = None
+    startup: bool = False
 
 
 @dataclass(frozen=True)
@@ -384,13 +407,6 @@ def required_argument(call, keywords, name, scope):
     scope.fail(call, f"expected exactly one {name!r} argument")
 
 
-def prefix_value(node, scope):
-    value = literal(node, str, scope)
-    if value and (not value.startswith("/") or value.endswith("/") or "{" in value or "}" in value):
-        scope.fail(node, "expected an empty prefix or a literal absolute prefix without a trailing slash")
-    return value
-
-
 def static_names(statements):
     names = set()
     for node in statements:
@@ -437,6 +453,7 @@ class Analyzer:
         self.models = {}
         self.functions = {}
         self.state_sources = {}
+        self.startup_reads = set()
         self.state_annotations = []
         self.selected_app = None
 
@@ -578,6 +595,14 @@ class Analyzer:
             value = base.scope.lookup(name)
             if value is not MISSING:
                 return value
+        if isinstance(base, PurePosixPath):
+            if name in {"name", "parent"}:
+                return getattr(base, name)
+            if name in {"stem", "suffix"}:
+                # The locked CPython reference treats a trailing dot as a suffix.
+                suffix = "." + base.name.rsplit(".", 1)[-1] if "." in base.name.lstrip(".") else ""
+                return suffix if name == "suffix" else base.name.removesuffix(suffix)
+            scope.fail(node, f"unsupported pure path member {name!r}")
         scope.fail(node, f"cannot resolve static member {name!r}")
 
     def imports(self, node, scope):
@@ -779,10 +804,104 @@ class Analyzer:
                 return value
         return None
 
+    def configuration(self, node, scope):
+        if isinstance(node, ast.Subscript) and isinstance(node.value, (ast.Name, ast.Attribute)):
+            if self.reference(node.value, scope) == External("os.environ"):
+                return self.environment(node, node.slice, None, scope, required=True)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            path = self.value(node.left, scope)
+            if isinstance(path, PurePosixPath):
+                return path / self.path_part(node.right, scope)
+        if isinstance(node, ast.Attribute):
+            base = self.value(node.value, scope)
+            if isinstance(base, PurePosixPath):
+                return self.member(base, node.attr, scope, node)
+        if not isinstance(node, ast.Call):
+            return MISSING
+        if isinstance(node.func, ast.Attribute):
+            base = self.value(node.func.value, scope)
+            if isinstance(base, PurePosixPath):
+                if not node.keywords and node.func.attr == "joinpath":
+                    return base.joinpath(*(self.path_part(arg, scope) for arg in node.args))
+                if not node.args and not node.keywords and node.func.attr == "as_posix":
+                    return base.as_posix()
+                scope.fail(node, f"unsupported pure path operation {node.func.attr!r}")
+            function = self.member(base, node.func.attr, scope, node.func)
+        elif isinstance(node.func, ast.Name):
+            function = self.reference(node.func, scope)
+        else:
+            return MISSING
+        if function in (External("os.getenv"), External("os.environ.get")):
+            keywords = options(node, {"key", "default"}, scope)
+            if len(node.args) > 2:
+                scope.fail(node, "startup environment access requires a key and optional default")
+            for name, argument in zip(("key", "default"), node.args):
+                if name in keywords:
+                    scope.fail(argument, f"repeated startup environment {name} argument")
+                keywords[name] = argument
+            if "key" not in keywords:
+                scope.fail(node, "startup environment access requires a key")
+            return self.environment(node, keywords["key"], keywords.get("default"), scope)
+        if function in (External("pathlib.Path"), External("pathlib.PosixPath"),
+                        External("pathlib.PurePath"), External("pathlib.PurePosixPath")):
+            if node.keywords:
+                scope.fail(node, "pure path construction requires positional arguments")
+            return PurePosixPath(*(self.path_part(arg, scope) for arg in node.args))
+        if function in (External("str"), External("int"), External("bool")):
+            if len(node.args) == 1 and not node.keywords:
+                value = self.value(node.args[0], scope)
+                if isinstance(value, PurePosixPath) and function.name == "str":
+                    return str(value)
+                if isinstance(value, StartupEnvironment) and value.conversion == "text":
+                    if function.name == "str":
+                        fallback = "None" if value.default is None and not value.required else value.default
+                        return replace(value, default=fallback)
+                    return replace(value, conversion=function.name)
+        return MISSING
+
+    def environment(self, node, key, default, scope, *, required=False):
+        name = self.value(key, scope)
+        if type(name) is not str or not name or "\\0" in name or "=" in name:
+            scope.fail(key, "startup environment keys must be static nonempty strings without NUL or '='")
+        fallback = self.value(default, scope) if default is not None else None
+        if fallback is not None and type(fallback) is not str:
+            scope.fail(default, "startup environment default must be a static string or None")
+        try:
+            name.encode("utf-8")
+            if fallback is not None:
+                fallback.encode("utf-8")
+        except UnicodeEncodeError:
+            scope.fail(key, "startup environment keys and defaults require valid UTF-8")
+        self.startup_reads.add(node)
+        return StartupEnvironment(name, fallback, required)
+
+    def path_part(self, node, scope):
+        value = self.value(node, scope)
+        if not isinstance(value, (str, PurePosixPath)):
+            scope.fail(node, "pure path operations require static string or path operands")
+        return value
+
+    def static_string(self, node, scope):
+        value = self.value(node, scope)
+        if type(value) is not str:
+            scope.fail(node, "expected a static string")
+        return value
+
+    def prefix(self, node, scope):
+        value = self.static_string(node, scope)
+        if value and (not value.startswith("/") or value.endswith("/") or "{" in value or "}" in value):
+            scope.fail(node, "expected an empty prefix or a static absolute prefix without a trailing slash")
+        return value
+
     def value(self, node, scope, *, allow_factory=False):
         if isinstance(node, ast.Constant):
             return node.value
-        if isinstance(node, (ast.Name, ast.Attribute)):
+        if isinstance(node, ast.Name):
+            return self.reference(node, scope)
+        config = self.configuration(node, scope)
+        if config is not MISSING:
+            return config
+        if isinstance(node, ast.Attribute):
             return self.reference(node, scope)
         if isinstance(node, (ast.Subscript, ast.BinOp)):
             return self.hint(node, scope)
@@ -827,8 +946,8 @@ class Analyzer:
         allowed = ({"title", "description", "version", "root_path", "lifespan"} | docs_options
                    if is_app else {"prefix", "tags"})
         keywords = options(node, common | allowed, scope)
-        prefix = prefix_value(keywords["prefix"], scope) if "prefix" in keywords else ""
-        root = prefix_value(keywords["root_path"], scope) if "root_path" in keywords else ""
+        prefix = self.prefix(keywords["prefix"], scope) if "prefix" in keywords else ""
+        root = self.prefix(keywords["root_path"], scope) if "root_path" in keywords else ""
         redirect = literal(keywords["redirect_slashes"], bool, scope) if "redirect_slashes" in keywords else True
         dependencies = self.dependency_list(keywords["dependencies"], scope) if "dependencies" in keywords else ()
         for name, value in keywords.items():
@@ -930,7 +1049,7 @@ class Analyzer:
             "path", "dependencies", "status_code", "response_model", "response_model_by_alias",
         }, scope)
         path_node = required_argument(decorator, keywords, "path", scope)
-        path = literal(path_node, str, scope)
+        path = self.static_string(path_node, scope)
         if path and not path.startswith("/"):
             scope.fail(path_node, "route path must begin with '/'")
         try:
@@ -969,7 +1088,7 @@ class Analyzer:
         child = self.reference(required_argument(call, keywords, "router", scope), scope)
         if not isinstance(parent, Router) or not isinstance(child, Router) or child.is_app:
             scope.fail(call, "include_router requires a resolved APIRouter instance")
-        prefix = prefix_value(keywords["prefix"], scope) if "prefix" in keywords else ""
+        prefix = self.prefix(keywords["prefix"], scope) if "prefix" in keywords else ""
         if contains_router(child, parent):
             scope.fail(call, "cyclic router inclusion")
         # FastAPI checks the child's existing paths against this call's prefix
@@ -1046,13 +1165,15 @@ class Analyzer:
         allow_factory = all(isinstance(target, ast.Name) for target in targets)
         value = self.value(node.value, scope, allow_factory=allow_factory)
         origin = self.storage_origin(node.value, scope)
+        startup = any(part in self.startup_reads for part in ast.walk(node.value))
         for target in targets:
             if isinstance(target, ast.Name):
                 scope.bind(target.id, value, target)
                 scope.initializers[target.id] = node.value
-                if origin is None and (value is OPAQUE or value is None or type(value) in {int, float, bool, str}):
+                if origin is None and (value is OPAQUE or value is None
+                                       or type(value) in {int, float, bool, str, StartupEnvironment}):
                     origin = scope.symbol(target.id, target)
-                    self.state_sources[origin] = StateSource(origin, node.value, scope)
+                    self.state_sources[origin] = StateSource(origin, node.value, scope, startup=startup)
                 if origin is not None:
                     scope.storage[target.id] = origin
                     if annotation is not None:
@@ -1062,12 +1183,12 @@ class Analyzer:
                     and target.value.attr == "state"):
                 app = self.reference(target.value.value, scope)
                 if isinstance(app, Router) and app.is_app and target.attr not in app.state:
-                    if isinstance(value, Router):
-                        scope.fail(target, "cannot store a router in application state")
+                    if isinstance(value, (Router, PurePosixPath)):
+                        scope.fail(target, "cannot store a router or lexical path object in application state")
                     symbol = Symbol(f"{app.instance.name}.state.{target.attr}", scope.location(target))
                     if origin is None:
                         origin = symbol
-                        self.state_sources[origin] = StateSource(origin, node.value, scope, app.instance)
+                        self.state_sources[origin] = StateSource(origin, node.value, scope, app.instance, startup)
                     app.state[target.attr] = StateMember(symbol, origin, annotation)
                     continue
             scope.fail(target, "unsupported dynamic assignment or registration")

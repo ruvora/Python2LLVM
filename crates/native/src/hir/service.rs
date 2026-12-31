@@ -276,6 +276,7 @@ pub enum StateLifetime {
 #[serde(rename_all = "snake_case")]
 pub enum InitialKind {
     Scalar,
+    Environment,
     Reference,
     List,
     Dict,
@@ -285,6 +286,7 @@ pub enum InitialKind {
 #[derive(Debug, Deserialize, Serialize)]
 pub struct InitialValue {
     pub kind: InitialKind,
+    pub environment: Option<super::StartupEnvironment>,
     pub value: Value,
     pub items: Vec<InitialValue>,
     pub fields: Vec<(String, InitialValue)>,
