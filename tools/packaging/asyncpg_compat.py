@@ -375,6 +375,8 @@ class Normalize:
         self.row_uses = set()
         self.rows = {}
         self.batches = {}
+        self.batch_names = set()
+        self.batch_uses = set()
         self.sql = {}
         self.record_lists = {}
         self.connections = set()
@@ -382,6 +384,9 @@ class Normalize:
         node.body = self.suite(node.body)
         if self.batches:
             fail(self.filename, next(iter(self.batches.values())), "unused or escaping asyncpg batch")
+        for item in original_names:
+            if item.id in self.batch_names and item not in self.batch_uses:
+                fail(self.filename, item, "PostgreSQL batch escapes its executemany call")
         if node.name not in self.migrations:
             for item in original_names:
                 if item.id in self.rows and item not in self.row_uses:
@@ -490,6 +495,8 @@ class Normalize:
         if local and isinstance(value, ast.ListComp):
             if isinstance(value.elt, ast.Tuple):
                 self.batches[local] = value
+                self.batch_names.add(local)
+                self.batch_uses.add(stmt.targets[0])
                 return []
             return self.project_rows(stmt, local, value)
         if local and isinstance(value, ast.Constant) and isinstance(value.value, str):
@@ -535,8 +542,14 @@ class Normalize:
                 isinstance(field, ast.Attribute) and name(field.value) == name(row.target) for field in batch.elt.elts
             ):
                 fail(self.filename, batch, "executemany rows must select validated model fields")
-            body = self.origin(stmt, f"for {text(row.target)} in {text(row.iter)}:\n    " +
-                               await_op("execute", text(sql), "10.0", *map(text, batch.elt.elts)))
+            self.batch_uses.update((invoke.args[1], row.target))
+            self.batch_uses.update(field.value for field in batch.elt.elts)
+            # The comprehension binds only its projection. Keep its iterable
+            # and the SQL expression in the surrounding Python scope.
+            item = f"{PREFIX}batch_row_{batch.lineno}_{batch.col_offset}"
+            values = [f"{item}.{field.attr}" for field in batch.elt.elts]
+            body = self.origin(stmt, f"for {item} in {text(row.iter)}:\n    " +
+                               await_op("execute", text(sql), "10.0", *values))
             return body if self.transaction else self.transaction_scope(stmt, body)
         if method == "execute":
             if target is not None:

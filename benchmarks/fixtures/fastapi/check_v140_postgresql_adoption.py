@@ -4,13 +4,14 @@ import asyncio
 from hashlib import sha256
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
 import asyncpg
 
 from capture_v140_postgresql_reference import CASES, DSN, database_receipt
-from check_service_integration import raw_response
+from check_service_integration import cpython_server, raw_response
 from check_service_product import build, refused, serve
 from check_service_safety import build as build_sanitized
 from check_v120_adoption import cached, digest, export, install, invoke
@@ -33,6 +34,25 @@ target = "x86_64-unknown-linux-gnu"
 [service]
 concurrency = "preserve"
 postgresql = "trusted_plaintext"
+"""
+
+
+BATCH_SCOPE_ROUTE = """
+from src.commons.postgres import database
+
+@users_router.post("/batch-scope")
+async def batch_scope(users: list[User]) -> str:
+    user = User(name="marker", email="marker@example.org")
+    values = [(user.name, user.email) for user in users]
+    async with database.pool.acquire() as connection:
+        await connection.executemany("INSERT INTO users (name, email) VALUES ($1, $2)", values)
+    before = user.name
+    values = [(user.email, user.name) for user in users]
+    async with database.pool.acquire() as connection:
+        await connection.executemany(
+            "INSERT INTO users (name, email) VALUES ('copy ' || $2::text, $1::text || '.copy')", values
+        )
+    return before + ":" + user.name
 """
 
 
@@ -156,6 +176,57 @@ def verify_static_rejections(cli, project, output):
     assert checked == 3, checked
 
 
+async def batch_scope_rows(*, clear=False):
+    connection = await asyncpg.connect(DSN)
+    try:
+        if clear:
+            await connection.execute("DELETE FROM users WHERE starts_with(email, 'a4-scope-')")
+        return [tuple(row) for row in await connection.fetch(
+            "SELECT email, name FROM users WHERE starts_with(email, 'a4-scope-') ORDER BY email"
+        )]
+    finally:
+        await connection.close()
+
+
+def batch_scope_responses(port):
+    observed, expected_rows = [], []
+    for size in (0, 1, 2):
+        users = [{"name": f"batch {size}.{index}", "email": f"a4-scope-{size}-{index}@example.org"}
+                 for index in range(size)]
+        response = raw_response(port, "POST", "/users/batch-scope", json.dumps(users).encode())
+        assert (response[0], response[2]) == (200, b'"marker:marker"'), (size, response)
+        expected_rows.extend((user["email"], user["name"]) for user in users)
+        expected_rows.extend((user["email"] + ".copy", "copy " + user["name"]) for user in users)
+        rows = asyncio.run(batch_scope_rows())
+        assert rows == sorted(expected_rows), (size, rows)
+        observed.append((response, rows))
+    return observed
+
+
+def verify_batch_scope(cli, source, work):
+    variant = work / "batch-scope"
+    shutil.copytree(source, variant)
+    project = variant / "pyrustc.toml"
+    route = variant / "src/users/users_route.py"
+    compatible = route.read_text() + BATCH_SCOPE_ROUTE
+    route.write_text(compatible)
+    output = work / "batch-scope.elf"
+    build(cli, project, output)
+    try:
+        with cpython_server(variant, "src.main:app") as port:
+            expected = batch_scope_responses(port)
+        asyncio.run(batch_scope_rows(clear=True))
+        with serve(output) as port:
+            assert batch_scope_responses(port) == expected
+    finally:
+        asyncio.run(batch_scope_rows(clear=True))
+    asyncio.run(verify_shutdown())
+
+    route.write_text(compatible.replace('return before + ":" + user.name', "return values"))
+    refused(cli, project, output, "PostgreSQL batch escapes its executemany call", source_name=route.name)
+    print("asyncpg batch scope CPython and Native TCP/DB 3/3 with original-location escape diagnostic PASS")
+
+
 def verify(cli, upstream, output, *, receipt=None, compiler=None, host=None, rollback=None):
     expected = json.loads(REFERENCE.read_text(encoding="utf-8"))
     assert asyncio.run(original_database()) == 0, "adoption proof requires an empty disposable database"
@@ -237,6 +308,8 @@ def verify(cli, upstream, output, *, receipt=None, compiler=None, host=None, rol
         assert sha256(output.read_bytes()).hexdigest() == built, "compiler did not restore the original ELF"
         verify_static_rejections(cli, project, output)
         verify_migration_variants(cli, project, directory, migrations)
+        verify_batch_scope(cli, source, directory)
+        assert asyncio.run(batch_scope_rows()) == []
         if rollback:
             verify_rollback(*rollback, directory)
         assert {file: checksum for file, checksum in inputs(source).items() if file != project.name} == original
@@ -245,6 +318,7 @@ def verify(cli, upstream, output, *, receipt=None, compiler=None, host=None, rol
             "revision": REVISION, "elf_sha256": built, "startup_migrations": before,
             "http": observed, "database": database, "source_files": original,
             "migration_order_and_failure_rollback": True, "cache_and_elf_preservation": True,
+            "batch_scope_tcp_and_database_cases": 3,
             "installer_rollback": "v1.3.0" if rollback else None,
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("Unchanged upstream asyncpg Native TCP 9/9, final DB state, restart, ordered migration rollback and cache PASS")
