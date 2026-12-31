@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+from shutil import copyfile
 from types import SimpleNamespace
 
 
@@ -78,20 +79,28 @@ def prepare(history, out, freeze_path):
     save(out / "plan.json", plan)
 
 
-def run(history, out):
+def run(history, out, workloads=GROUPS, source_plan=None, smoke=False):
     scripts = history / "scripts/v181"
-    plan_path = out / "plan.json"
+    plan_path = source_plan or out / "plan.json"
     root = Path(__file__).resolve().parents[2]
     checked = root / "docs/benchmarks/evidence/v1.3.0/r1/external-lock.json"
     assert digest(plan_path) == read(checked)["full_plan_sha256"]
     plan = read(plan_path)
+    if source_plan is not None:
+        out.mkdir()
+        plan_path = out / "plan.json"
+        copyfile(source_plan, plan_path)
+    if (out / "batch.json").exists() or (out / "results.json").exists():
+        raise FileExistsError(f"External measurement output already exists in {out}")
+    save(out / "batch.json", {"mode": "smoke" if smoke else "scored", "workloads": workloads,
+                              "plan_sha256": digest(plan_path)})
     identity = plan["qualification"]
     for name, checksum in identity["drivers"].items():
         assert digest(scripts / name) == checksum
     api = runpy.run_path(str(scripts / "run-bench.py"))
     docker = api["docker"]
     assert docker("info", "--format", "{{.KernelVersion}}") == identity["kernel"]
-    for group in GROUPS:
+    for group in workloads:
         for filename, expected in identity["binaries"][group].values():
             result = docker("run", "--rm", "--network", "none", "-v", f"{BUILD}:/work:ro",
                             "-v", f"{CONTROLS}:/release:ro", SERVER_IMAGE, "sha256sum", filename)
@@ -153,9 +162,9 @@ test "$(cat "$group/cpu.max")" = "max 100000"
         finally:
             docker("rm", "-f", guard)
         results = {}
-        for key in GROUPS:
+        for key in workloads:
             try:
-                results[key] = run_group(api, plan, plan_path, out, key, listener, client)
+                results[key] = run_group(api, plan, plan_path, out, key, listener, client, smoke=smoke)
             except (OSError, RuntimeError, ValueError, AssertionError) as error:
                 results[key] = {"status": "ERROR", "reason": str(error), "type": type(error).__name__}
                 print(f"External {key}: {error}", flush=True)
@@ -172,7 +181,7 @@ test "$(cat "$group/cpu.max")" = "max 100000"
             save(out / "restored.json", json.loads(docker(*partition, "remove", PARTITION, "4-7")))
 
 
-def run_group(api, plan, plan_path, out, key, listener, client):
+def run_group(api, plan, plan_path, out, key, listener, client, smoke=False):
     args = SimpleNamespace(plan=plan_path, group=key)
     group = plan["v181"]["groups"][key]
     spec = plan["workloads"][key]
@@ -180,9 +189,16 @@ def run_group(api, plan, plan_path, out, key, listener, client):
     folder = out / key
     folder.mkdir()
 
+    markers = []
+
     def sample(arm, phase, condition, label):
-        record = api["run_phase"](args, plan, group, spec, arm, condition,
-                                  folder / f"{label}.start", listener, client)
+        marker = folder / f"{label}-{phase}.start"
+        record = api["run_phase"](args, plan, group, spec, arm, condition, marker, listener, client)
+        if smoke:
+            rows = record.values() if isinstance(condition, dict) else (record,)
+            assert all(qualified(row) for row in rows), marker
+            assert marker.is_file() and marker.with_suffix(".go").is_file(), marker
+            markers.append(marker.name)
         if isinstance(condition, dict):
             for name, phase_record in record.items():
                 with gzip.open(folder / f"{label}-{name}.json.gz", "xt", encoding="utf-8") as stream:
@@ -192,22 +208,24 @@ def run_group(api, plan, plan_path, out, key, listener, client):
             json.dump(record, stream)
         return record
 
-    ratios = []
-    for index in range(8):
-        scores = {}
-        for arm in (("a", "b") if index % 2 == 0 else ("b", "a")):
-            row = sample("rust", "latency", conditions["latency"], f"aa-{index + 1:02}-{arm}")
-            scores[arm] = (row["latency"] or {}).get("p95_ns") if qualified(row) else None
-        ratios.append(scores["a"] / scores["b"] if all(scores.values()) else None)
-        print(f"External {key} p95 A/A {index + 1}/8", flush=True)
-    inside = sum(ratio is not None and BAND[0] <= ratio <= BAND[1] for ratio in ratios)
-    aa = {"eligible": None not in ratios and inside >= 6, "inside": inside, "pairs": 8, "ratios": ratios}
-    save(folder / "eligibility.json", aa)
-    if not aa["eligible"]:
-        return {"status": "NOT_RUN", "reason": "p95 A/A ineligible", "aa": aa}
+    if not smoke:
+        ratios = []
+        for index in range(8):
+            scores = {}
+            for arm in (("a", "b") if index % 2 == 0 else ("b", "a")):
+                row = sample("rust", "latency", conditions["latency"], f"aa-{index + 1:02}-{arm}")
+                scores[arm] = (row["latency"] or {}).get("p95_ns") if qualified(row) else None
+            ratios.append(scores["a"] / scores["b"] if all(scores.values()) else None)
+            print(f"External {key} p95 A/A {index + 1}/8", flush=True)
+        inside = sum(ratio is not None and BAND[0] <= ratio <= BAND[1] for ratio in ratios)
+        aa = {"eligible": None not in ratios and inside >= 6, "inside": inside, "pairs": 8, "ratios": ratios}
+        save(folder / "eligibility.json", aa)
+        if not aa["eligible"]:
+            return {"status": "NOT_RUN", "reason": "p95 A/A ineligible", "aa": aa}
 
     schedule = list(api["phase_schedule"](conditions))
-    for index, order in enumerate(group["order"], 1):
+    order_by_pair = group["order"][:1] if smoke else group["order"]
+    for index, order in enumerate(order_by_pair, 1):
         for arm in order:
             label = f"{index:02}-{arm}"
             shared = group.get("shared_warmup", False)
@@ -221,7 +239,14 @@ def run_group(api, plan, plan_path, out, key, listener, client):
                         json.dump({"reuse_phase": reuse}, stream)
                 elif not shared:
                     sample(arm, name, condition, label)
-        print(f"External {key} scored {index}/{len(group['order'])}", flush=True)
+        mode = "smoke" if smoke else "scored"
+        print(f"External {key} {mode} {index}/{len(order_by_pair)}", flush=True)
+    if smoke:
+        phases = 1 if group.get("shared_warmup") else sum(reuse is None for _, _, reuse in schedule)
+        assert len(markers) == len(set(markers)) == phases * len(order_by_pair[0])
+        return {"status": "PASS", "mode": "non_scoring_smoke", "completed_phases": len(markers),
+                "startup_markers": markers}
+
     report = json.loads(api["docker"]("exec", client, "python", "-B",
                                      "/workspace/scripts/v181/report-bench.py",
                                      api["inside"](plan_path), key, api["inside"](folder), limit=90))
@@ -236,8 +261,17 @@ if __name__ == "__main__":
     parser.add_argument("history", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--freeze", type=Path)
+    parser.add_argument("--plan", type=Path, help="Use a frozen plan with a new output directory")
+    parser.add_argument("--workload", nargs="+", choices=GROUPS)
+    parser.add_argument("--smoke", action="store_true", help="Verify the first pair's phases without scoring")
     args = parser.parse_args()
     if args.freeze:
+        if args.plan or args.workload or args.smoke:
+            parser.error("--freeze cannot be combined with run options")
         prepare(args.history.resolve(), args.out.resolve(), args.freeze)
     else:
-        run(args.history.resolve(), args.out.resolve())
+        workloads = tuple(args.workload) if args.workload else GROUPS
+        if len(set(workloads)) != len(workloads):
+            parser.error("each workload may be selected once")
+        run(args.history.resolve(), args.out.resolve(), workloads,
+            args.plan.resolve() if args.plan else None, args.smoke)

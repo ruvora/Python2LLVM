@@ -1,0 +1,44 @@
+{
+  "batch": {
+    "mode": "smoke",
+    "workloads": [
+      "APP06",
+      "APP07"
+    ],
+    "plan_sha256": "cc98697e0e3561b352f5c1401eff11b98e175637a5f6129a1e9b1223ac0f2853"
+  },
+  "workloads": {
+    "APP06": {
+      "status": "PASS",
+      "mode": "non_scoring_smoke",
+      "completed_phases": 10,
+      "startup_markers": [
+        "01-rust-latency.start",
+        "01-rust-cpu_rss.start",
+        "01-rust-saturation_1.start",
+        "01-rust-saturation_16.start",
+        "01-rust-cpu_reset.start",
+        "01-native-latency.start",
+        "01-native-cpu_rss.start",
+        "01-native-saturation_1.start",
+        "01-native-saturation_16.start",
+        "01-native-cpu_reset.start"
+      ]
+    },
+    "APP07": {
+      "status": "PASS",
+      "mode": "non_scoring_smoke",
+      "completed_phases": 8,
+      "startup_markers": [
+        "01-rust-latency.start",
+        "01-rust-cpu_rss.start",
+        "01-rust-saturation_1.start",
+        "01-rust-saturation_16.start",
+        "01-native-latency.start",
+        "01-native-cpu_rss.start",
+        "01-native-saturation_1.start",
+        "01-native-saturation_16.start"
+      ]
+    }
+  }
+}
