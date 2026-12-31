@@ -1,0 +1,60 @@
+{
+  "release": "v1.3.0",
+  "platform": "Debian 12 Linux x86-64",
+  "supersedes": "v1.2.0",
+  "development_status": "closed",
+  "frozen_product_source_revision": "8907f127d9a5e99879a059d9dfe78f99dec94086",
+  "approved_qualification_revision": "a747ec2120c1e6a27d5671e315a1a9955b1da4af",
+  "approval_pull_request": "https://github.com/ruvora/Python2LLVM/pull/20",
+  "approval_ci_run": "https://github.com/ruvora/Python2LLVM/actions/runs/52900250996",
+  "merge_revision": "50191c92e4869ce898dd5a8264fcd9714885877b",
+  "merge_ci_run": "https://github.com/ruvora/Python2LLVM/actions/runs/52903466403",
+  "candidate_receipt_sha256": "01054136dd39daaeb6694edf4994b958a86c1ab9029faeaf3457ed2ee6b802f1",
+  "frozen_native_bundle_manifest_sha256": "875e48683d23586ecfc544650778c4b3f9451ba38e0aea7eba9e8c1c45eb145c",
+  "frozen_hybrid_bundle_manifest_sha256": "7174c83e63d4f369dc931346390a02c437afa7aa63526c0237b9c7e2b5292b46",
+  "compiler_sha256": "970b38d92b56c237bc9da38cf8b528093bb3454745e40bf9b724e076932b9eea",
+  "common_http_host": {
+    "sha256": "cff9a04581af48affb2924e3ef096bcf7da348c6aea95269d4409e60924e73cf",
+    "release_lto": "thin"
+  },
+  "legacy_http_host_sha256": "f8da530bd30962c51c86eb189fb2300e886f195e7a62a6bab5ffd61cf34e5eb4",
+  "llvm_sha256": "e7f2b36074692218cb7bbd3db64f76f1e4c6771c5411ff23376639dbfdd6f516",
+  "frozen_service_elf_sha256": {
+    "a7a": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+    "a7b": "2929185b54647632e2b64dd4b07584ea30c493ceff16eefe52d29f9f831ee348",
+    "stock-2048": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+    "stock-4096": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+    "a8a": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+    "a8b": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+    "parcel": "092f0c3a55cec9c55b9fcaec0705fb8a7ee14fb6662d7186250b5145bbb21e8e"
+  },
+  "qualification": {
+    "performance_gates_passed": 76,
+    "performance_gates_total": 76,
+    "rust_relative_loopback_passed": 44,
+    "rust_relative_loopback_total": 44,
+    "rust_relative_external_ipv4_passed": 12,
+    "rust_relative_external_ipv4_total": 12,
+    "relative_v1_2_0_passed": 20,
+    "relative_v1_2_0_total": 20,
+    "common_elf_regressions_passed": 197,
+    "common_elf_regressions_total": 197,
+    "offline_elf_rebuilds_passed": 14,
+    "offline_elf_rebuilds_total": 14,
+    "soak_requests": 3686400,
+    "soak_unexpected_errors": 0
+  },
+  "release_performance_exceptions": [],
+  "performance_gate_evidence": "docs/benchmarks/evidence/v1.3.0/r1/final-evidence.json",
+  "external_ipv4_retry_evidence": "docs/benchmarks/evidence/v1.3.0/r1/external-retry-01.json",
+  "installer_verification_evidence": "archive/releases/v1.3.0/installer-verification.json",
+  "offline_relink_verification_evidence": "archive/releases/v1.3.0/relink-verification.txt",
+  "installer_asset": {
+    "name": "python2llvm-v1.3.0-linux-x86_64.tar.gz",
+    "sha256": "6f7aae43431810cc98358f62882f99de2a30364ee7ad531265da1d0d256997b2"
+  },
+  "frozen_source_asset": {
+    "name": "python2llvm-v1.3.0-source.tar.gz",
+    "sha256": "c2b6cc61a1793102d7c2c7325fa8a4b2f09bc3e8a95935060bf6dabbd2fdbd68"
+  }
+}

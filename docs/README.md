@@ -1,6 +1,6 @@
 # Python2LLVM documentation
 
-[v1.1.0 release record](../archive/releases/v1.1.0/official-release.md) covers qualification, the approved performance exceptions, and downloads.
+[v1.3.0 release record](../archive/releases/v1.3.0/official-release.md) covers qualification, the official baseline, and downloads.
 
 | Area | Start here |
 | --- | --- |

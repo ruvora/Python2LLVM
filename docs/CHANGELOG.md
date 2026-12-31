@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3.0
+
+- Added mixed integer and floating-point comparisons, `AsyncContextManager` aliases, `base64.b64encode(bytes)`, and static resolution of eligible locked pure-Python dependencies.
+- Added nested async calls with multiple suspension points and verified frame cleanup on cancellation and failure.
+- Added explicit IPv4 binding to Legacy and Generalized Native HTTP services, with loopback as the default.
+- Qualified the pinned FastAPI Calculator and hello-fastapi projects, offline deployment and rollback. Passed all 76 performance gates with zero exceptions. [Release notes](releases/v1.3.0.md)
+
 ## v1.2.0
 
 - Added static resolution of supported local namespace packages and nested imports.

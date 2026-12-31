@@ -4,7 +4,8 @@
 - [`pre-1.0.0/experiments/`](pre-1.0.0/experiments/) holds experimental procedures, version-specific scripts, and the [V181 benchmark report](pre-1.0.0/experiments/v181-service-benchmarks.md).
 - [`pre-1.0.0/audits/`](pre-1.0.0/audits/) holds earlier architecture and runtime audits.
 - [`pre-1.0.0/development-plans/`](pre-1.0.0/development-plans/) holds the historical development plans, including the [original roadmap](pre-1.0.0/development-plans/ROADMAP.md).
-- [v1.2.0 release record](releases/v1.2.0/official-release.md) holds the current approval, performance gates, and frozen installer identities.
+- [v1.3.0 release record](releases/v1.3.0/official-release.md) holds the current approval, performance gates, and frozen installer identities.
+- [v1.2.0 release record](releases/v1.2.0/official-release.md) holds the prior approval and frozen artifact identities.
 - [v1.1.0 release record](releases/v1.1.0/official-release.md) holds that release's approval, performance exceptions, and frozen artifact identities.
 - [`releases/v1.0.0/`](releases/v1.0.0/) holds V180-r1 approval and restoration evidence.
 

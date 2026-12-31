@@ -1,6 +1,6 @@
 # Compatibility
 
-The current product baseline is v1.2.0 on **Debian 12 Linux x86-64**. The `native` and `hybrid` build profiles are explicit choices in `pyrustc.toml`.
+The current product baseline is v1.3.0 on **Debian 12 Linux x86-64**. The `native` and `hybrid` build profiles are explicit choices in `pyrustc.toml`.
 
 | Area | Verified scope |
 | --- | --- |
@@ -11,7 +11,7 @@ The current product baseline is v1.2.0 on **Debian 12 Linux x86-64**. The `nativ
 
 The [order](../../examples/order-service/) and [inventory](../../examples/inventory-service/) examples show the supported FastAPI app shapes. Eligibility depends on their declarations, models, calls, and effects. Arbitrary app structures and general CPython C-extension interoperability are outside the verified scope. [FastAPI execution design](../design/fastapi.md)
 
-The v1.2.0 service launcher accepts `--listen 127.0.0.1:PORT` and serves HTTP/1.1. External binding, IPv6, built-in TLS termination, and HTTP/2 are outside the verified deployment scope for this release. [HTTP transport](../design/http-transport.md)
+Both Native launchers serve HTTP/1.1 and default to IPv4 loopback. The `--listen IPV4:PORT` option can bind an assigned IPv4 address or all IPv4 interfaces. IPv6, built-in TLS termination, and HTTP/2 are outside the verified deployment scope. [HTTP transport](../design/http-transport.md)
 
 Use `pyrustc check --project pyrustc.toml` before building. Exit code `1` reports source or profile support issues, `2` reports command or project configuration errors, and `3` reports build environment or tool errors. [Diagnostics and rollback](getting-started.md#cache-diagnostics-and-rollback)
 
@@ -19,7 +19,7 @@ Use `pyrustc check --project pyrustc.toml` before building. Exit code `1` report
 
 ## Generalized Native services
 
-The v1.2.0 installers include the common HTTP host for the generalized Native service path. [Build a card catalog](getting-started.md#build-a-multi-module-service)
+The v1.3.0 installers include the common HTTP host for the generalized Native service path. [Build a card catalog](getting-started.md#build-a-multi-module-service)
 
 | Area | Supported behavior |
 | --- | --- |
@@ -27,8 +27,8 @@ The v1.2.0 installers include the common HTTP host for the generalized Native se
 | Input and output | Supported typed path, query, header, cookie and JSON inputs. Typed models include nested models, optional values and lists within the declared schema. Output supports statically determined response shapes, response-model projection and structured errors. |
 | Dependencies and state | Statically resolved nested dependencies, request-scoped caching, and typed app or module state with supported initialization and mutation. |
 | Execution | The default `preserve` policy requires the compiler to prove the supported shared-state effects. `sequential` is an explicit opt-in for serial application-state access. Multiple clients can still connect. The policy changes which application interleavings are possible. |
-| Suspension | The generalized path supports the verified leading `await asyncio.sleep(0)` checkpoint pattern. Broader await behavior, arbitrary thread-pool interleavings, and yield dependencies remain outside this path's declared scope. |
-| Transport | Debian 12 Linux x86-64, HTTP/1.1 over IPv4 loopback. The previously approved order example continues using the legacy service path. |
+| Suspension | The generalized path supports statically resolved nested async calls and multiple supported `asyncio.sleep(0)` checkpoints. It also supports bounded lifespan and statically resolved single-yield dependencies scoped to a function or request. Arbitrary external awaits and thread-pool interleavings are outside the verified contract. |
+| Transport | Debian 12 Linux x86-64, HTTP/1.1 over IPv4. Explicit external binding works on the Legacy and Generalized service paths. The order example uses the Legacy path. |
 
 OpenAPI and interactive documentation are outside the generalized path's scope. Reserved framework paths retain their routing precedence so they cannot fall through to a user endpoint by mistake. [Service compiler design and detailed support matrix](../design/service-compiler.md)
 
@@ -42,8 +42,10 @@ The adoption check uses unmodified `hello-fastapi` and a separate project manife
 
 Installer verification compares the files listed in the payload manifest to their recorded digests. The [qualification report](../benchmarks/v1.2.0-r1-s01.md) records the offline and rollback tests.
 
-## v1.3.0 preview
+<a id="v130"></a>
 
-The Legacy and Generalized launchers accept an explicit IPv4 listener address. See the [IPv4 listener guide](getting-started.md#bind-a-service-to-ipv4) for launch modes and startup errors.
+## v1.3.0 additions
 
-The preview has been checked against pinned versions of [FastAPI Calculator](https://github.com/bhagatpandey369/fastapi-calculator/tree/75eabc9fb0bd2fa6d851c43dd690411072346854) and [hello-fastapi](https://github.com/nateraw/hello-fastapi/tree/3bc81b282005586de0ecc013249884098064e896). At the pinned PgSTAC revision the first diagnostic is `typing.Type` in `stac_fastapi/pgstac/app.py`. At the pinned Open WebUI revision it is the `os` import in `open_webui/__init__.py`. [Adoption and deployment checks](../design/v1.3.0-plan.md#a4-adoption-and-deployment)
+The Legacy and Generalized launchers accept an explicit IPv4 listener address. Eligible locked pure-Python sources can be resolved statically. The Native path supports mixed integer and floating-point comparisons, `AsyncContextManager` aliases, and `base64.b64encode(bytes)`. [Native dependencies](native-dependencies.md) See the [IPv4 listener guide](getting-started.md#bind-a-service-to-ipv4) for launch modes and startup errors.
+
+The release has been checked against pinned versions of [FastAPI Calculator](https://github.com/bhagatpandey369/fastapi-calculator/tree/75eabc9fb0bd2fa6d851c43dd690411072346854) and [hello-fastapi](https://github.com/nateraw/hello-fastapi/tree/3bc81b282005586de0ecc013249884098064e896). At the pinned PgSTAC revision the first diagnostic is `typing.Type` in `stac_fastapi/pgstac/app.py`. At the pinned Open WebUI revision it is the `os` import in `open_webui/__init__.py`. [Adoption and deployment checks](../design/v1.3.0-plan.md#a4-adoption-and-deployment)
