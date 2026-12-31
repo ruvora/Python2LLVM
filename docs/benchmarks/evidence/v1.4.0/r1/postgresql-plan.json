@@ -1,6 +1,6 @@
 {
   "candidate": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
-  "driver": "29c9a5731837726c47f5b0df4612cf3f9a1827b846180b3e01149283ee457484",
+  "driver": "8b63cb040c0059777db62fdb2d113b454474acfed64062b7e675d24036879b11",
   "harness_files": {
     "score_postgresql.py": "c3730924068eaa1a6c2db3ba80c6402c44a8ee23e95398f4154428be0664fb49",
     "db_partition.py": "24aace30094782b4a4c69ca9daacd8ba44b6f772e9fe94523b63721de7fa3f01",
@@ -22,6 +22,10 @@
     "src/main.rs": "abf87ffd6f4c234f8ed773018b103421f2950085836874b7f5fb77ac33dc3313"
   },
   "database_image": "postgres@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8",
+  "database_accounting": {
+    "cpu": "isolated PostgreSQL cgroup cpu.stat usage_usec",
+    "rss": "sampled sum of PostgreSQL process RSS"
+  },
   "postgres_version_num": "170012",
   "seed": [
     [

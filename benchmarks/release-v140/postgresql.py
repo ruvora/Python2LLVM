@@ -40,6 +40,8 @@ def prepare(output):
         "rust_sources": {name: digest(HERE / "rust-control" / name)
                          for name in ("Cargo.toml", "Cargo.lock", "src/main.rs")},
         "database_image": IMAGE,
+        "database_accounting": {"cpu": "isolated PostgreSQL cgroup cpu.stat usage_usec",
+                                "rss": "sampled sum of PostgreSQL process RSS"},
         "postgres_version_num": "170012",
         "seed": SEED,
         "schema": "original migration 001 plus users_email_bench_idx B-tree on email",
@@ -125,7 +127,11 @@ async def no_sessions():
 
 
 def db_sample():
-    sum_ticks = 0
+    assert Path("/proc/1/comm").read_text().strip() == "postgres"
+    child = Path("/proc/1/cgroup").read_text().strip().removeprefix("0::/")
+    cgroup = Path("/sys/fs/cgroup") / child
+    assert cgroup.is_relative_to("/sys/fs/cgroup/pyrustc-v140-postgresql")
+    counters = dict(line.split() for line in (cgroup / "cpu.stat").read_text().splitlines())
     sum_rss = 0
     pids = []
     for process in Path("/proc").iterdir():
@@ -134,16 +140,14 @@ def db_sample():
         try:
             if (process / "comm").read_text().strip() != "postgres":
                 continue
-            ticks = (process / "stat").read_text().rsplit(")", 1)[1].split()
             status = (process / "status").read_text().splitlines()
             rss = next((int(line.split()[1]) for line in status if line.startswith("VmRSS:")), 0)
         except (FileNotFoundError, ProcessLookupError, PermissionError):
             continue
-        sum_ticks += int(ticks[11]) + int(ticks[12])
         sum_rss += rss
         pids.append(int(process.name))
     assert pids, "PostgreSQL PID namespace unavailable"
-    return sum_ticks, sum_rss, sorted(pids)
+    return int(counters["usage_usec"]) * 1000, sum_rss, sorted(pids)
 
 
 def request(index, phase, write_every):
@@ -213,10 +217,9 @@ def traffic(port, count, rate, phase, plan, *, app_pid=None):
     stats = {"requests": count, "wall_ns": ended - launch[0],
              "p95_ns": latencies_sorted[(95 * count + 99) // 100 - 1], "latencies_ns": latencies}
     if app_pid is not None:
-        assert pg_start[2] == pg_end[2], (pg_start, pg_end)
         pg_rss = [pg_start[1], pg_end[1], *(v for _, rss in samples for v in rss)]
         stats.update(app_cpu_ns=app_stop - app_start, app_rss_kib=peak_rss(app_pid),
-                     postgres_cpu_ns=(pg_end[0] - pg_start[0]) * 1_000_000_000 // os.sysconf("SC_CLK_TCK"),
+                     postgres_cpu_ns=pg_end[0] - pg_start[0],
                      postgres_peak_sampled_aggregate_rss_kib=max(pg_rss))
     return stats
 
