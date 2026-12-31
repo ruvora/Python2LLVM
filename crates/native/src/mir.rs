@@ -123,6 +123,7 @@ pub(crate) enum Fallible {
     BytesFromArray(ValueId),
     BytesBase64(ValueId),
     ServiceCheckpoint,
+    ServiceAwait(hir::ServiceOperation, Vec<ValueId>),
     StartupEnvironment(hir::StartupEnvironment),
     JsonScalarRecordArgs(ValueId, usize, Option<ValueId>),
     JsonArrayNext(ValueId, ValueId, ValueId),
@@ -576,6 +577,10 @@ impl Builder {
                 self.emit(ty, Op::BytesLength(input))
             }
             Expr::ServiceCheckpoint => self.checked(ty, Fallible::ServiceCheckpoint, at),
+            Expr::ServiceAwait(operation, args) => {
+                let args = args.iter().map(|arg| self.expression(arg)).collect::<Result<Vec<_>, _>>()?;
+                self.checked(ty, Fallible::ServiceAwait(*operation, args), at)
+            }
             Expr::StartupEnvironment(read) => self.checked(ty, Fallible::StartupEnvironment(read.clone()), at),
             Expr::BytesBase64(input) => {
                 let input = self.expression(input)?;

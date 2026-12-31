@@ -105,6 +105,9 @@ class EffectBuilder:
                 yield Event("await_call" if awaited else "call", site.source, site.target)
             elif site.kind == "checkpoint" and awaited:
                 yield Event("suspend", site.source, description=site.name)
+            elif site.kind == "external_io" and awaited:
+                yield Event("checked", site.source, description=site.name)
+                yield Event("suspend", site.source, description=site.name)
             elif site.kind == "checked" and not awaited:
                 yield Event("checked", site.source, description=site.name)
             else:

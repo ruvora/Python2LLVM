@@ -431,7 +431,9 @@ fn lower_callable<'a>(
     let name = format!("_ServiceCallable{callable}");
     def.name = name.as_str().into();
     def.decorator_list.clear();
-    let definition = if signature.asynchronous && matches!(phase, ResourcePhase::Ordinary | ResourcePhase::Direct) {
+    let definition = if signature.asynchronous
+        && (lifespan.is_some() || matches!(phase, ResourcePhase::Ordinary | ResourcePhase::Direct))
+    {
         py::Stmt::AsyncFunctionDef(py::StmtAsyncFunctionDef {
             range: def.range, name: def.name, args: def.args, body: def.body,
             decorator_list: def.decorator_list, returns: def.returns,
@@ -762,22 +764,6 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             .iter()
             .find(|function| function.flow.symbol == signature.symbol)
             .ok_or("missing verified effects for native dependency")?;
-        if function.may_suspend && (!function.reads.is_empty() || !function.writes.is_empty()) {
-            return Err(format!(
-                "{}: a suspending Native body cannot borrow shared service state",
-                signature.symbol.source,
-            ));
-        }
-        if (function.may_suspend && (!signature.asynchronous || signature.symbol != boundary.endpoint
-                || service.lifespan.as_ref().is_some_and(|life| signature.symbol == life.start || signature.symbol == life.stop)))
-            || !function.obligations.is_empty()
-            || (!signature.asynchronous && !effects.serial_sync.contains(&signature.symbol))
-        {
-            return Err(format!(
-                "{}: dependency lacks a non-suspending execution proof",
-                signature.symbol.source
-            ));
-        }
         let lifespan_phase = service.lifespan.as_ref().and_then(|life| {
             if signature.symbol == life.start {
                 Some(ResourcePhase::Acquire)
@@ -787,6 +773,24 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
                 None
             }
         });
+        // App phases are exclusive. Their state remains owned through the wait.
+        if function.may_suspend && lifespan_phase.is_none()
+            && (!function.reads.is_empty() || !function.writes.is_empty())
+        {
+            return Err(format!(
+                "{}: a suspending Native body cannot borrow shared service state",
+                signature.symbol.source,
+            ));
+        }
+        if (function.may_suspend && (!signature.asynchronous || signature.symbol != boundary.endpoint))
+            || !function.obligations.is_empty()
+            || (!signature.asynchronous && !effects.serial_sync.contains(&signature.symbol))
+        {
+            return Err(format!(
+                "{}: dependency lacks a non-suspending execution proof",
+                signature.symbol.source
+            ));
+        }
         let phase = if let Some(phase) = lifespan_phase {
             phase
         } else if resources.contains(&signature.symbol) {
@@ -978,6 +982,11 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
     let verified = super::super::lower_with_exports(program, &exports)
         .map_err(|error| format!("{site}: {error}"))?;
     let suspension_targets = super::super::suspension::transitive(&verified.functions);
+    let external_io = verified.functions.iter().enumerate().any(|(id, function)| {
+        verified.live_functions.contains(&id) && function.blocks.iter().any(|block| {
+            matches!(block.end, Some(crate::mir::Term::Try { operation: crate::mir::Fallible::ServiceAwait(..), .. }))
+        })
+    });
     for (index, function) in verified.functions.iter().enumerate() {
         if function.name == handoff::ADAPTER && suspension_targets.contains(&index) != suspends {
             return Err(format!("{site}: route effects disagree with VerifiedMir suspension"));
@@ -1004,6 +1013,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             http,
             initial_yields: 0,
             coroutine: suspends,
+            external_io,
             dependencies_on_invalid,
             request_cleanup: request_class.is_some(),
         },

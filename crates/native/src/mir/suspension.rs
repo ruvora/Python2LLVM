@@ -11,6 +11,7 @@ pub(crate) enum SuspensionKind {
     HttpWrite,
     HttpSleep,
     ServiceCheckpoint,
+    ServiceOperation(super::hir::ServiceOperation),
     Call(usize),
 }
 
@@ -47,6 +48,7 @@ fn site_kind(end: Option<&Term>, may_suspend: &BTreeSet<usize>) -> Option<Suspen
         Fallible::NativeIo(IoKind::AwaitHttpWrite, _) => Some(SuspensionKind::HttpWrite),
         Fallible::NativeIo(IoKind::AwaitHttpSleep, _) => Some(SuspensionKind::HttpSleep),
         Fallible::ServiceCheckpoint => Some(SuspensionKind::ServiceCheckpoint),
+        Fallible::ServiceAwait(operation, _) => Some(SuspensionKind::ServiceOperation(*operation)),
         Fallible::Call(function, _) if may_suspend.contains(function) => Some(SuspensionKind::Call(*function)),
         _ => None,
     }

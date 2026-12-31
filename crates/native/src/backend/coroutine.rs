@@ -1,12 +1,15 @@
 //! Emit LLVM's switched-resume frames for verified Native service checkpoints.
 
 use super::*;
+use crate::hir::ServiceOperation;
+use crate::mir::service::handoff::{COROUTINE_CANCEL_OFFSET, COROUTINE_OPERATION_OFFSET};
 
 pub(super) struct Coroutine {
     function: Callee,
     handle: LLVMValueRef,
     start: LLVMBasicBlockRef,
     result: LLVMValueRef,
+    control: LLVMValueRef,
     cancel: LLVMValueRef,
     parked: LLVMBasicBlockRef,
     final_suspend: LLVMBasicBlockRef,
@@ -40,7 +43,7 @@ impl Module {
 
 impl Coroutine {
     pub(super) unsafe fn begin(
-        llvm: &Module, function: Callee, result: LLVMValueRef, cancel: LLVMValueRef,
+        llvm: &Module, function: Callee, result: LLVMValueRef, control: LLVMValueRef,
         allocation_error: LLVMValueRef,
     ) -> Self {
         let name = c"presplitcoroutine";
@@ -84,7 +87,8 @@ impl Coroutine {
         LLVMAddCase(switch, llvm.c_int(8, 0), unexpected_destroy);
         LLVMAddCase(switch, llvm.c_int(8, 1), release);
         llvm.at(ready);
-        Self { function, handle, start: ready, result, cancel, parked, final_suspend, unexpected_destroy }
+        let cancel = llvm.byte_offset(control, COROUTINE_CANCEL_OFFSET);
+        Self { function, handle, start: ready, result, control, cancel, parked, final_suspend, unexpected_destroy }
     }
 
     pub(super) unsafe fn finish(&self, llvm: &Module, value: LLVMValueRef) {
@@ -113,6 +117,70 @@ impl Coroutine {
             llvm.status(Fault::ServiceCancelled), llvm.c_int(32, 0))
     }
 
+    pub(super) unsafe fn await_operation(
+        &self, llvm: &Module, operation: ServiceOperation, args: Vec<LLVMValueRef>,
+    ) -> (LLVMValueRef, LLVMValueRef) {
+        let result_type = llvm.value_type(&operation.result());
+        let cancelled = llvm.block(self.function, c"io.cancelled");
+        let park = llvm.block(self.function, c"io.start");
+        let resume = llvm.block(self.function, c"io.resume");
+        let done = llvm.block(self.function, c"io.done");
+        let cancel = LLVMBuildLoad2(llvm.builder, llvm.int(8), self.cancel, c"cancel".as_ptr());
+        llvm.branch(llvm.icmp(Int::LLVMIntNE, cancel, llvm.c_int(8, 0)), cancelled, park);
+
+        let bytes = llvm.value_type(&Ty::Bytes);
+        let mailbox_type = llvm.aggregate(&mut [
+            llvm.int(32), llvm.int(32), LLVMArrayType2(llvm.int(64), 3),
+            LLVMArrayType2(llvm.aggregate(&mut [llvm.ptr(), llvm.int(64)]), 2), bytes,
+        ]);
+        llvm.at(park);
+        let mailbox = llvm.byte_offset(self.control, COROUTINE_OPERATION_OFFSET);
+        let field = |index| LLVMBuildStructGEP2(llvm.builder, mailbox_type, mailbox, index, c"io.field".as_ptr());
+        let scalar = |base, index: usize| llvm.byte_offset(base, (index * 8) as i64);
+        let bits = |value: LLVMValueRef| LLVMBuildBitCast(llvm.builder, value, llvm.int(64), c"io.seconds".as_ptr());
+        let scalars = field(2);
+        let inputs = field(3);
+        match operation {
+            ServiceOperation::Timer => {
+                LLVMBuildStore(llvm.builder, bits(args[0]), scalar(scalars, 0));
+                LLVMBuildStore(llvm.builder, bits(args[1]), scalar(scalars, 1));
+            }
+            ServiceOperation::TcpExchange => {
+                LLVMBuildStore(llvm.builder, args[1], scalar(scalars, 0));
+                LLVMBuildStore(llvm.builder, args[3], scalar(scalars, 1));
+                LLVMBuildStore(llvm.builder, bits(args[4]), scalar(scalars, 2));
+                for (index, value) in [args[0], args[2]].into_iter().enumerate() {
+                    LLVMBuildStore(llvm.builder, llvm.extract(value, 0), scalar(inputs, 2 * index));
+                    LLVMBuildStore(llvm.builder, llvm.extract(value, 1), scalar(inputs, 2 * index + 1));
+                }
+            }
+        }
+        LLVMBuildStore(llvm.builder, llvm.c_int(32, operation as i64), field(0));
+        self.suspend(llvm, resume);
+
+        llvm.at(resume);
+        let status = LLVMBuildLoad2(llvm.builder, llvm.int(32), field(1), c"io.status".as_ptr());
+        let cancelled_on_resume = LLVMBuildLoad2(llvm.builder, llvm.int(8), self.cancel, c"cancel".as_ptr());
+        let status = llvm.choose(llvm.icmp(Int::LLVMIntNE, cancelled_on_resume, llvm.c_int(8, 0)),
+            llvm.status(Fault::ServiceCancelled), status);
+        let zero = LLVMConstNull(result_type);
+        let result = if operation == ServiceOperation::TcpExchange {
+            let value = LLVMBuildLoad2(llvm.builder, result_type, field(4), c"io.result".as_ptr());
+            LLVMBuildStore(llvm.builder, zero, field(4));
+            value
+        } else {
+            zero
+        };
+        llvm.go(done);
+        llvm.at(cancelled);
+        llvm.go(done);
+        llvm.at(done);
+        (
+            llvm.phi(result_type, vec![result, zero], vec![resume, cancelled]),
+            llvm.phi(llvm.int(32), vec![status, llvm.status(Fault::ServiceCancelled)], vec![resume, cancelled]),
+        )
+    }
+
     pub(super) unsafe fn await_call(
         &self, llvm: &Module, callee: Callee, mut args: Vec<LLVMValueRef>, result_type: LLVMTypeRef,
     ) -> LLVMValueRef {
@@ -121,7 +189,7 @@ impl Coroutine {
         LLVMPositionBuilderBefore(llvm.builder, LLVMGetFirstInstruction(self.start));
         let result = LLVMBuildAlloca(llvm.builder, result_type, c"child.result".as_ptr());
         llvm.at(callsite);
-        args.extend([result, self.cancel]);
+        args.extend([result, self.control]);
         let child = llvm.call(callee, &mut args);
         let check = llvm.block(self.function, c"child.check");
         let park = llvm.block(self.function, c"child.wait");
@@ -166,7 +234,6 @@ pub(super) unsafe fn emit_service_driver(llvm: &Module, frame: Callee, export: &
     let field = |index| LLVMBuildStructGEP2(llvm.builder, layout, control, index, c"control".as_ptr());
     let home = field(1);
     let status = field(2);
-    let cancel = field(3);
     let current = LLVMBuildLoad2(llvm.builder, llvm.ptr(), home, c"current".as_ptr());
     let null = LLVMConstNull(llvm.ptr());
     let is_null = |value| llvm.icmp(Int::LLVMIntEQ, value, null);
@@ -179,7 +246,7 @@ pub(super) unsafe fn emit_service_driver(llvm: &Module, frame: Callee, export: &
 
     llvm.at(start);
     let mut args = (0..5).map(|index| LLVMGetParam(wrapper.function, index)).collect::<Vec<_>>();
-    args.extend([status, cancel]);
+    args.extend([status, control]);
     let handle = llvm.call(frame, &mut args);
     LLVMBuildStore(llvm.builder, handle, home);
     llvm.branch(is_null(handle), complete, check);
