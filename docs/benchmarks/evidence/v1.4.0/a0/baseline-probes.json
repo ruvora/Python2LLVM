@@ -1,0 +1,62 @@
+{
+  "baseline": "v1.3.0",
+  "tag_commit": "6a9b015e9ec2b47f79cf2a173ab3b69e667b9a70",
+  "frozen_product_revision": "8907f127d9a5e99879a059d9dfe78f99dec94086",
+  "installer_sha256": "6f7aae43431810cc98358f62882f99de2a30364ee7ad531265da1d0d256997b2",
+  "native_executable_sha256": "970b38d92b56c237bc9da38cf8b528093bb3454745e40bf9b724e076932b9eea",
+  "runner_python": "3.14.8",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "platform": "Debian 12 Linux x86-64",
+  "network": "disabled",
+  "projects": {
+    "pgstac": {
+      "revision": "569df22c01ccc7e72d80bac5b63d8fad0f636e40",
+      "diagnostic": "P180-S02 stac_fastapi/pgstac/app.py:9:51: unsupported framework or typing symbol typing.Type",
+      "check_exit": 1,
+      "build_exit": 1,
+      "repository": "stac-utils/stac-fastapi-pgstac",
+      "entry": "stac_fastapi.pgstac.app:create_app",
+      "source_root": ".",
+      "tree": "5a8ccf9a7d0f6b5af747d23accf0f0317b81d0f8",
+      "upstream_edits": false,
+      "external_packages_installed": false,
+      "elf_produced": false
+    },
+    "open-webui": {
+      "revision": "b8112d72b95e480f946f0688bed29321b61e65af",
+      "diagnostic": "P180-S02 open_webui/__init__.py:2:8: unsupported or unresolved import 'os'",
+      "check_exit": 1,
+      "build_exit": 1,
+      "repository": "open-webui/open-webui",
+      "entry": "open_webui.main:app",
+      "source_root": "backend",
+      "tree": "b91e0c59e3efeb12446fbf1c934b3ac292c3c1ae",
+      "upstream_edits": false,
+      "external_packages_installed": false,
+      "elf_produced": false
+    }
+  },
+  "focused_probes": {
+    "cooperative-checkpoint": {
+      "operation": "await asyncio.sleep(0)",
+      "check_exit": 0,
+      "diagnostic": ""
+    },
+    "positive-delay": {
+      "operation": "await asyncio.sleep(0.001)",
+      "check_exit": 1,
+      "diagnostic": "P180-S02 app.py:6:11: unresolved service effect unknown (unresolved call or await asyncio.sleep)"
+    },
+    "tcp-connect": {
+      "operation": "await asyncio.open_connection(\"127.0.0.1\", 9000)",
+      "check_exit": 1,
+      "diagnostic": "P180-S02 app.py:6:11: unresolved service effect unknown (unresolved call or await asyncio.open_connection)"
+    },
+    "asyncpg-import": {
+      "operation": "import asyncpg",
+      "check_exit": 1,
+      "diagnostic": "P180-S02 app.py:2:8: unsupported or unresolved import 'asyncpg'"
+    }
+  },
+  "runner_image": "sha256:535ececde9153ebd2c546e251baec1f5675f012e136150ffb631438860da3d0a"
+}
