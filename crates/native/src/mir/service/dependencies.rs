@@ -982,11 +982,29 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
     let verified = super::super::lower_with_exports(program, &exports)
         .map_err(|error| format!("{site}: {error}"))?;
     let suspension_targets = super::super::suspension::transitive(&verified.functions);
-    let external_io = verified.functions.iter().enumerate().any(|(id, function)| {
-        verified.live_functions.contains(&id) && function.blocks.iter().any(|block| {
-            matches!(block.end, Some(crate::mir::Term::Try { operation: crate::mir::Fallible::ServiceAwait(..), .. }))
-        })
-    });
+    let operations = verified.functions.iter().enumerate()
+        .filter(|(id, _)| verified.live_functions.contains(id))
+        .flat_map(|(_, function)| &function.blocks)
+        .filter_map(|block| match block.end.as_ref() {
+            Some(crate::mir::Term::Try { operation: crate::mir::Fallible::ServiceAwait(operation, _), .. }) => Some(operation),
+            _ => None,
+        });
+    let external_io = operations.clone().next().is_some();
+    let postgresql = operations.clone().any(|operation| matches!(operation, hir::ServiceOperation::Postgres(_)));
+    if postgresql && service.lifespan.is_none() {
+        return Err(format!("{site}: Native PostgreSQL requires an application lifespan"));
+    }
+    for operation in operations {
+        let hir::ServiceOperation::Postgres(operation) = operation else { continue };
+        let valid = match operation {
+            hir::PostgresOperation::Open => service.lifespan.as_ref().is_some_and(|life| boundary.endpoint == life.start),
+            hir::PostgresOperation::Close => service.lifespan.as_ref().is_some_and(|life| boundary.endpoint == life.stop),
+            _ => true,
+        };
+        if !valid {
+            return Err(format!("{site}: PostgreSQL pool operations require their matching lifespan phase"));
+        }
+    }
     for (index, function) in verified.functions.iter().enumerate() {
         if function.name == handoff::ADAPTER && suspension_targets.contains(&index) != suspends {
             return Err(format!("{site}: route effects disagree with VerifiedMir suspension"));
@@ -1014,6 +1032,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             initial_yields: 0,
             coroutine: suspends,
             external_io,
+            postgresql,
             dependencies_on_invalid,
             request_cleanup: request_class.is_some(),
         },

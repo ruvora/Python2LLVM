@@ -69,6 +69,11 @@ const _: () = {
 };
 
 impl OutputSlot {
+    #[cfg(feature = "service-runtime")]
+    pub(crate) fn has_owned_body(&self) -> bool {
+        !self.body.owner.is_null()
+    }
+
     /// # Safety
     /// The slot is populated by a matching generated entry and its owner
     /// remains live for the returned borrow.
@@ -92,6 +97,31 @@ pub(crate) struct OperationInput {
     pub length: usize,
 }
 
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[repr(u64)]
+#[derive(Clone, Copy)]
+pub(crate) enum SqlArgumentKind {
+    Null = 0,
+    Int,
+    Bool,
+    Float,
+    Text,
+    Bytes,
+}
+
+#[cfg(feature = "service-runtime")]
+#[repr(C)]
+#[derive(Default)]
+pub(crate) struct SqlArgument {
+    pub data: *const u8,
+    pub length: usize,
+    pub representation: u64,
+    pub auxiliary: usize,
+    pub unused_owner: *mut std::ffi::c_void,
+    pub kind: u64,
+    pub bits: u64,
+}
+
 #[cfg(feature = "service-runtime")]
 #[repr(C)]
 #[derive(Default)]
@@ -101,6 +131,7 @@ pub(crate) struct OperationSlot {
     pub scalars: [u64; 3],
     pub inputs: [OperationInput; 2],
     pub result: NativeBody,
+    pub arguments: [SqlArgument; crate::hir::PostgresOperation::MAX_ARGUMENTS],
 }
 
 #[cfg(any(feature = "llvm", feature = "service-runtime"))]
@@ -130,6 +161,9 @@ const _: () = {
     assert!(std::mem::offset_of!(OperationSlot, scalars) == 8);
     assert!(std::mem::offset_of!(OperationSlot, inputs) == 32);
     assert!(std::mem::offset_of!(OperationSlot, result) == 64);
+    assert!(std::mem::offset_of!(OperationSlot, arguments) == 88);
+    assert!(std::mem::size_of::<SqlArgument>() == 56);
+    assert!(std::mem::offset_of!(SqlArgument, kind) == 40);
 };
 
 pub type NativeEntryPoint = unsafe extern "C" fn(
@@ -166,6 +200,8 @@ pub(crate) const LIFESPAN_SERVICE_TABLE_ABI: u32 = 6;
 pub(crate) const COROUTINE_SERVICE_TABLE_ABI: u32 = 7;
 #[cfg(any(feature = "llvm", feature = "service-runtime"))]
 pub(crate) const EXTERNAL_IO_SERVICE_TABLE_ABI: u32 = 8;
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+pub(crate) const POSTGRES_SERVICE_TABLE_ABI: u32 = 9;
 
 #[derive(Serialize, Deserialize)]
 pub struct RuntimeEntry {
@@ -182,6 +218,8 @@ pub struct RuntimeEntry {
     pub(crate) coroutine: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub(crate) external_io: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub(crate) postgresql: bool,
     pub(crate) dependencies_on_invalid: bool,
     pub(crate) request_cleanup: bool,
 }
@@ -989,6 +1027,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
             initial_yields: 0,
             coroutine: false,
             external_io: false,
+            postgresql: false,
             dependencies_on_invalid: false,
             request_cleanup: false,
         },

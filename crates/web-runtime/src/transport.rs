@@ -47,6 +47,7 @@ pub struct TransportHandler {
     pub(super) shared_body: bool,
     pub(super) request_checkpoints: bool,
     pub(super) cancel_on_shutdown: bool,
+    pub(super) async_cleanup: bool,
     pub(super) drain: Option<(Arc<tokio::sync::Semaphore>, u32)>,
 }
 impl TransportHandler {
@@ -61,6 +62,7 @@ impl TransportHandler {
             shared_body: false,
             request_checkpoints: true,
             cancel_on_shutdown: false,
+            async_cleanup: false,
             drain: None,
         }
     }
@@ -78,6 +80,7 @@ impl TransportHandler {
             shared_body: false,
             request_checkpoints: true,
             cancel_on_shutdown: false,
+            async_cleanup: false,
             drain: None,
         }
     }
@@ -93,6 +96,7 @@ impl TransportHandler {
             shared_body: true,
             request_checkpoints: false,
             cancel_on_shutdown: false,
+            async_cleanup: false,
             drain: None,
         }
     }
@@ -108,6 +112,7 @@ impl TransportHandler {
             shared_body: true,
             request_checkpoints: false,
             cancel_on_shutdown: false,
+            async_cleanup: false,
             drain: None,
         }
     }
@@ -121,6 +126,16 @@ impl TransportHandler {
     /// Signal suspended work at shutdown before draining its request.
     pub fn with_shutdown_cancellation(mut self) -> Self {
         self.cancel_on_shutdown = true;
+        self
+    }
+
+    /// Retain request work that must finish asynchronous cancellation after
+    /// Hyper drops its service future. The same host reactor joins it on drain.
+    pub fn with_async_request_cleanup(mut self) -> Self {
+        const LIMIT: u32 = 256;
+        self.async_cleanup = true;
+        self.cancel_on_shutdown = true;
+        self.drain = Some((Arc::new(tokio::sync::Semaphore::new(LIMIT as usize)), LIMIT));
         self
     }
 

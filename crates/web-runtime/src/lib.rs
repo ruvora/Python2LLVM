@@ -760,9 +760,26 @@ async fn process_request(
                 .map(|result| result.map_err(|error| PyError::runtime(error.to_string())))
         }
     };
-    let reply = match immediate {
-        Some(result) => result,
-        None => handler.call(Request(Arc::new(request)), deferred).await,
+    let async_drain = match handler.as_ref() {
+        Handler::FastApiTransport(handler) if handler.async_cleanup => handler.drain.as_ref(),
+        _ => None,
+    };
+    let reply = match (immediate, async_drain) {
+        (Some(result), _) => result,
+        (None, Some((active, _))) => {
+            let Ok(permit) = active.clone().try_acquire_owned() else {
+                return wire_error(503, "Request cleanup limit reached");
+            };
+            // Dropping the join handle detaches only the HTTP result. The
+            // connection signal wakes the request, and the permit retains it
+            // until its I/O and Native ownership cleanup have completed.
+            tokio::task::spawn_local(async move {
+                let _permit = permit;
+                handler.call(Request(Arc::new(request)), deferred).await
+            }).await.map_err(|error| PyError::runtime(format!("HTTP request task failed: {error}")))
+                .and_then(|result| result)
+        }
+        (None, None) => handler.call(Request(Arc::new(request)), deferred).await,
     };
     let result = reply.and_then(|reply| match reply {
         Reply::Buffered(response) => wire_response(response),

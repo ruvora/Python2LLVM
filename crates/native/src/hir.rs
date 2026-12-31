@@ -92,31 +92,123 @@ pub enum Fault {
     ServiceHttp = 20,
     ServiceCancelled = 21,
     ServiceTimeout = 22,
+    PostgresConnection = 23,
+    PostgresSql = 24,
+    PostgresConstraint = 25,
+    PostgresCommitUnknown = 26,
+    PostgresState = 27,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ServiceOperation {
+    Timer,
+    TcpExchange,
+    Postgres(PostgresOperation),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u32)]
-pub enum ServiceOperation {
-    Timer = 1,
-    TcpExchange = 2,
+pub enum PostgresOperation {
+    Open = 16,
+    Close,
+    Acquire,
+    Release,
+    Begin,
+    Commit,
+    Rollback,
+    Execute,
+    FetchInt,
+    FetchBool,
+    FetchText,
+    FetchBytes,
+    FetchIsNull,
+}
+
+impl PostgresOperation {
+    pub(crate) const MAX_PARAMETERS: usize = 8;
+    pub(crate) const MAX_ARGUMENTS: usize = Self::MAX_PARAMETERS + 2;
+
+    const CALLS: [(Self, &'static str); 13] = [
+        (Self::Open, "open_pool"),
+        (Self::Close, "close_pool"),
+        (Self::Acquire, "acquire"),
+        (Self::Release, "release"),
+        (Self::Begin, "begin"),
+        (Self::Commit, "commit"),
+        (Self::Rollback, "rollback"),
+        (Self::Execute, "execute"),
+        (Self::FetchInt, "fetch_int"),
+        (Self::FetchBool, "fetch_bool"),
+        (Self::FetchText, "fetch_text"),
+        (Self::FetchBytes, "fetch_bytes"),
+        (Self::FetchIsNull, "fetch_is_null"),
+    ];
+
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        Self::CALLS.iter().find(|(_, label)| *label == name).map(|(op, _)| *op)
+    }
+
+    #[cfg(feature = "service-runtime")]
+    pub(crate) fn from_tag(tag: u32) -> Option<Self> {
+        Self::CALLS.iter().map(|(op, _)| *op).find(|op| *op as u32 == tag)
+    }
+
+    pub(crate) fn query(self) -> bool {
+        (self as u32) >= Self::Execute as u32
+    }
+
+    pub(crate) fn accepts_parameter(ty: &Ty) -> bool {
+        matches!(ty.optional_payload().unwrap_or(ty), Ty::Int | Ty::Bool | Ty::Str | Ty::Bytes)
+            || *ty == Ty::None
+    }
 }
 
 impl ServiceOperation {
     pub const MAX_SECONDS: f64 = 300.0;
     pub const MAX_BYTES: usize = 1 << 20;
 
+    pub(crate) fn tag(self) -> u32 {
+        match self {
+            Self::Timer => 1,
+            Self::TcpExchange => 2,
+            Self::Postgres(op) => op as u32,
+        }
+    }
+
     pub(crate) fn params(self) -> &'static [Ty] {
+        use PostgresOperation as Pg;
         match self {
             Self::Timer => &[Ty::Float, Ty::Float],
             Self::TcpExchange => &[Ty::Bytes, Ty::Int, Ty::Bytes, Ty::Int, Ty::Float],
+            Self::Postgres(Pg::Open) => &[Ty::Str, Ty::Int, Ty::Float],
+            Self::Postgres(op) if op.query() => &[Ty::Str, Ty::Float],
+            Self::Postgres(_) => &[Ty::Float],
+        }
+    }
+
+    pub(crate) fn accepts(self, inputs: &[Ty]) -> bool {
+        let prefix = self.params();
+        let Some(rest) = inputs.strip_prefix(prefix) else { return false };
+        match self {
+            Self::Postgres(op) if op.query() => rest.len() <= PostgresOperation::MAX_PARAMETERS
+                && rest.iter().all(PostgresOperation::accepts_parameter),
+            _ => rest.is_empty(),
         }
     }
 
     pub(crate) fn result(self) -> Ty {
+        use PostgresOperation as Pg;
         match self {
-            Self::Timer => Ty::None,
-            Self::TcpExchange => Ty::Bytes,
+            Self::TcpExchange | Self::Postgres(Pg::FetchBytes) => Ty::Bytes,
+            Self::Postgres(Pg::FetchText) => Ty::Str,
+            Self::Postgres(Pg::Execute | Pg::FetchInt) => Ty::Int,
+            Self::Postgres(Pg::FetchBool | Pg::FetchIsNull) => Ty::Bool,
+            _ => Ty::None,
         }
+    }
+
+    pub(crate) fn owns_result(self) -> bool {
+        matches!(self.result(), Ty::Str | Ty::Bytes)
     }
 }
 
@@ -1234,7 +1326,8 @@ impl Body {
         let service = match name {
             "<service-timer>" => Some(ServiceOperation::Timer),
             "<service-tcp-exchange>" => Some(ServiceOperation::TcpExchange),
-            _ => None,
+            _ => name.strip_prefix("<service-postgres-").and_then(|name| name.strip_suffix('>'))
+                .and_then(PostgresOperation::from_name).map(ServiceOperation::Postgres),
         };
         if let Some(operation) = service.filter(|_| allow_io) {
             if !call.keywords.is_empty() {
@@ -1248,7 +1341,10 @@ impl Body {
                     };
                 }
             }
-            check_args(at, operation.params(), &args)?;
+            let inputs = args.iter().map(|arg| arg.ty.clone()).collect::<Vec<_>>();
+            if !operation.accepts(&inputs) {
+                return Err(unsupported(call, "incorrect arguments for the typed Native service operation"));
+            }
             return Ok(Expression { ty: operation.result(), span: at, kind: Expr::ServiceAwait(operation, args) });
         }
         let await_io = match name {

@@ -38,6 +38,11 @@ probe() {
     printf '%s TCP PASS\n' "$name"
 }
 
+if [[ ${2:-} == --postgresql ]]; then
+    probe postgresql 18046 /count 3 exact
+    exit
+fi
+
 if [[ ${2:-} == --v130 ]]; then
     probe calculator 18045 / '{"message":"Welcome to FastAPI Calculator!"}' exact
     probe hello-v13 18045 / '{"Hello":"World"}' exact

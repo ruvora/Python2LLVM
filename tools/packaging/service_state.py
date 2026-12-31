@@ -337,6 +337,16 @@ class StateAnalysis:
                 fn.scope.fail(node, f"{target.name} requires {expected} positional arguments")
             self.record_call(fn, node, "external_io", name=target.name)
             return Value(TypeRef(result))
+        elif isinstance(target, External) and target.name.startswith("pyrustc_pg."):
+            name = target.name.removeprefix("pyrustc_pg.")
+            result = {
+                "execute": "i64", "fetch_int": "i64", "fetch_bool": "bool",
+                "fetch_text": "str", "fetch_bytes": "bytes", "fetch_is_null": "bool",
+            }.get(name, "none")
+            if node.keywords or any(isinstance(arg, ast.Starred) for arg in node.args):
+                fn.scope.fail(node, "PostgreSQL operations require positional typed arguments")
+            self.record_call(fn, node, "external_io", name=target.name)
+            return Value(TypeRef(result))
         elif (isinstance(node.func, ast.Name) and node.func.id == "getattr" and target is MISSING
               and len(arguments) == 3 and arguments[0].context == "request_state"
               and isinstance(node.args[1], ast.Constant) and type(node.args[1].value) is str and not keywords):

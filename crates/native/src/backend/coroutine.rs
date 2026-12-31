@@ -1,8 +1,8 @@
 //! Emit LLVM's switched-resume frames for verified Native service checkpoints.
 
 use super::*;
-use crate::hir::ServiceOperation;
-use crate::mir::service::handoff::{COROUTINE_CANCEL_OFFSET, COROUTINE_OPERATION_OFFSET};
+use crate::hir::{PostgresOperation, ServiceOperation};
+use crate::mir::service::handoff::{COROUTINE_CANCEL_OFFSET, COROUTINE_OPERATION_OFFSET, SqlArgumentKind};
 
 pub(super) struct Coroutine {
     function: Callee,
@@ -118,7 +118,7 @@ impl Coroutine {
     }
 
     pub(super) unsafe fn await_operation(
-        &self, llvm: &Module, operation: ServiceOperation, args: Vec<LLVMValueRef>,
+        &self, llvm: &Module, operation: ServiceOperation, args: &[(LLVMValueRef, &Ty)],
     ) -> (LLVMValueRef, LLVMValueRef) {
         let result_type = llvm.value_type(&operation.result());
         let cancelled = llvm.block(self.function, c"io.cancelled");
@@ -129,9 +129,13 @@ impl Coroutine {
         llvm.branch(llvm.icmp(Int::LLVMIntNE, cancel, llvm.c_int(8, 0)), cancelled, park);
 
         let bytes = llvm.value_type(&Ty::Bytes);
+        let sql_argument = llvm.aggregate(&mut [
+            llvm.ptr(), llvm.int(64), llvm.int(64), llvm.int(64), llvm.ptr(), llvm.int(64), llvm.int(64),
+        ]);
         let mailbox_type = llvm.aggregate(&mut [
             llvm.int(32), llvm.int(32), LLVMArrayType2(llvm.int(64), 3),
             LLVMArrayType2(llvm.aggregate(&mut [llvm.ptr(), llvm.int(64)]), 2), bytes,
+            LLVMArrayType2(sql_argument, PostgresOperation::MAX_ARGUMENTS as u64),
         ]);
         llvm.at(park);
         let mailbox = llvm.byte_offset(self.control, COROUTINE_OPERATION_OFFSET);
@@ -142,20 +146,29 @@ impl Coroutine {
         let inputs = field(3);
         match operation {
             ServiceOperation::Timer => {
-                LLVMBuildStore(llvm.builder, bits(args[0]), scalar(scalars, 0));
-                LLVMBuildStore(llvm.builder, bits(args[1]), scalar(scalars, 1));
+                LLVMBuildStore(llvm.builder, bits(args[0].0), scalar(scalars, 0));
+                LLVMBuildStore(llvm.builder, bits(args[1].0), scalar(scalars, 1));
             }
             ServiceOperation::TcpExchange => {
-                LLVMBuildStore(llvm.builder, args[1], scalar(scalars, 0));
-                LLVMBuildStore(llvm.builder, args[3], scalar(scalars, 1));
-                LLVMBuildStore(llvm.builder, bits(args[4]), scalar(scalars, 2));
-                for (index, value) in [args[0], args[2]].into_iter().enumerate() {
+                LLVMBuildStore(llvm.builder, args[1].0, scalar(scalars, 0));
+                LLVMBuildStore(llvm.builder, args[3].0, scalar(scalars, 1));
+                LLVMBuildStore(llvm.builder, bits(args[4].0), scalar(scalars, 2));
+                for (index, value) in [args[0].0, args[2].0].into_iter().enumerate() {
                     LLVMBuildStore(llvm.builder, llvm.extract(value, 0), scalar(inputs, 2 * index));
                     LLVMBuildStore(llvm.builder, llvm.extract(value, 1), scalar(inputs, 2 * index + 1));
                 }
             }
+            ServiceOperation::Postgres(_) => {
+                let arguments = field(5);
+                for (index, &(value, ty)) in args.iter().enumerate() {
+                    let mut offset = llvm.c_int(64, index as i64);
+                    let argument = LLVMBuildGEP2(llvm.builder, sql_argument, arguments, &mut offset, 1, c"sql.argument".as_ptr());
+                    Self::write_sql_argument(llvm, sql_argument, argument, value, ty);
+                }
+                LLVMBuildStore(llvm.builder, llvm.c_int(64, args.len() as i64), scalar(scalars, 0));
+            }
         }
-        LLVMBuildStore(llvm.builder, llvm.c_int(32, operation as i64), field(0));
+        LLVMBuildStore(llvm.builder, llvm.c_int(32, i64::from(operation.tag())), field(0));
         self.suspend(llvm, resume);
 
         llvm.at(resume);
@@ -164,12 +177,21 @@ impl Coroutine {
         let status = llvm.choose(llvm.icmp(Int::LLVMIntNE, cancelled_on_resume, llvm.c_int(8, 0)),
             llvm.status(Fault::ServiceCancelled), status);
         let zero = LLVMConstNull(result_type);
-        let result = if operation == ServiceOperation::TcpExchange {
-            let value = LLVMBuildLoad2(llvm.builder, result_type, field(4), c"io.result".as_ptr());
-            LLVMBuildStore(llvm.builder, zero, field(4));
-            value
-        } else {
-            zero
+        let output_bits = || LLVMBuildLoad2(llvm.builder, llvm.int(64), scalar(field(2), 0), c"io.bits".as_ptr());
+        let result = match operation.result() {
+            Ty::Int => output_bits(),
+            Ty::Bool => llvm.icmp(Int::LLVMIntNE, output_bits(), llvm.c_int(64, 0)),
+            Ty::Str | Ty::Bytes => {
+                let value = LLVMBuildLoad2(llvm.builder, bytes, field(4), c"io.result".as_ptr());
+                LLVMBuildStore(llvm.builder, LLVMConstNull(bytes), field(4));
+                if operation.result() == Ty::Str {
+                    let [data, length, owner] = [llvm.extract(value, 0), llvm.extract(value, 1), llvm.extract(value, 2)];
+                    llvm.pack(result_type, &[data, output_bits(), llvm.c_int(64, 16), length, owner])
+                } else {
+                    value
+                }
+            }
+            _ => zero,
         };
         llvm.go(done);
         llvm.at(cancelled);
@@ -179,6 +201,53 @@ impl Coroutine {
             llvm.phi(result_type, vec![result, zero], vec![resume, cancelled]),
             llvm.phi(llvm.int(32), vec![status, llvm.status(Fault::ServiceCancelled)], vec![resume, cancelled]),
         )
+    }
+
+    unsafe fn write_sql_argument(
+        llvm: &Module, layout: LLVMTypeRef, slot: LLVMValueRef, value: LLVMValueRef, ty: &Ty,
+    ) {
+        let field = |index| LLVMBuildStructGEP2(llvm.builder, layout, slot, index, c"sql.field".as_ptr());
+        let original = value;
+        let (value, base) = if let Some(payload) = ty.optional_payload() {
+            (llvm.optional_data(ty, value), payload)
+        } else {
+            (value, ty)
+        };
+        let kind = match *base {
+            Ty::Int => {
+                LLVMBuildStore(llvm.builder, value, field(6));
+                SqlArgumentKind::Int
+            }
+            Ty::Bool => {
+                LLVMBuildStore(llvm.builder, LLVMBuildZExt(llvm.builder, value, llvm.int(64), c"sql.bool".as_ptr()), field(6));
+                SqlArgumentKind::Bool
+            }
+            Ty::Float => {
+                LLVMBuildStore(llvm.builder, LLVMBuildBitCast(llvm.builder, value, llvm.int(64), c"sql.timeout".as_ptr()), field(6));
+                SqlArgumentKind::Float
+            }
+            Ty::Str => {
+                let [data, length, kind, auxiliary] = llvm.string_fields(value);
+                let direct = llvm.define(c"pyr_native_string_direct_view", LLVMVoidTypeInContext(llvm.context),
+                    &mut [llvm.ptr(), llvm.ptr(), llvm.int(64), llvm.int(64), llvm.int(64)], false, false);
+                llvm.call(direct, &mut [slot, data, length, kind, auxiliary]);
+                SqlArgumentKind::Text
+            }
+            Ty::Bytes => {
+                LLVMBuildStore(llvm.builder, llvm.extract(value, 0), field(0));
+                LLVMBuildStore(llvm.builder, llvm.extract(value, 1), field(1));
+                SqlArgumentKind::Bytes
+            }
+            Ty::None => SqlArgumentKind::Null,
+            _ => unreachable!("verified PostgreSQL argument"),
+        };
+        let tag = llvm.c_int(64, kind as i64);
+        let tag = if ty.optional_payload().is_some() {
+            llvm.choose(llvm.optional_present(ty, original), tag, llvm.c_int(64, SqlArgumentKind::Null as i64))
+        } else {
+            tag
+        };
+        LLVMBuildStore(llvm.builder, tag, field(5));
     }
 
     pub(super) unsafe fn await_call(

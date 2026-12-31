@@ -154,17 +154,24 @@ impl Fold<TextRange> for ConstructorSites<'_> {
         }
         if site.kind == "external_io" {
             let mut awaitable = call.clone();
-            let target = match site.name.as_str() {
+            let target: String = match site.name.as_str() {
                 "asyncio.sleep" => {
                     awaitable.args.push(py::Expr::Constant(py::ExprConstant {
                         range: call.range,
                         value: py::Constant::Float(hir::ServiceOperation::MAX_SECONDS),
                         kind: None,
                     }));
-                    "<service-timer>"
+                    "<service-timer>".into()
                 }
-                "pyrustc_io.sleep" => "<service-timer>",
-                "pyrustc_io.tcp_exchange" => "<service-tcp-exchange>",
+                "pyrustc_io.sleep" => "<service-timer>".into(),
+                "pyrustc_io.tcp_exchange" => "<service-tcp-exchange>".into(),
+                name if name.starts_with("pyrustc_pg.") => {
+                    let operation = name.trim_start_matches("pyrustc_pg.");
+                    if hir::PostgresOperation::from_name(operation).is_none() {
+                        return Err(fail("unknown Native PostgreSQL operation"));
+                    }
+                    format!("<service-postgres-{operation}>")
+                }
                 _ => return Err(fail("unknown Native service operation")),
             };
             awaitable.func = Box::new(py::Expr::Name(py::ExprName {
