@@ -95,7 +95,7 @@ async def bad(item: int, constraint: bool = False) -> int:
     if constraint:
         await execute("INSERT INTO a3_items VALUES ($1,'duplicate',true,'x'::bytea,7)", 2.0, item)
     else:
-        await execute("INSERT INTO a3_missing VALUES ($1)", 2.0, item)
+        await execute("INSERT INTO a3_items VALUES ($1,", 2.0, item)
     await commit(2.0)
     return 1
 
@@ -119,8 +119,10 @@ async def hold(key: int) -> int:
 async def cancel_write(item: int) -> int:
     await acquire(3.0)
     await begin(2.0)
-    await execute("INSERT INTO a3_items VALUES ($1,'cancelled',true,'x'::bytea,7)", 2.0, item)
-    await fetch_int("SELECT $1::bigint FROM pg_advisory_xact_lock(74140) /* a3 write */", 20.0, item)
+    await execute(
+        "INSERT INTO a3_items SELECT $1,'cancelled',true,'x'::bytea,7 "
+        "FROM pg_advisory_xact_lock(74140) /* a3 write */", 20.0, item,
+    )
     await commit(2.0)
     return 1
 
