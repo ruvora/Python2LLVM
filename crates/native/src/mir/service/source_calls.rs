@@ -4,6 +4,7 @@ use crate::hir::{
     self,
     service::{CallSignature, Service, StateCall, Symbol},
 };
+use rustpython_parser::Parse;
 use rustpython_parser::ast::{
     self as py, Ranged,
     fold::{self, Fold},
@@ -96,6 +97,18 @@ impl Fold<TextRange> for ConstructorSites<'_> {
     }
 
     fn fold_stmt(&mut self, stmt: py::Stmt) -> Result<py::Stmt, String> {
+        let stmt = if let py::Stmt::AnnAssign(mut assignment) = stmt {
+            let source = super::location_at(self.file, self.source, usize::from(assignment.annotation.start()));
+            if let Some(annotation) = self.service.local_annotations.iter().find(|item| item.source == source) {
+                let ty = super::materialize::lower_type(&annotation.type_ref, self.ids, &source)?;
+                assignment.annotation = Box::new(py::Expr::parse(
+                    &super::handoff::annotation(&ty, self.records), "<Native local annotation>",
+                ).map_err(|error| error.to_string())?);
+            }
+            py::Stmt::AnnAssign(assignment)
+        } else {
+            stmt
+        };
         let py::Stmt::Raise(mut raise) = stmt else {
             return fold::fold_stmt(self, stmt);
         };

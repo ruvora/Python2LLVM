@@ -122,13 +122,21 @@ pub enum PostgresOperation {
     FetchText,
     FetchBytes,
     FetchIsNull,
+    OpenLiteral,
+    FetchRows,
+    FetchRow,
+    RowCount,
+    RowInt,
+    RowText,
+    DropRows,
+    ExecuteSchema,
 }
 
 impl PostgresOperation {
     pub(crate) const MAX_PARAMETERS: usize = 8;
     pub(crate) const MAX_ARGUMENTS: usize = Self::MAX_PARAMETERS + 2;
 
-    const CALLS: [(Self, &'static str); 13] = [
+    const CALLS: [(Self, &'static str); 21] = [
         (Self::Open, "open_pool"),
         (Self::Close, "close_pool"),
         (Self::Acquire, "acquire"),
@@ -142,6 +150,14 @@ impl PostgresOperation {
         (Self::FetchText, "fetch_text"),
         (Self::FetchBytes, "fetch_bytes"),
         (Self::FetchIsNull, "fetch_is_null"),
+        (Self::OpenLiteral, "open_literal"),
+        (Self::FetchRows, "fetch_rows"),
+        (Self::FetchRow, "fetch_row"),
+        (Self::RowCount, "row_count"),
+        (Self::RowInt, "row_int"),
+        (Self::RowText, "row_text"),
+        (Self::DropRows, "drop_rows"),
+        (Self::ExecuteSchema, "execute_schema"),
     ];
 
     pub(crate) fn from_name(name: &str) -> Option<Self> {
@@ -154,7 +170,8 @@ impl PostgresOperation {
     }
 
     pub(crate) fn query(self) -> bool {
-        (self as u32) >= Self::Execute as u32
+        matches!(self, Self::Execute | Self::FetchInt | Self::FetchBool | Self::FetchText
+            | Self::FetchBytes | Self::FetchIsNull | Self::FetchRows | Self::FetchRow | Self::ExecuteSchema)
     }
 
     pub(crate) fn accepts_parameter(ty: &Ty) -> bool {
@@ -180,7 +197,9 @@ impl ServiceOperation {
         match self {
             Self::Timer => &[Ty::Float, Ty::Float],
             Self::TcpExchange => &[Ty::Bytes, Ty::Int, Ty::Bytes, Ty::Int, Ty::Float],
-            Self::Postgres(Pg::Open) => &[Ty::Str, Ty::Int, Ty::Float],
+            Self::Postgres(Pg::Open | Pg::OpenLiteral) => &[Ty::Str, Ty::Int, Ty::Float],
+            Self::Postgres(Pg::RowCount | Pg::DropRows) => &[Ty::Int],
+            Self::Postgres(Pg::RowInt | Pg::RowText) => &[Ty::Int, Ty::Int, Ty::Str],
             Self::Postgres(op) if op.query() => &[Ty::Str, Ty::Float],
             Self::Postgres(_) => &[Ty::Float],
         }
@@ -200,8 +219,9 @@ impl ServiceOperation {
         use PostgresOperation as Pg;
         match self {
             Self::TcpExchange | Self::Postgres(Pg::FetchBytes) => Ty::Bytes,
-            Self::Postgres(Pg::FetchText) => Ty::Str,
-            Self::Postgres(Pg::Execute | Pg::FetchInt) => Ty::Int,
+            Self::Postgres(Pg::FetchText | Pg::RowText) => Ty::Str,
+            Self::Postgres(Pg::Execute | Pg::ExecuteSchema | Pg::FetchInt | Pg::FetchRows
+                | Pg::FetchRow | Pg::RowCount | Pg::RowInt) => Ty::Int,
             Self::Postgres(Pg::FetchBool | Pg::FetchIsNull) => Ty::Bool,
             _ => Ty::None,
         }

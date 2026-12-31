@@ -517,6 +517,32 @@ impl Schedule {
         local
     }
 
+    fn record_list(&mut self, class: usize, record: &hir::Record, columns: &[hir::LocalId]) -> hir::LocalId {
+        let ty = Ty::List(crate::ListElement::Record(class));
+        let result = self.save(expression(ty.clone(), hir::Expr::List(Vec::new())));
+        let index = hir::LocalId(self.locals.len());
+        self.locals.push(Ty::Int);
+        let read = |slot, ty| expression(ty, hir::Expr::Read(slot));
+        let first = read(columns[0], self.locals[columns[0].0].clone());
+        let bound = expression(Ty::Int, hir::Expr::ListLength(Box::new(first)));
+        let source_order: Vec<_> = columns.iter().zip(&record.params).map(|(&column, ty)| {
+            expression(ty.clone(), hir::Expr::ListIndex(
+                Box::new(read(column, self.locals[column.0].clone())),
+                Box::new(read(index, Ty::Int)),
+            ))
+        }).collect::<Vec<_>>();
+        let row = expression(Ty::Record(class), hir::Expr::Record {
+            class, args: hir::CallArguments { parameter_order: Some((0..source_order.len()).collect()), source_order },
+        });
+        self.body.push(hir::Statement::For {
+            target: index, stop: bound, otherwise: Vec::new(),
+            body: vec![hir::Statement::Evaluate(expression(Ty::None, hir::Expr::ListAppend(
+                Box::new(read(result, ty)), Box::new(row),
+            )))],
+        });
+        result
+    }
+
     fn resolve_dependencies(
         &mut self,
         cache: &Cache,
@@ -852,9 +878,27 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
                 .as_ref()
                 .ok_or("missing bound request argument type")?;
             let ty = materialize::lower_type(ty, &ids, &arg.declared_at)?;
-            let (input, value) = handoff::construct(&ty, &symbols, &records, &mut leaves, Span(0))?;
-            materialize.push((arg.name.clone(), value));
-            inputs.push(input);
+            if service.postgres_compatibility && let Ty::List(crate::ListElement::Record(class)) = ty {
+                let mut columns = Vec::new();
+                let mut fields = Vec::new();
+                for field in &records[class].params {
+                    let leaf = crate::ListElement::from_type(field).filter(|item| {
+                        matches!(item, crate::ListElement::Str | crate::ListElement::Int
+                            | crate::ListElement::Float | crate::ListElement::Bool)
+                    }).ok_or("record list handoff requires scalar columns")?;
+                    let column = Ty::List(leaf);
+                    columns.push(hir::LocalId(leaves.len()));
+                    fields.push(leaf);
+                    leaves.push(column);
+                }
+                if columns.is_empty() { return Err("record list handoff needs at least one field".into()); }
+                inputs.push(handoff::Input::RecordColumns { symbol: symbols[class].clone(), fields });
+                materialize.push((arg.name.clone(), Ok((class, columns))));
+            } else {
+                let (input, value) = handoff::construct(&ty, &symbols, &records, &mut leaves, Span(0))?;
+                materialize.push((arg.name.clone(), Err(value)));
+                inputs.push(input);
+            }
         }
     }
     let needs_context = callables
@@ -887,7 +931,10 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
     schedule.resolve_dependencies(cache, &targets, &callables, &captures, &cleanups, request.as_ref())?;
     let direct = materialize
         .into_iter()
-        .map(|(name, value)| (name, schedule.save(value)))
+        .map(|(name, value)| (name, match value {
+            Ok((class, columns)) => schedule.record_list(class, &records[class], &columns),
+            Err(value) => schedule.save(value),
+        }))
         .collect();
     let dependencies_on_invalid = !inputs.is_empty() && !cache.uses.is_empty();
     let invalid_entry = if dependencies_on_invalid {
@@ -991,18 +1038,25 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         });
     let external_io = operations.clone().next().is_some();
     let postgresql = operations.clone().any(|operation| matches!(operation, hir::ServiceOperation::Postgres(_)));
+    use hir::PostgresOperation as Pg;
+    let postgres_rows = operations.clone().any(|operation| matches!(operation,
+        hir::ServiceOperation::Postgres(Pg::OpenLiteral | Pg::FetchRows | Pg::FetchRow | Pg::RowCount
+            | Pg::RowInt | Pg::RowText | Pg::DropRows | Pg::ExecuteSchema)));
+    if postgres_rows && !service.postgres_compatibility {
+        return Err(format!("{site}: PostgreSQL compatibility operations require a trusted plaintext plan"));
+    }
     if postgresql && service.lifespan.is_none() {
         return Err(format!("{site}: Native PostgreSQL requires an application lifespan"));
     }
     for operation in operations {
         let hir::ServiceOperation::Postgres(operation) = operation else { continue };
         let valid = match operation {
-            hir::PostgresOperation::Open => service.lifespan.as_ref().is_some_and(|life| boundary.endpoint == life.start),
+            hir::PostgresOperation::Open | hir::PostgresOperation::OpenLiteral | hir::PostgresOperation::ExecuteSchema => service.lifespan.as_ref().is_some_and(|life| boundary.endpoint == life.start),
             hir::PostgresOperation::Close => service.lifespan.as_ref().is_some_and(|life| boundary.endpoint == life.stop),
             _ => true,
         };
         if !valid {
-            return Err(format!("{site}: PostgreSQL pool operations require their matching lifespan phase"));
+            return Err(format!("{site}: PostgreSQL pool or schema operation requires its matching lifespan phase"));
         }
     }
     for (index, function) in verified.functions.iter().enumerate() {
@@ -1033,6 +1087,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             coroutine: suspends,
             external_io,
             postgresql,
+            postgres_rows,
             dependencies_on_invalid,
             request_cleanup: request_class.is_some(),
         },

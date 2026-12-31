@@ -92,6 +92,21 @@ def compiler_input(graph, analyzer, *, concurrency="preserve"):
         "functions": [asdict(function) for function in execution.functions],
         "routes": routes,
     }
+    if analyzer.compatibility is not None and analyzer.compatibility.facades:
+        result["postgres_compatibility"] = True
+        annotations = {}
+        for fn in analyzer.functions.values():
+            names = {arg.name for arg in fn.parameters}
+            for node in ast.walk(fn.node):
+                if (isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+                        and node.target.id not in names):
+                    hint = analyzer.hint(node.annotation, fn.scope).type_ref
+                    if hint.kind == "list" and hint.arguments[0].kind == "model":
+                        source = fn.scope.location(node.annotation)
+                        annotations[(source.file, source.line, source.column)] = {
+                            "source": asdict(source), "type_ref": asdict(hint),
+                        }
+        result["local_annotations"] = list(annotations.values())
     if helpers:
         result["direct_helpers"] = [asdict(helper) for helper in helpers]
     if lifespan is not None:

@@ -48,6 +48,9 @@ HTTP_STATUS = {f"{status.value}_{status.name}": status.value for status in HTTPS
 BINDERS = {
     f"fastapi.{name}": name.lower() for name in ("Path", "Query", "Header", "Cookie", "Body", "Depends")
 }
+POSTGRES_COMPAT_OPERATIONS = frozenset({
+    "open_literal", "fetch_rows", "fetch_row", "row_count", "row_int", "row_text", "drop_rows", "execute_schema",
+})
 EXTERNAL_MEMBERS = {
     "asyncio": frozenset({"sleep"}),
     "collections": frozenset({"abc"}),
@@ -64,7 +67,7 @@ EXTERNAL_MEMBERS = {
     "pyrustc_pg": frozenset({
         "open_pool", "close_pool", "acquire", "release", "begin", "commit", "rollback", "execute",
         "fetch_int", "fetch_bool", "fetch_text", "fetch_bytes", "fetch_is_null",
-    }),
+    }) | POSTGRES_COMPAT_OPERATIONS,
     "typing": frozenset({"Annotated", "Any", "AsyncContextManager", "AsyncGenerator", "AsyncIterator", "Callable", "ClassVar",
                         "Dict", "Generator", "Iterator", "List", "Literal", "Mapping", "Optional",
                         "Sequence", "Tuple", "Type", "TypeAlias", "Union"}),
@@ -444,7 +447,8 @@ def module_files(stem):
 
 
 class Analyzer:
-    def __init__(self, root, locked=None):
+    def __init__(self, root, locked=None, compatibility=None):
+        self.compatibility = compatibility
         self.root = root.resolve()
         self.locked = locked if locked is not None else LockedSources()
         self.locked_imports = {name.split(".", 1)[0] for name in self.locked.native_modules}
@@ -567,6 +571,9 @@ class Analyzer:
             compile(tree, child.file, "exec", dont_inherit=True)
             encoding, _ = tokenize.detect_encoding(BytesIO(data).readline)
             source = data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
+            if self.compatibility is not None:
+                source = self.compatibility.read(child.module, child.file, tree, source)
+                tree = ast.parse(source, filename=child.file)
             self.source_text[child.file] = source
             self.source_hashes[path] = fingerprint
             child.lines = tuple(source.split("\n"))
@@ -592,6 +599,10 @@ class Analyzer:
 
     def member(self, base, name, scope, node):
         if isinstance(base, External):
+            if base.name == "pyrustc_pg" and name in POSTGRES_COMPAT_OPERATIONS:
+                if (self.compatibility is None or not isinstance(node, ast.alias)
+                        or node.asname != f"__pyr_pg_{name}"):
+                    scope.fail(node, f"PostgreSQL compatibility operation {name!r} requires static asyncpg lowering")
             if name in EXTERNAL_MEMBERS.get(base.name, ()):
                 qualified = f"{base.name}.{name}"
                 return External(TYPING_ALIASES.get(qualified, qualified))
@@ -1300,8 +1311,16 @@ def analyze_routes(root, module, entry):
     return service_analyzer(root, module, entry)[1]
 
 
-def service_analyzer(root, module, entry, *, locked=None):
+def service_analyzer(root, module, entry, *, locked=None, postgresql=None):
     if not MODULE.fullmatch(entry) or any(not MODULE.fullmatch(part) for part in module.split(".")):
         raise ValueError("expected a module:object service entry")
-    analyzer = Analyzer(root, locked)
-    return analyzer, analyzer.graph(module, entry)
+    compatibility = None
+    if postgresql is not None:
+        from asyncpg_compat import Compatibility
+
+        compatibility = Compatibility(root.resolve(), module, locked)
+    analyzer = Analyzer(root, locked, compatibility)
+    graph = analyzer.graph(module, entry)
+    if compatibility is not None:
+        analyzer.source_hashes.update(compatibility.inputs)
+    return analyzer, graph

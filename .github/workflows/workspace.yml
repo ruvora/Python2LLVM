@@ -163,10 +163,17 @@ jobs:
           image=postgres@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
           docker pull --platform linux/amd64 "$image"
           work="$RUNNER_TEMP/python2llvm-service-proof"
+          approved_release=python2llvm-v1.3.0-linux-x86_64
+          approved_asset="$work/$approved_release.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/ruvora/Python2LLVM/releases/download/v1.3.0/$approved_release.tar.gz" -o "$approved_asset"
+          printf '%s  %s\n' 6f7aae43431810cc98358f62882f99de2a30364ee7ad531265da1d0d256997b2 "$approved_asset" | sha256sum -c -
+          tar -xzf "$approved_asset" -C "$work" "$approved_release/install/native"
+          rm -- "$approved_asset"
           cluster="pyrustc-postgres-$GITHUB_RUN_ID"
           trap 'docker stop "$cluster" >/dev/null 2>&1 || true' EXIT
-          for profile in reference native; do
-            if [[ $profile == reference ]]; then
+          for profile in reference adoption adoption-sanitized native; do
+            if [[ $profile != native ]]; then
               docker run --rm -d --network none --name "$cluster" -e POSTGRES_HOST_AUTH_METHOD=trust "$image"
             else
               docker run --rm -d --network none --name "$cluster" -e POSTGRES_PASSWORD=local-a3-fixture -e POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 "$image"
@@ -192,6 +199,16 @@ jobs:
                 if [ "$PROFILE" = reference ]; then
                   python -B "$fixtures/capture_v140_postgresql_reference.py" .ci-fixtures/postgresql > /qualification/a3-reference.json
                   cmp /qualification/a3-reference.json docs/benchmarks/evidence/v1.4.0/a3/independent-reference.json
+                elif [ "$PROFILE" = adoption ]; then
+                  bash /qualification/candidate/native/install.sh --prefix /qualification/pg-adoption-installed
+                  python -B "$fixtures/check_v140_postgresql_adoption.py" \
+                    --cli /qualification/pg-adoption-installed/bin/pyrustc --upstream .ci-fixtures/postgresql \
+                    --output /qualification/postgresql-adoption.elf --receipt /qualification/a4-postgresql-adoption.json \
+                    --rollback /qualification/python2llvm-v1.3.0-linux-x86_64/install/native /qualification/candidate/native
+                elif [ "$PROFILE" = adoption-sanitized ]; then
+                  python -B "$fixtures/check_v140_postgresql_adoption.py" \
+                    --compiler /qualification/postgresql-tools/compiler --host /qualification/postgresql-tools/host.a \
+                    --upstream .ci-fixtures/postgresql --output /qualification/postgresql-adoption-sanitized.elf
                 else
                   bash /qualification/candidate/native/install.sh --prefix /qualification/pg-installed
                   python -B "$fixtures/check_v140_postgresql.py" --cli /qualification/pg-installed/bin/pyrustc \
@@ -207,16 +224,23 @@ jobs:
                 --volume "$PWD/benchmarks/fixtures/fastapi/check_service_deployment.sh:/check.sh:ro" \
                 debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e \
                 /bin/bash /check.sh /qualification --postgresql
+            elif [[ $profile == adoption ]]; then
+              docker run --rm --network "container:$cluster" \
+                --volume "$work:/qualification:ro" \
+                --volume "$PWD/benchmarks/fixtures/fastapi/check_service_deployment.sh:/check.sh:ro" \
+                debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e \
+                /bin/bash /check.sh /qualification --postgresql-adoption
             fi
             docker stop "$cluster"
           done
       - name: Preserve the PostgreSQL evidence
         uses: actions/upload-artifact@v4
         with:
-          name: v140-a3-postgresql
+          name: v140-postgresql-verification
           path: |
             ${{ runner.temp }}/python2llvm-service-proof/a3-reference.json
             ${{ runner.temp }}/python2llvm-service-proof/a3-resources.json
+            ${{ runner.temp }}/python2llvm-service-proof/a4-postgresql-adoption.json
           if-no-files-found: error
       - name: Connect to the packaged services over external IPv4
         run: |

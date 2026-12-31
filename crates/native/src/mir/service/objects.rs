@@ -117,7 +117,7 @@ fn shape_type(
         return ListElement::from_type(&ty).map(Ty::List).ok_or_else(fail);
     }
     let ty = serde_json::from_value::<TypeRef>(shape.clone()).map_err(|_| fail())?;
-    materialize::lower_type(&ty, ids, &response.endpoint.source)
+    super::scalar(&ty.kind).map_or_else(|| materialize::lower_type(&ty, ids, &response.endpoint.source), Ok)
 }
 
 pub(super) fn inferred_type(

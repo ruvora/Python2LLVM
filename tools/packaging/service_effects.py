@@ -169,6 +169,8 @@ class EffectBuilder:
                 yield from self.expression(node.value)
                 for target in node.targets if isinstance(node, ast.Assign) else (node.target,):
                     yield from self.expression(target)
+            elif isinstance(node, (ast.Break, ast.Continue)):
+                continue
             elif isinstance(node, ast.Delete):
                 for target in node.targets:
                     yield from self.expression(target)

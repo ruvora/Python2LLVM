@@ -201,12 +201,12 @@ def combine_support(support, candidate):
             raise ValueError("incompatible reference-list helpers")
 
 
-def plan_general_service(root, module, symbol, concurrency, *, locked=None):
+def plan_general_service(root, module, symbol, concurrency, *, locked=None, postgresql=None):
     from route_graph import DeclarationError, PARAMETER, service_analyzer
     from service_ir import compiler_input
 
     try:
-        analyzer, graph = service_analyzer(root, module, symbol, locked=locked)
+        analyzer, graph = service_analyzer(root, module, symbol, locked=locked, postgresql=postgresql)
         for route in graph.routes:
             if any(("{" in segment or "}" in segment) and not PARAMETER.fullmatch(segment)
                    for segment in route.path.split("/")):

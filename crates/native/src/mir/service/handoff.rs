@@ -182,6 +182,7 @@ pub struct SequentialGate(Mutex<()>);
 pub(super) enum Input {
     Leaf(Ty),
     Record { symbol: Symbol, fields: Vec<Input> },
+    RecordColumns { symbol: Symbol, fields: Vec<ListElement> },
 }
 
 pub struct NativeEntry {
@@ -202,6 +203,8 @@ pub(crate) const COROUTINE_SERVICE_TABLE_ABI: u32 = 7;
 pub(crate) const EXTERNAL_IO_SERVICE_TABLE_ABI: u32 = 8;
 #[cfg(any(feature = "llvm", feature = "service-runtime"))]
 pub(crate) const POSTGRES_SERVICE_TABLE_ABI: u32 = 9;
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+pub(crate) const POSTGRES_ROWS_SERVICE_TABLE_ABI: u32 = 10;
 
 #[derive(Serialize, Deserialize)]
 pub struct RuntimeEntry {
@@ -220,6 +223,8 @@ pub struct RuntimeEntry {
     pub(crate) external_io: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub(crate) postgresql: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub(crate) postgres_rows: bool,
     pub(crate) dependencies_on_invalid: bool,
     pub(crate) request_cleanup: bool,
 }
@@ -591,12 +596,12 @@ fn bad_slot() -> Rejection {
     Rejection::unsupported("validated argument disagrees with Native handoff layout")
 }
 
-impl Packet<'_> {
+impl<'a> Packet<'a> {
     pub(crate) fn as_ptr(&self) -> *const InputSlot {
         self.slots.as_ptr()
     }
 
-    fn pack(&mut self, input: &Input, value: &ArgumentValue) -> Result<(), Rejection> {
+    fn pack(&mut self, input: &Input, value: &'a ArgumentValue) -> Result<(), Rejection> {
         match (input, value) {
             (Input::Leaf(ty), _) => {
                 let slot = self.leaf(ty, value)?;
@@ -616,12 +621,26 @@ impl Packet<'_> {
                     self.pack(field, value)?;
                 }
             }
+            (Input::RecordColumns { symbol, fields }, ArgumentValue::List(rows)) => {
+                for (index, element) in fields.iter().enumerate() {
+                    let mut column = Vec::new();
+                    column.try_reserve_exact(rows.len()).map_err(|_| bad_slot())?;
+                    for row in rows {
+                        let ArgumentValue::Record { model, fields: values } = row else { return Err(bad_slot()); };
+                        if symbol != model.as_ref() || values.len() != fields.len() { return Err(bad_slot()); }
+                        column.push(&values[index]);
+                    }
+                    let slot = self.list_slot(*element, column.into_iter())?;
+                    self.slots.try_reserve(1).map_err(|_| bad_slot())?;
+                    self.slots.push(slot);
+                }
+            }
             _ => return Err(bad_slot()),
         }
         Ok(())
     }
 
-    fn leaf(&mut self, ty: &Ty, value: &ArgumentValue) -> Result<InputSlot, Rejection> {
+    fn leaf(&mut self, ty: &Ty, value: &'a ArgumentValue) -> Result<InputSlot, Rejection> {
         let payload = match (ty, value) {
             (Ty::Optional(_), ArgumentValue::Null) => return Ok(InputSlot::default()),
             (Ty::Optional(inner), _) => return self.leaf(inner, value),
@@ -636,9 +655,21 @@ impl Packet<'_> {
             (Ty::Bool, ArgumentValue::Bool(value)) => slot.number = u64::from(*value),
             (Ty::Float, ArgumentValue::F64(value)) => slot.number = value.to_bits(),
             (Ty::Str, ArgumentValue::Str(value)) => return Ok(string_slot(value)),
-            (Ty::List(ListElement::Str), ArgumentValue::List(values)) => {
+            (Ty::List(element), ArgumentValue::List(values)) => return self.list_slot(*element, values.iter()),
+            _ => return Err(bad_slot()),
+        }
+        Ok(slot)
+    }
+
+    fn list_slot(
+        &mut self, element: ListElement, values: impl ExactSizeIterator<Item = &'a ArgumentValue>,
+    ) -> Result<InputSlot, Rejection> {
+        let count = values.len();
+        let mut slot = InputSlot { present: 1, ..InputSlot::default() };
+        match element {
+            ListElement::Str => {
                 let mut views = Vec::new();
-                views.try_reserve_exact(values.len()).map_err(|_| {
+                views.try_reserve_exact(count).map_err(|_| {
                     Rejection::unsupported("handoff reference list allocation failed")
                 })?;
                 for value in values {
@@ -662,15 +693,15 @@ impl Packet<'_> {
                 slot.data = views.as_ptr().cast();
                 self.references.push(views);
             }
-            (Ty::List(element), ArgumentValue::List(values)) => {
+            element => {
                 let stride = element.bytes() as usize;
-                let bytes = values.len().checked_mul(stride).ok_or_else(bad_slot)?;
+                let bytes = count.checked_mul(stride).ok_or_else(bad_slot)?;
                 let mut buffer = Vec::new();
                 buffer
                     .try_reserve_exact(bytes)
                     .map_err(|_| Rejection::unsupported("handoff list allocation failed"))?;
                 for value in values {
-                    match (element, value) {
+                    match (&element, value) {
                         (ListElement::Int, ArgumentValue::I64(value)) => {
                             buffer.extend(value.to_ne_bytes())
                         }
@@ -686,15 +717,15 @@ impl Packet<'_> {
                 self.arrays
                     .try_reserve(1)
                     .map_err(|_| Rejection::unsupported("handoff owner allocation failed"))?;
-                slot.number = values.len() as u64;
+                slot.number = count as u64;
                 slot.length = bytes as u64;
                 slot.data = buffer.as_ptr();
                 self.arrays.push(buffer);
             }
-            _ => return Err(bad_slot()),
         }
         Ok(slot)
     }
+
 }
 
 pub(super) fn construct(
@@ -1028,6 +1059,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
             coroutine: false,
             external_io: false,
             postgresql: false,
+            postgres_rows: false,
             dependencies_on_invalid: false,
             request_cleanup: false,
         },

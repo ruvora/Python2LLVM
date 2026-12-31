@@ -15,6 +15,36 @@ pub(super) fn lower(
     records: &mut Vec<Record>,
 ) -> Result<Ty, String> {
     let fail = |reason| format!("{}: {reason}", response.endpoint.source);
+    if let Some(Ty::Record(class)) = value.ty.optional_payload() {
+        if !matches!(response.status, 200 | 201) { return Err(fail("optional model requires a response body")); }
+        let (class, span) = (*class, value.span);
+        let local = LocalId(locals.len());
+        let optional = value.ty.clone();
+        locals.push(optional.clone());
+        body.push(Statement::Assign(local, value));
+        let mut schema = response.clone();
+        if let Some(ref ty) = response.schema {
+            if ty.kind != "optional" || ty.arguments.len() != 1 {
+                return Err(fail("optional model requires a compatible response schema"));
+            }
+            schema.schema = Some(ty.arguments[0].clone());
+        }
+        let guard = usize::MAX;
+        let condition = Expression {
+            ty: Ty::Bool, span, kind: Expr::OptionalTest {
+                value: Box::new(Expression { ty: optional, span, kind: Expr::Read(local) }),
+                invert: false, guard: Some(guard),
+            },
+        };
+        let mut present = Vec::new();
+        lower(&mut present, locals, Expression {
+            ty: Ty::Record(class), span, kind: Expr::OptionalNarrowed(guard),
+        }, &schema, models, schemas, records)?;
+        body.push(Statement::If { condition, yes: present, no: vec![Statement::Return(Expression {
+            ty: Ty::Bytes, span, kind: Expr::Bytes(b"null".to_vec()),
+        })] });
+        return Ok(Ty::Bytes);
+    }
     let Ty::Record(source) = value.ty else {
         if value.ty == Ty::Bytes
             && response.schema.is_none()
