@@ -1683,13 +1683,13 @@ impl FunctionEmitter<'_> {
                     let infallible_call = matches!(operation, Fallible::Call(target, _) if !self.fallible_targets[*target]);
                     let owner = match operation {
                         Fallible::Record(place, _) => Some(OwnerSlot::Constructor(*place)),
+                        Fallible::ServiceAwait(operation, _) if operation.owns_result() => Some(OwnerSlot::Returned(id)),
                         Fallible::Call(..)
                         | Fallible::StartupEnvironment(..)
                         | Fallible::StringConcat(..)
                         | Fallible::BytesConcat(..)
                         | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)
                         | Fallible::JsonEncode(..)
-                        | Fallible::ServiceAwait(crate::hir::ServiceOperation::TcpExchange, _)
                         | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive, _)
                         | Fallible::JsonMaterializeString(..)
                         | Fallible::StringFieldRead(..)
@@ -2139,7 +2139,8 @@ impl FunctionEmitter<'_> {
             Fallible::StartupEnvironment(read) => self.checked_startup_environment(read),
             Fallible::ServiceAwait(operation, arguments) => self.coroutine.as_ref()
                 .ok_or("external await outside a verified service frame")?
-                .await_operation(llvm, *operation, arguments.iter().map(|id| value(*id)).collect()),
+                .await_operation(llvm, *operation, &arguments.iter()
+                    .map(|id| (value(*id), &self.function.values[id.0])).collect::<Vec<_>>()),
             Fallible::ServiceCheckpoint => (llvm.c_int(8, 0),
                 self.coroutine.as_ref().ok_or("unlowered service checkpoint")?.checkpoint(llvm)),
             Fallible::BytesIndex(bytes, index) => llvm.bytes_index(value(*bytes), value(*index)),

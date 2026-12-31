@@ -23,7 +23,7 @@ from product import syntax_diagnostic
 
 METHODS = frozenset({"get", "post", "put", "patch", "delete"})
 EXTERNAL_MODULES = frozenset({"asyncio", "base64", "collections", "collections.abc", "contextlib", "fastapi",
-                              "fastapi.status", "os", "pathlib", "pydantic", "pyrustc_io", "typing"})
+                              "fastapi.status", "os", "pathlib", "pydantic", "pyrustc_io", "pyrustc_pg", "typing"})
 # Top-level import roots owned by wheels in the pinned FastAPI reference environment.
 LOCKED_FASTAPI_IMPORT_ROOTS = frozenset({
     "annotated_doc", "annotated_types", "anyio", "click", "fastapi", "h11", "idna",
@@ -61,6 +61,10 @@ EXTERNAL_MEMBERS = {
     "pathlib": frozenset({"Path", "PosixPath", "PurePath", "PurePosixPath"}),
     "pydantic": frozenset({"BaseModel", "ConfigDict", "Field"}),
     "pyrustc_io": frozenset({"sleep", "tcp_exchange"}),
+    "pyrustc_pg": frozenset({
+        "open_pool", "close_pool", "acquire", "release", "begin", "commit", "rollback", "execute",
+        "fetch_int", "fetch_bool", "fetch_text", "fetch_bytes", "fetch_is_null",
+    }),
     "typing": frozenset({"Annotated", "Any", "AsyncContextManager", "AsyncGenerator", "AsyncIterator", "Callable", "ClassVar",
                         "Dict", "Generator", "Iterator", "List", "Literal", "Mapping", "Optional",
                         "Sequence", "Tuple", "Type", "TypeAlias", "Union"}),

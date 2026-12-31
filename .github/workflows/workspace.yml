@@ -54,6 +54,13 @@ jobs:
           path: .ci-fixtures/open-webui
           sparse-checkout: backend
           persist-credentials: false
+      - name: Check out the pinned PostgreSQL adoption app
+        uses: actions/checkout@v4
+        with:
+          repository: sheshbabu/fastapi-asyncpg-demo
+          ref: 1035628427047e139ac263f4eed9a65387bca3c4
+          path: .ci-fixtures/postgresql
+          persist-credentials: false
       - name: Build pinned Linux LLVM and CPython environment
         run: |
           docker build -t python2llvm-service-toolchain:ci \
@@ -69,7 +76,8 @@ jobs:
             -e CARGO_TARGET_DIR=/tmp/python2llvm-target python2llvm-service-proof:ci sh -ec '
               python -m pip --disable-pip-version-check --no-cache-dir download --require-hashes -q \
                 --dest /qualification/wheels -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt \
-                -r benchmarks/fixtures/fastapi/requirements-ipv4-reference.txt
+                -r benchmarks/fixtures/fastapi/requirements-ipv4-reference.txt \
+                -r benchmarks/fixtures/fastapi/requirements-postgresql.txt
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
                 --find-links /qualification/wheels \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
@@ -110,6 +118,9 @@ jobs:
               python -B benchmarks/fixtures/fastapi/check_v140_async_io.py \
                 --compiler "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" \
                 --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a"
+              mkdir -p /qualification/postgresql-tools
+              cp "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" /qualification/postgresql-tools/compiler
+              cp "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" /qualification/postgresql-tools/host.a
               cargo +nightly-2026-12-03 fetch --locked --target x86_64-unknown-linux-gnu \
                 --manifest-path tools/build-support/v180-r1/host-source/Cargo.toml
               bash benchmarks/fixtures/fastapi/build_ipv4_legacy.sh \
@@ -146,6 +157,67 @@ jobs:
               python -B "$fixtures/check_v140_startup.py" --cli /qualification/installed/bin/pyrustc
               python -B "$fixtures/check_v140_async_io.py" --cli /qualification/installed/bin/pyrustc
             '
+      - name: Verify PostgreSQL differential, ownership and offline deployment
+        run: |
+          set -euo pipefail
+          image=postgres@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+          docker pull --platform linux/amd64 "$image"
+          work="$RUNNER_TEMP/python2llvm-service-proof"
+          cluster="pyrustc-postgres-$GITHUB_RUN_ID"
+          trap 'docker stop "$cluster" >/dev/null 2>&1 || true' EXIT
+          for profile in reference native; do
+            if [[ $profile == reference ]]; then
+              docker run --rm -d --network none --name "$cluster" -e POSTGRES_HOST_AUTH_METHOD=trust "$image"
+            else
+              docker run --rm -d --network none --name "$cluster" -e POSTGRES_PASSWORD=local-a3-fixture -e POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 "$image"
+            fi
+            ready=false
+            for attempt in {1..40}; do
+              if docker exec "$cluster" pg_isready -h 127.0.0.1 -U postgres; then
+                ready=true
+                break
+              fi
+              sleep 0.25
+            done
+            test "$ready" = true
+            docker run --rm --network "container:$cluster" --pid "container:$cluster" \
+              --volume "$PWD:/source:ro" --volume "$work:/qualification" --workdir /source \
+              -e "PROFILE=$profile" -e P140_POSTGRES_REFERENCE=postgresql://postgres:local-a3-fixture@127.0.0.1:5432/postgres?sslmode=disable \
+              -e ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 -e UBSAN_OPTIONS=halt_on_error=1 \
+              python2llvm-service-proof:ci sh -ec '
+                fixtures=benchmarks/fixtures/fastapi
+                python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
+                  --find-links /qualification/wheels -r "$fixtures/requirements-linux-amd64.txt" \
+                  -r "$fixtures/requirements-postgresql.txt"
+                if [ "$PROFILE" = reference ]; then
+                  python -B "$fixtures/capture_v140_postgresql_reference.py" .ci-fixtures/postgresql > /qualification/a3-reference.json
+                  cmp /qualification/a3-reference.json docs/benchmarks/evidence/v1.4.0/a3/independent-reference.json
+                else
+                  bash /qualification/candidate/native/install.sh --prefix /qualification/pg-installed
+                  python -B "$fixtures/check_v140_postgresql.py" --cli /qualification/pg-installed/bin/pyrustc \
+                    --output /qualification/postgresql.elf --resource-receipt /qualification/a3-resources.json
+                  python -B "$fixtures/check_v140_postgresql.py" \
+                    --compiler /qualification/postgresql-tools/compiler --host /qualification/postgresql-tools/host.a
+                fi
+              '
+            if [[ $profile == native ]]; then
+              docker run --rm --network "container:$cluster" \
+                -e P140_POSTGRES=postgresql://postgres:local-a3-fixture@127.0.0.1:5432/postgres?sslmode=disable \
+                --volume "$work:/qualification:ro" \
+                --volume "$PWD/benchmarks/fixtures/fastapi/check_service_deployment.sh:/check.sh:ro" \
+                debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e \
+                /bin/bash /check.sh /qualification --postgresql
+            fi
+            docker stop "$cluster"
+          done
+      - name: Preserve the PostgreSQL evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: v140-a3-postgresql
+          path: |
+            ${{ runner.temp }}/python2llvm-service-proof/a3-reference.json
+            ${{ runner.temp }}/python2llvm-service-proof/a3-resources.json
+          if-no-files-found: error
       - name: Connect to the packaged services over external IPv4
         run: |
           python3 -B benchmarks/fixtures/fastapi/check_v130_ipv4.py \

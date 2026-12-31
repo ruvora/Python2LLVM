@@ -408,7 +408,8 @@ fn try_type(
         }
         Fallible::ServiceCheckpoint => (Ty::None, vec![]),
         Fallible::ServiceAwait(operation, args) => {
-            arguments(function, args, operation.params())?;
+            let inputs = args.iter().map(|&id| ty(function, id).cloned()).collect::<Result<Vec<_>, _>>()?;
+            require(operation.accepts(&inputs), "incorrect verified arguments for a service operation")?;
             (operation.result(), args.clone())
         }
         Fallible::StartupEnvironment(read) => {
@@ -1073,7 +1074,7 @@ fn owned_exception_candidate(operation: &Fallible, ty: &Ty) -> bool {
     match ty {
         Ty::Record(_) => matches!(operation, Fallible::Record(..) | Fallible::Call(..)),
         Ty::Bytes => matches!(operation, Fallible::Call(..) | Fallible::BytesConcat(..) | Fallible::BytesBase64(..)
-            | Fallible::ServiceAwait(hir::ServiceOperation::TcpExchange, _)
+            | Fallible::ServiceAwait(hir::ServiceOperation::TcpExchange | hir::ServiceOperation::Postgres(hir::PostgresOperation::FetchBytes), _)
             | Fallible::NativeIo(IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _)),
         _ => false,
     }

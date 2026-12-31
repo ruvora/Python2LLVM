@@ -677,11 +677,13 @@ fn provenance(
                     Fallible::StartupEnvironment(read) if read.result().reference() => {
                         changed |= values[value.0].insert(Source::FreshCall(id));
                     }
+                    Fallible::ServiceAwait(operation, _) if operation.owns_result() => {
+                        changed |= values[value.0].insert(Source::FreshCall(id));
+                    }
                     Fallible::StringConcat(..) | Fallible::StringFieldRead(..)
                     | Fallible::JsonMaterializeString(..)
                     | Fallible::BytesConcat(..) | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)
                     | Fallible::JsonEncode(..)
-                    | Fallible::ServiceAwait(crate::hir::ServiceOperation::TcpExchange, _)
                     | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _)
                     | Fallible::OptionalValue(..) | Fallible::OptionalClone(..)
                     | Fallible::OptionalGet(..) | Fallible::OptionalFieldRead(..)
@@ -1470,10 +1472,10 @@ fn plan_strings(
             continue;
         };
         let acquired = match operation {
+            Fallible::ServiceAwait(operation, _) => operation.owns_result(),
             Fallible::StringConcat(..) | Fallible::StringFieldRead(..) | Fallible::DictStringKey(..)
             | Fallible::BytesConcat(..) | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)
             | Fallible::JsonEncode(..)
-            | Fallible::ServiceAwait(crate::hir::ServiceOperation::TcpExchange, _)
             | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _) => true,
             Fallible::JsonMaterializeString(_, _, nullable) => !nullable,
             Fallible::StartupEnvironment(read) => read.result() == Ty::Str,
@@ -1891,13 +1893,13 @@ fn cleanup_plan(
                     );
                     let acquired = match operation {
                         Fallible::Record(place, _) => Some(OwnerSlot::Constructor(*place)),
+                        Fallible::ServiceAwait(operation, _) if operation.owns_result() => Some(OwnerSlot::Returned(id)),
                         Fallible::Call(..)
                         | Fallible::StartupEnvironment(..)
                         | Fallible::StringConcat(..)
                         | Fallible::BytesConcat(..)
                         | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)
                         | Fallible::JsonEncode(..)
-                        | Fallible::ServiceAwait(crate::hir::ServiceOperation::TcpExchange, _)
                         | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _)
                         | Fallible::JsonMaterializeString(..)
                         | Fallible::StringFieldRead(..)

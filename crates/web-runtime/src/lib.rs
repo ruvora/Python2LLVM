@@ -530,19 +530,25 @@ async fn run_lifecycle<Fut>(
 where
     Fut: Future<Output = TransportResult<()>>,
 {
-    let life = RequestLife::new(ConnectionLife::new());
-    let work = tokio::time::timeout(Duration::from_secs(30), callback(phase, life));
-    let result = if matches!(phase, ServicePhase::Startup) {
-        tokio::select! {
-            biased;
-            _ = shutdown_signal() => return Err(PyError::runtime("Native service startup cancelled")),
-            result = work => result,
+    let cancellation = ConnectionLife::new();
+    let work = callback(phase, RequestLife::new(cancellation.clone()));
+    tokio::pin!(work);
+    let interruption = tokio::select! {
+        biased;
+        _ = shutdown_signal(), if matches!(phase, ServicePhase::Startup) => {
+            PyError::runtime("Native service startup cancelled")
         }
-    } else {
-        work.await
+        _ = tokio::time::sleep(Duration::from_secs(30)) => {
+            PyError::runtime(format!("Native service {phase:?} deadline expired"))
+        }
+        result = &mut work => return result.map_err(|error| PyError::runtime(error.to_string())),
     };
-    result.map_err(|_| PyError::runtime(format!("Native service {phase:?} deadline expired")))?
-        .map_err(|error| PyError::runtime(error.to_string()))
+
+    // Signal the operation and retain its future through cancellation, driver
+    // drain and frame cleanup. The phase error still controls readiness/exit.
+    cancellation.close();
+    let _ = work.await;
+    Err(interruption)
 }
 
 async fn serve_local(
@@ -760,9 +766,26 @@ async fn process_request(
                 .map(|result| result.map_err(|error| PyError::runtime(error.to_string())))
         }
     };
-    let reply = match immediate {
-        Some(result) => result,
-        None => handler.call(Request(Arc::new(request)), deferred).await,
+    let async_drain = match handler.as_ref() {
+        Handler::FastApiTransport(handler) if handler.async_cleanup => handler.drain.as_ref(),
+        _ => None,
+    };
+    let reply = match (immediate, async_drain) {
+        (Some(result), _) => result,
+        (None, Some((active, _))) => {
+            let Ok(permit) = active.clone().try_acquire_owned() else {
+                return wire_error(503, "Request cleanup limit reached");
+            };
+            // Dropping the join handle detaches only the HTTP result. The
+            // connection signal wakes the request, and the permit retains it
+            // until its I/O and Native ownership cleanup have completed.
+            tokio::task::spawn_local(async move {
+                let _permit = permit;
+                handler.call(Request(Arc::new(request)), deferred).await
+            }).await.map_err(|error| PyError::runtime(format!("HTTP request task failed: {error}")))
+                .and_then(|result| result)
+        }
+        (None, None) => handler.call(Request(Arc::new(request)), deferred).await,
     };
     let result = reply.and_then(|reply| match reply {
         Reply::Buffered(response) => wire_response(response),

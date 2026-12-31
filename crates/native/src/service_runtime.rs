@@ -3,12 +3,13 @@
 use crate::SemanticType as Ty;
 use crate::hir::Fault;
 mod operation;
-use operation::Operation;
+use operation::{Operation, Outcome};
+mod postgres;
 use crate::mir::service::{
     binding::{BindingFailure, PathValues, Rejection, RequestHeaders, RequestView},
     handoff::{
         COROUTINE_SERVICE_TABLE_ABI, CoroutineSlot, EXTERNAL_IO_SERVICE_TABLE_ABI, InputSlot,
-        LIFESPAN_SERVICE_TABLE_ABI, NativeEntryPoint, OutputSlot, Packet, RuntimeEntry, SERVICE_TABLE_ABI,
+        LIFESPAN_SERVICE_TABLE_ABI, NativeEntryPoint, OutputSlot, Packet, POSTGRES_SERVICE_TABLE_ABI, RuntimeEntry, SERVICE_TABLE_ABI,
         SequentialGate,
     },
 };
@@ -102,6 +103,7 @@ struct Application {
     app: State,
     module: State,
     gate: SequentialGate,
+    database: Option<Arc<postgres::Database>>,
 }
 
 impl Application {
@@ -444,15 +446,21 @@ impl OwnedCoroutineSlot {
         (slot.kind != 0).then(|| unsafe { Operation::decode(&slot) })
     }
 
-    fn finish_operation(&mut self, outcome: Result<Option<Vec<u8>>, Fault>) {
+    fn finish_operation(&mut self, outcome: Result<Outcome, Fault>) {
         let slot = unsafe { ptr::addr_of_mut!((*self.0.as_ptr()).operation) };
-        let result = outcome.and_then(|bytes| bytes.map_or(Ok(Default::default()), operation::body));
         unsafe {
-            match result {
-                Ok(body) => (*slot).result = body,
+            match outcome.and_then(Outcome::into_mailbox) {
+                Ok((bits, body)) => {
+                    (*slot).scalars[0] = bits;
+                    (*slot).result = body;
+                }
                 Err(fault) => (*slot).status = fault as i32,
             }
         }
+    }
+
+    fn has_owned_output(&self) -> bool {
+        unsafe { (*self.0.as_ptr()).output.has_owned_body() }
     }
 
     fn take_output(&mut self) -> OutputSlot {
@@ -494,7 +502,7 @@ impl CoroutineRequest<'_> {
         }
     }
 
-    fn resume(&mut self, ticket: ResumeTicket, result: Result<Option<Vec<u8>>, Fault>) -> TransportResult<i32> {
+    fn resume(&mut self, ticket: ResumeTicket, result: Result<Outcome, Fault>) -> TransportResult<i32> {
         if !self.resume.take(ticket) {
             return Err(protocol("stale or duplicate Native coroutine resume"));
         }
@@ -505,15 +513,13 @@ impl CoroutineRequest<'_> {
 
 impl Drop for CoroutineRequest<'_> {
     fn drop(&mut self) {
-        if !self.slot.active() {
-            return;
+        if self.slot.active() {
+            self.resume.pending = None;
+            self.slot.cancel();
+            // Unwind through the generated MIR so that its cleanup edges run.
+            while self.step(false) == COROUTINE_PENDING {}
         }
-        self.resume.pending = None;
-        self.slot.cancel();
-        // A cancelled native checkpoint unwinds through the generated MIR;
-        // freeing a suspended frame directly would skip its cleanup edges.
-        while self.step(false) == COROUTINE_PENDING {}
-        if let Some(release) = self.body_drop {
+        if let Some(release) = self.body_drop && self.slot.has_owned_output() {
             unsafe { release(self.slot.callback_ptr()) };
         }
     }
@@ -561,32 +567,48 @@ async fn invoke_coroutine(
         slot: OwnedCoroutineSlot::default(), packet, application: state, resources: &resources,
         scopes: route.state_scopes(), callback, body_drop: symbols.body_drop,
         resume: ResumeGate::new(),
-    }, &life).await?;
+    }, &life, route.postgresql, postgres::Scope::Request).await?;
     complete_response(route, symbols, Ok(result), resources)
 }
 
 async fn drive_coroutine(
-    mut frame: CoroutineRequest<'_>, life: &web::RequestLife,
+    mut frame: CoroutineRequest<'_>,
+    life: &web::RequestLife,
+    uses_database: bool,
+    scope: postgres::Scope,
 ) -> TransportResult<(i32, OutputSlot)> {
-    let mut status = frame.step(true);
-    while status == COROUTINE_PENDING {
-        let ticket = frame.resume.suspend();
-        let result = match frame.slot.take_operation() {
-            Some(Ok(operation)) => operation.run(life).await,
-            Some(Err(error)) => Err(error),
-            None => {
-                web::request_checkpoint(life).await?;
-                Ok(None)
+    let database = if uses_database {
+        frame.application.lock().map_err(|_| protocol("Native service executor is poisoned"))?.database.clone()
+    } else {
+        None
+    };
+    let mut lease = postgres::Frame::new(scope);
+    let result = async {
+        let mut status = frame.step(true);
+        while status == COROUTINE_PENDING {
+            let ticket = frame.resume.suspend();
+            let result = match frame.slot.take_operation() {
+                Some(Ok(operation)) => operation.run(life, database.as_deref(), &mut lease).await,
+                Some(Err(error)) => Err(error),
+                None => {
+                    web::request_checkpoint(life).await?;
+                    Ok(Outcome::Unit)
+                }
+            };
+            // Pending driver work is drained or the session is retired before
+            // cancelling or reentering the generated frame.
+            if matches!(result, Err(Fault::PostgresCommitUnknown)) && life.is_disconnected() {
+                eprintln!("Native PostgreSQL request disconnected with an unknown commit outcome");
             }
-        };
-        // The operation and its independent buffers are gone before
-        // cancellation unwinds the VerifiedMir frame and request resources.
-        if matches!(result, Err(Fault::ServiceCancelled)) || life.is_disconnected() {
-            return Err(TransportError::Closed);
+            if matches!(result, Err(Fault::ServiceCancelled)) || life.is_disconnected() {
+                return Err(TransportError::Closed);
+            }
+            status = frame.resume(ticket, result)?;
         }
-        status = frame.resume(ticket, result)?;
-    }
-    Ok((status, frame.slot.take_output()))
+        Ok(status)
+    }.await;
+    lease.finish().await;
+    result.map(|status| (status, frame.slot.take_output()))
 }
 
 #[cfg(test)]
@@ -657,6 +679,7 @@ mod coroutine_tests {
                 app: State { handle: ptr::null_mut(), drop: None },
                 module: State { handle: (&raw mut trace).cast(), drop: None },
                 gate: SequentialGate::default(),
+                database: None,
             }));
             let mut request = CoroutineRequest {
                 slot: OwnedCoroutineSlot::default(),
@@ -673,10 +696,10 @@ mod coroutine_tests {
             for _ in 0..cancel_after.unwrap_or(2) {
                 let ticket = request.resume.suspend();
                 if let Some(stale) = previous {
-                    assert!(request.resume(stale, Ok(Some(vec![99]))).is_err());
+                    assert!(request.resume(stale, Ok(Outcome::Bytes(vec![99]))).is_err());
                     assert!(unsafe { (*request.slot.0.as_ptr()).operation.result.owner.is_null() });
                 }
-                assert_eq!(request.resume(ticket, Ok(None)).unwrap(), COROUTINE_PENDING);
+                assert_eq!(request.resume(ticket, Ok(Outcome::Unit)).unwrap(), COROUTINE_PENDING);
                 previous = Some(ticket);
             }
 
@@ -685,7 +708,7 @@ mod coroutine_tests {
                 assert_eq!((trace.resumes, trace.returned, trace.cancelled), (waiting + 1, 0, 1));
             } else {
                 let ticket = request.resume.suspend();
-                assert_eq!(request.resume(ticket, Ok(None)).unwrap(), 0);
+                assert_eq!(request.resume(ticket, Ok(Outcome::Unit)).unwrap(), 0);
                 assert_eq!(request.slot.take_output().bits, 3);
                 drop(request);
                 assert_eq!((trace.resumes, trace.returned, trace.cancelled), (3, 1, 0));
@@ -719,6 +742,13 @@ fn route_reply(route: &RuntimeEntry, symbols: &RouteSymbols, result: Result<(i32
                 release: symbols.body_drop.ok_or_else(|| protocol("missing compiled response destructor"))?,
             };
             return web::owned_transport_response(route.response_status(), owner, &[("content-type", b"application/json")]);
+        }
+        Ok((status, _)) if status == Fault::PostgresCommitUnknown as i32 => {
+            return web::buffered_transport_response(
+                500,
+                br#"{"detail":"PostgreSQL commit outcome is unknown"}"#.to_vec(),
+                &[("content-type", b"application/json")],
+            );
         }
         Ok((status, output)) => route.project_response(status, &output, &[]).map_err(protocol)?,
         Err(rejection) => match rejection.response().map_err(protocol)? {
@@ -808,9 +838,12 @@ fn serve(
     let extra = if table.lifespan.is_some() { 2 } else { 0 };
     let mut entries = table.routes.iter().chain(table.lifespan.iter().flatten());
     let coroutines = entries.clone().any(|route| route.entry.coroutine);
-    let external_io = entries.any(|route| route.entry.external_io);
+    let external_io = entries.clone().any(|route| route.entry.external_io);
+    let postgresql = entries.any(|route| route.entry.postgresql);
     let async_lifespan = table.lifespan.as_ref().is_some_and(|phases| phases.iter().any(|route| route.entry.coroutine));
-    let abi = if external_io {
+    let abi = if postgresql {
+        POSTGRES_SERVICE_TABLE_ABI
+    } else if external_io {
         EXTERNAL_IO_SERVICE_TABLE_ABI
     } else if coroutines {
         COROUTINE_SERVICE_TABLE_ABI
@@ -864,6 +897,7 @@ fn serve(
         app,
         module,
         gate: SequentialGate::default(),
+        database: postgresql.then(|| Arc::new(postgres::Database::default())),
     }));
     let checkpoints = coroutines || table.routes.iter().any(|route| route.entry.initial_yields() != 0);
     let service = Arc::new((table, patterns, callbacks, state));
@@ -885,7 +919,13 @@ fn serve(
             table.dispatch_immediate(patterns, callbacks, state, request)
         })
     };
-    let handler = if external_io { handler.with_shutdown_cancellation() } else { handler };
+    let handler = if postgresql {
+        handler.with_async_request_cleanup()
+    } else if external_io {
+        handler.with_shutdown_cancellation()
+    } else {
+        handler
+    };
     let open_listener = || {
         let listener = web::listen::bind(address)?;
         let address = web::listener_address(listener.clone()).map_err(|error| error.to_string())?;
@@ -902,11 +942,20 @@ fn serve(
                     web::ServicePhase::Shutdown => (1, &stop.entry, "shutdown"),
                 };
                 let symbols = &service.2[service.0.routes.len() + index];
-                if entry.coroutine {
-                    invoke_async_lifespan(entry, symbols, &service.3, &life).await
+                let scope = if index == 0 { postgres::Scope::Startup } else { postgres::Scope::Shutdown };
+                let result = if entry.coroutine {
+                    invoke_async_lifespan(entry, symbols, &service.3, &life, scope).await
                 } else {
                     invoke_lifespan(label, entry, symbols, &service.3).map_err(protocol)
+                };
+                if postgresql && (index == 1 || result.is_err() || life.is_disconnected()) {
+                    let database = service.3.lock().map_err(|_| protocol("Native service executor is poisoned"))?.database.clone();
+                    if let Some(database) = database {
+                        let closed = database.close(tokio::time::Instant::now() + std::time::Duration::from_secs(1)).await;
+                        return result.and_then(|()| closed.map_err(|fault| protocol(format!("PostgreSQL shutdown failed ({})", fault as i32))));
+                    }
                 }
+                result
             }
         }, open_listener)
         .map(|_| ())
@@ -937,8 +986,12 @@ fn lifespan_view() -> RequestView<'static> {
 }
 
 async fn invoke_async_lifespan(
-    entry: &RuntimeEntry, symbols: &RouteSymbols, state: &Arc<Mutex<Application>>, life: &web::RequestLife,
+    entry: &RuntimeEntry, symbols: &RouteSymbols, state: &Arc<Mutex<Application>>,
+    life: &web::RequestLife, scope: postgres::Scope,
 ) -> TransportResult<()> {
+    if life.is_disconnected() {
+        return Err(TransportError::Closed);
+    }
     if entry.result() != &Ty::None || entry.initial_yields() != 0 || symbols.dependencies.is_some()
         || symbols.request_new.is_some() || symbols.request_cleanup.is_some()
     {
@@ -951,7 +1004,7 @@ async fn invoke_async_lifespan(
     let (status, _) = drive_coroutine(CoroutineRequest {
         slot: OwnedCoroutineSlot::default(), packet: Box::new(packet), application: state, resources: &None,
         scopes: entry.state_scopes(), callback, body_drop: None, resume: ResumeGate::new(),
-    }, life).await?;
+    }, life, entry.postgresql, scope).await?;
     if status == 0 { Ok(()) } else { Err(protocol(format!("Native lifespan failed ({status})"))) }
 }
 
@@ -1011,7 +1064,7 @@ pub unsafe extern "C" fn pyr_service_run(
         }
     };
     if !matches!(table.abi, SERVICE_TABLE_ABI | LIFESPAN_SERVICE_TABLE_ABI
-        | COROUTINE_SERVICE_TABLE_ABI | EXTERNAL_IO_SERVICE_TABLE_ABI)
+        | COROUTINE_SERVICE_TABLE_ABI | EXTERNAL_IO_SERVICE_TABLE_ABI | POSTGRES_SERVICE_TABLE_ABI)
     {
         eprintln!("compiled service table is incompatible with its Native host");
         return 3;

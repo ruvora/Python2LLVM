@@ -149,7 +149,9 @@ pub fn emit_service(
             "path": route.path, "method": route.method, "entry": entry.runtime(),
     })).collect::<Vec<_>>();
     let lifespan = service.lifespan.as_ref().map(|_| routes.split_off(routes.len() - 2));
-    let abi = if entries.iter().any(|entry| entry.runtime().external_io) {
+    let abi = if entries.iter().any(|entry| entry.runtime().postgresql) {
+        crate::mir::service::handoff::POSTGRES_SERVICE_TABLE_ABI
+    } else if entries.iter().any(|entry| entry.runtime().external_io) {
         crate::mir::service::handoff::EXTERNAL_IO_SERVICE_TABLE_ABI
     } else if entries.iter().any(|entry| entry.runtime().coroutine) {
         crate::mir::service::handoff::COROUTINE_SERVICE_TABLE_ABI
