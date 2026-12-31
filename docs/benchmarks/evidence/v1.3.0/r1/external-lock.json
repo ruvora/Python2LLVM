@@ -1,0 +1,556 @@
+{
+  "candidate": "01054136dd39daaeb6694edf4994b958a86c1ab9029faeaf3457ed2ee6b802f1",
+  "drivers": {
+    "run-bench.py": "c014303c8638f324aa9d4dfa3ebe49f4d506ab38d48ef932da73435ea9f9e245",
+    "bench-client.py": "d8bbf9c66727a74e2d3c676851a4ded1cb079e99a7ecf6b266760afae8e4a32c",
+    "report-bench.py": "84ac843e2260321c22148b114bd9827a9c172a2bb03c0d2c70643991dca3e459"
+  },
+  "protocol_reused_sha256": "b2b95dba037e634ebb7ee869008ffe1d2b8fbdbb9d1963e1c81b11aaee36648f",
+  "prior_environment_sha256": "8cc662b7c602da781c932c3feff312fe5e55b9634e74c9fa4149010545052bc4",
+  "binaries": {
+    "APP01": {
+      "native": [
+        "/work/v130-r1/candidate/a7a-native",
+        "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+      ],
+      "rust": [
+        "/release/rust-controls/a7a",
+        "923afeff168e8d5901da94521ef6fe558ff5a4bcfce4f7ddabc8d06be3d92fe2"
+      ]
+    },
+    "APP06": {
+      "native": [
+        "/work/v130-r1/candidate/stock-4096-native",
+        "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+      ],
+      "rust": [
+        "/release/rust-controls/a7b",
+        "1f1f379d69d22f86b374a8fb4329cb88a715e9f40ae9df0f0bddb05006bce2fe"
+      ]
+    },
+    "APP07": {
+      "native": [
+        "/work/v130-r1/candidate/stock-2048-native",
+        "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+      ],
+      "rust": [
+        "/release/rust-controls/a7b",
+        "1f1f379d69d22f86b374a8fb4329cb88a715e9f40ae9df0f0bddb05006bce2fe"
+      ]
+    }
+  },
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "network": "python2llvm-v130-r1-external",
+  "partition": "4-7",
+  "server_image": "sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e",
+  "client_image": "sha256:535ececde9153ebd2c546e251baec1f5675f012e136150ffb631438860da3d0a",
+  "p95_aa": {
+    "pairs": 8,
+    "interval": [
+      0.8333333333333334,
+      1.2
+    ],
+    "minimum_inside": 6
+  },
+  "scored_pairs": 32,
+  "warmup": 16384,
+  "full_plan_sha256": "cc98697e0e3561b352f5c1401eff11b98e175637a5f6129a1e9b1223ac0f2853",
+  "limits": {
+    "cpu_efficiency_lower": 0.9,
+    "p95_ratio_upper": 1.2,
+    "relative_cpu_ratio_upper": 1.05,
+    "relative_rss_ratio_upper": 1.1,
+    "rss_ratio_upper": 1.2,
+    "throughput_ratio_lower": 0.9
+  },
+  "groups": {
+    "APP01": {
+      "workload": "APP01",
+      "arms": [
+        "native",
+        "rust"
+      ],
+      "order": [
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ]
+      ],
+      "shared_warmup": true
+    },
+    "APP06": {
+      "workload": "APP06",
+      "arms": [
+        "native",
+        "rust"
+      ],
+      "order": [
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ]
+      ],
+      "shared_warmup": false
+    },
+    "APP07": {
+      "workload": "APP07",
+      "arms": [
+        "native",
+        "rust"
+      ],
+      "order": [
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ]
+      ],
+      "shared_warmup": false
+    }
+  },
+  "workload_conditions": {
+    "APP01": {
+      "cpu_rss": {
+        "max_outstanding": 4,
+        "minimum_process_cpu_ns": 500000000,
+        "requests": 8192
+      },
+      "fixed_latency": {
+        "max_outstanding": 16,
+        "rate_rps": 512,
+        "requests": 1536,
+        "slo_p95_ns": 25000000
+      },
+      "saturation": {
+        "concurrency_levels": [
+          1,
+          4,
+          16
+        ],
+        "max_p95_ns": 25000000,
+        "requests_per_level": 8192,
+        "selection": "highest eligible valid requests/second across all preset levels",
+        "unexpected_error_rate": 0
+      }
+    },
+    "APP06": {
+      "cpu_rss": {
+        "max_outstanding": 4,
+        "minimum_process_cpu_ns": 500000000,
+        "requests": 6144
+      },
+      "fixed_latency": {
+        "max_outstanding": 16,
+        "rate_rps": 512,
+        "requests": 1536,
+        "slo_p95_ns": 25000000
+      },
+      "saturation": {
+        "concurrency_levels": [
+          1,
+          4,
+          16
+        ],
+        "max_p95_ns": 25000000,
+        "requests_per_level": 6144,
+        "selection": "highest eligible valid requests/second across all preset levels",
+        "unexpected_error_rate": 0
+      }
+    },
+    "APP07": {
+      "cpu_rss": {
+        "max_outstanding": 4,
+        "minimum_process_cpu_ns": 500000000,
+        "requests": 8192
+      },
+      "fixed_latency": {
+        "max_outstanding": 16,
+        "rate_rps": 512,
+        "requests": 1536,
+        "slo_p95_ns": 25000000
+      },
+      "saturation": {
+        "concurrency_levels": [
+          1,
+          4,
+          16
+        ],
+        "max_p95_ns": 25000000,
+        "requests_per_level": 8192,
+        "selection": "highest eligible valid requests/second across all preset levels",
+        "unexpected_error_rate": 0
+      }
+    }
+  }
+}

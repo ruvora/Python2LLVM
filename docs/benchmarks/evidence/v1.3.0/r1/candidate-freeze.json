@@ -1,0 +1,172 @@
+{
+  "legacy_inventory_archive_sha256": "9bd423a73d8a05878509a950119ba704a9879519ecbec1e036b29af6bb3a0c0f",
+  "source_revision": "8907f127d9a5e99879a059d9dfe78f99dec94086",
+  "baseline_release": "v1.2.0",
+  "baseline_manifest_sha256": "0ed6ea73bbaba0f2babfeadca62624dfdcb7633b12fcccc315eb234e104128bc",
+  "product": {
+    "bin/pyrustc-native": {
+      "candidate": "970b38d92b56c237bc9da38cf8b528093bb3454745e40bf9b724e076932b9eea",
+      "baseline": "72a82ff57367c419545271ffea18e0bed3800e3628dfb7c0ec9a34982b95737f",
+      "identical": false
+    },
+    "lib/libLLVM.so.19.1": {
+      "candidate": "e7f2b36074692218cb7bbd3db64f76f1e4c6771c5411ff23376639dbfdd6f516",
+      "baseline": "e7f2b36074692218cb7bbd3db64f76f1e4c6771c5411ff23376639dbfdd6f516",
+      "identical": true
+    },
+    "service/generalized.a": {
+      "candidate": "cff9a04581af48affb2924e3ef096bcf7da348c6aea95269d4409e60924e73cf",
+      "baseline": "9b5f793448ef4f03c74a020005b2716cbe35d5eb47304c8399f12f0d8ff2523f",
+      "identical": false
+    },
+    "service/composed.a": {
+      "candidate": "f8da530bd30962c51c86eb189fb2300e886f195e7a62a6bab5ffd61cf34e5eb4",
+      "baseline": "aca53bbd7c43bea2ad1d3d3c3a78dd013d142c3f1057385fa7a4102c51c2757d",
+      "identical": false
+    }
+  },
+  "elf": {
+    "a7a": {
+      "programs": {
+        "native": {
+          "path": "/build/v130-r1/candidate/a7a-native",
+          "sha256": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+        },
+        "approved": {
+          "path": "/build/v120-s01/final/candidate/a7a",
+          "sha256": "e22762146f656d2d473f6ae11a9502b28311e53e5dbb4168afbf23d98049d460"
+        }
+      },
+      "elf_identical": false,
+      "project": {
+        "__init__.py": "42cc254e066d2b275cb5770cd2820f9f31868b704eec39657c74e4c8980acc85",
+        "app.py": "6dfb18a8c26180f3a960dd807110949e9353f7aef20f0c860601c12307c05704",
+        "native_mvp.py": "232df6d91d6f7e9cd90d37d249b98f9847f44a8bd06ec0bef24eacbf31ab919e",
+        "pyrustc.toml": "c288875d8dd25f2452c94df1619d371787c94e135af48a192b0ecf04ba1ce645"
+      }
+    },
+    "a7b": {
+      "programs": {
+        "native": {
+          "path": "/build/v130-r1/candidate/a7b-native",
+          "sha256": "2929185b54647632e2b64dd4b07584ea30c493ceff16eefe52d29f9f831ee348"
+        },
+        "approved": {
+          "path": "/build/v120-s01/final/candidate/a7b",
+          "sha256": "bd33c15346c745a3e614b90aabd776b201e306df6115ad3384ae68b7e431e443"
+        }
+      },
+      "elf_identical": false,
+      "project": {
+        "app.py": "794e812311e654f6194b8eb1af21617153c6c076d75c83dbf0dbf1d0e7531909",
+        "dependencies.py": "11911b6373b94cb4679d94daf9efa51ac25660dd7a0c33fc8b2ce3b50433582d",
+        "pyrustc.toml": "b2a4c8f19dc702e9e2b2552cff3385f590cdb989283ac251bd7e22e67b6dab50",
+        "reservations.py": "4be9c67d0977bbd2e678c0883f4d5c882fa13322df6984c6193658a32918f229",
+        "stock.py": "ebce56f9cd6bbd8fb466330d80dd170692c4d2e02e277ec37272237e5a32a689"
+      }
+    },
+    "stock-2048": {
+      "programs": {
+        "native": {
+          "path": "/build/v130-r1/candidate/stock-2048-native",
+          "sha256": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+        },
+        "approved": {
+          "path": "/build/v120-s01/final/candidate/stock-2048",
+          "sha256": "92dcacfd64f02876d860f4859ad1717cdcbdf9fc5b09c7f97fb1a7fa4f158647"
+        }
+      },
+      "elf_identical": false,
+      "project": {
+        "app.py": "228fe947b65f4bfcc2d1d1634d033dc3d8113c06846f6285116de95897800ba5",
+        "dependencies.py": "11911b6373b94cb4679d94daf9efa51ac25660dd7a0c33fc8b2ce3b50433582d",
+        "pyrustc.toml": "b2a4c8f19dc702e9e2b2552cff3385f590cdb989283ac251bd7e22e67b6dab50",
+        "reservations.py": "4be9c67d0977bbd2e678c0883f4d5c882fa13322df6984c6193658a32918f229",
+        "stock.py": "ebce56f9cd6bbd8fb466330d80dd170692c4d2e02e277ec37272237e5a32a689"
+      }
+    },
+    "stock-4096": {
+      "programs": {
+        "native": {
+          "path": "/build/v130-r1/candidate/stock-4096-native",
+          "sha256": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+        },
+        "approved": {
+          "path": "/build/v120-s01/final/candidate/stock-4096",
+          "sha256": "2ed348da02e2ee77a7e585dcf866322a54772bb20ddb810905a015e3b88196bf"
+        }
+      },
+      "elf_identical": false,
+      "project": {
+        "app.py": "7dddab8c442cf9b9be93618e01a90713d9c4c5080617fa502182b7e54f4d6724",
+        "dependencies.py": "11911b6373b94cb4679d94daf9efa51ac25660dd7a0c33fc8b2ce3b50433582d",
+        "pyrustc.toml": "b2a4c8f19dc702e9e2b2552cff3385f590cdb989283ac251bd7e22e67b6dab50",
+        "reservations.py": "4be9c67d0977bbd2e678c0883f4d5c882fa13322df6984c6193658a32918f229",
+        "stock.py": "ebce56f9cd6bbd8fb466330d80dd170692c4d2e02e277ec37272237e5a32a689"
+      }
+    },
+    "a8a": {
+      "programs": {
+        "native": {
+          "path": "/build/v130-r1/candidate/a8a-native",
+          "sha256": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa"
+        },
+        "approved": {
+          "path": "/build/v120-s01/final/candidate/a8a",
+          "sha256": "62753b74476b4be6fa67442c813f064c1503b6690258bdb46dcaf1e8d616514f"
+        }
+      },
+      "elf_identical": false,
+      "project": {
+        "main.py": "bb0c689f95dea17cc32d6c91b1444b372d340b68c86e919a11a5260742f25b92",
+        "models.py": "0415fa6d791d6a1189e4bf1879d9b601206c3fe1b5340afdbb3d289233d7db45",
+        "pyrustc.toml": "5cc4194d9c590bb66ededd8688e33cfe7cdd25be48c42d9914a3bd4caf36339b",
+        "routes.py": "5d368f9716983481055e71db43eb0b0a0e9d528b35cb3220306d341ebff16d25"
+      }
+    },
+    "a8b": {
+      "programs": {
+        "native": {
+          "path": "/build/v130-r1/candidate/a8b-native",
+          "sha256": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434"
+        },
+        "approved": {
+          "path": "/build/v120-s01/final/candidate/a8b",
+          "sha256": "066c0d0057a134c3d1877fdda61c0acc674bbc1e80ed12afb745ae217e06349f"
+        }
+      },
+      "elf_identical": false,
+      "project": {
+        "LICENSE": "12d8ec5bce30b5cb58cd416674326f5c2c1349b7b7c0b5ffb37d325021a39e1b",
+        "main.py": "a83ba3f1cb63362805ad23d98e9840f209cc7dc3b03de0a3363b7c5766f8ae9a",
+        "models.py": "9a6f7f0d15cd121db9d8b1ed824b0cd11754e711d1e85b619fe9b9cb012ff9f2",
+        "pyrustc.toml": "ea7eb881af4f6301d4999037a7722cf7a1335581b8c4b6e557c9bbff1bf7bbfe"
+      }
+    },
+    "parcel": {
+      "programs": {
+        "native": {
+          "path": "/build/v130-r1/candidate/parcel-native",
+          "sha256": "092f0c3a55cec9c55b9fcaec0705fb8a7ee14fb6662d7186250b5145bbb21e8e"
+        },
+        "approved": {
+          "path": "/build/v120-s01/final/candidate/parcel",
+          "sha256": "6a134449ec7351d96acbff21537be08052302aaae4a791279447e10032a60684"
+        }
+      },
+      "elf_identical": false,
+      "project": {
+        "ledger/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ledger/bootstrap.py": "d32633caee9e8820814aa49a68f70dd3c301443e9ddc384e1ae96c15d00cf72f",
+        "ledger/endpoints.py": "6006c9897e0e075754836130a2002c64a3182aefdbca96a97550298f3b2bef2c",
+        "ledger/providers.py": "ffccb3fd9f9d62c5261812cb04cb9f2580962503c716ed74f32749fb7d27c2ad",
+        "ledger/schema.py": "0821ab621478ec5f0bf004a2ebbd1153000e3f5a00806d34b4336e399e7a2ea8",
+        "pyrustc.toml": "79c47de0c88dbbf27322224d078c2860a9b1601ecb60578bf01639d3f76c5fab"
+      }
+    }
+  },
+  "installer_payloads": {
+    "native": "875e48683d23586ecfc544650778c4b3f9451ba38e0aea7eba9e8c1c45eb145c",
+    "hybrid": "7174c83e63d4f369dc931346390a02c437afa7aa63526c0237b9c7e2b5292b46"
+  }
+}

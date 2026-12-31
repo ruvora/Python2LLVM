@@ -189,9 +189,9 @@ def score_arm(spec, role, sample, prefix):
             if key not in already:
                 already[key] = sample(role, condition, f"{prefix}-{phase}")
             other[phase] = already[key]
-        latency = other["latency"]
-        stats["p95_ns"] = (latency["p95_ns"] if "p95_ns" in latency else latency["latency"]["p95_ns"]
-                           ) if eligible(latency) and latency.get("latency", True) is not None else None
+        if latency := other.get("latency"):
+            stats["p95_ns"] = (latency["p95_ns"] if "p95_ns" in latency else latency["latency"]["p95_ns"]
+                               ) if eligible(latency) and latency.get("latency", True) is not None else None
         speeds = []
         for phase, row in other.items():
             if phase == "latency" or not eligible(row):
@@ -265,6 +265,33 @@ def run(args):
         print(f"{name} A/A ineligible ({inside}/8)", flush=True)
         return
 
+    latency_role = spec.get("latency_aa_role")
+    latency_eligible = True
+    if latency_role:
+        latency_raw = out / "aa-latency-samples.jsonl.gz"
+        latency_ratios = []
+        with gzip.open(latency_raw, "xt", encoding="utf-8") as stream:
+            for index, order in enumerate(aa["order"], 1):
+                scores = {}
+                for arm in order:
+                    row = sample(latency_role, spec["phases"]["latency"], f"aa-latency-{index:02}-{arm}")
+                    stream.write(json.dumps({"round": index, "arm": arm, "sample": row}) + "\n")
+                    stats = row.get("latency")
+                    scores[arm] = stats["p95_ns"] if stats and eligible(row) else None
+                latency_ratios.append(scores["reference-a"] / scores["reference-b"]
+                                      if all(scores.values()) else None)
+                print(f"{name} p95 A/A {index}/8", flush=True)
+        low, high = plan["latency_diagnostic_range"]
+        inside = sum(ratio is not None and low <= ratio <= high for ratio in latency_ratios)
+        latency_eligible = None not in latency_ratios and inside >= aa["minimum_inside"]
+        dump(out / "latency-eligibility.json", {
+            "inside": inside, "pairs": 8, "eligible": latency_eligible,
+            "ratios": latency_ratios, "samples_sha256": digest(latency_raw),
+        })
+        if not latency_eligible:
+            spec = {**spec, "phases": {key: condition for key, condition in spec["phases"].items()
+                                      if key != "latency"}}
+
     pairs = []
     raw_file = out / "samples.jsonl.gz"
     with gzip.open(raw_file, "xt", encoding="utf-8") as raw:
@@ -286,8 +313,10 @@ def run(args):
             for metric, (field, cap, lower) in CONDITIONS.items()
         },
     }
+    if not latency_eligible:
+        result["rust"]["p95"].update(verdict="NOT_RUN", reason="p95 A/A ineligible")
     if "approved" in spec["programs"]:
-        result["relative_v110"] = {
+        result[plan.get("relative_result_key", "relative_v110")] = {
             metric: decision(pairs, "native", "approved", field, limits[cap], False)
             for metric, field, cap in (("cpu", "relative_cpu", "relative_cpu_ratio_upper"),
                                       ("rss", "peak_rss_kib", "relative_rss_ratio_upper"))
