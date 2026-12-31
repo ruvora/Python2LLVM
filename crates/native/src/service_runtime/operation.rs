@@ -177,6 +177,12 @@ fn supported_sql(sql: &str) -> bool {
     ["SELECT", "INSERT", "UPDATE", "DELETE"].iter().any(|verb| keyword.eq_ignore_ascii_case(verb))
 }
 
+fn schema_sql(sql: &str) -> bool {
+    let mut words = sql.split_ascii_whitespace();
+    matches!((words.next(), words.next()),
+        (Some(verb), Some(object)) if verb.eq_ignore_ascii_case("CREATE") && object.eq_ignore_ascii_case("TABLE"))
+}
+
 unsafe fn decode_postgres(tag: u32, count: u64, arguments: &[SqlArgument]) -> Result<Operation, Fault> {
     let pg = Pg::from_tag(tag).ok_or(Fault::Value)?;
     let count = usize::try_from(count).map_err(|_| Fault::Value)?;
@@ -189,9 +195,27 @@ unsafe fn decode_postgres(tag: u32, count: u64, arguments: &[SqlArgument]) -> Re
             let capacity = u32::try_from(capacity.bits).ok().filter(|n| (1..=64).contains(n)).ok_or(Fault::Value)?;
             (Command::Open { environment, capacity }, timeout(budget)?)
         }
+        (Pg::OpenLiteral, [dsn, capacity, budget]) if capacity.kind == Kind::Int as u64 => {
+            let dsn = unsafe { text(dsn, 4096)? };
+            let capacity = u32::try_from(capacity.bits).ok().filter(|n| (1..=64).contains(n)).ok_or(Fault::Value)?;
+            (Command::OpenLiteral { dsn, capacity }, timeout(budget)?)
+        }
+        (Pg::RowCount | Pg::DropRows, [rows]) if rows.kind == Kind::Int as u64 => {
+            (Command::Rows { operation: pg, id: rows.bits, index: 0, column: String::new() }, Duration::ZERO)
+        }
+        (Pg::RowInt | Pg::RowText, [rows, index, name])
+            if rows.kind == Kind::Int as u64 && index.kind == Kind::Int as u64 =>
+        {
+            let index = usize::try_from(index.bits).map_err(|_| Fault::Value)?;
+            let column = unsafe { text(name, 128)? };
+            (Command::Rows { operation: pg, id: rows.bits, index, column }, Duration::ZERO)
+        }
         (operation, [sql, budget, values @ ..]) if operation.query() => {
             let sql = unsafe { text(sql, 64 * 1024)? };
-            if !supported_sql(&sql) || sql.contains('\0') { return Err(Fault::Value); }
+            let schema = operation == Pg::ExecuteSchema;
+            if sql.contains('\0') || if schema { !schema_sql(&sql) || !values.is_empty() } else { !supported_sql(&sql) } {
+                return Err(Fault::Value);
+            }
             let budget = timeout(budget)?;
             let parameters = values.iter().map(|value| unsafe { parameter(value) }).collect::<Result<Vec<_>, _>>()?;
             (Command::Query { operation, sql, parameters }, budget)

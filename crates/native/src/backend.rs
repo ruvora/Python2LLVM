@@ -1113,6 +1113,12 @@ impl FunctionEmitter<'_> {
     }
 
     unsafe fn retain(&self, pointer: LLVMValueRef, owner: Option<OwnerSlot>) {
+        if let Some(payload) = self.owner_type(owner).and_then(Ty::optional_payload)
+            && payload.identity_reference()
+        {
+            self.retain_nullable(payload, pointer);
+            return;
+        }
         if owner.map_or(matches!(self.function.result, Ty::Dict(_)), |slot| {
             self.function.memory.dict_owners.contains(&slot)
         }) {

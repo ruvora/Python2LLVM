@@ -43,7 +43,12 @@ def verify(root):
     if hybrid and HYBRID_ENGINE not in hybrid:
         raise ValueError("Hybrid payload is missing its compiler")
     # Use the published module inventory when activating an older release.
-    modules = V110_GENERAL_SERVICE_MODULES if version in {"v1.1.0", "v1.1.0-hybrid"} else GENERAL_SERVICE_MODULES
+    if version in {"v1.1.0", "v1.1.0-hybrid"}:
+        modules = V110_GENERAL_SERVICE_MODULES
+    elif version in {"v1.2.0", "v1.2.0-hybrid", "v1.3.0", "v1.3.0-hybrid"}:
+        modules = tuple(module for module in GENERAL_SERVICE_MODULES if module != "asyncpg_compat")
+    else:
+        modules = GENERAL_SERVICE_MODULES
     generalized = {GENERAL_SERVICE_HOST, *(f"{module}.py" for module in modules)}
     if service not in (set(), SERVICE_FILES, generalized, COMPOSED_SERVICE_FILES | generalized,
                        SERVICE_FILES | generalized):

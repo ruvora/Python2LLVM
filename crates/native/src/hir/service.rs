@@ -25,7 +25,13 @@ pub struct Symbol {
     pub source: Location,
 }
 
-#[derive(Debug, Deserialize, Serialize, PartialEq)]
+#[derive(Debug, Deserialize, Serialize)]
+pub struct LocalAnnotation {
+    pub source: Location,
+    pub type_ref: TypeRef,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct TypeRef {
     pub kind: String,
     pub arguments: Vec<TypeRef>,
@@ -125,7 +131,7 @@ pub struct BodyParameter {
     pub declared_at: Location,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Response {
     pub endpoint: Symbol,
     pub status: u16,
@@ -339,6 +345,10 @@ pub struct Route {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Service {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub local_annotations: Vec<LocalAnnotation>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub postgres_compatibility: bool,
     pub version: u32,
     pub entry: String,
     #[serde(default)]

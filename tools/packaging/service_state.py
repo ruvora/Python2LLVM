@@ -291,6 +291,10 @@ class StateAnalysis:
                     self.record_call(fn, node, "checked", name="list.append")
                     return Value(TypeRef("none"))
                 fn.scope.fail(node, "unsupported method on shared state")
+            if (base.type_ref.kind == "list" and node.func.attr == "append"
+                    and len(arguments) == 1 and not keywords and not carries_alias(arguments[0])):
+                self.record_call(fn, node, "checked", name="list.append")
+                return Value(TypeRef("none"))
         target = self.resolved_name(node.func, fn, env)
         if target == External("base64.b64encode"):
             if len(arguments) != 1 or node.keywords or isinstance(node.args[0], ast.Starred):
@@ -311,7 +315,7 @@ class StateAnalysis:
             provided = dict(zip(params, arguments))
             provided.update(keywords)
             return self.return_value(target, provided)
-        if (isinstance(node.func, ast.Name) and node.func.id == "len" and target is MISSING
+        if (isinstance(node.func, ast.Name) and node.func.id in {"len", "range"} and target is MISSING
                 and len(arguments) == 1 and not keywords):
             self.record_call(fn, node, "checked", name="len")
             return Value(TypeRef("i64"))
@@ -342,6 +346,8 @@ class StateAnalysis:
             result = {
                 "execute": "i64", "fetch_int": "i64", "fetch_bool": "bool",
                 "fetch_text": "str", "fetch_bytes": "bytes", "fetch_is_null": "bool",
+                "fetch_rows": "i64", "fetch_row": "i64", "row_count": "i64",
+                "row_int": "i64", "row_text": "str", "execute_schema": "i64",
             }.get(name, "none")
             if node.keywords or any(isinstance(arg, ast.Starred) for arg in node.args):
                 fn.scope.fail(node, "PostgreSQL operations require positional typed arguments")
@@ -405,6 +411,11 @@ class StateAnalysis:
                 if isinstance(node, ast.AnnAssign) and value.owner is not None and not value.member:
                     self.constrain(value.owner, self.analyzer.hint(node.annotation, fn.scope).type_ref,
                                    fn.scope.location(node.annotation))
+                if (isinstance(node, ast.AnnAssign) and isinstance(node.value, ast.List)
+                        and not node.value.elts and isinstance(node.target, ast.Name)):
+                    annotation = self.analyzer.hint(node.annotation, fn.scope).type_ref
+                    if annotation.kind == "list":
+                        value = Value(annotation)
                 for target in node.targets if isinstance(node, ast.Assign) else (node.target,):
                     self.write(target, value, fn, env)
             elif isinstance(node, ast.If):
@@ -433,6 +444,8 @@ class StateAnalysis:
                             if before.owner is not None or after.owner is not None:
                                 fn.scope.fail(node, "ambiguous shared state alias across iterations")
                     env.update({name: join_values(env.get(name, Value()), after) for name, after in loop.items()})
+            elif isinstance(node, (ast.Break, ast.Continue)):
+                return False
             elif isinstance(node, ast.Delete):
                 for target in node.targets:
                     self.write(target, Value(), fn, env, delete=True)

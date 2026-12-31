@@ -46,6 +46,7 @@ class Project:
     optimization: int
     service_module: str | None
     concurrency: str
+    postgresql: str | None
 
 
 def console_entry(root, name, source_root):
@@ -83,11 +84,15 @@ def load_project(manifest):
     if profile not in {"native", "hybrid"}:
         raise ProjectError(f"build.profile: unsupported profile {profile!r}; expected native or hybrid")
     concurrency = "preserve"
+    postgresql = None
     if "service" in data:
         if kind != "service" or profile != "native":
             raise ProjectError("[service] requires a Native service project")
         settings = data["service"]
-        keys(settings, "service", ["concurrency"], [])
+        keys(settings, "service", ["concurrency"], ["postgresql"])
+        postgresql = settings.get("postgresql")
+        if postgresql is not None and postgresql != "trusted_plaintext":
+            raise ProjectError("service.postgresql: expected trusted_plaintext")
         concurrency = string(settings["concurrency"], "service.concurrency")
         if concurrency not in {"preserve", "sequential"}:
             raise ProjectError("service.concurrency: expected preserve or sequential")
@@ -124,7 +129,7 @@ def load_project(manifest):
     if locked.inventory and profile != "hybrid":
         raise ProjectError("lockfile.inventory requires the Hybrid profile")
     return Project(manifest, entry, frozenset({manifest, entry} | locked.inputs),
-                   kind, profile, locked, entry_object, console, optimization, service_module, concurrency)
+                   kind, profile, locked, entry_object, console, optimization, service_module, concurrency, postgresql)
 
 
 def inspect_service(project, emit):
@@ -134,7 +139,7 @@ def inspect_service(project, emit):
         raise ProjectError("route inspection requires a Native service project")
     try:
         analyzer, graph = service_analyzer(project.manifest.parent, project.service_module, project.entry_object,
-                                           locked=project.locked)
+                                           locked=project.locked, postgresql=project.postgresql)
         if emit == "bindings":
             output = {"entry": graph.entry, "bindings": [
                 {"method": route.method, "path": route.path, **asdict(route.http_plan()),
@@ -239,9 +244,9 @@ def compile_app(installation, project, command, output, cache_dir):
     if service and general_services:
         try:
             plan = plan_general_service(project.manifest.parent, project.service_module,
-                                        project.entry_object, project.concurrency, locked=project.locked)
+                                        project.entry_object, project.concurrency, locked=project.locked, postgresql=project.postgresql)
         except ServiceUnsupported as error:
-            if (project.locked.native_modules or project.concurrency != "preserve" or not legacy_services
+            if (project.locked.native_modules or project.concurrency != "preserve" or project.postgresql or not legacy_services
                     or project.entry.parent != project.manifest.parent):
                 raise
             try:
@@ -252,7 +257,7 @@ def compile_app(installation, project, command, output, cache_dir):
                 raise
             plan = legacy
     elif service:
-        if project.locked.native_modules:
+        if project.locked.native_modules or project.postgresql:
             raise Unsupported(f"{project.entry}: locked packages require the generalized Native host")
         if project.entry.parent != project.manifest.parent or project.entry.name == "__init__.py":
             raise Unsupported(f"{project.entry}: packaged services require the generalized Native host")
@@ -268,7 +273,9 @@ def compile_app(installation, project, command, output, cache_dir):
         sys.stdout.write(diagnostics)
         return
     output = output.parent.resolve() / output.name
-    if output.suffix == ".py" or output in project.inputs or output.is_relative_to(installation):
+    planned_inputs = service_inputs(plan) if plan else {}
+    if (output.suffix == ".py" or output in project.inputs or output in planned_inputs
+            or output.is_relative_to(installation)):
         raise ProjectError("output cannot replace a project input or installed compiler file")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".pyrustc-build-", dir=output.parent) as temp:
@@ -276,7 +283,7 @@ def compile_app(installation, project, command, output, cache_dir):
         executable = stage / "app"
         cache_status = None
         if cache_dir is not None:
-            inputs = project.inputs | (service_inputs(plan).keys() if plan else set())
+            inputs = project.inputs | planned_inputs.keys()
             cache_status, result = traced_build(
                 installation, project.manifest, cache_dir.resolve(), stage,
                 executable, project.profile, project.optimization, inputs,

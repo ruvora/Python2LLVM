@@ -10,7 +10,7 @@ license = "MIT"
 default = ["llvm"]
 llvm = ["dep:llvm-sys"]
 service-proof = ["llvm"]
-service-runtime = ["dep:libc", "dep:pyrustc-web-runtime", "dep:zmij", "dep:bytes", "dep:tokio", "dep:tokio-postgres"]
+service-runtime = ["dep:libc", "dep:pyrustc-web-runtime", "dep:zmij", "dep:bytes", "dep:tokio", "dep:tokio-postgres", "dep:futures-util"]
 
 [dependencies]
 rustpython-parser = "=0.4.0"
@@ -26,6 +26,7 @@ zmij = { version = "=1.0.23", optional = true }
 bytes = { version = "=1.12.2", optional = true }
 tokio = { version = "=1.54.1", optional = true, features = ["rt", "sync", "time", "macros"] }
 tokio-postgres = { version = "=0.7.19", optional = true }
+futures-util = { version = "=0.3.34", optional = true, default-features = false }
 
 [profile.release]
 overflow-checks = true

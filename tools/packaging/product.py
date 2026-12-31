@@ -27,7 +27,7 @@ V110_GENERAL_SERVICE_MODULES = (
     "route_graph", "service_effects", "service_ir", "service_state", "state_initialization",
     "validation_errors",
 )
-GENERAL_SERVICE_MODULES = (*V110_GENERAL_SERVICE_MODULES, "resource_lifetimes")
+GENERAL_SERVICE_MODULES = (*V110_GENERAL_SERVICE_MODULES, "resource_lifetimes", "asyncpg_compat")
 GENERAL_SERVICE_HOST = "service/generalized.a"
 
 

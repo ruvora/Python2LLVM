@@ -856,6 +856,7 @@ name = "pyrustc-native"
 version = "0.176.0"
 dependencies = [
  "bytes",
+ "futures-util",
  "libc",
  "llvm-sys",
  "pyrustc-web-runtime",

@@ -9,7 +9,7 @@ use crate::mir::service::{
     binding::{BindingFailure, PathValues, Rejection, RequestHeaders, RequestView},
     handoff::{
         COROUTINE_SERVICE_TABLE_ABI, CoroutineSlot, EXTERNAL_IO_SERVICE_TABLE_ABI, InputSlot,
-        LIFESPAN_SERVICE_TABLE_ABI, NativeEntryPoint, OutputSlot, Packet, POSTGRES_SERVICE_TABLE_ABI, RuntimeEntry, SERVICE_TABLE_ABI,
+        LIFESPAN_SERVICE_TABLE_ABI, NativeEntryPoint, OutputSlot, Packet, POSTGRES_ROWS_SERVICE_TABLE_ABI, POSTGRES_SERVICE_TABLE_ABI, RuntimeEntry, SERVICE_TABLE_ABI,
         SequentialGate,
     },
 };
@@ -839,9 +839,12 @@ fn serve(
     let mut entries = table.routes.iter().chain(table.lifespan.iter().flatten());
     let coroutines = entries.clone().any(|route| route.entry.coroutine);
     let external_io = entries.clone().any(|route| route.entry.external_io);
+    let postgres_rows = entries.clone().any(|route| route.entry.postgres_rows);
     let postgresql = entries.any(|route| route.entry.postgresql);
     let async_lifespan = table.lifespan.as_ref().is_some_and(|phases| phases.iter().any(|route| route.entry.coroutine));
-    let abi = if postgresql {
+    let abi = if postgres_rows {
+        POSTGRES_ROWS_SERVICE_TABLE_ABI
+    } else if postgresql {
         POSTGRES_SERVICE_TABLE_ABI
     } else if external_io {
         EXTERNAL_IO_SERVICE_TABLE_ABI
@@ -1064,7 +1067,7 @@ pub unsafe extern "C" fn pyr_service_run(
         }
     };
     if !matches!(table.abi, SERVICE_TABLE_ABI | LIFESPAN_SERVICE_TABLE_ABI
-        | COROUTINE_SERVICE_TABLE_ABI | EXTERNAL_IO_SERVICE_TABLE_ABI | POSTGRES_SERVICE_TABLE_ABI)
+        | COROUTINE_SERVICE_TABLE_ABI | EXTERNAL_IO_SERVICE_TABLE_ABI | POSTGRES_SERVICE_TABLE_ABI | POSTGRES_ROWS_SERVICE_TABLE_ABI)
     {
         eprintln!("compiled service table is incompatible with its Native host");
         return 3;

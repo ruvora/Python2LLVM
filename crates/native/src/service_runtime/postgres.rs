@@ -1,6 +1,8 @@
 //! PostgreSQL sessions and leases on the service's Tokio reactor.
 use crate::hir::{Fault, PostgresOperation as Pg, ServiceOperation};
 use bytes::BytesMut;
+use futures_util::TryStreamExt;
+use std::collections::BTreeMap;
 use pyrustc_web_runtime::RequestLife;
 use std::{
     error::Error, future::Future, sync::{Arc, Mutex}, time::Duration,
@@ -58,6 +60,8 @@ impl<'a> FromSql<'a> for NullProbe {
 
 pub(super) enum Command {
     Open { environment: String, capacity: u32 },
+    OpenLiteral { dsn: String, capacity: u32 },
+    Rows { operation: Pg, id: u64, index: usize, column: String },
     Close,
     Acquire,
     Release,
@@ -76,6 +80,8 @@ pub(super) struct Database(Mutex<Option<Arc<Pool>>>);
 pub(super) struct Frame {
     scope: Scope,
     lease: Option<Lease>,
+    rows: BTreeMap<u64, ResultRows>,
+    next_rows: u64,
 }
 
 struct Session {
@@ -196,7 +202,9 @@ impl Lease {
         if let Some(session) = self.session.take() { session.discard().await; }
     }
 
-    async fn execute(&mut self, command: Command, life: &RequestLife, deadline: Instant) -> PgResult<Outcome> {
+    async fn execute(
+        &mut self, command: Command, life: &RequestLife, deadline: Instant,
+    ) -> PgResult<QueryOutcome> {
         let session = self.session.as_ref().ok_or(Fault::PostgresState)?;
         let client = session.client();
         let (operation, sql) = match command {
@@ -211,14 +219,31 @@ impl Lease {
                 let client = self.session.as_ref().ok_or(Fault::PostgresState)?.client();
                 let values: Vec<&(dyn ToSql + Sync)> = parameters.iter().map(|p| p as &(dyn ToSql + Sync)).collect();
                 if statement.params().len() != values.len() { return Err(Fault::Value); }
-                let completed = if operation == Pg::Execute {
+                let completed = if matches!(operation, Pg::Execute | Pg::ExecuteSchema) {
                     let result = wait(life, deadline, client, client.execute(&statement, &values)).await;
                     self.settle(operation, result).await
                         .and_then(|count| i64::try_from(count).map_err(|_| Fault::Overflow))
-                        .map(|count| Outcome::Scalar(count as u64))
+                        .map(|count| QueryOutcome::Value(Outcome::Scalar(count as u64)))
+                } else if matches!(operation, Pg::FetchRows | Pg::FetchRow) {
+                    let future = async {
+                        let stream = client.query_raw(&statement, values).await?;
+                        tokio::pin!(stream);
+                        let mut rows = ResultRows::default();
+                        let mut bytes = 0;
+                        let mut failure = None;
+                        while let Some(row) = stream.try_next().await? {
+                            if failure.is_some() || (operation == Pg::FetchRow && !rows.values.is_empty()) {
+                                continue;
+                            }
+                            failure = rows.push(&row, &mut bytes).err();
+                        }
+                        Ok(failure.map_or(Ok(rows), Err))
+                    };
+                    let result = wait(life, deadline, client, future).await;
+                    self.settle(operation, result).await?.map(|rows| QueryOutcome::Rows(rows, operation == Pg::FetchRow))
                 } else {
                     let result = wait(life, deadline, client, client.query_one(&statement, &values)).await;
-                    self.settle(operation, result).await.and_then(|row| scalar(operation, &row))
+                    self.settle(operation, result).await.and_then(|row| scalar(operation, &row)).map(QueryOutcome::Value)
                 };
                 return completed;
             }
@@ -227,7 +252,7 @@ impl Lease {
         let result = wait(life, deadline, client, client.batch_execute(sql)).await;
         self.settle(operation, result).await?;
         self.transaction = if operation == Pg::Begin { Transaction::Active } else { Transaction::Idle };
-        Ok(Outcome::Unit)
+        Ok(QueryOutcome::Value(Outcome::Unit))
     }
 
     async fn settle<T>(&mut self, operation: Pg, result: Wait<T>) -> PgResult<T> {
@@ -264,6 +289,84 @@ impl Lease {
                 Err(cause)
             }
         }
+    }
+}
+
+enum QueryOutcome {
+    Value(Outcome),
+    Rows(ResultRows, bool),
+}
+
+#[derive(Default)]
+struct ResultRows {
+    columns: Vec<String>,
+    values: Vec<Vec<Cell>>,
+}
+
+enum Cell {
+    Int(i64),
+    Text(String),
+    Other,
+}
+
+fn copy_text(text: &str) -> PgResult<String> {
+    let mut owned = String::new();
+    owned.try_reserve_exact(text.len()).map_err(|_| Fault::Memory)?;
+    owned.push_str(text);
+    Ok(owned)
+}
+
+impl ResultRows {
+    fn push(&mut self, row: &Row, bytes: &mut usize) -> PgResult<()> {
+        // Driver rows retain their prepared statement. Keep only decoded
+        // values after this operation, including when a lease is returned
+        // before its result is consumed by the generated frame.
+        if row.len() > 64 || self.values.len() == 1024 { return Err(Fault::Value); }
+        if self.values.is_empty() {
+            self.columns.try_reserve_exact(row.len()).map_err(|_| Fault::Memory)?;
+            for column in row.columns() {
+                self.columns.push(copy_text(column.name())?);
+            }
+        }
+        let mut values = Vec::new();
+        values.try_reserve_exact(row.len()).map_err(|_| Fault::Memory)?;
+        let decode = |error| classify(&error);
+        for (index, column) in row.columns().iter().enumerate() {
+            let (number, text, payload) = match *column.type_() {
+                Type::INT2 => (row.try_get::<_, Option<i16>>(index).map_err(decode)?.map(i64::from), None, 0),
+                Type::INT4 => (row.try_get::<_, Option<i32>>(index).map_err(decode)?.map(i64::from), None, 0),
+                Type::INT8 => (row.try_get::<_, Option<i64>>(index).map_err(decode)?, None, 0),
+                Type::TEXT | Type::VARCHAR => {
+                    let value = row.try_get::<_, Option<&str>>(index).map_err(decode)?;
+                    (None, value, value.map_or(0, str::len))
+                }
+                Type::BYTEA => {
+                    let value = row.try_get::<_, Option<&[u8]>>(index).map_err(decode)?;
+                    (None, None, value.map_or(0, <[u8]>::len))
+                }
+                Type::BOOL => (None, None, 0),
+                _ => return Err(Fault::Value),
+            };
+            let size = std::mem::size_of::<Cell>() + payload;
+            if size > ServiceOperation::MAX_BYTES - *bytes { return Err(Fault::Value); }
+            *bytes += size;
+            values.push(match (number, text) {
+                (Some(number), _) => Cell::Int(number),
+                (_, Some(value)) => Cell::Text(copy_text(value)?),
+                _ => Cell::Other,
+            });
+        }
+        self.values.try_reserve(1).map_err(|_| Fault::Memory)?;
+        self.values.push(values);
+        Ok(())
+    }
+
+    fn get(&self, index: usize, column: &str) -> PgResult<&Cell> {
+        let row = self.values.get(index).ok_or(Fault::Index)?;
+        let mut matching = self.columns.iter().enumerate().filter(|(_, name)| *name == column);
+        let (offset, _) = matching.next().ok_or(Fault::Key)?;
+        if matching.next().is_some() { return Err(Fault::PostgresSql); }
+        Ok(&row[offset])
     }
 }
 
@@ -360,7 +463,20 @@ impl Database {
     async fn open(&self, environment: &str, capacity: u32, life: &RequestLife, end: Instant) -> PgResult<()> {
         if self.pool().is_some() { return Err(Fault::PostgresState); }
         let settings = std::env::var(environment).map_err(|_| Fault::PostgresConnection)?;
-        let config: Config = settings.parse().map_err(|_| Fault::PostgresConnection)?;
+        let config = settings.parse().map_err(|_| Fault::PostgresConnection)?;
+        self.open_config(config, capacity, life, end).await
+    }
+
+    async fn open_literal(&self, dsn: &str, capacity: u32, life: &RequestLife, end: Instant) -> PgResult<()> {
+        let config: Config = dsn.parse().map_err(|_| Fault::PostgresConnection)?;
+        if config.get_password().is_some() {
+            return Err(Fault::PostgresConnection);
+        }
+        self.open_config(config, capacity, life, end).await
+    }
+
+    async fn open_config(&self, config: Config, capacity: u32, life: &RequestLife, end: Instant) -> PgResult<()> {
+        if self.pool().is_some() { return Err(Fault::PostgresState); }
         // Require a declared transport policy. DB credentials and driver error
         // strings are never included in compilation output or diagnostics.
         if config.get_ssl_mode() != SslMode::Disable || config.get_hosts().len() + config.get_hostaddrs().len() != 1 {
@@ -386,12 +502,28 @@ impl Database {
 
 impl Frame {
     pub(super) fn new(scope: Scope) -> Self {
-        Self { scope, lease: None }
+        Self { scope, lease: None, rows: BTreeMap::new(), next_rows: 1 }
     }
 
     pub(super) async fn finish(mut self) {
         if let Some(lease) = self.lease.take() {
             let _ = lease.release(Instant::now() + CLEANUP_BUDGET).await;
+        }
+    }
+
+    fn read_rows(&mut self, operation: Pg, id: u64, index: usize, column: &str) -> PgResult<Outcome> {
+        if operation == Pg::DropRows {
+            self.rows.remove(&id).ok_or(Fault::PostgresState)?;
+            return Ok(Outcome::Unit);
+        }
+        let rows = self.rows.get(&id).ok_or(Fault::PostgresState)?;
+        if operation == Pg::RowCount {
+            return Ok(Outcome::Scalar(rows.values.len() as u64));
+        }
+        match (operation, rows.get(index, column)?) {
+            (Pg::RowInt, Cell::Int(value)) => Ok(Outcome::Scalar(*value as u64)),
+            (Pg::RowText, Cell::Text(value)) => Ok(Outcome::Text(copy_text(value)?)),
+            _ => Err(Fault::Value),
         }
     }
 
@@ -403,8 +535,14 @@ impl Frame {
             Command::Open { environment, capacity } if self.scope == Scope::Startup => {
                 database.open(&environment, capacity, life, end).await?;
             }
+            Command::OpenLiteral { dsn, capacity } if self.scope == Scope::Startup => {
+                database.open_literal(&dsn, capacity, life, end).await?;
+            }
+            Command::Rows { operation, id, index, column } => return self.read_rows(operation, id, index, &column),
+            Command::Query { operation: Pg::ExecuteSchema, .. } if self.scope != Scope::Startup =>
+                return Err(Fault::PostgresState),
             Command::Close if self.scope == Scope::Shutdown => database.close(end).await?,
-            Command::Open { .. } | Command::Close => return Err(Fault::PostgresState),
+            Command::Open { .. } | Command::OpenLiteral { .. } | Command::Close => return Err(Fault::PostgresState),
             Command::Acquire if self.lease.is_none() => {
                 let pool = database.pool().clone().ok_or(Fault::PostgresState)?;
                 self.lease = Some(pool.acquire(life, end).await?);
@@ -414,7 +552,17 @@ impl Frame {
                 lease.release(end.min(Instant::now() + CLEANUP_BUDGET)).await?;
             }
             command => {
-                return self.lease.as_mut().ok_or(Fault::PostgresState)?.execute(command, life, end).await;
+                return match self.lease.as_mut().ok_or(Fault::PostgresState)?.execute(command, life, end).await? {
+                    QueryOutcome::Value(value) => Ok(value),
+                    QueryOutcome::Rows(rows, optional) => {
+                        if optional && rows.values.is_empty() { return Ok(Outcome::Scalar(0)); }
+                        if self.rows.len() == 16 || self.next_rows > i64::MAX as u64 { return Err(Fault::Value); }
+                        let id = self.next_rows;
+                        self.next_rows += 1;
+                        self.rows.insert(id, rows);
+                        Ok(Outcome::Scalar(id))
+                    }
+                };
             }
         }
         Ok(Outcome::Unit)
