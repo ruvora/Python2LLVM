@@ -25,7 +25,7 @@ fi
 mkdir -p "$stage/source" "$output"
 cp -a "$inputs/host-source/." "$stage/source/"
 cp "$inputs/native_http_stream.rs" "$stage/source/web-runtime/src/"
-cp "$root/crates/web-runtime/src/"{lib,transport,fastapi_item,listen,native_http_a1,native_http_integrated}.rs \
+cp "$root/crates/web-runtime/src/"{lib,transport,fastapi_item,listen,service_io,native_http_a1,native_http_integrated}.rs \
     "$stage/source/web-runtime/src/"
 cp "$root/crates/web-runtime/native-http/"{http_a3_entry,http_a5_a7a}.c \
     "$stage/source/web-runtime/native-http/"
