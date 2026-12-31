@@ -3,7 +3,6 @@ from argparse import ArgumentParser
 from hashlib import file_digest
 import json
 from pathlib import Path
-import shutil
 
 RESULTS = (
     "gate-results.json", "paired-ratios.json", "installer-entrypoints.sha256", "followup-status.jsonl", "scoring-isolation.json", "scoring-restored.json",
@@ -32,7 +31,7 @@ def collect(source, destination):
         file = source / name
         if file.is_file():
             target = destination / name
-            shutil.copyfile(file, target)
+            target.write_bytes(file.read_bytes().replace(b"\r\n", b"\n"))
             files.append(f"{digest(target)}  {name}")
     external = source / "external"
     if external.is_dir():
