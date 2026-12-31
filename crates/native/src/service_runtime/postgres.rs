@@ -125,14 +125,18 @@ impl Pool {
         self.sessions.lock().unwrap_or_else(|error| error.into_inner())
     }
 
-    async fn acquire(self: &Arc<Self>) -> PgResult<Lease> {
-        let permit = self.permits.clone().acquire_owned().await.map_err(|_| Fault::PostgresState)?;
+    async fn acquire(self: &Arc<Self>, life: &RequestLife, end: Instant) -> PgResult<Lease> {
+        let permit = deadline(life, end, async {
+            self.permits.clone().acquire_owned().await.map_err(|_| Fault::PostgresState)
+        }).await?;
         let previous = self.sessions().pop();
         let session = match previous {
             Some(session) if !session.client().is_closed() => session,
             previous => {
+                // Retire and join the old task before entering the cancellable
+                // connection handshake, which has no running driver to join.
                 if let Some(session) = previous { session.discard().await; }
-                Session::connect(&self.config).await?
+                deadline(life, end, Session::connect(&self.config)).await?
             }
         };
         Ok(Lease { pool: self.clone(), session: Some(session), _permit: permit, transaction: Transaction::Idle })
@@ -362,10 +366,9 @@ impl Database {
         if config.get_ssl_mode() != SslMode::Disable || config.get_hosts().len() + config.get_hostaddrs().len() != 1 {
             return Err(Fault::PostgresConnection);
         }
-        let first = deadline(life, end, Session::connect(&config)).await?;
         let mut sessions = Vec::new();
         sessions.try_reserve_exact(capacity as usize).map_err(|_| Fault::Memory)?;
-        sessions.push(first);
+        sessions.push(deadline(life, end, Session::connect(&config)).await?);
         *self.pool() = Some(Arc::new(Pool {
             config, capacity, sessions: Mutex::new(sessions), permits: Arc::new(Semaphore::new(capacity as usize)),
         }));
@@ -374,7 +377,9 @@ impl Database {
 
     pub(super) async fn close(&self, deadline: Instant) -> PgResult<()> {
         let pool = self.pool().take();
-        if let Some(pool) = pool { pool.close(deadline).await?; }
+        if let Some(pool) = pool {
+            pool.close(deadline.min(Instant::now() + CLEANUP_BUDGET)).await?;
+        }
         Ok(())
     }
 }
@@ -402,7 +407,7 @@ impl Frame {
             Command::Open { .. } | Command::Close => return Err(Fault::PostgresState),
             Command::Acquire if self.lease.is_none() => {
                 let pool = database.pool().clone().ok_or(Fault::PostgresState)?;
-                self.lease = Some(deadline(life, end, pool.acquire()).await?);
+                self.lease = Some(pool.acquire(life, end).await?);
             }
             Command::Release => {
                 let lease = self.lease.take().ok_or(Fault::PostgresState)?;

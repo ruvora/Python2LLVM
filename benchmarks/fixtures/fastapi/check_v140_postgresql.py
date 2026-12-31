@@ -3,7 +3,8 @@
 import argparse
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import asynccontextmanager
+from contextlib import ExitStack, asynccontextmanager
+import errno
 import json
 import os
 from pathlib import Path
@@ -45,9 +46,9 @@ async def connect(dsn):
         await connection.close()
 
 
-def configure(dsn):
+def configure(dsn, *, name=TEST_NAME):
     address = urlsplit(dsn)
-    query = address.query + ("&" if address.query else "") + f"application_name={TEST_NAME}"
+    query = address.query + ("&" if address.query else "") + f"application_name={name}"
     return urlunsplit(address._replace(query=query))
 
 
@@ -206,6 +207,126 @@ def representative_cpu(port, executable=None):
     }
 
 
+LIFESPAN_SOURCE = """
+from contextlib import asynccontextmanager
+from os import environ
+from typing import AsyncIterator
+
+from fastapi import FastAPI
+from pyrustc_pg import acquire, begin, close_pool, execute, fetch_int, open_pool
+
+MODE = int(environ["P140_PG_PHASE_MODE"])
+ITEM = int(environ["P140_PG_PHASE_ITEM"])
+
+
+async def blocked(key: int) -> None:
+    await acquire(3.0)
+    await begin(3.0)
+    await execute("INSERT INTO a3_items VALUES ($1,'phase',true,'x'::bytea,7)", 3.0, key)
+    await fetch_int("SELECT 1 FROM pg_advisory_xact_lock(74140) /* a3 lifespan */", 60.0)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    await open_pool("P140_POSTGRES", 2, 3.0)
+    if MODE == 1:
+        await blocked(ITEM + 100)
+    elif MODE == 2:
+        await acquire(3.0)
+        await begin(3.0)
+        await execute("INSERT INTO a3_items VALUES ($1,'phase',true,'x'::bytea,7)", 3.0, ITEM + 100)
+        await execute("INSERT INTO a3_items VALUES (", 3.0)
+    try:
+        yield
+    finally:
+        if MODE == 3:
+            await blocked(ITEM + 100)
+        await close_pool(3.0)
+
+
+app = FastAPI(openapi_url=None, lifespan=lifespan)
+
+
+@app.get("/")
+async def health() -> int:
+    return 1
+"""
+
+
+def require_closed_port(port):
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        assert probe.connect_ex(("127.0.0.1", port)) == errno.ECONNREFUSED, port
+
+
+async def lifespan_case(executable, dsn, name, port, mode, item, expected):
+    app_name = f"{TEST_NAME}-{name}"
+    process = await asyncio.create_subprocess_exec(
+        executable, "--listen", f"127.0.0.1:{port}",
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        env={
+            **os.environ,
+            "P140_POSTGRES": configure(dsn, name=app_name),
+            "P140_PG_PHASE_MODE": str(mode),
+            "P140_PG_PHASE_ITEM": str(item),
+        },
+    )
+    try:
+        async with connect(dsn) as observer:
+            if mode == 3:
+                async with asyncio.timeout(8):
+                    while True:
+                        try:
+                            assert await asyncio.to_thread(request, port, "GET", "/", 200) == 1
+                            break
+                        except ConnectionRefusedError:
+                            if process.returncode is not None:
+                                raise AssertionError(await process.stderr.read())
+                            await asyncio.sleep(0.01)
+                process.terminate()
+            if mode != 2:
+                await wait_for(observer, """SELECT count(*) FROM pg_stat_activity
+                    WHERE application_name=$1 AND state='active' AND wait_event_type='Lock'
+                      AND query LIKE '%a3 lifespan%'""", 1, app_name)
+                require_closed_port(port)
+            if name == "startup-signal":
+                process.terminate()
+            _, diagnostic = await asyncio.wait_for(process.communicate(), timeout=38)
+            assert process.returncode == 3 and expected in diagnostic, (name, process.returncode, diagnostic)
+            assert b"Sanitizer" not in diagnostic, diagnostic
+            assert (b"listening" in diagnostic) == (mode == 3), diagnostic
+            require_closed_port(port)
+            # The observer still holds the advisory lock. A stranded query or
+            # transaction cannot escape detection by completing after unlock.
+            await wait_for(observer, "SELECT count(*) FROM pg_stat_activity WHERE application_name=$1", 0, app_name)
+            assert await observer.fetchval("SELECT count(*) FROM a3_items WHERE id=$1", item + 100) == 0
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+
+
+async def lifespan_cleanup(executable, dsn):
+    cases = (
+        ("startup-signal", 1, b"startup cancelled"),
+        ("startup-timeout", 1, b"Startup deadline expired"),
+        ("startup-failure", 2, b"Native lifespan failed (24)"),
+        ("shutdown-timeout", 3, b"Shutdown deadline expired"),
+    )
+    with ExitStack() as stack:
+        ports = []
+        for _ in cases:
+            reserved = stack.enter_context(socket.socket())
+            reserved.bind(("127.0.0.1", 0))
+            ports.append(reserved.getsockname()[1])
+    async with connect(dsn) as locking:
+        await locking.execute("SELECT pg_advisory_lock($1)", LOCK)
+        async with asyncio.TaskGroup() as group:
+            for item, ((name, mode, expected), port) in enumerate(zip(cases, ports, strict=True), start=1):
+                group.create_task(lifespan_case(executable, dsn, name, port, mode, item, expected))
+    print("v1.4 PostgreSQL lifespan: SIGTERM and both deadlines drained DB work before exit with the lock held")
+
+
 async def close_stream(writer):
     writer.close()
     try:
@@ -332,8 +453,11 @@ def main():
         root = Path(temp)
         source, project = service_fixture(root / "fixture", SOURCE.read_text())
         output = options.output or root / "postgresql.elf"
+        _, lifespan_project = service_fixture(root / "lifespan", LIFESPAN_SOURCE)
+        lifespan_elf = root / "lifespan.elf"
         if options.cli:
             build(options.cli, project, output)
+            build(options.cli, lifespan_project, lifespan_elf)
             original = source.read_text()
             try:
                 source.write_text(original.replace("await acquire(2.0)", 'await acquire("wrong")', 1))
@@ -345,6 +469,8 @@ def main():
             injected = root / "allocation-failure.elf"
             build_sanitized(options.compiler, options.host, project.parent, "main", "app", "preserve", output,
                             fault_output=injected, fault_route=2, fault_after=1)
+            build_sanitized(options.compiler, options.host, lifespan_project.parent, "main", "app", "preserve",
+                            lifespan_elf)
 
         asyncio.run(reset(dsn))
         entry = "from main import app\nfrom pyrustc_pg import reference_app\nreference = reference_app(app)\n"
@@ -366,6 +492,7 @@ def main():
             asyncio.run(require_no_sessions(dsn))
             startup_rejection(output, dsn)
             asyncio.run(shutdown_pending(output, dsn))
+            asyncio.run(lifespan_cleanup(lifespan_elf, dsn))
 
             if not options.cli:
                 with serve(injected, forbidden_diagnostic="Sanitizer") as port:

@@ -948,7 +948,7 @@ fn serve(
                 } else {
                     invoke_lifespan(label, entry, symbols, &service.3).map_err(protocol)
                 };
-                if postgresql && index == 1 {
+                if postgresql && (index == 1 || result.is_err() || life.is_disconnected()) {
                     let database = service.3.lock().map_err(|_| protocol("Native service executor is poisoned"))?.database.clone();
                     if let Some(database) = database {
                         let closed = database.close(tokio::time::Instant::now() + std::time::Duration::from_secs(1)).await;
@@ -989,6 +989,9 @@ async fn invoke_async_lifespan(
     entry: &RuntimeEntry, symbols: &RouteSymbols, state: &Arc<Mutex<Application>>,
     life: &web::RequestLife, scope: postgres::Scope,
 ) -> TransportResult<()> {
+    if life.is_disconnected() {
+        return Err(TransportError::Closed);
+    }
     if entry.result() != &Ty::None || entry.initial_yields() != 0 || symbols.dependencies.is_some()
         || symbols.request_new.is_some() || symbols.request_cleanup.is_some()
     {

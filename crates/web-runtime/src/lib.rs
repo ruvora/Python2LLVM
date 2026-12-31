@@ -530,19 +530,25 @@ async fn run_lifecycle<Fut>(
 where
     Fut: Future<Output = TransportResult<()>>,
 {
-    let life = RequestLife::new(ConnectionLife::new());
-    let work = tokio::time::timeout(Duration::from_secs(30), callback(phase, life));
-    let result = if matches!(phase, ServicePhase::Startup) {
-        tokio::select! {
-            biased;
-            _ = shutdown_signal() => return Err(PyError::runtime("Native service startup cancelled")),
-            result = work => result,
+    let cancellation = ConnectionLife::new();
+    let work = callback(phase, RequestLife::new(cancellation.clone()));
+    tokio::pin!(work);
+    let interruption = tokio::select! {
+        biased;
+        _ = shutdown_signal(), if matches!(phase, ServicePhase::Startup) => {
+            PyError::runtime("Native service startup cancelled")
         }
-    } else {
-        work.await
+        _ = tokio::time::sleep(Duration::from_secs(30)) => {
+            PyError::runtime(format!("Native service {phase:?} deadline expired"))
+        }
+        result = &mut work => return result.map_err(|error| PyError::runtime(error.to_string())),
     };
-    result.map_err(|_| PyError::runtime(format!("Native service {phase:?} deadline expired")))?
-        .map_err(|error| PyError::runtime(error.to_string()))
+
+    // Signal the operation and retain its future through cancellation, driver
+    // drain and frame cleanup. The phase error still controls readiness/exit.
+    cancellation.close();
+    let _ = work.await;
+    Err(interruption)
 }
 
 async fn serve_local(
