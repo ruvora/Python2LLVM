@@ -18,6 +18,7 @@ use pyrustc_runtime::{
 use std::{
     cell::RefCell,
     convert::Infallible,
+    future::Future,
     net::{SocketAddr, TcpListener, ToSocketAddrs},
     rc::Rc,
     sync::{
@@ -38,10 +39,11 @@ pub use request_region::{NativeCallFrame, NativeRequestPlan, RequestRegion};
 pub mod fastapi_routes;
 pub mod fastapi_item;
 pub mod listen;
+pub mod service_io;
 use transport::{Completion, ConnectionLife, WireBody};
 pub use transport::{
     BodyHandoff, HttpBody, NativeHttpHost, Reply, RequestLife, StreamSender, TransportError, TransportFuture, TransportHandler,
-    TransportResult, streaming_response,
+    ServicePhase, TransportResult, streaming_response,
 };
 
 fn value_error(message: impl std::fmt::Display) -> PyError {
@@ -434,21 +436,74 @@ impl Handler {
         }
     }
 }
+#[derive(Debug)]
+pub enum LifespanServeError {
+    Bind(String),
+    Runtime(PyError),
+}
+
+/// Run startup before opening a listener. Once startup succeeds, run shutdown
+/// after the serving attempt, including when opening the listener fails.
+pub fn serve_fastapi_with_lifespan<Fut>(
+    handler: TransportHandler,
+    max_requests: i64,
+    max_body_bytes: i64,
+    lifecycle: impl Fn(ServicePhase, RequestLife) -> Fut,
+    open_listener: impl FnOnce() -> Result<Listener, String>,
+) -> Result<i64, LifespanServeError>
+where
+    Fut: Future<Output = TransportResult<()>>,
+{
+    use LifespanServeError::{Bind, Runtime};
+
+    let (max_requests, max_body_bytes) = serve_limits(max_requests, max_body_bytes).map_err(Runtime)?;
+    let runtime = transport_reactor().map_err(Runtime)?;
+    LocalSet::new().block_on(&runtime, async {
+        run_lifecycle(&lifecycle, ServicePhase::Startup).await.map_err(Runtime)?;
+        let result = match open_listener() {
+            Ok(listener) => serve_bound(listener, Handler::FastApiTransport(handler), max_requests, max_body_bytes)
+                .await.map_err(Runtime),
+            Err(error) => Err(Bind(error)),
+        };
+        let shutdown = run_lifecycle(&lifecycle, ServicePhase::Shutdown).await.map_err(Runtime);
+        result.and_then(|count| shutdown.map(|()| count))
+    })
+}
+
+fn serve_limits(max_requests: i64, max_body_bytes: i64) -> PyResult<(usize, usize)> {
+    let max_requests = usize::try_from(max_requests)
+        .map_err(|_| value_error("max_requests must be nonnegative"))?;
+    let max_body_bytes = usize::try_from(max_body_bytes)
+        .map_err(|_| value_error("max_body_bytes must be nonnegative"))?;
+    Ok((max_requests, max_body_bytes))
+}
+
+fn transport_reactor() -> PyResult<tokio::runtime::Runtime> {
+    if tokio::runtime::Handle::try_current().is_ok() {
+        return Err(PyError::runtime(
+            "HTTP serve cannot nest an active Tokio runtime",
+        ));
+    }
+    tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(io_error)
+}
+
 fn serve_handler(
     listener: Listener,
     handler: Handler,
     max_requests: i64,
     max_body_bytes: i64,
 ) -> PyResult<i64> {
-    let max_requests = usize::try_from(max_requests)
-        .map_err(|_| value_error("max_requests must be nonnegative"))?;
-    let max_body_bytes = usize::try_from(max_body_bytes)
-        .map_err(|_| value_error("max_body_bytes must be nonnegative"))?;
-    if tokio::runtime::Handle::try_current().is_ok() {
-        return Err(PyError::runtime(
-            "HTTP serve cannot nest an active Tokio runtime",
-        ));
-    }
+    let (max_requests, max_body_bytes) = serve_limits(max_requests, max_body_bytes)?;
+    let runtime = transport_reactor()?;
+    LocalSet::new().block_on(&runtime, serve_bound(listener, handler, max_requests, max_body_bytes))
+}
+
+async fn serve_bound(
+    listener: Listener,
+    handler: Handler,
+    max_requests: usize,
+    max_body_bytes: usize,
+) -> PyResult<i64> {
     let socket = listener
         .0
         .socket
@@ -456,26 +511,38 @@ fn serve_handler(
         .map_err(|_| lock_error())?
         .take()
         .ok_or_else(|| PyError::runtime("listener is closed or already serving"))?;
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(io_error)?;
     let drain = match &handler {
         Handler::Transport(handler) | Handler::FastApiTransport(handler) => handler.drain.clone(),
         Handler::Typed(_) => None,
     };
-    let result = LocalSet::new().block_on(
-        &runtime,
-        async {
-            let result = serve_local(listener.clone(), socket, handler, max_requests, max_body_bytes).await;
-            if let Some((active, limit)) = drain {
-                let _drained = active.acquire_many(limit).await;
-            }
-            result
-        },
-    );
+    let result = serve_local(listener.clone(), socket, handler, max_requests, max_body_bytes).await;
+    if let Some((active, limit)) = drain {
+        let _drained = active.acquire_many(limit).await;
+    }
     listener.0.closed.store(true, Ordering::Release);
     result
+}
+
+async fn run_lifecycle<Fut>(
+    callback: &impl Fn(ServicePhase, RequestLife) -> Fut,
+    phase: ServicePhase,
+) -> PyResult<()>
+where
+    Fut: Future<Output = TransportResult<()>>,
+{
+    let life = RequestLife::new(ConnectionLife::new());
+    let work = tokio::time::timeout(Duration::from_secs(30), callback(phase, life));
+    let result = if matches!(phase, ServicePhase::Startup) {
+        tokio::select! {
+            biased;
+            _ = shutdown_signal() => return Err(PyError::runtime("Native service startup cancelled")),
+            result = work => result,
+        }
+    } else {
+        work.await
+    };
+    result.map_err(|_| PyError::runtime(format!("Native service {phase:?} deadline expired")))?
+        .map_err(|error| PyError::runtime(error.to_string()))
 }
 
 async fn serve_local(
@@ -497,6 +564,7 @@ async fn serve_local(
     let mut connections = JoinSet::new();
     let signal = shutdown_signal();
     tokio::pin!(signal);
+    let mut connection_error = None;
     loop {
         if listener.0.closed.load(Ordering::Acquire)
             || max_requests != 0 && finished.load(Ordering::Acquire) >= max_requests
@@ -508,12 +576,27 @@ async fn serve_local(
             _=listener.0.stop.notified()=>break,
             _=limit.notified()=>break,
             completed=connections.join_next(),if !connections.is_empty()=>{
-                if let Some(Err(error))=completed {return Err(PyError::runtime(format!("HTTP task failed: {error}")));}
+                if let Some(Err(error)) = completed {
+                    connection_error = Some(PyError::runtime(format!("HTTP task failed: {error}")));
+                    break;
+                }
             },
             accepted=socket.accept(),if connections.len()<256=>{
-                let (stream,peer)=accepted.map_err(io_error)?;
+                let (stream, peer) = match accepted {
+                    Ok(connection) => connection,
+                    Err(error) => {
+                        connection_error = Some(io_error(error));
+                        break;
+                    }
+                };
                 let local = if listener.0.address.ip().is_unspecified() {
-                    stream.local_addr().map_err(io_error)?
+                    match stream.local_addr() {
+                        Ok(address) => address,
+                        Err(error) => {
+                            connection_error = Some(io_error(error));
+                            break;
+                        }
+                    }
                 } else {
                     listener.0.address
                 };
@@ -527,11 +610,14 @@ async fn serve_local(
                     Handler::Typed(_) => true,
                     Handler::Transport(handler) | Handler::FastApiTransport(handler) => handler.request_checkpoints,
                 };
+                let cancel_on_shutdown = matches!(&*handler,
+                    Handler::FastApiTransport(handler) if handler.cancel_on_shutdown);
                 let count=count.clone();let finished=finished.clone();let limit=limit.clone();let failure=failure.clone();
                 let mut stopping=shutdown.subscribe();
                 connections.spawn_local(async move {
                     let connection_life=ConnectionLife::new();
                     let _connection_guard=connection_life.guard();
+                    let cancellation = cancel_on_shutdown.then(|| connection_life.clone());
                     let service=service_fn(move |request:WireRequest<Incoming>| {
                         let handler = Rc::clone(&handler);
                         let count=count.clone();let failure=failure.clone();
@@ -579,6 +665,7 @@ async fn serve_local(
                     tokio::select! {
                         _=&mut connection=>{},
                         _=stopping.changed()=>{
+                            if let Some(life) = cancellation { life.close(); }
                             connection.as_mut().graceful_shutdown();
                             let _=tokio::time::timeout(Duration::from_secs(5),&mut connection).await;
                         }
@@ -591,8 +678,11 @@ async fn serve_local(
     let _ = shutdown.send(true);
     while let Some(completed) = connections.join_next().await {
         if let Err(error) = completed {
-            return Err(PyError::runtime(format!("HTTP task failed: {error}")));
+            connection_error.get_or_insert_with(|| PyError::runtime(format!("HTTP task failed: {error}")));
         }
+    }
+    if let Some(error) = connection_error {
+        return Err(error);
     }
     if let Some(error) = failure.borrow_mut().take() {
         return Err(error);

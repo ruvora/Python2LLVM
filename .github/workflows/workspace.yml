@@ -78,6 +78,7 @@ jobs:
                 --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native"
               cargo +nightly-2026-12-03 test --locked --lib --manifest-path crates/native/Cargo.toml
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib checkpoint_yields_and_observes_disconnect_before_resume
+              cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib service_io::tests
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib buffered_body_handoff_separates_cleanup_from_delivery
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib compiled_route_selection_preserves_registration_semantics
               cargo +nightly-2026-12-03 test --locked -p pyrustc-web-runtime --lib listen::tests::ipv4_listen_arguments
@@ -106,6 +107,9 @@ jobs:
               python -B benchmarks/fixtures/fastapi/check_service_safety.py \
                 --compiler "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" \
                 --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a" --external .ci-fixtures/a8b
+              python -B benchmarks/fixtures/fastapi/check_v140_async_io.py \
+                --compiler "$CARGO_TARGET_DIR/sanitized/debug/pyrustc-native" \
+                --host "$CARGO_TARGET_DIR/debug/libpyrustc_native.a"
               cargo +nightly-2026-12-03 fetch --locked --target x86_64-unknown-linux-gnu \
                 --manifest-path tools/build-support/v180-r1/host-source/Cargo.toml
               bash benchmarks/fixtures/fastapi/build_ipv4_legacy.sh \
@@ -140,6 +144,7 @@ jobs:
                 --cli /qualification/installed/bin/pyrustc \
                 --engine /qualification/bundle/payload/bin/pyrustc-native
               python -B "$fixtures/check_v140_startup.py" --cli /qualification/installed/bin/pyrustc
+              python -B "$fixtures/check_v140_async_io.py" --cli /qualification/installed/bin/pyrustc
             '
       - name: Connect to the packaged services over external IPv4
         run: |

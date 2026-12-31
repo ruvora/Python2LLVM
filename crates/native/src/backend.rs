@@ -1689,6 +1689,7 @@ impl FunctionEmitter<'_> {
                         | Fallible::BytesConcat(..)
                         | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)
                         | Fallible::JsonEncode(..)
+                        | Fallible::ServiceAwait(crate::hir::ServiceOperation::TcpExchange, _)
                         | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive, _)
                         | Fallible::JsonMaterializeString(..)
                         | Fallible::StringFieldRead(..)
@@ -2136,6 +2137,9 @@ impl FunctionEmitter<'_> {
         let value = |id: ValueId| self.values[id.0];
         let payload = match op {
             Fallible::StartupEnvironment(read) => self.checked_startup_environment(read),
+            Fallible::ServiceAwait(operation, arguments) => self.coroutine.as_ref()
+                .ok_or("external await outside a verified service frame")?
+                .await_operation(llvm, *operation, arguments.iter().map(|id| value(*id)).collect()),
             Fallible::ServiceCheckpoint => (llvm.c_int(8, 0),
                 self.coroutine.as_ref().ok_or("unlowered service checkpoint")?.checkpoint(llvm)),
             Fallible::BytesIndex(bytes, index) => llvm.bytes_index(value(*bytes), value(*index)),

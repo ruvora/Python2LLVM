@@ -91,6 +91,33 @@ pub enum Fault {
     NoActiveException = 19,
     ServiceHttp = 20,
     ServiceCancelled = 21,
+    ServiceTimeout = 22,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u32)]
+pub enum ServiceOperation {
+    Timer = 1,
+    TcpExchange = 2,
+}
+
+impl ServiceOperation {
+    pub const MAX_SECONDS: f64 = 300.0;
+    pub const MAX_BYTES: usize = 1 << 20;
+
+    pub(crate) fn params(self) -> &'static [Ty] {
+        match self {
+            Self::Timer => &[Ty::Float, Ty::Float],
+            Self::TcpExchange => &[Ty::Bytes, Ty::Int, Ty::Bytes, Ty::Int, Ty::Float],
+        }
+    }
+
+    pub(crate) fn result(self) -> Ty {
+        match self {
+            Self::Timer => Ty::None,
+            Self::TcpExchange => Ty::Bytes,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -145,6 +172,7 @@ pub enum Expr {
     BytesFromArray(Box<Expression>),
     BytesBase64(Box<Expression>),
     ServiceCheckpoint,
+    ServiceAwait(ServiceOperation, Vec<Expression>),
     StartupEnvironment(StartupEnvironment),
     JsonSyntaxOffset(Box<Expression>),
     BytesIndex(Box<Expression>, Box<Expression>),
@@ -1202,6 +1230,26 @@ impl Body {
                 return Err(unsupported(call, "invalid verified service checkpoint"));
             }
             return Ok(Expression { ty: Ty::None, span: at, kind: Expr::ServiceCheckpoint });
+        }
+        let service = match name {
+            "<service-timer>" => Some(ServiceOperation::Timer),
+            "<service-tcp-exchange>" => Some(ServiceOperation::TcpExchange),
+            _ => None,
+        };
+        if let Some(operation) = service.filter(|_| allow_io) {
+            if !call.keywords.is_empty() {
+                return Err(unsupported(call, "Native service await accepts positional arguments"));
+            }
+            let mut args = call.args.iter().map(|arg| self.expr(module, arg)).collect::<Result<Vec<_>, _>>()?;
+            for (arg, expected) in args.iter_mut().zip(operation.params()) {
+                if *expected == Ty::Float && arg.ty == Ty::Int {
+                    *arg = Expression {
+                        ty: Ty::Float, span: arg.span, kind: Expr::Unary(Unary::IntToFloat, Box::new(arg.clone())),
+                    };
+                }
+            }
+            check_args(at, operation.params(), &args)?;
+            return Ok(Expression { ty: operation.result(), span: at, kind: Expr::ServiceAwait(operation, args) });
         }
         let await_io = match name {
             "__pyrustc_tcp_receive" => Some(IoKind::AwaitTcpReceive),

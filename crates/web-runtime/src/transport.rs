@@ -29,6 +29,10 @@ impl std::fmt::Display for TransportError {
 impl std::error::Error for TransportError {}
 pub type TransportResult<T> = Result<T, TransportError>;
 pub type TransportFuture = Pin<Box<dyn Future<Output = TransportResult<Reply>> + Send>>;
+
+#[derive(Clone, Copy, Debug)]
+pub enum ServicePhase { Startup, Shutdown }
+
 #[derive(Clone)]
 enum TransportCallback {
     Async(Arc<dyn Fn(Request, Option<HttpBody>) -> TransportFuture + Send + Sync>),
@@ -42,6 +46,7 @@ pub struct TransportHandler {
     pub(super) deferred_body: bool,
     pub(super) shared_body: bool,
     pub(super) request_checkpoints: bool,
+    pub(super) cancel_on_shutdown: bool,
     pub(super) drain: Option<(Arc<tokio::sync::Semaphore>, u32)>,
 }
 impl TransportHandler {
@@ -55,6 +60,7 @@ impl TransportHandler {
             deferred_body: false,
             shared_body: false,
             request_checkpoints: true,
+            cancel_on_shutdown: false,
             drain: None,
         }
     }
@@ -71,6 +77,7 @@ impl TransportHandler {
             deferred_body: true,
             shared_body: false,
             request_checkpoints: true,
+            cancel_on_shutdown: false,
             drain: None,
         }
     }
@@ -85,6 +92,7 @@ impl TransportHandler {
             deferred_body: false,
             shared_body: true,
             request_checkpoints: false,
+            cancel_on_shutdown: false,
             drain: None,
         }
     }
@@ -99,6 +107,7 @@ impl TransportHandler {
             deferred_body: false,
             shared_body: true,
             request_checkpoints: false,
+            cancel_on_shutdown: false,
             drain: None,
         }
     }
@@ -106,6 +115,12 @@ impl TransportHandler {
     /// Keep collected HTTP bytes available for handlers that bind through a request view.
     pub fn with_shared_request_body(mut self) -> Self {
         self.shared_body = true;
+        self
+    }
+
+    /// Signal suspended work at shutdown before draining its request.
+    pub fn with_shutdown_cancellation(mut self) -> Self {
+        self.cancel_on_shutdown = true;
         self
     }
 
@@ -507,12 +522,16 @@ impl ConnectionLife {
     pub(super) fn guard(&self) -> ConnectionGuard {
         ConnectionGuard(self.clone())
     }
+
+    pub(super) fn close(&self) {
+        self.0.closed.store(true, Ordering::Release);
+        self.0.changed.notify_waiters();
+    }
 }
 pub(super) struct ConnectionGuard(ConnectionLife);
 impl Drop for ConnectionGuard {
     fn drop(&mut self) {
-        self.0.0.closed.store(true, Ordering::Release);
-        self.0.0.changed.notify_waiters();
+        self.0.close();
     }
 }
 #[derive(Clone)]

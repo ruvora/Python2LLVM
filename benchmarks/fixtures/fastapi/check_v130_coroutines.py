@@ -225,8 +225,8 @@ def main():
         print("CPython task cancellation: four checkpoints, function/request cleanup and lifespan order")
         generated_abi(args.compiler, args.host, project.parent, work)
 
-        worker.write_text(WORKER.replace("await checkpoint(0)", "await checkpoint(1)", 1))
-        refused(cli, project, output, "unresolved call or await checkpoint", source_name="worker.py")
+        worker.write_text(WORKER.replace("await checkpoint(0)", "await checkpoint(0, result=1)", 1))
+        refused(cli, project, output, "asyncio.sleep requires 1 positional arguments", source_name="worker.py")
         worker.write_text(WORKER, encoding="utf-8")
         source.write_text(APP.replace("saved = [value, function_value]",
                                       'saved = [audit["events"], function_value]'), encoding="utf-8")

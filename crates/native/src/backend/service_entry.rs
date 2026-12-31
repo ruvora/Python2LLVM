@@ -149,7 +149,9 @@ pub fn emit_service(
             "path": route.path, "method": route.method, "entry": entry.runtime(),
     })).collect::<Vec<_>>();
     let lifespan = service.lifespan.as_ref().map(|_| routes.split_off(routes.len() - 2));
-    let abi = if entries.iter().any(|entry| entry.runtime().coroutine) {
+    let abi = if entries.iter().any(|entry| entry.runtime().external_io) {
+        crate::mir::service::handoff::EXTERNAL_IO_SERVICE_TABLE_ABI
+    } else if entries.iter().any(|entry| entry.runtime().coroutine) {
         crate::mir::service::handoff::COROUTINE_SERVICE_TABLE_ABI
     } else if lifespan.is_some() {
         crate::mir::service::handoff::LIFESPAN_SERVICE_TABLE_ABI
@@ -778,16 +780,16 @@ unsafe fn factory(
         inputs.push(LLVMGetParam(new.function, 1));
     }
     let (release, status, state) = if factory.memory.result == ReturnAbi::CallerSlot {
-        if name != REQUEST_FACTORY || entry.verified().records()[class].fields.iter()
+        if entry.verified().records()[class].fields.iter()
             .any(|(_, ty)| !matches!(ty, Ty::Bool | Ty::Int | Ty::Float))
         {
-            return Err("caller storage requires a verified scalar request frame".into());
+            return Err("caller storage requires a verified scalar state frame".into());
         }
         let layout = llvm.records[class];
         let size = i64::try_from(LLVMABISizeOfType(llvm.data, layout))
-            .map_err(|_| "request frame exceeds allocator size")?;
+            .map_err(|_| "state frame exceeds allocator size")?;
         if LLVMABIAlignmentOfType(llvm.data, layout) > 8 {
-            return Err("request frame exceeds allocator alignment".into());
+            return Err("state frame exceeds allocator alignment".into());
         }
         let allocate = llvm.define(c"malloc", llvm.ptr(), &mut [llvm.int(64)], false, false);
         let release = llvm.define(c"free", LLVMVoidTypeInContext(llvm.context), &mut [llvm.ptr()], false, false);

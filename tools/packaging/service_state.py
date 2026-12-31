@@ -326,6 +326,17 @@ class StateAnalysis:
               and isinstance(node.args[0], ast.Constant) and type(node.args[0].value) is int
               and node.args[0].value == 0 and not node.keywords):
             self.record_call(fn, node, "checkpoint", name=target.name)
+        elif target in (External("asyncio.sleep"), External("pyrustc_io.sleep"),
+                        External("pyrustc_io.tcp_exchange")):
+            expected, result = {
+                "asyncio.sleep": (1, "none"),
+                "pyrustc_io.sleep": (2, "none"),
+                "pyrustc_io.tcp_exchange": (5, "bytes"),
+            }[target.name]
+            if len(arguments) != expected or node.keywords or any(isinstance(arg, ast.Starred) for arg in node.args):
+                fn.scope.fail(node, f"{target.name} requires {expected} positional arguments")
+            self.record_call(fn, node, "external_io", name=target.name)
+            return Value(TypeRef(result))
         elif (isinstance(node.func, ast.Name) and node.func.id == "getattr" and target is MISSING
               and len(arguments) == 3 and arguments[0].context == "request_state"
               and isinstance(node.args[1], ast.Constant) and type(node.args[1].value) is str and not keywords):

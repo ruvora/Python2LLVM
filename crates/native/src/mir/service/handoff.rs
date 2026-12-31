@@ -54,10 +54,10 @@ pub struct OutputSlot {
 
 #[derive(Default)]
 #[repr(C)]
-struct NativeBody {
-    data: *const u8,
-    length: usize,
-    owner: *mut std::ffi::c_void,
+pub(crate) struct NativeBody {
+    pub(crate) data: *const u8,
+    pub(crate) length: usize,
+    pub(crate) owner: *mut std::ffi::c_void,
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -81,6 +81,33 @@ impl OutputSlot {
     }
 }
 
+// The external mailbox extends the original coroutine prefix. The generated
+// program may write borrowed arguments only during a Native step. The host
+// copies the inputs before polling an operation.
+#[cfg(feature = "service-runtime")]
+#[repr(C)]
+#[derive(Default)]
+pub(crate) struct OperationInput {
+    pub data: *const u8,
+    pub length: usize,
+}
+
+#[cfg(feature = "service-runtime")]
+#[repr(C)]
+#[derive(Default)]
+pub(crate) struct OperationSlot {
+    pub kind: u32,
+    pub status: i32,
+    pub scalars: [u64; 3],
+    pub inputs: [OperationInput; 2],
+    pub result: NativeBody,
+}
+
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+pub(crate) const COROUTINE_CANCEL_OFFSET: i64 = 60;
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+pub(crate) const COROUTINE_OPERATION_OFFSET: i64 = 64;
+
 #[cfg(feature = "service-runtime")]
 #[repr(C)]
 #[derive(Default)]
@@ -89,6 +116,7 @@ pub(crate) struct CoroutineSlot {
     pub continuation: *mut std::ffi::c_void,
     pub status: i32,
     pub cancelled: u8,
+    pub operation: OperationSlot,
 }
 
 #[cfg(all(feature = "service-runtime", target_arch = "x86_64"))]
@@ -96,7 +124,12 @@ const _: () = {
     assert!(std::mem::offset_of!(CoroutineSlot, output) == 0);
     assert!(std::mem::offset_of!(CoroutineSlot, continuation) == 48);
     assert!(std::mem::offset_of!(CoroutineSlot, status) == 56);
-    assert!(std::mem::offset_of!(CoroutineSlot, cancelled) == 60);
+    assert!(std::mem::offset_of!(CoroutineSlot, cancelled) == COROUTINE_CANCEL_OFFSET as usize);
+    assert!(std::mem::offset_of!(CoroutineSlot, operation) == COROUTINE_OPERATION_OFFSET as usize);
+    assert!(std::mem::size_of::<OperationInput>() == 16);
+    assert!(std::mem::offset_of!(OperationSlot, scalars) == 8);
+    assert!(std::mem::offset_of!(OperationSlot, inputs) == 32);
+    assert!(std::mem::offset_of!(OperationSlot, result) == 64);
 };
 
 pub type NativeEntryPoint = unsafe extern "C" fn(
@@ -131,6 +164,8 @@ pub(crate) const SERVICE_TABLE_ABI: u32 = 5;
 pub(crate) const LIFESPAN_SERVICE_TABLE_ABI: u32 = 6;
 #[cfg(any(feature = "llvm", feature = "service-runtime"))]
 pub(crate) const COROUTINE_SERVICE_TABLE_ABI: u32 = 7;
+#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+pub(crate) const EXTERNAL_IO_SERVICE_TABLE_ABI: u32 = 8;
 
 #[derive(Serialize, Deserialize)]
 pub struct RuntimeEntry {
@@ -145,6 +180,8 @@ pub struct RuntimeEntry {
     pub(super) initial_yields: u16,
     #[serde(default, skip_serializing_if = "is_false")]
     pub(crate) coroutine: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub(crate) external_io: bool,
     pub(crate) dependencies_on_invalid: bool,
     pub(crate) request_cleanup: bool,
 }
@@ -951,6 +988,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
             http,
             initial_yields: 0,
             coroutine: false,
+            external_io: false,
             dependencies_on_invalid: false,
             request_cleanup: false,
         },

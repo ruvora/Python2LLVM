@@ -40,7 +40,7 @@ pub(super) fn rewrite(
         .iter()
         .filter(|call| {
             call.function == *function
-                && (matches!(call.kind.as_str(), "project" | "checkpoint") || matches!(
+                && (matches!(call.kind.as_str(), "project" | "checkpoint" | "external_io") || matches!(
                     call.name.as_str(),
                     "model constructor" | "fastapi.HTTPException" | "base64.b64encode"
                 ))
@@ -151,6 +151,26 @@ impl Fold<TextRange> for ConstructorSites<'_> {
                 ctx: py::ExprContext::Load,
             }));
             return Ok(py::Expr::Call(checkpoint));
+        }
+        if site.kind == "external_io" {
+            let mut awaitable = call.clone();
+            let target = match site.name.as_str() {
+                "asyncio.sleep" => {
+                    awaitable.args.push(py::Expr::Constant(py::ExprConstant {
+                        range: call.range,
+                        value: py::Constant::Float(hir::ServiceOperation::MAX_SECONDS),
+                        kind: None,
+                    }));
+                    "<service-timer>"
+                }
+                "pyrustc_io.sleep" => "<service-timer>",
+                "pyrustc_io.tcp_exchange" => "<service-tcp-exchange>",
+                _ => return Err(fail("unknown Native service operation")),
+            };
+            awaitable.func = Box::new(py::Expr::Name(py::ExprName {
+                range: call.func.range(), id: target.into(), ctx: py::ExprContext::Load,
+            }));
+            return fold::fold_expr(self, py::Expr::Call(awaitable));
         }
         let direct = if site.kind == "project" {
             let index = site.target.as_ref().and_then(|target| self.helpers.get(target))

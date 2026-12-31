@@ -407,6 +407,10 @@ fn try_type(
             (Ty::Bytes, vec![*a, *b])
         }
         Fallible::ServiceCheckpoint => (Ty::None, vec![]),
+        Fallible::ServiceAwait(operation, args) => {
+            arguments(function, args, operation.params())?;
+            (operation.result(), args.clone())
+        }
         Fallible::StartupEnvironment(read) => {
             require(read.valid(), "invalid startup environment key or default")?;
             require(matches!(function.name.as_str(), super::service::state::MODULE_FACTORY | super::service::state::APP_FACTORY),
@@ -1069,6 +1073,7 @@ fn owned_exception_candidate(operation: &Fallible, ty: &Ty) -> bool {
     match ty {
         Ty::Record(_) => matches!(operation, Fallible::Record(..) | Fallible::Call(..)),
         Ty::Bytes => matches!(operation, Fallible::Call(..) | Fallible::BytesConcat(..) | Fallible::BytesBase64(..)
+            | Fallible::ServiceAwait(hir::ServiceOperation::TcpExchange, _)
             | Fallible::NativeIo(IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _)),
         _ => false,
     }
