@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from model_schema import NATIVE_SCALARS, DeclarationError, ModelSchema, Symbol, TypeRef, native_default
 from response_projection import ObjectValue, ResponseValidationFailed, UnsupportedResponse, validate_result
 from response_shapes import mapping_value
+from route_graph import MISSING, StartupEnvironment
 
 
 UNKNOWN = TypeRef("unresolved")
@@ -53,6 +54,7 @@ class InitialValue:
     items: tuple["InitialValue", ...] = ()
     fields: tuple[tuple[str, "InitialValue"], ...] = ()
     declaration: Symbol | None = None
+    environment: StartupEnvironment | None = None
 
 
 def component_type(values, source):
@@ -78,6 +80,11 @@ def compile_initial(node, scope, analyzer, require):
             except UnicodeEncodeError as error:
                 raise DeclarationError(source, "state string initializer requires valid UTF-8") from error
         return InitialValue("scalar", value), TypeRef("none" if value is None else NATIVE_SCALARS[type(value).__name__])
+    configured = analyzer.configuration(node, scope, allow_startup=True)
+    if isinstance(configured, StartupEnvironment):
+        return InitialValue("environment", environment=configured), configured.type_ref
+    if configured is not MISSING and type(configured) is str:
+        return InitialValue("scalar", configured), STRING
     if isinstance(node, ast.List):
         entries = tuple(compile_initial(item, scope, analyzer, require) for item in node.elts)
         return InitialValue("list", items=tuple(value for value, _ in entries)), TypeRef(
@@ -115,6 +122,30 @@ def evaluate_initial(initial, live, models):
     kind = initial.kind
     if kind == "scalar":
         return initial.value
+    if kind == "environment":
+        from os import environ
+        env = initial.environment
+        value = environ.get(env.key, env.default)
+        if env.required and value is None:
+            raise ValueError("required Native startup environment value is missing")
+        if env.conversion == "int":
+            try:
+                if value is None or not value.isascii():
+                    raise ValueError
+                number = int(value)
+                if not -(1 << 63) <= number < (1 << 63):
+                    raise ValueError
+                return number
+            except ValueError:
+                raise ValueError("invalid Native startup integer") from None
+        if env.conversion == "bool":
+            return bool(value)
+        if value is not None:
+            try:
+                value.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError("invalid UTF-8 in Native startup configuration") from None
+        return value
     if kind == "reference":
         return live[initial.declaration]
     if kind == "list":

@@ -112,6 +112,7 @@ pub struct Emitted {
     pub json_syntax_support: bool,
     pub json_scalar_output_support: bool,
     pub bytes_support: bool,
+    pub startup_environment: bool,
     pub io_support: bool,
     pub io_reactor: bool,
     pub io_task: bool,
@@ -1326,6 +1327,10 @@ impl FunctionEmitter<'_> {
             self.bytes_out = LLVMBuildAlloca(llvm.builder, llvm.value_type(&Ty::Bytes), c"bytes.out".as_ptr());
         }
         if order.iter().any(|site| matches!(self.function.blocks[site.0].end,
+            Some(Term::Try { operation: Fallible::StartupEnvironment(ref read), .. })
+                if matches!(read.result(), Ty::Int | Ty::Bool))) {
+            self.io_count_out = LLVMBuildAlloca(llvm.builder, llvm.int(64), c"environment.scalar.out".as_ptr());
+        } else if order.iter().any(|site| matches!(self.function.blocks[site.0].end,
             Some(Term::Try { operation: Fallible::NativeIo(IoKind::TcpReadInto, _), .. })))
         {
             self.io_count_out = LLVMBuildAlloca(llvm.builder, llvm.value_type(&IoKind::TcpReadInto.result()),
@@ -1393,6 +1398,7 @@ impl FunctionEmitter<'_> {
                     self.function.blocks[block.0].end,
                     Some(Term::Try {
                         operation: Fallible::StringConcat(..)
+                            | Fallible::StartupEnvironment(..)
                             | Fallible::JsonMaterializeString(..)
                             | Fallible::StringIndex(..)
                             | Fallible::StringSlice(..),
@@ -1678,6 +1684,7 @@ impl FunctionEmitter<'_> {
                     let owner = match operation {
                         Fallible::Record(place, _) => Some(OwnerSlot::Constructor(*place)),
                         Fallible::Call(..)
+                        | Fallible::StartupEnvironment(..)
                         | Fallible::StringConcat(..)
                         | Fallible::BytesConcat(..)
                         | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)
@@ -2128,6 +2135,7 @@ impl FunctionEmitter<'_> {
         let zero = llvm.c_int(32, 0);
         let value = |id: ValueId| self.values[id.0];
         let payload = match op {
+            Fallible::StartupEnvironment(read) => self.checked_startup_environment(read),
             Fallible::ServiceCheckpoint => (llvm.c_int(8, 0),
                 self.coroutine.as_ref().ok_or("unlowered service checkpoint")?.checkpoint(llvm)),
             Fallible::BytesIndex(bytes, index) => llvm.bytes_index(value(*bytes), value(*index)),
@@ -2912,6 +2920,8 @@ fn emit_unit(
                 || !LLVMGetNamedFunction(llvm.module, c"pyr_native_json_bind_record".as_ptr()).is_null(),
             json_scalar_output_support,
             bytes_support: [c"pyr_native_bytes_concat", c"pyr_native_bytes_base64"]
+                .iter().any(|name| !LLVMGetNamedFunction(llvm.module, name.as_ptr()).is_null()),
+            startup_environment: [c"pyr_service_environment_text", c"pyr_service_environment_scalar"]
                 .iter().any(|name| !LLVMGetNamedFunction(llvm.module, name.as_ptr()).is_null()),
             io_support: [c"pyr_native_io_read_file", c"pyr_native_io_write_new_file",
                          c"pyr_native_io_tcp_exchange", c"pyr_native_tcp_read_into", c"pyr_native_tcp_receive"]

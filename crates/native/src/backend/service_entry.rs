@@ -276,12 +276,27 @@ fn emit_main(
     }
 }
 
+#[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+fn startup_environment_support_object() -> &'static [u8] {
+    include_bytes!(concat!(env!("OUT_DIR"), "/native-startup_environment.o"))
+}
+
+#[cfg(not(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu")))]
+fn startup_environment_support_object() -> &'static [u8] {
+    &[]
+}
+
 pub fn support_objects(units: &[Emitted]) -> Vec<(&'static str, &'static [u8])> {
     let supported = |feature: fn(&Emitted) -> bool| units.iter().any(feature);
     let refs = supported(|unit| unit.ref_list_support);
     let memo = supported(|unit| unit.strrecord_dict_hash_memo);
     let compound = supported(|unit| unit.compound_record_dict_support);
     [
+        (
+            supported(|unit| unit.startup_environment),
+            "startup-environment",
+            startup_environment_support_object(),
+        ),
         (
             supported(|unit| unit.string_support),
             "strings",

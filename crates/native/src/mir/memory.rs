@@ -674,6 +674,9 @@ fn provenance(
                     Fallible::Record(place, _) => {
                         changed |= values[value.0].insert(Source::Local(*place))
                     }
+                    Fallible::StartupEnvironment(read) if read.result().reference() => {
+                        changed |= values[value.0].insert(Source::FreshCall(id));
+                    }
                     Fallible::StringConcat(..) | Fallible::StringFieldRead(..)
                     | Fallible::JsonMaterializeString(..)
                     | Fallible::BytesConcat(..) | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)
@@ -1470,6 +1473,7 @@ fn plan_strings(
             | Fallible::JsonEncode(..)
             | Fallible::NativeIo(IoKind::ReadFile | IoKind::TcpExchange | IoKind::TcpReceive | IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _) => true,
             Fallible::JsonMaterializeString(_, _, nullable) => !nullable,
+            Fallible::StartupEnvironment(read) => read.result() == Ty::Str,
             Fallible::OptionalGet(..) => function.values[function.blocks[success.0].params[0].0] == Ty::Str,
             Fallible::DictRead(dict, _) | Fallible::DictReadRefPresent(dict, ..) => {
                 matches!(function.values[dict.0], Ty::Dict(item) if item.reference_value())
@@ -1521,7 +1525,8 @@ fn plan_optional_owners(function: &Function, reachable: &BTreeSet<BlockId>, from
         let ty = &function.values[function.blocks[success.0].params[0].0];
         let owns = matches!(operation, Fallible::OptionalValue(..) | Fallible::OptionalClone(..)
             | Fallible::OptionalGet(..) | Fallible::OptionalFieldRead(..) | Fallible::JsonMaterializeString(_, _, true))
-            || matches!(operation, Fallible::Call(..)) && ty.optional_payload().is_some() && ty.reference();
+            || matches!(operation, Fallible::Call(..) | Fallible::StartupEnvironment(_))
+                && ty.optional_payload().is_some() && ty.reference();
         if !owns { continue; }
         let owner = OwnerSlot::Returned(site);
         if downstream(function, site).contains(&site) {
@@ -1884,6 +1889,7 @@ fn cleanup_plan(
                     let acquired = match operation {
                         Fallible::Record(place, _) => Some(OwnerSlot::Constructor(*place)),
                         Fallible::Call(..)
+                        | Fallible::StartupEnvironment(..)
                         | Fallible::StringConcat(..)
                         | Fallible::BytesConcat(..)
                         | Fallible::BytesFromArray(..) | Fallible::BytesBase64(..)

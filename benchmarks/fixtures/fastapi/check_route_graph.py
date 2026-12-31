@@ -18,7 +18,7 @@ REPO = FIXTURES.parents[2]
 PACKAGING = REPO / "tools/packaging"
 sys.path.insert(0, str(PACKAGING))
 
-from route_graph import DeclarationError, analyze_routes
+from route_graph import DeclarationError, analyze_routes, service_analyzer
 
 
 def write(root, files):
@@ -156,6 +156,50 @@ def generic(name):
 
 
 class RouteGraphTests(unittest.TestCase):
+    def test_class_type_annotations_follow_resolved_aliases(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write(root, {
+                "hints.py": "from typing import Type as ClassOf, TypeAlias\nFactoryType: TypeAlias = ClassOf[int]\n",
+                "app.py": """\
+import typing as tp
+from fastapi import FastAPI
+from hints import FactoryType
+
+Type = list
+app = FastAPI(openapi_url=None)
+
+@app.get("/")
+def route() -> int:
+    return 42
+
+def factory_hint(a: tp.Type[int], b: FactoryType, c: type[int], d: Type[int]):
+    pass
+""",
+            })
+            analyzer, graph = service_analyzer(root, "app", "app")
+            helper = next(fn for fn in analyzer.functions.values() if fn.node.name == "factory_hint")
+            direct, imported, builtin, shadowed = (p.type_ref for p in helper.parameters)
+            self.assertEqual(direct, builtin)
+            self.assertEqual(imported, builtin)
+            self.assertEqual((builtin.kind, builtin.name, builtin.arguments[0].kind), ("generic", "type", "i64"))
+            self.assertEqual(shadowed.kind, "list")
+            self.assertEqual([route.path for route in graph.routes], ["/"])
+
+    def test_class_type_rejects_wrong_arity_at_annotation(self):
+        source = """\
+from typing import Type as ClassOf
+from fastapi import FastAPI
+app = FastAPI()
+def invalid(a: ClassOf[int, str]):
+    pass
+"""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write(root, {"app.py": source})
+            with self.assertRaisesRegex(DeclarationError, r"app\.py:4:16: type requires one type argument"):
+                analyze_routes(root, "app", "app")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

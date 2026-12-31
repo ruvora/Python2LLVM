@@ -138,13 +138,13 @@ def main():
             "pgstac": audit_blocker(
                 cli, args.pgstac.resolve(), work, "pgstac", PGSTAC_REV,
                 "stac_fastapi.pgstac.app:create_app",
-                "P180-S02 stac_fastapi/pgstac/app.py:9:51: "
-                "unsupported framework or typing symbol typing.Type",
+                "P180-S02 stac_fastapi/pgstac/app.py:9:57: "
+                "unsupported framework or typing symbol typing.cast",
             ),
             "open-webui": audit_blocker(
                 cli, args.open_webui.resolve(), work, "open-webui", WEBUI_REV,
                 "open_webui.main:app",
-                "P180-S02 open_webui/__init__.py:2:8: unsupported or unresolved import 'os'",
+                "P180-S02 open_webui/__init__.py:3:8: unsupported or unresolved import 'random'",
                 subtree="backend",
             ),
         }

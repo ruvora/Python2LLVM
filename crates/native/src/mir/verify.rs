@@ -407,6 +407,12 @@ fn try_type(
             (Ty::Bytes, vec![*a, *b])
         }
         Fallible::ServiceCheckpoint => (Ty::None, vec![]),
+        Fallible::StartupEnvironment(read) => {
+            require(read.valid(), "invalid startup environment key or default")?;
+            require(matches!(function.name.as_str(), super::service::state::MODULE_FACTORY | super::service::state::APP_FACTORY),
+                "environment reads require a service startup factory")?;
+            (read.result(), vec![])
+        }
         Fallible::BytesBase64(value) => {
             arguments(function, &[*value], &[Ty::Bytes])?;
             (Ty::Bytes, vec![*value])

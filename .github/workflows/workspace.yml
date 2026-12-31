@@ -139,6 +139,7 @@ jobs:
               python -B "$fixtures/check_v130_compatibility.py" \
                 --cli /qualification/installed/bin/pyrustc \
                 --engine /qualification/bundle/payload/bin/pyrustc-native
+              python -B "$fixtures/check_v140_startup.py" --cli /qualification/installed/bin/pyrustc
             '
       - name: Connect to the packaged services over external IPv4
         run: |
