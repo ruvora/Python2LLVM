@@ -76,7 +76,7 @@ app = make()
 """
 
 ENV_NAMES = tuple("P140_START_" + name for name in
-                  ("TEXT", "MAYBE", "RATE", "DEBUG", "REQUIRED", "APP", "UNUSED"))
+                  ("TEXT", "MAYBE", "RATE", "DEBUG", "REQUIRED", "APP", "UNUSED", "DEFAULT"))
 PATHS = ("/api/settings/version.txt", "/maybe", "/rate", "/debug", "/required", "/app", "/suffix")
 
 
@@ -93,6 +93,14 @@ def refuse_startup(binary, source, value):
     assert native.returncode != 0 and b"state initialization failed" in native.stderr
     assert b"service listening" not in native.stderr
     assert value.encode() not in native.stderr + native.stdout, "startup error exposed an environment value"
+
+
+def refuse_build(cli, project, output, cache, checksum, location, diagnostic):
+    checked = invoke(cli, "check", "--project", project, expected=1)
+    built = invoke(cli, "build", "--project", project, "-o", output, "--cache-dir", cache, expected=1)
+    assert checked.stderr == built.stderr
+    assert location in checked.stderr and diagnostic in checked.stderr, checked.stderr
+    assert digest(output) == checksum
 
 
 def main():
@@ -150,14 +158,36 @@ def main():
             ('settings["P140_START_TEXT"] = "value"', "unsupported dynamic assignment or registration"),
         ):
             transitive.write_text(CONFIG + "\n" + statement + "\n", encoding="utf-8")
-            checked = invoke(cli, "check", "--project", project, expected=1)
-            built = invoke(cli, "build", "--project", project, "-o", output, "--cache-dir", cache, expected=1)
-            assert checked.stderr == built.stderr
-            assert f"settings.py:{len(CONFIG.splitlines()) + 2}:" in checked.stderr
-            assert diagnostic in checked.stderr
-            assert digest(output) == updated
+            refuse_build(cli, project, output, cache, updated,
+                         f"settings.py:{len(CONFIG.splitlines()) + 2}:", diagnostic)
+
+        transitive.write_text(CONFIG.replace('joinpath("settings")', 'joinpath("v2")'), encoding="utf-8")
+        function_default = (
+            "from os import environ\n"
+            "def unused(value: str = environ['P140_START_DEFAULT']):\n"
+            "    pass\n"
+        )
+        original_initializer = 'unused = int(getenv("P140_START_UNUSED", "12"))'
+        alias_conversion = MAIN.replace(original_initializer, "unused = int(TEXT)")
+        assert alias_conversion != MAIN
+        for app, expression, exception, diagnostic in (
+            (function_default + MAIN, "environ['P140_START_DEFAULT']", b"KeyError",
+             "startup environment reads require a module or factory state initializer"),
+            (alias_conversion, "int(TEXT)", b"ValueError",
+             "startup environment conversions require a direct environment read"),
+        ):
+            source.write_text(app, encoding="utf-8")
+            with patch.dict(os.environ, {"P140_START_REQUIRED": "required"}):
+                reference = subprocess.run([sys.executable, "-B", "-c", "import main"],
+                                           cwd=source.parent, capture_output=True, timeout=10)
+            assert reference.returncode != 0 and exception in reference.stderr, exception
+            line, column = next((number, row.index(expression) + 1)
+                                for number, row in enumerate(app.splitlines(), 1) if expression in row)
+            refuse_build(cli, project, output, cache, updated, f"main.py:{line}:{column}:", diagnostic)
 
     print("v1.4 startup configuration: 14 TCP matches, startup failures, build cache and ELF preservation")
+    print("startup effect regressions: function default and unused alias conversion rejected at source")
+
 
 
 if __name__ == "__main__":

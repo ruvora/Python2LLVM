@@ -80,7 +80,7 @@ def compile_initial(node, scope, analyzer, require):
             except UnicodeEncodeError as error:
                 raise DeclarationError(source, "state string initializer requires valid UTF-8") from error
         return InitialValue("scalar", value), TypeRef("none" if value is None else NATIVE_SCALARS[type(value).__name__])
-    configured = analyzer.configuration(node, scope)
+    configured = analyzer.configuration(node, scope, allow_startup=True)
     if isinstance(configured, StartupEnvironment):
         return InitialValue("environment", environment=configured), configured.type_ref
     if configured is not MISSING and type(configured) is str:

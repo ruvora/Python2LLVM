@@ -804,10 +804,10 @@ class Analyzer:
                 return value
         return None
 
-    def configuration(self, node, scope):
+    def configuration(self, node, scope, *, allow_startup=False):
         if isinstance(node, ast.Subscript) and isinstance(node.value, (ast.Name, ast.Attribute)):
             if self.reference(node.value, scope) == External("os.environ"):
-                return self.environment(node, node.slice, None, scope, required=True)
+                return self.environment(node, node.slice, None, scope, allow_startup, required=True)
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
             path = self.value(node.left, scope)
             if isinstance(path, PurePosixPath):
@@ -841,7 +841,7 @@ class Analyzer:
                 keywords[name] = argument
             if "key" not in keywords:
                 scope.fail(node, "startup environment access requires a key")
-            return self.environment(node, keywords["key"], keywords.get("default"), scope)
+            return self.environment(node, keywords["key"], keywords.get("default"), scope, allow_startup)
         if function in (External("pathlib.Path"), External("pathlib.PosixPath"),
                         External("pathlib.PurePath"), External("pathlib.PurePosixPath")):
             if node.keywords:
@@ -849,17 +849,22 @@ class Analyzer:
             return PurePosixPath(*(self.path_part(arg, scope) for arg in node.args))
         if function in (External("str"), External("int"), External("bool")):
             if len(node.args) == 1 and not node.keywords:
-                value = self.value(node.args[0], scope)
+                operand = node.args[0]
+                value = self.value(operand, scope, allow_startup=allow_startup)
                 if isinstance(value, PurePosixPath) and function.name == "str":
                     return str(value)
                 if isinstance(value, StartupEnvironment) and value.conversion == "text":
+                    if operand not in self.startup_reads:
+                        scope.fail(node, "startup environment conversions require a direct environment read")
                     if function.name == "str":
                         fallback = "None" if value.default is None and not value.required else value.default
                         return replace(value, default=fallback)
                     return replace(value, conversion=function.name)
         return MISSING
 
-    def environment(self, node, key, default, scope, *, required=False):
+    def environment(self, node, key, default, scope, allow_startup, *, required=False):
+        if not allow_startup:
+            scope.fail(node, "startup environment reads require a module or factory state initializer")
         name = self.value(key, scope)
         if type(name) is not str or not name or "\\0" in name or "=" in name:
             scope.fail(key, "startup environment keys must be static nonempty strings without NUL or '='")
@@ -893,12 +898,12 @@ class Analyzer:
             scope.fail(node, "expected an empty prefix or a static absolute prefix without a trailing slash")
         return value
 
-    def value(self, node, scope, *, allow_factory=False):
+    def value(self, node, scope, *, allow_factory=False, allow_startup=False):
         if isinstance(node, ast.Constant):
             return node.value
         if isinstance(node, ast.Name):
             return self.reference(node, scope)
-        config = self.configuration(node, scope)
+        config = self.configuration(node, scope, allow_startup=allow_startup)
         if config is not MISSING:
             return config
         if isinstance(node, ast.Attribute):
@@ -907,14 +912,14 @@ class Analyzer:
             return self.hint(node, scope)
         if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
             for entry in node.elts:
-                self.value(entry, scope)
+                self.value(entry, scope, allow_startup=allow_startup)
             return OPAQUE
         if isinstance(node, ast.Dict):
             for key, value in zip(node.keys, node.values):
                 if key is None:
                     scope.fail(node, "dynamic mapping expansion is unsupported in declarations")
                 self.value(key, scope)
-                self.value(value, scope)
+                self.value(value, scope, allow_startup=allow_startup)
             return OPAQUE
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
             if isinstance(node.operand, ast.Constant) and type(node.operand.value) in {int, float}:
@@ -929,11 +934,11 @@ class Analyzer:
                 return read_field_declaration(node, scope.location)
             if isinstance(function, ModelSchema) or function == External("pydantic.ConfigDict"):
                 for argument in node.args:
-                    self.value(argument, scope)
+                    self.value(argument, scope, allow_startup=allow_startup)
                 for keyword in node.keywords:
                     if keyword.arg is None:
                         scope.fail(keyword, "dynamic arguments are unsupported in declarations")
-                    self.value(keyword.value, scope)
+                    self.value(keyword.value, scope, allow_startup=allow_startup)
                 return OPAQUE
         scope.fail(node, "unsupported dynamic declaration or registration")
 
@@ -1018,6 +1023,8 @@ class Analyzer:
             default_at, literal_default, required_default = None, None, False
             if default is not None and binding is None:
                 value = self.value(default, scope)
+                if isinstance(value, StartupEnvironment):
+                    scope.fail(default, "startup environment values are unsupported in function defaults")
                 default_at = scope.location(default)
                 required_default = value is Ellipsis
                 if not required_default:
@@ -1163,7 +1170,7 @@ class Analyzer:
                     scope.fail(node.target, "unsupported dynamic assignment or registration")
                 return
         allow_factory = all(isinstance(target, ast.Name) for target in targets)
-        value = self.value(node.value, scope, allow_factory=allow_factory)
+        value = self.value(node.value, scope, allow_factory=allow_factory, allow_startup=True)
         origin = self.storage_origin(node.value, scope)
         startup = any(part in self.startup_reads for part in ast.walk(node.value))
         for target in targets:
