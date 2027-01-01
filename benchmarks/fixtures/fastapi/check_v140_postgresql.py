@@ -138,6 +138,23 @@ async def cancellation(port, dsn):
     assert await asyncio.to_thread(request, port, "GET", "/count", 200) == 2
 
 
+async def cancelled_table_lock(port, dsn):
+    blocked = """SELECT count(*) FROM pg_stat_activity AS activity JOIN pg_locks AS waiting
+                 ON activity.pid = waiting.pid
+                 WHERE activity.application_name=$1 AND waiting.relation='a3_items'::regclass
+                 AND NOT waiting.granted"""
+    async with connect(dsn) as holder, connect(dsn) as observer:
+        async with holder.transaction():
+            await holder.execute("LOCK TABLE a3_items IN ACCESS EXCLUSIVE MODE")
+            with send_pending(port, "POST", "/put/77?label=cancelled") as client:
+                await wait_for(observer, blocked, 1, TEST_NAME)
+                client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                client.close()
+                await wait_for(observer, blocked, 0, TEST_NAME)
+        assert await observer.fetchval("SELECT count(*) FROM a3_items WHERE id=77") == 0
+    assert await asyncio.to_thread(request, port, "GET", "/count", 200) == 2
+
+
 async def shutdown_pending(executable, dsn):
     async with connect(dsn) as observer:
         await observer.execute("SELECT pg_advisory_lock($1)", LOCK)
@@ -488,6 +505,7 @@ def main():
                 if options.resource_receipt:
                     native_sample = representative_cpu(port, output.resolve())
                 asyncio.run(cancellation(port, dsn))
+                asyncio.run(cancelled_table_lock(port, dsn))
             verify_state(asyncio.run(snapshot(dsn)))
             asyncio.run(require_no_sessions(dsn))
             startup_rejection(output, dsn)
