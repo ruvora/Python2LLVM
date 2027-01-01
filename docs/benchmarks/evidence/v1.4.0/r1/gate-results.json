@@ -1,0 +1,1642 @@
+{
+  "candidate_receipt_sha256": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+  "audit_sha256": "f4e8cb2198ef55181ad611172399edd334e10733717cd95d78a2718f09748ef8",
+  "counts": {
+    "rust": {
+      "PASS": 39,
+      "FAIL": 5
+    },
+    "relative_v130": {
+      "PASS": 17,
+      "FAIL": 3
+    },
+    "external": {
+      "PASS": 10,
+      "FAIL": 2
+    },
+    "postgresql": {
+      "FAIL": 2,
+      "PASS": 2
+    }
+  },
+  "gates": [
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "cpu",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e8822a79e5931586346e585a9fcf249f35e0dc582327bc0215845d71097c7557",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9140358949181475,
+          0.9378736053136627
+        ],
+        "median": 0.9222246704855588,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "rss",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e8822a79e5931586346e585a9fcf249f35e0dc582327bc0215845d71097c7557",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.45,
+          1.475
+        ],
+        "median": 1.45,
+        "limit": 1.2,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "p95",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e8822a79e5931586346e585a9fcf249f35e0dc582327bc0215845d71097c7557",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9965365057399345,
+          1.0911314023000278
+        ],
+        "median": 1.0603620630198414,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "throughput",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e8822a79e5931586346e585a9fcf249f35e0dc582327bc0215845d71097c7557",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9872751555815286,
+          1.003549602363999
+        ],
+        "median": 0.997448525269412,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "cpu",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "fa7da9b63f37600bb973913828dc47d584749d34296d80fd8bfd3476926809b1",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.931913463973603,
+          0.9541308609098376
+        ],
+        "median": 0.9409055323456095,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "rss",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "fa7da9b63f37600bb973913828dc47d584749d34296d80fd8bfd3476926809b1",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.4285714285714286,
+          1.5
+        ],
+        "median": 1.5,
+        "limit": 1.2,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "p95",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "fa7da9b63f37600bb973913828dc47d584749d34296d80fd8bfd3476926809b1",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0081555776271127,
+          1.0272461938613722
+        ],
+        "median": 1.0125568980580546,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "throughput",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "fa7da9b63f37600bb973913828dc47d584749d34296d80fd8bfd3476926809b1",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9833435336581734,
+          1.0028831783535201
+        ],
+        "median": 0.9901996291715975,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9966114583629407,
+          1.0233690582548987
+        ],
+        "median": 1.0113597473065794,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.2608695652173914,
+          1.3181818181818181
+        ],
+        "median": 1.2727272727272727,
+        "limit": 1.2,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "p95",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9359947621483804,
+          0.9883806926689592
+        ],
+        "median": 0.9700124315805787,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "throughput",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.978351721968874,
+          1.0122480489366978
+        ],
+        "median": 0.9887717272325275,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP06",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9891258618335723,
+          0.9998842248481401
+        ],
+        "median": 0.995425728929662,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP06",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.2954545454545454,
+          1.3181818181818181
+        ],
+        "median": 1.3181818181818181,
+        "limit": 1.1,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "cpu",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.018522597315809,
+          1.0517580373736093
+        ],
+        "median": 1.029604386474874,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "rss",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.266798418972332,
+          1.3181818181818181
+        ],
+        "median": 1.2954545454545454,
+        "limit": 1.2,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "p95",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9641234262803231,
+          1.0203432789118758
+        ],
+        "median": 1.0118543418904933,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "throughput",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.990922124823842,
+          1.0242864347034215
+        ],
+        "median": 1.0081732408038369,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP07",
+      "metric": "cpu",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9839075295077737,
+          1.01873125143148
+        ],
+        "median": 0.9908890913600551,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP07",
+      "metric": "rss",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.3181818181818181,
+          1.3181818181818181
+        ],
+        "median": 1.3181818181818181,
+        "limit": 1.1,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0121144786124818,
+          1.035974260842403
+        ],
+        "median": 1.02376817796492,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0869565217391304,
+          1.0909090909090908
+        ],
+        "median": 1.0909090909090908,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9697401947577298,
+          1.038066577776145
+        ],
+        "median": 0.9888391030744945,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9989309294154176,
+          1.0194792879149763
+        ],
+        "median": 1.0109968825565399,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP01",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9722729021494891,
+          1.0194536492528596
+        ],
+        "median": 1.0031487450714143,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP01",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0,
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0165865751183993,
+          1.0305196527068885
+        ],
+        "median": 1.024618052143398,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0869565217391304,
+          1.0909090909090908
+        ],
+        "median": 1.0909090909090908,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9443099611038532,
+          1.0262138172221833
+        ],
+        "median": 0.992519921449143,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.995704577768197,
+          1.014949780162526
+        ],
+        "median": 1.0099838337595304,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP02",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9738261482250453,
+          0.9927031750648093
+        ],
+        "median": 0.9831939588663478,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP02",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0,
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0216305212371242,
+          1.0489378877765883
+        ],
+        "median": 1.0308977043210357,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0909090909090908,
+          1.0909090909090908
+        ],
+        "median": 1.0909090909090908,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9143386588292548,
+          0.9809075361327055
+        ],
+        "median": 0.9628111730130702,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9913196103794204,
+          1.0196871059366575
+        ],
+        "median": 1.0014757380006716,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP03",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9581140085604087,
+          1.0028745292283707
+        ],
+        "median": 0.9867768300825105,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP03",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0,
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0076256351398003,
+          1.0536952452216666
+        ],
+        "median": 1.0311249848798094,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.1284722222222223,
+          1.1481481481481481
+        ],
+        "median": 1.1481481481481481,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9813073882730237,
+          1.0374073199716627
+        ],
+        "median": 1.0283337634682863,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9931694732671359,
+          1.0127747578142836
+        ],
+        "median": 1.0007994433638987,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP04",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9810296616261526,
+          1.0031612753974546
+        ],
+        "median": 0.9906968152860469,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP04",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0333333333333334
+        ],
+        "median": 1.0,
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0065583790536705,
+          1.0320007396729975
+        ],
+        "median": 1.0197235984331465,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.2608695652173914,
+          1.3181818181818181
+        ],
+        "median": 1.2727272727272727,
+        "limit": 1.2,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "p95",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9566443521464152,
+          1.0475661490950143
+        ],
+        "median": 1.010592261403434,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "throughput",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9907311420316813,
+          1.0148282077958162
+        ],
+        "median": 1.005988010602484,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP05",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.98057225472883,
+          1.0275368888156957
+        ],
+        "median": 1.011772397482536,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP05",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.301948051948052,
+          1.3181818181818181
+        ],
+        "median": 1.3181818181818181,
+        "limit": 1.1,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.003429598860626,
+          1.0421269309160959
+        ],
+        "median": 1.0217893715491118,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0784615384615384,
+          1.1225
+        ],
+        "median": 1.12,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9798089941792683,
+          1.0756082078289972
+        ],
+        "median": 1.0080434954190118,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.988325818049598,
+          1.0176043875916954
+        ],
+        "median": 1.0031204244848975,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP09",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.975568012865436,
+          1.0182814952224617
+        ],
+        "median": 0.9930459409869071,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP09",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0357142857142858
+        ],
+        "median": 1.0,
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0491740191538,
+          1.0611097276933823
+        ],
+        "median": 1.0545744904455323,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0909090909090908,
+          1.1363636363636365
+        ],
+        "median": 1.0909090909090908,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.964422455368269,
+          0.9854718965380322
+        ],
+        "median": 0.9821715637146959,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9988041132363614,
+          1.0036689946425263
+        ],
+        "median": 1.001035271678619,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP08",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.992776585102894,
+          0.9990386813488437
+        ],
+        "median": 0.996454614051752,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP08",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0416666666666667
+        ],
+        "median": 1.0,
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "mixed",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.977389436550881,
+          0.9925048935234703
+        ],
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "mixed",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0000830978581456,
+          1.0271424075024398
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0434782608695652,
+          1.0434782608695652
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9883172065287155,
+          1.048276404191559
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "REMEASURE",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9909301105663701,
+          1.012535267353012
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9937151169848338,
+          1.0327151868793152
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.2608695652173914,
+          1.2608695652173914
+        ],
+        "limit": 1.2,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "p95",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9818646370687458,
+          1.0228647455867081
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "throughput",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9867146977914879,
+          1.008526455432427
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "cpu",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9982277705295137,
+          1.0246343224687293
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "rss",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.2608695652173914,
+          1.3181818181818181
+        ],
+        "limit": 1.2,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "p95",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9669141695108445,
+          1.0311624007030886
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "throughput",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.992269161800408,
+          1.0009323017692906
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "postgresql",
+      "workload": "users-mixed",
+      "metric": "cpu",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          0.8414239791849639,
+          0.8504738702125016
+        ],
+        "limit": 0.9,
+        "median": 0.8455895437203239,
+        "ratios": [
+          0.855876604715153,
+          0.8439609916739628,
+          0.7866542155583961,
+          0.8470192983115559,
+          0.8380722853435,
+          0.8470540161673598,
+          0.8509068063319839,
+          0.8450252219691574,
+          0.8504946289723857,
+          0.8461538654714904,
+          0.8505533558124232,
+          0.8561167166122493,
+          0.8526517600385938,
+          0.8423275478067522,
+          0.8376495577234646,
+          0.848719206011235,
+          0.8542829205600914,
+          0.8389547721655358,
+          0.8411182671358489,
+          0.8400687264609297,
+          0.8365901910532683,
+          0.839136067801324,
+          0.8504531114526176,
+          0.8388534931226549,
+          0.8432639503628165,
+          0.8372841659167645,
+          0.8508352703117537,
+          0.8599964995127944,
+          0.8550709816430299,
+          0.8417296912340789
+        ],
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "postgresql",
+      "workload": "users-mixed",
+      "metric": "rss",
+      "verdict": "FAIL",
+      "measurement": {
+        "interval": [
+          1.4152421652421654,
+          1.4615384615384615
+        ],
+        "limit": 1.2,
+        "median": 1.4337606837606838,
+        "ratios": [
+          1.4444444444444444,
+          1.4230769230769231,
+          1.4074074074074074,
+          1.4074074074074074,
+          1.4074074074074074,
+          1.5,
+          1.4615384615384615,
+          1.4074074074074074,
+          1.4230769230769231,
+          1.4615384615384615,
+          1.5,
+          1.5,
+          1.4074074074074074,
+          1.4615384615384615,
+          1.4230769230769231,
+          1.4074074074074074,
+          1.4615384615384615,
+          1.4615384615384615,
+          1.5384615384615385,
+          1.4230769230769231,
+          1.4444444444444444,
+          1.5,
+          1.4444444444444444,
+          1.4074074074074074,
+          1.4074074074074074,
+          1.4230769230769231,
+          1.4615384615384615,
+          1.5,
+          1.4074074074074074,
+          1.4074074074074074
+        ],
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "group": "postgresql",
+      "workload": "users-mixed",
+      "metric": "p95",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0496792572616673,
+          1.056602830371696
+        ],
+        "limit": 1.2,
+        "median": 1.053406091188195,
+        "ratios": [
+          1.0502343404426404,
+          1.0731362309038053,
+          1.1024204161635953,
+          1.029471803030731,
+          1.0589434490983707,
+          1.0467094094967726,
+          1.0583785103785104,
+          1.0437351308167604,
+          1.0346565887719639,
+          1.0483084809172503,
+          1.0681187070197111,
+          1.0535658552754141,
+          1.0189610445916943,
+          1.029407380336414,
+          1.0556823684028498,
+          1.0660713792054848,
+          1.0532463271009758,
+          1.044302006293468,
+          1.049124174080694,
+          1.0576241790411574,
+          1.0577064302094283,
+          1.0431221247780285,
+          1.0721133154926206,
+          1.0516225189089334,
+          1.054706206065053,
+          1.051414937799444,
+          1.057523292340542,
+          1.0531800189416936,
+          1.05518844134937,
+          1.0550007378157589
+        ],
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "postgresql",
+      "workload": "users-mixed",
+      "metric": "throughput",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9781006004597472,
+          0.983276425835192
+        ],
+        "limit": 0.9,
+        "median": 0.9798135815423356,
+        "ratios": [
+          0.983524312687474,
+          0.9838833101630831,
+          0.9231469783360187,
+          0.9792602530668052,
+          0.9690052297331152,
+          0.9784133981726102,
+          0.9787775673187868,
+          0.9843463424556266,
+          0.9819960651383746,
+          0.9807252241593455,
+          0.9869044640029206,
+          0.9867647687205737,
+          0.9861722413731732,
+          0.9804788586602867,
+          0.9748731374482889,
+          0.9854218360388464,
+          0.9834524152235837,
+          0.9756319604079275,
+          0.9803669100178659,
+          0.9831004364468003,
+          0.9727607158904502,
+          0.9763852524044943,
+          0.9878692283828497,
+          0.9743894825103907,
+          0.9777878027468843,
+          0.9716942334992257,
+          0.9789142032059881,
+          0.97648903480994,
+          0.9857035116074268,
+          0.9785752023125779
+        ],
+        "verdict": "PASS"
+      }
+    }
+  ]
+}

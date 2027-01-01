@@ -37,9 +37,9 @@ def collect(source, destination):
     if external.is_dir():
         index = destination / "raw-external.sha256"
         index.write_text("".join(f"{digest(item)}  {item.relative_to(source).as_posix()}\n"
-                                 for item in sorted(external.rglob("*.json.gz"))), encoding="utf-8")
+                                 for item in sorted(external.rglob("*.json.gz"))), encoding="utf-8", newline="\n")
         files.append(f"{digest(index)}  {index.name}")
-    (destination / "receipts.sha256").write_text("\n".join(files) + "\n", encoding="utf-8")
+    (destination / "receipts.sha256").write_text("\n".join(files) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["# v1.4.0-r1 measurement receipts", "",
              "| Scope | Pass | Equivalent | Fail | Unresolved | Other |",
@@ -55,7 +55,7 @@ def collect(source, destination):
                   "The [stage log](followup-status.jsonl) records incomplete or unsuccessful follow-up checks.",
                   "The raw sample files remain in the release evidence directory and Linux qualification volume.",
                   "Their checksums are recorded alongside these review receipts.", ""])
-    (destination / "results.md").write_text("\n".join(lines), encoding="utf-8")
+    (destination / "results.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
