@@ -90,11 +90,18 @@ struct Session {
     driver: JoinHandle<()>,
 }
 
+type ConnectionFuture<'a> = std::pin::Pin<Box<dyn Future<Output = PgResult<Session>> + Send + 'a>>;
+
 impl Session {
-    async fn connect(config: &Config) -> PgResult<Self> {
-        let (client, connection) = config.connect(NoTls).await.map_err(|_| Fault::PostgresConnection)?;
-        let driver = tokio::spawn(async move { let _ = connection.await; });
-        Ok(Self { client: Some(client), driver })
+    // Startup and replacement connections need the handshake state. Keep
+    // that state out of the steady-state lease future and its request frame.
+    #[inline(never)]
+    fn connect(config: &Config) -> ConnectionFuture<'_> {
+        Box::pin(async move {
+            let (client, connection) = config.connect(NoTls).await.map_err(|_| Fault::PostgresConnection)?;
+            let driver = tokio::spawn(async move { let _ = connection.await; });
+            Ok(Self { client: Some(client), driver })
+        })
     }
 
     fn client(&self) -> &Client { self.client.as_ref().expect("live PostgreSQL session") }
