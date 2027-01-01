@@ -124,7 +124,12 @@ impl Operation {
         match self {
             Self::Timer { delay, budget } => service_io::timer(life, delay, budget).await.map(|()| Outcome::Unit),
             Self::Tcp { address, input, max_reply, budget } => {
-                service_io::tcp_exchange(life, budget, address, input, max_reply).await.map(Outcome::Bytes)
+                let exchange = service_io::tcp_exchange(life, budget, address, input, max_reply);
+                // The TCP receive buffer would otherwise occupy the shared
+                // operation future even when the request only uses PostgreSQL.
+                #[cfg(feature = "service-runtime")]
+                let exchange = Box::pin(exchange);
+                exchange.await.map(Outcome::Bytes)
             }
             #[cfg(feature = "service-runtime")]
             Self::Postgres { command, budget } => {
