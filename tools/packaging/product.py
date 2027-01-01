@@ -29,6 +29,8 @@ V110_GENERAL_SERVICE_MODULES = (
 )
 GENERAL_SERVICE_MODULES = (*V110_GENERAL_SERVICE_MODULES, "resource_lifetimes", "asyncpg_compat")
 GENERAL_SERVICE_HOST = "service/generalized.a"
+GENERAL_HTTP_HOST = "service/generalized-http.a"
+GENERAL_IO_HOST = "service/generalized-io.a"
 
 
 class SourceError(Exception):

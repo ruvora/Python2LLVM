@@ -18,6 +18,8 @@ PRODUCT = {
     "lib/libLLVM.so.19.1": "llvm_sha256",
     "service/composed.a": "legacy_http_host_sha256",
     "service/generalized.a": "common_http_host",
+    "service/generalized-http.a": None,
+    "service/generalized-io.a": None,
 }
 
 
@@ -28,7 +30,7 @@ def binary(path, expected=None):
     return {"path": str(path), "sha256": actual}
 
 
-def freeze(output, previous, project_root, upstream, external_plan, revision):
+def freeze(output, previous, project_root, upstream, external_plan, revision, prior_r1=None):
     baseline = load(BASELINE)
     assert os.uname().release == "6.6.87.2-microsoft-standard-WSL2"
     previous_freeze = previous / "candidate/freeze.json"
@@ -54,8 +56,10 @@ def freeze(output, previous, project_root, upstream, external_plan, revision):
 
     product = {}
     for member, key in PRODUCT.items():
-        old = baseline[key] if isinstance(baseline[key], str) else baseline[key]["sha256"]
-        binary(previous / "candidate/native/payload" / member, old)
+        old = None
+        if key is not None:
+            old = baseline[key] if isinstance(baseline[key], str) else baseline[key]["sha256"]
+            binary(previous / "candidate/native/payload" / member, old)
         new = digest(current / "native/payload" / member)
         binary(current / "hybrid/payload" / member, new)
         product[member] = {"candidate": new, "baseline": old, "identical": new == old}
@@ -85,22 +89,51 @@ def freeze(output, previous, project_root, upstream, external_plan, revision):
     pending = {}
     paths = set()
     modes = {"loopback": "REMEASURE", "external": "REMEASURE"}
+    previous_gates = {}
+    if prior_r1 is not None:
+        prior_results = load(prior_r1 / "gate-results.json")
+        assert prior_results["candidate_receipt_sha256"] == digest(prior_r1 / "candidate-freeze.json")
+        assert prior_results["audit_sha256"] == digest(prior_r1 / "impact.json")
+        previous_gates = {(row["group"], row["workload"], row["metric"]): row
+                          for row in prior_results["gates"]}
+        # A retained receipt is meaningful only under the original load and controls.
+        locked = load(prior_r1 / "plan.json")
+        for name in ("wire_sha256", "limits", "kernel", "cpus", "partition", "container_memory",
+                     "measurement_lock_sha256", "diagnostic", "latency_diagnostic_range"):
+            assert plan[name] == locked[name], name
+        for name, workload in locked["pending"].items():
+            old = {k: v for k, v in workload.items() if k != "programs"}
+            assert old == {k: v for k, v in plan["pending"][name].items() if k != "programs"}, name
+            assert workload["programs"]["rust"] == plan["pending"][name]["programs"]["rust"], name
+        for name in ("corpus", "driver", "order", "requests", "minimum_cpu_ns", "warmup_seconds"):
+            assert plan["mixed"][name] == locked["mixed"][name], name
 
     def classify(group, name, metrics, asset):
         same = elf[asset]["elf_identical"]
+        candidate = elf[asset]["programs"]["native"]["sha256"]
+        needs_measurement = False
         for metric in metrics:
-            audit.append({"group": group, "workload": name, "metric": metric, "asset": asset,
-                          "status": "EQUIVALENT" if same else modes["external" if group == "external" else "loopback"],
-                          "candidate": elf[asset]["programs"]["native"]["sha256"],
-                          "baseline": elf[asset]["programs"]["approved"]["sha256"]})
-        return not same
+            prior = previous_gates.get((group, name, metric))
+            row = {"group": group, "workload": name, "metric": metric, "asset": asset,
+                   "status": "EQUIVALENT" if same else modes["external" if group == "external" else "loopback"],
+                   "candidate": candidate, "baseline": elf[asset]["programs"]["approved"]["sha256"]}
+            if prior is not None and prior["candidate"] == candidate and prior["baseline"] == row["baseline"]:
+                if prior["verdict"] in ("PASS", "EQUIVALENT"):
+                    row["status"] = "EQUIVALENT"
+                    row["prior_r1_receipt"] = prior_results["candidate_receipt_sha256"]
+                elif prior["verdict"] == "FAIL":
+                    row.update(status="PRIOR_FAIL", measurement=prior["measurement"],
+                               prior_r1_receipt=prior_results["candidate_receipt_sha256"])
+            audit.append(row)
+            needs_measurement |= row["status"] == "REMEASURE"
+        return needs_measurement
 
     for name, workload in plan["pending"].items():
         asset = workload["asset"]
         measure = classify("rust", name, RUST, asset)
         programs = workload["programs"]
         if "approved" in programs:
-            classify("relative_v130", name, RELATIVE, asset)
+            measure |= classify("relative_v130", name, RELATIVE, asset)
             programs["approved"] = elf[asset]["programs"]["approved"]
         programs["native"] = elf[asset]["programs"]["native"]
         for file in programs.values():
@@ -120,13 +153,19 @@ def freeze(output, previous, project_root, upstream, external_plan, revision):
     binary(external_plan, ext_lock["full_plan_sha256"])
     external = load(external_plan)
     assert external["qualification"]["candidate"] == baseline["candidate_receipt_sha256"]
+    if prior_r1 is not None:
+        locked_external = load(prior_r1 / "external-plan.json")
+        for key in ("inputs", "limits", "timing", "workloads"):
+            assert external[key] == locked_external[key], key
+        for name, programs in locked_external["qualification"]["binaries"].items():
+            assert programs["rust"] == external["qualification"]["binaries"][name]["rust"], name
     external["qualification"].update(candidate=digest(candidate_receipt), network="python2llvm-v140-r1-external")
     changes = []
     for name, asset in {"APP01": "a7a", "APP06": "stock-4096", "APP07": "stock-2048"}.items():
         if classify("external", name, RUST, asset):
             changes.append(name)
         external["qualification"]["binaries"][name]["native"] = [
-            f"/work/v140-r1/candidate/{asset}-native", elf[asset]["programs"]["native"]["sha256"],
+            f"/work/{output.name}/candidate/{asset}-native", elf[asset]["programs"]["native"]["sha256"],
         ]
 
     assert len(audit) == 76
@@ -150,4 +189,5 @@ if __name__ == "__main__":
     for argument in ("output", "previous", "project_root", "upstream", "external_plan"):
         parser.add_argument(argument, type=Path)
     parser.add_argument("revision")
+    parser.add_argument("--prior-r1", type=Path)
     freeze(**vars(parser.parse_args()))

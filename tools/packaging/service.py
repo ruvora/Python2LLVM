@@ -9,7 +9,7 @@ import re
 import runpy
 import subprocess
 
-from product import digest, local_file, run, syntax_diagnostic
+from product import GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_SERVICE_HOST, digest, local_file, run, syntax_diagnostic
 from service_contract import ServiceUnsupported, verify_composed
 
 
@@ -257,9 +257,17 @@ def compile_service(installation, plan, stage, executable, optimization):
             raise ServiceUnsupported(result.stderr.decode("utf-8", errors="replace").strip()
                                      or "could not lower Native routes")
         if executable:
+            descriptor = stage / "host-profile"
+            profile = descriptor.read_text(encoding="ascii") if descriptor.is_file() else "postgresql"
+            archives = {"http": GENERAL_HTTP_HOST, "io": GENERAL_IO_HOST, "postgresql": GENERAL_SERVICE_HOST}
+            if profile not in archives:
+                raise ServiceUnsupported("Native compiler emitted an invalid service host profile")
+            host = installation / archives[profile]
+            if not host.is_file():
+                host = installation / GENERAL_SERVICE_HOST
             # Keep only math routines retained by the generated code and host.
             tool("cc", "-Wl,--gc-sections", *sorted(stage.glob("*.o")),
-                 installation / "service/generalized.a", "-ldl", "-lpthread",
+                 host, "-ldl", "-lpthread",
                  "-Wl,--push-state,-Bstatic", "-lm", "-Wl,--pop-state",
                  "-o", executable, phase="Native service link failed")
         if any(digest(path) != expected for path, expected in plan.inputs.items()):

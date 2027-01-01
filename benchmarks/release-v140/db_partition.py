@@ -1,5 +1,6 @@
 """Manage the dedicated PostgreSQL release-measurement partition."""
 from argparse import ArgumentParser
+import errno
 import json
 from pathlib import Path
 import time
@@ -69,16 +70,26 @@ def verify(app_pid, database_pid, other_pid):
 
 
 def remove():
-    for _ in range(30):
+    online_path = Path("/sys/devices/system/cpu/online")
+    docker_effective = ROOT / "docker/cpuset.cpus.effective"
+    deadline = time.monotonic() + 5
+    while True:
         try:
             PARTITION.rmdir()
-            break
-        except OSError:
-            time.sleep(.1)
-    assert not PARTITION.exists()
-    online = mask(read(Path("/sys/devices/system/cpu/online")))
-    assert mask(read(ROOT / "cpuset.cpus.effective")) == online
-    print(json.dumps({"restored": True, "root_cpus": sorted(online)}))
+        except FileNotFoundError:
+            pass
+        except OSError as error:
+            if error.errno not in {errno.EBUSY, errno.ENOTEMPTY}:
+                raise
+        online = mask(read(online_path))
+        root = mask(read(ROOT / "cpuset.cpus.effective"))
+        docker = mask(read(docker_effective))
+        if not PARTITION.exists() and root == docker == online:
+            print(json.dumps({"restored": True, "root_cpus": sorted(root), "docker_cpus": sorted(docker)}))
+            return
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"CPU restoration did not settle: root={sorted(root)}, docker={sorted(docker)}")
+        time.sleep(.1)
 
 
 if __name__ == "__main__":

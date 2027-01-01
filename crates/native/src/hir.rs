@@ -164,7 +164,7 @@ impl PostgresOperation {
         Self::CALLS.iter().find(|(_, label)| *label == name).map(|(op, _)| *op)
     }
 
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     pub(crate) fn from_tag(tag: u32) -> Option<Self> {
         Self::CALLS.iter().map(|(op, _)| *op).find(|op| *op as u32 == tag)
     }

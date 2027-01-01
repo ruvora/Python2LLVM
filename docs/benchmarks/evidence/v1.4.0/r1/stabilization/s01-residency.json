@@ -1,0 +1,62 @@
+{
+  "a8a": {
+    "v130": {
+      "sha256": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+      "loaded": {
+        "anonymous": 80,
+        "executable": 1564,
+        "heap": 152,
+        "other_file": 1140
+      }
+    },
+    "v140": {
+      "sha256": "e8822a79e5931586346e585a9fcf249f35e0dc582327bc0215845d71097c7557",
+      "loaded": {
+        "anonymous": 80,
+        "executable": 2384,
+        "heap": 176,
+        "other_file": 1100
+      }
+    }
+  },
+  "a8b": {
+    "v130": {
+      "sha256": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+      "loaded": {
+        "anonymous": 80,
+        "executable": 1584,
+        "heap": 252,
+        "other_file": 1092
+      }
+    },
+    "v140": {
+      "sha256": "fa7da9b63f37600bb973913828dc47d584749d34296d80fd8bfd3476926809b1",
+      "loaded": {
+        "anonymous": 84,
+        "executable": 2420,
+        "heap": 244,
+        "other_file": 1072
+      }
+    }
+  },
+  "stock-4096": {
+    "v130": {
+      "sha256": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "loaded": {
+        "anonymous": 80,
+        "executable": 1536,
+        "heap": 108,
+        "other_file": 1096
+      }
+    },
+    "v140": {
+      "sha256": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250",
+      "loaded": {
+        "anonymous": 84,
+        "executable": 2180,
+        "heap": 100,
+        "other_file": 1148
+      }
+    }
+  }
+}

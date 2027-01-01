@@ -19,6 +19,8 @@ def collect(root, external):
         observed = {}
         if gate["status"] == "EQUIVALENT":
             result = "EQUIVALENT"
+        elif gate["status"] == "PRIOR_FAIL":
+            result = "FAIL"
         else:
             receipt = (external_results.get(workload, {}) if group == "external"
                        else read(root / "scored" / workload / "results.json"))

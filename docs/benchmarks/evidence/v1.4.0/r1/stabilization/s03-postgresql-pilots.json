@@ -1,0 +1,617 @@
+{
+  "s03-initial": [
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 149138.92236328125,
+      "loaded_rss_kib": {
+        "anonymous": 204,
+        "executable": 2608,
+        "heap": 452,
+        "other_file": 1816
+      }
+    },
+    {
+      "role": "native",
+      "phase": "read",
+      "cpu_per_request_ns": 117517.43103027344,
+      "loaded_rss_kib": {
+        "anonymous": 220,
+        "executable": 2688,
+        "heap": 452,
+        "other_file": 1688
+      }
+    },
+    {
+      "role": "native",
+      "phase": "write",
+      "cpu_per_request_ns": 173301.71044921875,
+      "loaded_rss_kib": {
+        "anonymous": 224,
+        "executable": 2664,
+        "heap": 444,
+        "other_file": 1748
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 118470.70202636719,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1640,
+        "heap": 264,
+        "other_file": 1552
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "read",
+      "cpu_per_request_ns": 95565.46423339844,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1632,
+        "heap": 264,
+        "other_file": 1516
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "write",
+      "cpu_per_request_ns": 146295.62231445312,
+      "loaded_rss_kib": {
+        "anonymous": 76,
+        "executable": 1640,
+        "heap": 232,
+        "other_file": 1492
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 118223.71606445312,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1640,
+        "heap": 264,
+        "other_file": 1444
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 140491.11584472656,
+      "loaded_rss_kib": {
+        "anonymous": 216,
+        "executable": 2656,
+        "heap": 456,
+        "other_file": 1680
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 142529.15869140625,
+      "loaded_rss_kib": {
+        "anonymous": 204,
+        "executable": 2692,
+        "heap": 456,
+        "other_file": 1692
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 117664.33862304688,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1644,
+        "heap": 264,
+        "other_file": 1452
+      }
+    }
+  ],
+  "s03-pilot": [
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 147470.3896484375,
+      "loaded_rss_kib": {
+        "anonymous": 220,
+        "executable": 2692,
+        "heap": 456,
+        "other_file": 1700
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 115904.56042480469,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1640,
+        "heap": 256,
+        "other_file": 1452
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 135143.5078125,
+      "loaded_rss_kib": {
+        "anonymous": 208,
+        "executable": 2556,
+        "heap": 456,
+        "other_file": 1772
+      }
+    },
+    {
+      "role": "trial_size",
+      "phase": "mixed",
+      "cpu_per_request_ns": 151368.8114013672,
+      "loaded_rss_kib": {
+        "anonymous": 208,
+        "executable": 2032,
+        "heap": 456,
+        "other_file": 1688
+      }
+    },
+    {
+      "role": "trial_size",
+      "phase": "mixed",
+      "cpu_per_request_ns": 151534.6026611328,
+      "loaded_rss_kib": {
+        "anonymous": 224,
+        "executable": 1996,
+        "heap": 448,
+        "other_file": 1680
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 136443.23461914062,
+      "loaded_rss_kib": {
+        "anonymous": 220,
+        "executable": 2632,
+        "heap": 452,
+        "other_file": 1676
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 115820.36291503906,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1636,
+        "heap": 260,
+        "other_file": 1532
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 138212.87536621094,
+      "loaded_rss_kib": {
+        "anonymous": 208,
+        "executable": 2660,
+        "heap": 460,
+        "other_file": 1692
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 139848.3594970703,
+      "loaded_rss_kib": {
+        "anonymous": 208,
+        "executable": 2692,
+        "heap": 452,
+        "other_file": 1780
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 118653.49621582031,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1580,
+        "heap": 260,
+        "other_file": 1500
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 136440.7677001953,
+      "loaded_rss_kib": {
+        "anonymous": 212,
+        "executable": 2668,
+        "heap": 464,
+        "other_file": 1780
+      }
+    },
+    {
+      "role": "trial_size",
+      "phase": "mixed",
+      "cpu_per_request_ns": 154704.29370117188,
+      "loaded_rss_kib": {
+        "anonymous": 224,
+        "executable": 1996,
+        "heap": 452,
+        "other_file": 1700
+      }
+    }
+  ],
+  "s03-inline-pilot": [
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 152591.220703125,
+      "loaded_rss_kib": {
+        "anonymous": 204,
+        "executable": 2692,
+        "heap": 456,
+        "other_file": 1660
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 118062.48291015625,
+      "loaded_rss_kib": {
+        "anonymous": 68,
+        "executable": 1632,
+        "heap": 256,
+        "other_file": 1500
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 143142.45568847656,
+      "loaded_rss_kib": {
+        "anonymous": 216,
+        "executable": 2616,
+        "heap": 412,
+        "other_file": 1692
+      }
+    },
+    {
+      "role": "trial_size",
+      "phase": "mixed",
+      "cpu_per_request_ns": 170904.82189941406,
+      "loaded_rss_kib": {
+        "anonymous": 216,
+        "executable": 2000,
+        "heap": 408,
+        "other_file": 1700
+      }
+    },
+    {
+      "role": "trial_size",
+      "phase": "mixed",
+      "cpu_per_request_ns": 152857.40673828125,
+      "loaded_rss_kib": {
+        "anonymous": 216,
+        "executable": 2000,
+        "heap": 420,
+        "other_file": 1668
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 147616.1319580078,
+      "loaded_rss_kib": {
+        "anonymous": 216,
+        "executable": 2616,
+        "heap": 420,
+        "other_file": 1760
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 121392.2587890625,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1624,
+        "heap": 264,
+        "other_file": 1464
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 139062.08862304688,
+      "loaded_rss_kib": {
+        "anonymous": 204,
+        "executable": 2540,
+        "heap": 460,
+        "other_file": 1600
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 143708.52026367188,
+      "loaded_rss_kib": {
+        "anonymous": 220,
+        "executable": 2700,
+        "heap": 464,
+        "other_file": 1700
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 116137.96496582031,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1640,
+        "heap": 264,
+        "other_file": 1608
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 137029.9287109375,
+      "loaded_rss_kib": {
+        "anonymous": 220,
+        "executable": 2700,
+        "heap": 408,
+        "other_file": 1780
+      }
+    },
+    {
+      "role": "trial_size",
+      "phase": "mixed",
+      "cpu_per_request_ns": 144787.0799560547,
+      "loaded_rss_kib": {
+        "anonymous": 224,
+        "executable": 1988,
+        "heap": 416,
+        "other_file": 1692
+      }
+    }
+  ],
+  "s03-fat-pilot": [
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 159306.59838867188,
+      "loaded_rss_kib": {
+        "anonymous": 204,
+        "executable": 2664,
+        "heap": 464,
+        "other_file": 1760
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 119559.11413574219,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1628,
+        "heap": 260,
+        "other_file": 1508
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 137202.24755859375,
+      "loaded_rss_kib": {
+        "anonymous": 184,
+        "executable": 2236,
+        "heap": 432,
+        "other_file": 1600
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 135081.14587402344,
+      "loaded_rss_kib": {
+        "anonymous": 184,
+        "executable": 2232,
+        "heap": 436,
+        "other_file": 1772
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 117241.85046386719,
+      "loaded_rss_kib": {
+        "anonymous": 76,
+        "executable": 1640,
+        "heap": 256,
+        "other_file": 1516
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 139922.7071533203,
+      "loaded_rss_kib": {
+        "anonymous": 208,
+        "executable": 2692,
+        "heap": 456,
+        "other_file": 1700
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 138197.89782714844,
+      "loaded_rss_kib": {
+        "anonymous": 208,
+        "executable": 2652,
+        "heap": 448,
+        "other_file": 1668
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 116280.89489746094,
+      "loaded_rss_kib": {
+        "anonymous": 76,
+        "executable": 1644,
+        "heap": 252,
+        "other_file": 1516
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 134382.63598632812,
+      "loaded_rss_kib": {
+        "anonymous": 196,
+        "executable": 2260,
+        "heap": 440,
+        "other_file": 1680
+      }
+    }
+  ],
+  "s03-compact-pilot": [
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 153584.41625976562,
+      "loaded_rss_kib": {
+        "anonymous": 208,
+        "executable": 2540,
+        "heap": 464,
+        "other_file": 1668
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 118908.16918945312,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1632,
+        "heap": 260,
+        "other_file": 1500
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 136517.5428466797,
+      "loaded_rss_kib": {
+        "anonymous": 196,
+        "executable": 2252,
+        "heap": 432,
+        "other_file": 1700
+      }
+    },
+    {
+      "role": "trial_size",
+      "phase": "mixed",
+      "cpu_per_request_ns": 135132.26330566406,
+      "loaded_rss_kib": {
+        "anonymous": 196,
+        "executable": 2248,
+        "heap": 448,
+        "other_file": 1764
+      }
+    },
+    {
+      "role": "trial_size",
+      "phase": "mixed",
+      "cpu_per_request_ns": 134724.17944335938,
+      "loaded_rss_kib": {
+        "anonymous": 184,
+        "executable": 2232,
+        "heap": 444,
+        "other_file": 1664
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 135243.92346191406,
+      "loaded_rss_kib": {
+        "anonymous": 204,
+        "executable": 2244,
+        "heap": 428,
+        "other_file": 1728
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 118062.53210449219,
+      "loaded_rss_kib": {
+        "anonymous": 68,
+        "executable": 1580,
+        "heap": 260,
+        "other_file": 1444
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 137918.6365966797,
+      "loaded_rss_kib": {
+        "anonymous": 220,
+        "executable": 2620,
+        "heap": 456,
+        "other_file": 1680
+      }
+    },
+    {
+      "role": "native",
+      "phase": "mixed",
+      "cpu_per_request_ns": 142415.310546875,
+      "loaded_rss_kib": {
+        "anonymous": 204,
+        "executable": 2656,
+        "heap": 452,
+        "other_file": 1780
+      }
+    },
+    {
+      "role": "rust",
+      "phase": "mixed",
+      "cpu_per_request_ns": 117392.26708984375,
+      "loaded_rss_kib": {
+        "anonymous": 72,
+        "executable": 1640,
+        "heap": 264,
+        "other_file": 1516
+      }
+    },
+    {
+      "role": "trial",
+      "phase": "mixed",
+      "cpu_per_request_ns": 134325.0294189453,
+      "loaded_rss_kib": {
+        "anonymous": 184,
+        "executable": 2280,
+        "heap": 436,
+        "other_file": 1676
+      }
+    },
+    {
+      "role": "trial_size",
+      "phase": "mixed",
+      "cpu_per_request_ns": 150457.40698242188,
+      "loaded_rss_kib": {
+        "anonymous": 188,
+        "executable": 2268,
+        "heap": 440,
+        "other_file": 1680
+      }
+    }
+  ]
+}

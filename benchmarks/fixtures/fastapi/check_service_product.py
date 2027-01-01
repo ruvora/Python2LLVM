@@ -211,7 +211,7 @@ def request(port, method, target, status, body=b""):
     return json.loads(wire) if wire else None
 
 
-def build(cli, project, output, *, audit_generalized=True):
+def build(cli, project, output, *, audit_generalized=True, host=None):
     subprocess.run([cli, "check", "--project", project], check=True)
     with tempfile.TemporaryDirectory() as temporary:
         trace = Path(temporary) / "execve"
@@ -225,11 +225,15 @@ def build(cli, project, output, *, audit_generalized=True):
         if audit_generalized:
             payload = cli.resolve().parent
             engine = payload / "bin/pyrustc-native"
-            archive = payload / "service/generalized.a"
+            names = ("generalized.a", "generalized-http.a", "generalized-io.a")
+            archives = {name for name in names if any(
+                f'"{payload / "service" / name}"' in line and "execve(" in line for line in lines
+            )}
+            assert len(archives) == 1, ("expected one installed generalized host", archives)
+            if host is not None and (payload / "service" / host).is_file():
+                assert archives == {host}, (host, archives)
             assert any(f'execve("{engine}"' in line and '"emit-service"' in line
                        for line in lines), "app build bypassed generalized LLVM emission"
-            assert any(f'"{archive}"' in line and "execve(" in line
-                       for line in lines), "app link did not use the installed common host"
             assert not any(any(path in line for path in (
                 "service/scripts/", "service/composed.a", "service/inventory.a",
             )) for line in lines), "app build used a legacy adapter"

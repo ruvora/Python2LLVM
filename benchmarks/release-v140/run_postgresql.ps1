@@ -1,4 +1,7 @@
-param([Parameter(Mandatory)][string] $Evidence)
+param(
+    [Parameter(Mandatory)][string] $Evidence,
+    [ValidatePattern('^/build/[a-z0-9/-]+$')][string] $QualificationRoot = '/build/v140-r1'
+)
 $ErrorActionPreference = 'Stop'
 $source = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $build = 'python2llvm-a4-llvm-cargo:/build'
@@ -6,7 +9,8 @@ $image = 'sha256:535ececde9153ebd2c546e251baec1f5675f012e136150ffb631438860da3d0
 $postgres = 'postgres@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8'
 $db = 'python2llvm-v140-r1-postgresql'
 $runner = "$db-app"
-$root = '/build/v140-r1'
+$root = $QualificationRoot
+$inputs = '/build/v140-r1'
 $cgroup = '/pyrustc-v140-postgresql'
 $files = "type=bind,source=$source,target=/source,readonly"
 
@@ -22,7 +26,7 @@ function Partition([string] $action, [string[]] $arguments = @()) {
 }
 
 $options = @('run','--rm','--network','none','--mount',$files,'--volume',$build,'--workdir','/source',$image)
-docker @options python -m pip --disable-pip-version-check install --no-index --require-hashes --target "$root/pg-python" --find-links "$root/pg-wheels" -r benchmarks/fixtures/fastapi/requirements-postgresql.txt
+docker @options python -m pip --disable-pip-version-check install --no-index --require-hashes --target "$root/pg-python" --find-links "$inputs/pg-wheels" -r benchmarks/fixtures/fastapi/requirements-postgresql.txt
 Assert-Exit 'Install the offline PostgreSQL load-runner wheel'
 $created = $false
 $databaseStarted = $false

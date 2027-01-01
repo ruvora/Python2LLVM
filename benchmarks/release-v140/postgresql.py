@@ -16,7 +16,7 @@ from harness import digest, dump, load, peak_rss, process_clock, server
 DSN = "postgresql://postgres@127.0.0.1/postgres"
 HERE = Path(__file__).resolve().parent
 IMAGE = "postgres@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8"
-APP = Path("/build/v140-r1/candidate/postgresql-native")
+INITIAL_CANDIDATE = Path("/build/v140-r1/candidate")
 RUST = Path("/build/v140-r1/rust-control/release/postgresql-release-control")
 CPU_APP, CPU_CLIENT, CPU_DATABASE = 4, 6, 8
 GATES = {
@@ -28,15 +28,16 @@ GATES = {
 SEED = tuple((f"Seed {index}", f"seed-{index:03}@example.org") for index in range(128))
 
 
-def prepare(output):
-    candidate = Path("/build/v140-r1/candidate/freeze.json")
+def prepare(output, candidate):
+    freeze = candidate / "freeze.json"
     contract = {
-        "candidate": digest(candidate),
+        "candidate": digest(freeze),
+        "candidate_receipt": str(freeze),
         "driver": digest(__file__),
         "harness_files": {name: digest(HERE / name) for name in
                           ("score_postgresql.py", "db_partition.py", "run_postgresql.ps1")},
         "programs": {role: {"path": str(path), "sha256": digest(path)}
-                     for role, path in (("native", APP), ("rust", RUST))},
+                     for role, path in (("native", candidate / "postgresql-native"), ("rust", RUST))},
         "rust_sources": {name: digest(HERE / "rust-control" / name)
                          for name in ("Cargo.toml", "Cargo.lock", "src/main.rs")},
         "database_image": IMAGE,
@@ -79,7 +80,7 @@ def verify_plan(plan):
         assert digest(HERE / name) == expected
     assert plan["database_image"] == IMAGE
     assert [CPU_APP, CPU_CLIENT, CPU_DATABASE] == plan["cpus"]
-    assert plan["candidate"] == digest("/build/v140-r1/candidate/freeze.json")
+    assert plan["candidate"] == digest(plan["candidate_receipt"])
     for asset in plan["programs"].values():
         assert digest(asset["path"]) == asset["sha256"]
     for name, expected in plan["rust_sources"].items():
@@ -277,8 +278,9 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=("prepare", "smoke", "score", "soak"))
     parser.add_argument("plan", type=Path)
     parser.add_argument("output", type=Path, nargs="?")
+    parser.add_argument("--candidate", type=Path, default=INITIAL_CANDIDATE)
     args = parser.parse_args()
     if args.mode == "prepare":
-        prepare(args.plan)
+        prepare(args.plan, args.candidate.resolve())
     else:
         run(args.plan, args.output, args.mode)

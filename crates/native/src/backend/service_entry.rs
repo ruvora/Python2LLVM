@@ -180,7 +180,14 @@ pub fn emit_service(
         std::fs::write(directory.join(format!("support-{label}.o")), object)
             .map_err(|error| error.to_string())?;
     }
-    emit_main(directory, &entries, &symbols, &metadata)
+    emit_main(directory, &entries, &symbols, &metadata)?;
+    let profile = match abi {
+        crate::mir::service::handoff::POSTGRES_SERVICE_TABLE_ABI
+        | crate::mir::service::handoff::POSTGRES_ROWS_SERVICE_TABLE_ABI => "postgresql",
+        crate::mir::service::handoff::EXTERNAL_IO_SERVICE_TABLE_ABI => "io",
+        _ => "http",
+    };
+    std::fs::write(directory.join("host-profile"), profile).map_err(|error| error.to_string())
 }
 
 fn emit_main(

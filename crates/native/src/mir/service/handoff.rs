@@ -1,6 +1,6 @@
 //! Request-to-Native handoff and owned checkpoint arguments.
 
-#[cfg(feature = "service-runtime")]
+#[cfg(feature = "service-runtime-http")]
 use super::binding::BindingFailure;
 use super::binding::{
     ArgumentValue, BindingProgram, BoundArguments, Issue, LocationItem, PathValueRef, PathValues, Rejection,
@@ -69,7 +69,7 @@ const _: () = {
 };
 
 impl OutputSlot {
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     pub(crate) fn has_owned_body(&self) -> bool {
         !self.body.owner.is_null()
     }
@@ -89,7 +89,7 @@ impl OutputSlot {
 // The external mailbox extends the original coroutine prefix. The generated
 // program may write borrowed arguments only during a Native step. The host
 // copies the inputs before polling an operation.
-#[cfg(feature = "service-runtime")]
+#[cfg(feature = "service-runtime-http")]
 #[repr(C)]
 #[derive(Default)]
 pub(crate) struct OperationInput {
@@ -97,7 +97,7 @@ pub(crate) struct OperationInput {
     pub length: usize,
 }
 
-#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 #[repr(u64)]
 #[derive(Clone, Copy)]
 pub(crate) enum SqlArgumentKind {
@@ -109,7 +109,7 @@ pub(crate) enum SqlArgumentKind {
     Bytes,
 }
 
-#[cfg(feature = "service-runtime")]
+#[cfg(feature = "service-runtime-http")]
 #[repr(C)]
 #[derive(Default)]
 pub(crate) struct SqlArgument {
@@ -122,7 +122,7 @@ pub(crate) struct SqlArgument {
     pub bits: u64,
 }
 
-#[cfg(feature = "service-runtime")]
+#[cfg(feature = "service-runtime-http")]
 #[repr(C)]
 #[derive(Default)]
 pub(crate) struct OperationSlot {
@@ -134,12 +134,12 @@ pub(crate) struct OperationSlot {
     pub arguments: [SqlArgument; crate::hir::PostgresOperation::MAX_ARGUMENTS],
 }
 
-#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 pub(crate) const COROUTINE_CANCEL_OFFSET: i64 = 60;
-#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 pub(crate) const COROUTINE_OPERATION_OFFSET: i64 = 64;
 
-#[cfg(feature = "service-runtime")]
+#[cfg(feature = "service-runtime-http")]
 #[repr(C)]
 #[derive(Default)]
 pub(crate) struct CoroutineSlot {
@@ -150,7 +150,7 @@ pub(crate) struct CoroutineSlot {
     pub operation: OperationSlot,
 }
 
-#[cfg(all(feature = "service-runtime", target_arch = "x86_64"))]
+#[cfg(all(feature = "service-runtime-http", target_arch = "x86_64"))]
 const _: () = {
     assert!(std::mem::offset_of!(CoroutineSlot, output) == 0);
     assert!(std::mem::offset_of!(CoroutineSlot, continuation) == 48);
@@ -193,17 +193,17 @@ pub struct NativeEntry {
     pub(super) runtime: RuntimeEntry,
 }
 
-#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 pub(crate) const SERVICE_TABLE_ABI: u32 = 5;
-#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 pub(crate) const LIFESPAN_SERVICE_TABLE_ABI: u32 = 6;
-#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 pub(crate) const COROUTINE_SERVICE_TABLE_ABI: u32 = 7;
-#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 pub(crate) const EXTERNAL_IO_SERVICE_TABLE_ABI: u32 = 8;
-#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 pub(crate) const POSTGRES_SERVICE_TABLE_ABI: u32 = 9;
-#[cfg(any(feature = "llvm", feature = "service-runtime"))]
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 pub(crate) const POSTGRES_ROWS_SERVICE_TABLE_ABI: u32 = 10;
 
 #[derive(Serialize, Deserialize)]
@@ -284,12 +284,12 @@ impl NativeEntry {
 }
 
 impl RuntimeEntry {
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     pub(crate) fn initial_yields(&self) -> u16 {
         self.initial_yields
     }
 
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     pub(crate) fn prepare_checkpoint(
         &self,
         request: RequestView<'_>,
@@ -305,7 +305,7 @@ impl RuntimeEntry {
     /// # Safety
     /// The prepared inputs and the entry must belong to this exact route.
     /// The host must complete the declared leading checkpoints first.
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     pub(crate) unsafe fn resume_checkpoint(
         &self,
         entry: NativeEntryPoint,
@@ -318,7 +318,7 @@ impl RuntimeEntry {
         }
     }
 
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     pub(crate) fn bind_coroutine(&self, request: RequestView<'_>) -> Result<BoundArguments<'_>, BindingFailure> {
         self.binding.bind_for_execution(request)
     }
@@ -434,7 +434,7 @@ impl RuntimeEntry {
     ///
     /// # Safety
     /// Both callbacks must match this route and the supplied shared state.
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     pub(crate) unsafe fn invoke_http(
         &self,
         entry: NativeEntryPoint,
@@ -457,7 +457,7 @@ impl RuntimeEntry {
 
     /// # Safety
     /// The optional callback and state frames must belong to this route.
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     pub(crate) unsafe fn invoke_invalid(
         &self,
         invalid: Option<NativeEntryPoint>,
@@ -567,7 +567,7 @@ pub(crate) struct Packet<'a> {
 
 // Pointers refer to owned arrays or immutable arguments held for 'a.
 // Moving the packet between reactor polls keeps all referenced backing live.
-#[cfg(feature = "service-runtime")]
+#[cfg(feature = "service-runtime-http")]
 unsafe impl Send for Packet<'_> {}
 
 // PyrRefInput from ref_list_support.h. Each view points into the bound

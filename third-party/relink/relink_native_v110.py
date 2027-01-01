@@ -16,10 +16,13 @@ from relink import CRATES, TOOLCHAINS, checksum, locked_identities, make_patch_c
 TOOLCHAIN, COMMIT = TOOLCHAINS["hybrid"]
 NATIVE_PATH = "bin/pyrustc-native"
 HOST_PATH = "service/generalized.a"
+SPECIALIZED_HOST_PATHS = ("service/generalized-http.a", "service/generalized-io.a")
+SPLIT_HOST_SOURCE = "native-v1.4.0-source.tar.gz"
 SOURCE_ARCHIVES = {
     "native-v1.1.0-source.tar.gz": None,
     "native-v1.2.0-source.tar.gz": "thin",
     "native-v1.3.0-source.tar.gz": "thin",
+    SPLIT_HOST_SOURCE: "thin",
 }
 
 
@@ -36,6 +39,8 @@ def prepare(kit, work, source_archive):
         unpack(archive, work / "libraries")
     if host_lto := SOURCE_ARCHIVES[source_archive]:
         (work / "host-lto.txt").write_text(host_lto + "\n", encoding="utf-8")
+    if source_archive == SPLIT_HOST_SOURCE:
+        (work / "split-hosts").touch()
 
 
 def build(work):
@@ -60,14 +65,20 @@ def build(work):
             raise ValueError("unsupported common HTTP host LTO profile")
         host_environment["CARGO_PROFILE_RELEASE_LTO"] = host_lto
         print(f"Rebuilding the common HTTP host with release LTO={host_lto}", flush=True)
+    patch = make_patch_config(work)
     options = ["--offline", "--release", "--manifest-path", "crates/native/Cargo.toml",
-               "--target-dir", str(target), "--config", str(make_patch_config(work))]
+               "--target-dir", str(target), "--config", str(patch)]
     try:
         subprocess.run(["cargo", f"+{TOOLCHAIN}", "build", *options, "--bin", "pyrustc-native"],
                        cwd=source, env=environment, check=True)
-        subprocess.run(["cargo", f"+{TOOLCHAIN}", "rustc", *options, "--no-default-features",
-                        "--features", "service-runtime", "--lib", "--crate-type", "staticlib"],
-                       cwd=source, env=host_environment, check=True)
+        if (work / "split-hosts").is_file():
+            subprocess.run(["bash", "tools/build/build-generalized-hosts.sh", str(work / "hosts"), str(target),
+                            "--config", str(patch)],
+                           cwd=source, env=host_environment, check=True)
+        else:
+            subprocess.run(["cargo", f"+{TOOLCHAIN}", "rustc", *options, "--no-default-features",
+                            "--features", "service-runtime", "--lib", "--crate-type", "staticlib"],
+                           cwd=source, env=host_environment, check=True)
         rows = {row["name"]: row for row in tomllib.loads(lock.read_text())["package"] if row["name"] in CRATES}
         if locked_identities(lock) != expected or rows.keys() != CRATES.keys() or any(
             row.get("source") for row in rows.values()
@@ -109,10 +120,19 @@ def publish(work, original, result, replacement_hybrid):
                 del manifest["files"][name]
             manifest["files"].update({name: hybrid["files"][name] for name in names})
         target = work / "native-target/release"
-        for name, file in ((NATIVE_PATH, "pyrustc-native"), (HOST_PATH, "libpyrustc_native.a")):
+        files = {NATIVE_PATH: target / "pyrustc-native"}
+        if (work / "split-hosts").is_file():
+            files.update({name: work / "hosts" / Path(name).name
+                          for name in (HOST_PATH, *SPECIALIZED_HOST_PATHS) if name in manifest["files"]})
+        else:
+            files[HOST_PATH] = target / "libpyrustc_native.a"
+        installed_hosts = {name for name in (HOST_PATH, *SPECIALIZED_HOST_PATHS) if name in manifest["files"]}
+        if HOST_PATH not in files or not installed_hosts <= files.keys():
+            raise ValueError("relink sources do not match the installed HTTP host profiles")
+        for name, file in files.items():
             if name not in manifest["files"]:
                 raise ValueError(f"candidate payload does not contain {name}")
-            shutil.copyfile(target / file, payload / name)
+            shutil.copyfile(file, payload / name)
             manifest["files"][name] = checksum(payload / name)
         manifest["version"] += "-malachite-local"
         (payload / "release.json").write_text(json.dumps(manifest, indent=2) + "\n")

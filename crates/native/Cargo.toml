@@ -10,7 +10,9 @@ license = "MIT"
 default = ["llvm"]
 llvm = ["dep:llvm-sys"]
 service-proof = ["llvm"]
-service-runtime = ["dep:libc", "dep:pyrustc-web-runtime", "dep:zmij", "dep:bytes", "dep:tokio", "dep:tokio-postgres", "dep:futures-util"]
+service-runtime-http = ["dep:libc", "dep:pyrustc-web-runtime", "dep:zmij", "dep:bytes", "dep:tokio"]
+service-runtime-io = ["service-runtime-http"]
+service-runtime = ["service-runtime-io", "dep:tokio-postgres", "dep:futures-util"]
 
 [dependencies]
 rustpython-parser = "=0.4.0"

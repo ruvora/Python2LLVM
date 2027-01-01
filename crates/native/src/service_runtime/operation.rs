@@ -1,20 +1,38 @@
 //! Decode a publication from a parked Native frame into independently owned work.
-use crate::hir::{Fault, PostgresOperation as Pg, ServiceOperation};
-use crate::mir::service::handoff::{NativeBody, OperationInput, OperationSlot, SqlArgument, SqlArgumentKind as Kind};
-use pyrustc_web_runtime::{RequestLife, service_io};
-use super::postgres::{self, Command, Parameter};
+use crate::hir::Fault;
+use crate::mir::service::handoff::{NativeBody, OperationSlot};
+#[cfg(feature = "service-runtime-io")]
+use crate::{hir::ServiceOperation, mir::service::handoff::OperationInput};
+#[cfg(feature = "service-runtime")]
+use crate::{
+    hir::PostgresOperation as Pg,
+    mir::service::handoff::{SqlArgument, SqlArgumentKind as Kind},
+};
+use pyrustc_web_runtime::RequestLife;
+#[cfg(feature = "service-runtime-io")]
+use pyrustc_web_runtime::service_io;
+use super::postgres;
+#[cfg(feature = "service-runtime")]
+use super::postgres::{Command, Parameter};
+#[cfg(feature = "service-runtime-io")]
 use std::{net::{Ipv4Addr, SocketAddrV4}, ptr, slice, str, time::Duration};
 
 pub(super) enum Operation {
+    #[cfg(feature = "service-runtime-io")]
     Timer { delay: Duration, budget: Duration },
+    #[cfg(feature = "service-runtime-io")]
     Tcp { address: SocketAddrV4, input: Vec<u8>, max_reply: usize, budget: Duration },
+    #[cfg(feature = "service-runtime")]
     Postgres { command: Command, budget: Duration },
 }
 
 pub(super) enum Outcome {
     Unit,
+    #[cfg(feature = "service-runtime")]
     Scalar(u64),
+    #[cfg(feature = "service-runtime-io")]
     Bytes(Vec<u8>),
+    #[cfg(feature = "service-runtime")]
     Text(String),
 }
 
@@ -22,8 +40,11 @@ impl Outcome {
     pub(super) fn into_mailbox(self) -> Result<(u64, NativeBody), Fault> {
         match self {
             Self::Unit => Ok((0, NativeBody::default())),
+            #[cfg(feature = "service-runtime")]
             Self::Scalar(bits) => Ok((bits, NativeBody::default())),
+            #[cfg(feature = "service-runtime-io")]
             Self::Bytes(bytes) => Ok((0, body(bytes)?)),
+            #[cfg(feature = "service-runtime")]
             Self::Text(text) => {
                 let count = text.chars().count() as u64;
                 let mut body = body(text.into_bytes())?;
@@ -34,6 +55,7 @@ impl Outcome {
     }
 }
 
+#[cfg(feature = "service-runtime-io")]
 fn duration(bits: u64, nonpositive_yields: bool) -> Result<Duration, Fault> {
     let seconds = f64::from_bits(bits);
     if !seconds.is_finite() || seconds > ServiceOperation::MAX_SECONDS
@@ -46,6 +68,7 @@ fn duration(bits: u64, nonpositive_yields: bool) -> Result<Duration, Fault> {
 
 /// Only called while the producing frame is parked and its argument owners
 /// are live. No borrowed pointer leaves this call.
+#[cfg(feature = "service-runtime-io")]
 unsafe fn view(input: &OperationInput, limit: usize) -> Result<&[u8], Fault> {
     if input.length > limit { return Err(Fault::Value); }
     if input.length == 0 { return Ok(&[]); }
@@ -54,6 +77,10 @@ unsafe fn view(input: &OperationInput, limit: usize) -> Result<&[u8], Fault> {
 }
 
 impl Operation {
+    #[cfg(not(feature = "service-runtime-io"))]
+    pub(super) unsafe fn decode(_: &OperationSlot) -> Result<Self, Fault> { Err(Fault::Value) }
+
+    #[cfg(feature = "service-runtime-io")]
     pub(super) unsafe fn decode(slot: &OperationSlot) -> Result<Self, Fault> {
         let [first, second, third] = slot.scalars;
         match slot.kind {
@@ -74,18 +101,32 @@ impl Operation {
                 input.extend_from_slice(bytes);
                 Ok(Self::Tcp { address: SocketAddrV4::new(address, port), input, max_reply, budget })
             }
+            #[cfg(feature = "service-runtime")]
             tag => unsafe { decode_postgres(tag, first, &slot.arguments) },
+            #[cfg(not(feature = "service-runtime"))]
+            _ => Err(Fault::Value),
         }
     }
 
+    #[cfg(not(feature = "service-runtime-io"))]
+    pub(super) async fn run(
+        self, _: &RequestLife, _: Option<&postgres::Database>, _: &mut postgres::Frame,
+    ) -> Result<Outcome, Fault> {
+        match self {}
+    }
+
+    #[cfg(feature = "service-runtime-io")]
     pub(super) async fn run(
         self, life: &RequestLife, database: Option<&postgres::Database>, frame: &mut postgres::Frame,
     ) -> Result<Outcome, Fault> {
+        #[cfg(not(feature = "service-runtime"))]
+        let _ = (database, frame);
         match self {
             Self::Timer { delay, budget } => service_io::timer(life, delay, budget).await.map(|()| Outcome::Unit),
             Self::Tcp { address, input, max_reply, budget } => {
                 service_io::tcp_exchange(life, budget, address, input, max_reply).await.map(Outcome::Bytes)
             }
+            #[cfg(feature = "service-runtime")]
             Self::Postgres { command, budget } => {
                 let database = database.ok_or(Fault::PostgresState)?;
                 return frame.run(database, life, command, budget).await;
@@ -100,6 +141,7 @@ impl Operation {
     }
 }
 
+#[cfg(feature = "service-runtime-io")]
 pub(super) fn body(bytes: Vec<u8>) -> Result<NativeBody, Fault> {
     if bytes.is_empty() { return Ok(NativeBody::default()); }
     // VerifiedMir's existing owned bytes representation releases with free.
@@ -113,6 +155,7 @@ pub(super) fn body(bytes: Vec<u8>) -> Result<NativeBody, Fault> {
 
 /// These views are used only during mailbox decoding. The owner remains parked
 /// while the runtime copies the complete typed argument into owned storage.
+#[cfg(feature = "service-runtime")]
 unsafe fn text(argument: &SqlArgument, limit: usize) -> Result<String, Fault> {
     if argument.kind != Kind::Text as u64 { return Err(Fault::Value); }
     if argument.length > limit { return Err(Fault::Value); }
@@ -147,6 +190,7 @@ unsafe fn text(argument: &SqlArgument, limit: usize) -> Result<String, Fault> {
     Ok(out)
 }
 
+#[cfg(feature = "service-runtime")]
 unsafe fn parameter(argument: &SqlArgument) -> Result<Parameter, Fault> {
     match argument.kind {
         kind if kind == Kind::Null as u64 => Ok(Parameter::Null),
@@ -165,6 +209,7 @@ unsafe fn parameter(argument: &SqlArgument) -> Result<Parameter, Fault> {
     }
 }
 
+#[cfg(feature = "service-runtime")]
 fn timeout(argument: &SqlArgument) -> Result<Duration, Fault> {
     if argument.kind != Kind::Float as u64 { return Err(Fault::Value); }
     let budget = duration(argument.bits, false)?;
@@ -172,17 +217,20 @@ fn timeout(argument: &SqlArgument) -> Result<Duration, Fault> {
     Ok(budget)
 }
 
+#[cfg(feature = "service-runtime")]
 fn supported_sql(sql: &str) -> bool {
     let keyword = sql.trim_start().split(|c: char| !c.is_ascii_alphabetic()).next().unwrap_or("");
     ["SELECT", "INSERT", "UPDATE", "DELETE"].iter().any(|verb| keyword.eq_ignore_ascii_case(verb))
 }
 
+#[cfg(feature = "service-runtime")]
 fn schema_sql(sql: &str) -> bool {
     let mut words = sql.split_ascii_whitespace();
     matches!((words.next(), words.next()),
         (Some(verb), Some(object)) if verb.eq_ignore_ascii_case("CREATE") && object.eq_ignore_ascii_case("TABLE"))
 }
 
+#[cfg(feature = "service-runtime")]
 unsafe fn decode_postgres(tag: u32, count: u64, arguments: &[SqlArgument]) -> Result<Operation, Fault> {
     let pg = Pg::from_tag(tag).ok_or(Fault::Value)?;
     let count = usize::try_from(count).map_err(|_| Fault::Value)?;
