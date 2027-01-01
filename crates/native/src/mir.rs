@@ -6,6 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 mod analysis;
 pub(crate) mod list_layout;
 pub(crate) mod memory;
+#[cfg(feature = "llvm")]
+pub(crate) mod optional_presence;
 pub(crate) mod record_lists;
 pub(crate) mod string;
 pub(crate) mod suspension;
