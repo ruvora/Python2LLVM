@@ -1,0 +1,45 @@
+{
+  "network": "none",
+  "candidate_receipt": "08cf19f3242f89e3849d9bf506b26a731de78ad4fb0d116e9a4ab5d0da77aba0",
+  "source_rebuilt": {
+    "bin/pyrustc-native": "69580fe2233c63f9a6ac328d94c24a30954bd57a5540d859052b9dc07ef623d4",
+    "lib/libLLVM.so.19.1": "e7f2b36074692218cb7bbd3db64f76f1e4c6771c5411ff23376639dbfdd6f516",
+    "service/composed.a": "5d95cfcb68159f047d5854093d6a84300b51367e72f80bc44f79e8fa796f78fa",
+    "service/generalized.a": "01d3c9daa1eea73a9e87c294abca4030810c45090d79bcf6141fe27c1e771c55",
+    "service/generalized-http.a": "6f25c9f7813b03bd5423efe51ace8e9bd75e0abb178ff2a6f1f8e52bc7dd5cc8",
+    "service/generalized-io.a": "67825d64b6c9ae759ca24b303a338b1f5ef14343206e377aebfc02ebabeb2b11",
+    "service/linker/ld.lld": "24bf815c685fff79cc3feb17f90e1630981ec54b7127bb1d9a90c501e0480bd1",
+    "service/lib/libLLVM.so.23.1-rust-1.102.0-nightly": "8d04ae92ca05f84d96e53f19420f8548298bf311ada8c5005029091121fcbc3c"
+  },
+  "legacy_inventory": "606578d164972b4a433a810f7188547f2037a00152d4bcb9c6776d1b08fb3cee",
+  "profiles": {
+    "native": {
+      "elf": {
+        "a7a": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+        "a7b": "678715b3b6600c3e74c4fd7b71404b81a23a8a9736ccb07b7ee852284d2a1b9b",
+        "stock-2048": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+        "stock-4096": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+        "a8a": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+        "a8b": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+        "parcel": "c0f0c7795921df8ca416976a795bd852639e3a37425d99ef7812349ecc2e9911",
+        "postgresql": "5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89"
+      },
+      "cold_rollback_elf": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "manifest": "a0bae09a2064f4677e64d66f13c6a794fa6490f9d7a8291c2383d47d183daa0c"
+    },
+    "hybrid": {
+      "elf": {
+        "a7a": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+        "a7b": "678715b3b6600c3e74c4fd7b71404b81a23a8a9736ccb07b7ee852284d2a1b9b",
+        "stock-2048": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+        "stock-4096": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+        "a8a": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+        "a8b": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+        "parcel": "c0f0c7795921df8ca416976a795bd852639e3a37425d99ef7812349ecc2e9911",
+        "postgresql": "5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89"
+      },
+      "cold_rollback_elf": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "manifest": "23e48aaafbf241b52a45c169724bb5ed3d54f205f9ec5fb78d39c02f27a70ec6"
+    }
+  }
+}

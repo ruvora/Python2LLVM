@@ -1,0 +1,2180 @@
+{
+  "compiler_sha256": "69580fe2233c63f9a6ac328d94c24a30954bd57a5540d859052b9dc07ef623d4",
+  "retained_baseline": "87ffda946fc10222947722bb349053a6593648eca7253b824f2e21b627f480b5",
+  "runtime_environment_match": true,
+  "common_harness_match": true,
+  "legacy": {
+    "regression/v165/scalar-checked-int": {
+      "archived_sha256": "4e0c41c82d4eb3812300361e7ce2b2f4195f4866da8857ff31e78b56161d0e48",
+      "rebuilt_sha256": "4e0c41c82d4eb3812300361e7ce2b2f4195f4866da8857ff31e78b56161d0e48",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v160/stabilized-bench/checked-int.py"
+    },
+    "regression/v165/scalar-strict-float": {
+      "archived_sha256": "794986c44cd6f9e25789ce328e21bc0eb037c29d2107dd562a8c8080643676b8",
+      "rebuilt_sha256": "794986c44cd6f9e25789ce328e21bc0eb037c29d2107dd562a8c8080643676b8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v160/stabilized-bench/strict-float.py"
+    },
+    "regression/v165/scalar-call-chain": {
+      "archived_sha256": "cf3f802281e3c1e5ca1e13a1e67a8486d96e4c5c26975669ecb3b2080a9f0b60",
+      "rebuilt_sha256": "cf3f802281e3c1e5ca1e13a1e67a8486d96e4c5c26975669ecb3b2080a9f0b60",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v160/stabilized-bench/call-chain.py"
+    },
+    "regression/v165/scalar-record-update": {
+      "archived_sha256": "831868af51d55b20db85666364ecfc17ed8744e4d523979bd8f2f329f02e5a2c",
+      "rebuilt_sha256": "831868af51d55b20db85666364ecfc17ed8744e4d523979bd8f2f329f02e5a2c",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v160/stabilized-bench/record-update.py"
+    },
+    "regression/v165/scalar-fixed-projection": {
+      "archived_sha256": "3e82c169563245130a0ef2d9a41f5fb22f788de7c4ea9050f09ebaabb8b5bb14",
+      "rebuilt_sha256": "3e82c169563245130a0ef2d9a41f5fb22f788de7c4ea9050f09ebaabb8b5bb14",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v160/stabilized-bench/fixed-projection.py"
+    },
+    "regression/v165/scalar-empty": {
+      "archived_sha256": "708c81a93b8ad38f67a975ab1987fc5ad461311beac776320a206dbe0237ff18",
+      "rebuilt_sha256": "708c81a93b8ad38f67a975ab1987fc5ad461311beac776320a206dbe0237ff18",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": null
+    },
+    "regression/v165/record-stack": {
+      "archived_sha256": "d6d467442fe08372f2b4a98ad60cc9c1c06f09ed91a5d4c2568b3e99b448e0a8",
+      "rebuilt_sha256": "d6d467442fe08372f2b4a98ad60cc9c1c06f09ed91a5d4c2568b3e99b448e0a8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/objects/stack.py"
+    },
+    "regression/v165/record-caller-slot": {
+      "archived_sha256": "c3f2c28a010d548ee020347adae249f0bfaf702b83d5e3e558177c8c01368e7b",
+      "rebuilt_sha256": "c3f2c28a010d548ee020347adae249f0bfaf702b83d5e3e558177c8c01368e7b",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/objects/caller-slot.py"
+    },
+    "regression/v165/record-owned": {
+      "archived_sha256": "6a0dda41542ad332fa7122428aa2d4b59b5fabd082c50ac7954282ff8b95ce85",
+      "rebuilt_sha256": "6a0dda41542ad332fa7122428aa2d4b59b5fabd082c50ac7954282ff8b95ce85",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/objects/owned.py"
+    },
+    "regression/v165/record-shared": {
+      "archived_sha256": "12379839af7e1d4c7a1c066f42d26b847507e54e224d00f44366dba3f2c5d772",
+      "rebuilt_sha256": "12379839af7e1d4c7a1c066f42d26b847507e54e224d00f44366dba3f2c5d772",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/objects/shared.py"
+    },
+    "regression/v165/record-two-live": {
+      "archived_sha256": "3e7ba682012f3a5f04c3191b44168e6a80dae57cce61dc0c3420c08b64357b43",
+      "rebuilt_sha256": "3e7ba682012f3a5f04c3191b44168e6a80dae57cce61dc0c3420c08b64357b43",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/objects/two-live.py"
+    },
+    "regression/v165/string-ascii-concat": {
+      "archived_sha256": "1ba84574dd3472498a9a96c263a50c8f3ec445acc55f73a0cb22d2b6796adf7b",
+      "rebuilt_sha256": "1ba84574dd3472498a9a96c263a50c8f3ec445acc55f73a0cb22d2b6796adf7b",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/strings/ascii-concat.py"
+    },
+    "regression/v165/string-latin1-concat": {
+      "archived_sha256": "7aecdb91cf1254bdd35f013992ae2f40a7503e51d9d0950d448710f267c9dc78",
+      "rebuilt_sha256": "7aecdb91cf1254bdd35f013992ae2f40a7503e51d9d0950d448710f267c9dc78",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/strings/latin1-concat.py"
+    },
+    "regression/v165/string-hangul-concat": {
+      "archived_sha256": "3cf89eef966cd986a8ac6fcdb3a199b1a54e12de050d283869cab698e108efc4",
+      "rebuilt_sha256": "3cf89eef966cd986a8ac6fcdb3a199b1a54e12de050d283869cab698e108efc4",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/strings/hangul-concat.py"
+    },
+    "regression/v165/string-emoji-concat": {
+      "archived_sha256": "4db6486981d5c2db75388301fe12999e6ffaa9107a319063b6a0c7d096c733c1",
+      "rebuilt_sha256": "4db6486981d5c2db75388301fe12999e6ffaa9107a319063b6a0c7d096c733c1",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/strings/emoji-concat.py"
+    },
+    "regression/v165/string-random-index-compare": {
+      "archived_sha256": "2d4fa017cea05d13d978b314a7502177b553679c5b112ca77ae2b8c9e472296b",
+      "rebuilt_sha256": "2d4fa017cea05d13d978b314a7502177b553679c5b112ca77ae2b8c9e472296b",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/strings/random-index-compare.py"
+    },
+    "regression/v165/string-short-returned-slice": {
+      "archived_sha256": "bd354b8923a58a3eafcf8068f0facc9dbce515ce71f1efe11998756fcf12468f",
+      "rebuilt_sha256": "bd354b8923a58a3eafcf8068f0facc9dbce515ce71f1efe11998756fcf12468f",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/scalar-index/retimed/short-returned-slice/short-returned-slice.py"
+    },
+    "regression/v165/string-borrowed-slice-length": {
+      "archived_sha256": "990c1fb27b7274e27b150cade1869e546749e1342cdbf95f90883f31c9816749",
+      "rebuilt_sha256": "990c1fb27b7274e27b150cade1869e546749e1342cdbf95f90883f31c9816749",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/strings/borrowed-slice-length.py"
+    },
+    "regression/v165/string-utf8-output": {
+      "archived_sha256": "d0237ca859a0381dd1c3f9a53e246ddd4f03b5cb636948d6327e94902e3223fc",
+      "rebuilt_sha256": "d0237ca859a0381dd1c3f9a53e246ddd4f03b5cb636948d6327e94902e3223fc",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/strings/utf8-output.py"
+    },
+    "regression/v165/string-mixed-many-live": {
+      "archived_sha256": "d9ef1e06968a7ece264bbbdeb1fa91142f98af0ac1870b3451a7d570986086a3",
+      "rebuilt_sha256": "d9ef1e06968a7ece264bbbdeb1fa91142f98af0ac1870b3451a7d570986086a3",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/scalar-index/retimed/mixed-many-live/mixed-many-live.py"
+    },
+    "regression/v165/indexed-lookup": {
+      "archived_sha256": "5b24ffe7269edea5fd8fcae2f4ca4c24aa10a9f5fe7a84b9b9269e4a3ae8e4ab",
+      "rebuilt_sha256": "5b24ffe7269edea5fd8fcae2f4ca4c24aa10a9f5fe7a84b9b9269e4a3ae8e4ab",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v163/stabilization/scalar-index/indexed/indexed.py"
+    },
+    "regression/v165/list-fixed-update": {
+      "archived_sha256": "b1fa58d359ee3f0ea695c46668f2ad801e9b4cf8b4578027b76321646bf45363",
+      "rebuilt_sha256": "b1fa58d359ee3f0ea695c46668f2ad801e9b4cf8b4578027b76321646bf45363",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-fixed-update/fixed-update.py"
+    },
+    "regression/v165/list-strict-f64": {
+      "archived_sha256": "dcab7216532b3ee716e63fb5517202d1e6b08823b6fa6e0278fb0231d5677e7c",
+      "rebuilt_sha256": "dcab7216532b3ee716e63fb5517202d1e6b08823b6fa6e0278fb0231d5677e7c",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-strict-f64/strict-f64.py"
+    },
+    "regression/v165/list-indexed-read": {
+      "archived_sha256": "81f50f00ace1790487d8d0924b414d66df0b1a53adf0d02bd76484bcb6fceec8",
+      "rebuilt_sha256": "81f50f00ace1790487d8d0924b414d66df0b1a53adf0d02bd76484bcb6fceec8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-indexed-read/indexed-read.py"
+    },
+    "regression/v165/list-tail-pop-and-shrink": {
+      "archived_sha256": "55268d411800f0c6ad99fde0b18a92abbddff89849535080016589d45c8f2b7a",
+      "rebuilt_sha256": "55268d411800f0c6ad99fde0b18a92abbddff89849535080016589d45c8f2b7a",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-tail-pop-and-shrink/tail-pop-and-shrink.py"
+    },
+    "regression/v165/list-simultaneous-lists": {
+      "archived_sha256": "c0a1f93c5feae1ec586e8dde2207fdccb41b4fa58074413e3939e9a24284c51c",
+      "rebuilt_sha256": "c0a1f93c5feae1ec586e8dde2207fdccb41b4fa58074413e3939e9a24284c51c",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-simultaneous-lists/simultaneous-lists.py"
+    },
+    "regression/v165/list-sequential-read": {
+      "archived_sha256": "5d8448d671132aec2e52440879318f96d678bd61f5f3d5a43d9c09210988a970",
+      "rebuilt_sha256": "5d8448d671132aec2e52440879318f96d678bd61f5f3d5a43d9c09210988a970",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-sequential-read/sequential-read.py"
+    },
+    "regression/v165/list-middle-pop": {
+      "archived_sha256": "658a022a59bd733a65bea5e439d9283c18e13d37923ffd3a07c7a41024c1d5de",
+      "rebuilt_sha256": "658a022a59bd733a65bea5e439d9283c18e13d37923ffd3a07c7a41024c1d5de",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-middle-pop/middle-pop.py"
+    },
+    "regression/v165/list-slice": {
+      "archived_sha256": "f26dd56e56e3cb68291263a6ed506b9552527384d540377f41a4369b4c98d1e7",
+      "rebuilt_sha256": "f26dd56e56e3cb68291263a6ed506b9552527384d540377f41a4369b4c98d1e7",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-slice/slice.py"
+    },
+    "regression/v165/list-shared-alias": {
+      "archived_sha256": "4e922f7e97b4b0d72f0c1ce7153f59a0eeb4a73fc9228cf63f6766e6a3f59c30",
+      "rebuilt_sha256": "4e922f7e97b4b0d72f0c1ce7153f59a0eeb4a73fc9228cf63f6766e6a3f59c30",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-shared-alias/shared-alias.py"
+    },
+    "regression/v165/list-boolean": {
+      "archived_sha256": "17629f70db254bd86f9a3b4c1fb168ae8907d5b49ccc13ba964790677beef5cd",
+      "rebuilt_sha256": "17629f70db254bd86f9a3b4c1fb168ae8907d5b49ccc13ba964790677beef5cd",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-boolean/boolean.py"
+    },
+    "regression/v165/list-function-return": {
+      "archived_sha256": "fe4f319442011942d55d9ee51f130763ad36897f15114e75ea75626aacf768b8",
+      "rebuilt_sha256": "fe4f319442011942d55d9ee51f130763ad36897f15114e75ea75626aacf768b8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/final-function-return/function-return.py"
+    },
+    "regression/v165/list-grow-and-scan": {
+      "archived_sha256": "bfe6c7f97512b8e65554af53d4534c033e3d34df2e743c57208a26ded3b36f40",
+      "rebuilt_sha256": "bfe6c7f97512b8e65554af53d4534c033e3d34df2e743c57208a26ded3b36f40",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v164/release-growth/growth.py"
+    },
+    "regression/v165/dict-fixed-read": {
+      "archived_sha256": "f1f9d29467405fe30149d30ab778519e2a862ff9cda6fda37d5bdc51c2cf87ab",
+      "rebuilt_sha256": "f1f9d29467405fe30149d30ab778519e2a862ff9cda6fda37d5bdc51c2cf87ab",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/fixed-read.py"
+    },
+    "regression/v165/dict-fixed-update": {
+      "archived_sha256": "863055663685eecf3c931ab88e17a585ac01112434c2adadc01d3b46bcd02591",
+      "rebuilt_sha256": "863055663685eecf3c931ab88e17a585ac01112434c2adadc01d3b46bcd02591",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/fixed-update.py"
+    },
+    "regression/v165/dict-insert": {
+      "archived_sha256": "34235b15a1f44bc742c9d5de2109e68aa03a491cd6298dffe5ce160aa9d4ebaf",
+      "rebuilt_sha256": "34235b15a1f44bc742c9d5de2109e68aa03a491cd6298dffe5ce160aa9d4ebaf",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/insert.py"
+    },
+    "regression/v165/dict-lookup-hit-miss": {
+      "archived_sha256": "41eb120691abbe294444b23fba8678271e016246ae033133b1f05f7a9213ed26",
+      "rebuilt_sha256": "41eb120691abbe294444b23fba8678271e016246ae033133b1f05f7a9213ed26",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/lookup-hit-miss.py"
+    },
+    "regression/v165/dict-random-read": {
+      "archived_sha256": "b43b8ec626acb6a670b46893d18c560b8c83c47b083044639081e7b3e58e626d",
+      "rebuilt_sha256": "b43b8ec626acb6a670b46893d18c560b8c83c47b083044639081e7b3e58e626d",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/random-read.py"
+    },
+    "regression/v165/dict-duplicate-update": {
+      "archived_sha256": "a7619752e47d06ea8d117ba0824b41b866965e4e0362d112cdd25644d07a4933",
+      "rebuilt_sha256": "a7619752e47d06ea8d117ba0824b41b866965e4e0362d112cdd25644d07a4933",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/duplicate-update.py"
+    },
+    "regression/v165/dict-delete-reinsert": {
+      "archived_sha256": "ff315722e39fc3c160bd5a8578cc3bcec40ef25df736e0204092018bc99cac53",
+      "rebuilt_sha256": "ff315722e39fc3c160bd5a8578cc3bcec40ef25df736e0204092018bc99cac53",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/delete-reinsert.py"
+    },
+    "regression/v165/dict-churn": {
+      "archived_sha256": "f71e05fd3fb33e2548fd8a850b4277a416ee376ae22b36f5476cc746020de598",
+      "rebuilt_sha256": "f71e05fd3fb33e2548fd8a850b4277a416ee376ae22b36f5476cc746020de598",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/churn.py"
+    },
+    "regression/v165/dict-ordered-read": {
+      "archived_sha256": "ddf724a71682d2bbdeb0865113f91be506970c7c0a1363acb7d87b753aff8aaf",
+      "rebuilt_sha256": "ddf724a71682d2bbdeb0865113f91be506970c7c0a1363acb7d87b753aff8aaf",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/ordered-read.py"
+    },
+    "regression/v165/dict-ordered-write": {
+      "archived_sha256": "91f40c090df50e1e19aa7f5f9180dae8d93f9d7d5bfa9642f0af81229b2c255a",
+      "rebuilt_sha256": "91f40c090df50e1e19aa7f5f9180dae8d93f9d7d5bfa9642f0af81229b2c255a",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/ordered-write.py"
+    },
+    "regression/v165/dict-large": {
+      "archived_sha256": "4fd541865988596b159a81be42afc8d14c854b5937a34d31d297b9165e54e173",
+      "rebuilt_sha256": "4fd541865988596b159a81be42afc8d14c854b5937a34d31d297b9165e54e173",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/large.py"
+    },
+    "regression/v165/dict-float-values": {
+      "archived_sha256": "bfae97ebe323e363bea6fc4c3fbb7b30c93e9822b4312d465c224a316c3e5203",
+      "rebuilt_sha256": "bfae97ebe323e363bea6fc4c3fbb7b30c93e9822b4312d465c224a316c3e5203",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/float-values.py"
+    },
+    "regression/v165/dict-alias": {
+      "archived_sha256": "c135112be4d61a9557d001effa79f97037595e38b70d04c82df7d9a0fe4b9333",
+      "rebuilt_sha256": "c135112be4d61a9557d001effa79f97037595e38b70d04c82df7d9a0fe4b9333",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/alias.py"
+    },
+    "regression/v165/dict-function-return": {
+      "archived_sha256": "a17fc3de0623b876c8db97913489f8e0136b4b2631b71eafea10606b8c948da4",
+      "rebuilt_sha256": "a17fc3de0623b876c8db97913489f8e0136b4b2631b71eafea10606b8c948da4",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/function-return.py"
+    },
+    "regression/v165/dict-collisions": {
+      "archived_sha256": "e0dd725f8185a8943a0b92e1ca0d6b9e8a9ed2697bc01e676687356979d8cd79",
+      "rebuilt_sha256": "e0dd725f8185a8943a0b92e1ca0d6b9e8a9ed2697bc01e676687356979d8cd79",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/collisions.py"
+    },
+    "regression/v165/dict-many-live": {
+      "archived_sha256": "2411026e98b28945386776fa92581a3aedd2b8ef5ccadc11b5ac370ffbc1a6cc",
+      "rebuilt_sha256": "2411026e98b28945386776fa92581a3aedd2b8ef5ccadc11b5ac370ffbc1a6cc",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v165/evidence/v165-bench/many-live.py"
+    },
+    "regression/final-primary/fixed-read": {
+      "archived_sha256": "dd6f36f7c95fa8b27d92d771354e88fd51507e651916fc130b3b5bc19f9bb5b8",
+      "rebuilt_sha256": "dd6f36f7c95fa8b27d92d771354e88fd51507e651916fc130b3b5bc19f9bb5b8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/fixed-read.py"
+    },
+    "regression/final-primary/fixed-update": {
+      "archived_sha256": "a2f120e269fbb82d8b2dfd55c89b8264f0f72d20ebbddc43aea1cde5bb6814b1",
+      "rebuilt_sha256": "a2f120e269fbb82d8b2dfd55c89b8264f0f72d20ebbddc43aea1cde5bb6814b1",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/fixed-update.py"
+    },
+    "regression/final-primary/ascii": {
+      "archived_sha256": "bf703b8197a2664d11a7a85db1187f4433565bbe49cc8ac983c4b7445aaefaa8",
+      "rebuilt_sha256": "bf703b8197a2664d11a7a85db1187f4433565bbe49cc8ac983c4b7445aaefaa8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/ascii.py"
+    },
+    "regression/final-primary/unicode": {
+      "archived_sha256": "067894a260d1abc9865d9e29ea75a9dcd7315ec775e6f5aafd570f33d0b79cb5",
+      "rebuilt_sha256": "067894a260d1abc9865d9e29ea75a9dcd7315ec775e6f5aafd570f33d0b79cb5",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/unicode.py"
+    },
+    "regression/final-primary/cross-width": {
+      "archived_sha256": "29878c923e9c205016d757cd5efda2920346a62e1c37a968b872cd59da885a3a",
+      "rebuilt_sha256": "29878c923e9c205016d757cd5efda2920346a62e1c37a968b872cd59da885a3a",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/cross-width.py"
+    },
+    "regression/final-primary/short-keys": {
+      "archived_sha256": "36a15114dd43c683ec2ffcd72088f8c3320bba246d0a65d9814a7051397d3048",
+      "rebuilt_sha256": "36a15114dd43c683ec2ffcd72088f8c3320bba246d0a65d9814a7051397d3048",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/short-keys.py"
+    },
+    "regression/final-primary/long-lookups": {
+      "archived_sha256": "7d6731c16d042af6412b6c8ee94c89b3df76c1ec6ed095d5fe8cd8ff987ca3d1",
+      "rebuilt_sha256": "7d6731c16d042af6412b6c8ee94c89b3df76c1ec6ed095d5fe8cd8ff987ca3d1",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/long-lookups.py"
+    },
+    "regression/final-primary/duplicate": {
+      "archived_sha256": "4c18b352044720fcefc8e06aa69bd2d4b70ff223a8b5db1999b08a3356eb2151",
+      "rebuilt_sha256": "4c18b352044720fcefc8e06aa69bd2d4b70ff223a8b5db1999b08a3356eb2151",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/duplicate.py"
+    },
+    "regression/final-primary/slice-key": {
+      "archived_sha256": "a1f5f6533b9db9123cc298f361c727e96ec4e21b2da9345b6a15f174a9f82f02",
+      "rebuilt_sha256": "a1f5f6533b9db9123cc298f361c727e96ec4e21b2da9345b6a15f174a9f82f02",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/slice-key.py"
+    },
+    "regression/final-primary/delete-reinsert": {
+      "archived_sha256": "c0ef1ca9ba54a0d1ac69e33c57b5da14eea70000919e16b48c3edfaf7bb206e1",
+      "rebuilt_sha256": "c0ef1ca9ba54a0d1ac69e33c57b5da14eea70000919e16b48c3edfaf7bb206e1",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/delete-reinsert.py"
+    },
+    "regression/final-primary/float": {
+      "archived_sha256": "ea9179c88fba3b7723eb29356ae1e48fd41ebd07dbfaf4ac9e9d2e23d488208a",
+      "rebuilt_sha256": "ea9179c88fba3b7723eb29356ae1e48fd41ebd07dbfaf4ac9e9d2e23d488208a",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/float.py"
+    },
+    "regression/final-primary/many-live": {
+      "archived_sha256": "86f355bbf5b2bcc0b4e1dc9792cb60b7ac9c6757af860431399f9b0f0fe182fd",
+      "rebuilt_sha256": "86f355bbf5b2bcc0b4e1dc9792cb60b7ac9c6757af860431399f9b0f0fe182fd",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/many-live.py"
+    },
+    "regression/final-primary/ordered-update": {
+      "archived_sha256": "f97fdb02a1fdeadf76c7cdcaf4edcb753b9fcd6c00040a76c6c1d61088e77787",
+      "rebuilt_sha256": "f97fdb02a1fdeadf76c7cdcaf4edcb753b9fcd6c00040a76c6c1d61088e77787",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/ordered-update.py"
+    },
+    "regression/final-targets/dynamic-move": {
+      "archived_sha256": "7ec3de7e44d7fe768929de9ebd0851a1e7d30738edb2408acd237938d6ced948",
+      "rebuilt_sha256": "7ec3de7e44d7fe768929de9ebd0851a1e7d30738edb2408acd237938d6ced948",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/dynamic-move.py"
+    },
+    "regression/final-targets/rehash": {
+      "archived_sha256": "2e0720731b1ffdd9daea308207a4a29b0d70db88bdcc8c907c2b65135b8cfc3f",
+      "rebuilt_sha256": "2e0720731b1ffdd9daea308207a4a29b0d70db88bdcc8c907c2b65135b8cfc3f",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/rehash.py"
+    },
+    "regression/final-targets/retained": {
+      "archived_sha256": "4231ad8f9849bb0610ba6a6095cbae6f35957f28bde92e66c98b90b01b2ab0b3",
+      "rebuilt_sha256": "4231ad8f9849bb0610ba6a6095cbae6f35957f28bde92e66c98b90b01b2ab0b3",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/retained.py"
+    },
+    "regression/final-long/long-independent-invocations": {
+      "archived_sha256": "149624984c381bffcf99eaa6510fcbe3579d840a07e37f24a3aed9e22e560c79",
+      "rebuilt_sha256": "149624984c381bffcf99eaa6510fcbe3579d840a07e37f24a3aed9e22e560c79",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/final-stability/final-long/long-independent-invocations.py"
+    },
+    "regression/final-long/long-random": {
+      "archived_sha256": "eb57528aa35047ea3a89552410245f3e20ebc6e8c432e908a4ef2f68790a31ec",
+      "rebuilt_sha256": "eb57528aa35047ea3a89552410245f3e20ebc6e8c432e908a4ef2f68790a31ec",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/final-stability/final-long/long-random.py"
+    },
+    "regression/final-long/long-invariant-groups": {
+      "archived_sha256": "171dbae88a4db0d8c60ba7518c95daeed3146ff7b7f6f3f1ee83c74c75e0cf49",
+      "rebuilt_sha256": "171dbae88a4db0d8c60ba7518c95daeed3146ff7b7f6f3f1ee83c74c75e0cf49",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/final-stability/final-long/long-invariant-groups.py"
+    },
+    "regression/final-long/long-sequential": {
+      "archived_sha256": "d0af93923dcc8b3b729503d88f2bd65c3cbbba97ff3ae0b7cdc08926f5b47993",
+      "rebuilt_sha256": "d0af93923dcc8b3b729503d88f2bd65c3cbbba97ff3ae0b7cdc08926f5b47993",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/final-stability/final-long/long-sequential.py"
+    },
+    "regression/final-long/long-permuted": {
+      "archived_sha256": "86b118ec1c82e4d57539b265b8e69982e3d08130c34867e28c2347fd8a02bf1e",
+      "rebuilt_sha256": "86b118ec1c82e4d57539b265b8e69982e3d08130c34867e28c2347fd8a02bf1e",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/final-stability/final-long/long-permuted.py"
+    },
+    "regression/independent-final/original": {
+      "archived_sha256": "7d6731c16d042af6412b6c8ee94c89b3df76c1ec6ed095d5fe8cd8ff987ca3d1",
+      "rebuilt_sha256": "7d6731c16d042af6412b6c8ee94c89b3df76c1ec6ed095d5fe8cd8ff987ca3d1",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v166/stabilization/final-paired/long-lookups.py"
+    },
+    "regression/benchmark/static": {
+      "archived_sha256": "9a66398c2b5695c5dc6597f487d7204165b77fd943f0cc924aac16ea86214893",
+      "rebuilt_sha256": "9a66398c2b5695c5dc6597f487d7204165b77fd943f0cc924aac16ea86214893",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/layout-evidence/static.py"
+    },
+    "regression/benchmark/static-literals": {
+      "archived_sha256": "6404a64c27576533d2b50a5809c1561bd398a4fef50336249b30b16cf58be5eb",
+      "rebuilt_sha256": "6404a64c27576533d2b50a5809c1561bd398a4fef50336249b30b16cf58be5eb",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/layout-evidence/static-literals.py"
+    },
+    "regression/benchmark/owned": {
+      "archived_sha256": "bdb51c352d6336a6d198f1cd9611d3c812f4f4832a4fa7834fbf44a8c6f0af7e",
+      "rebuilt_sha256": "bdb51c352d6336a6d198f1cd9611d3c812f4f4832a4fa7834fbf44a8c6f0af7e",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/layout-evidence/owned.py"
+    },
+    "regression/benchmark/shared": {
+      "archived_sha256": "52f894e3e385298806afe143c36c3f71fe0aa7c28a2de22bc58dc22e7d6f5d7d",
+      "rebuilt_sha256": "52f894e3e385298806afe143c36c3f71fe0aa7c28a2de22bc58dc22e7d6f5d7d",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/layout-evidence/shared.py"
+    },
+    "regression/benchmark/sequence-random": {
+      "archived_sha256": "8c8b9b40a421c10b28cbf67b902c7619783db09a287b7fe065a071a8dfc5ee5a",
+      "rebuilt_sha256": "8c8b9b40a421c10b28cbf67b902c7619783db09a287b7fe065a071a8dfc5ee5a",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/product-layouts/final-check/benchmark/sequence-random.py"
+    },
+    "regression/benchmark/replace-self": {
+      "archived_sha256": "272934478b7a0c0f9e97cba784c232d14acd05bcd35f038139e9113a0b7bb255",
+      "rebuilt_sha256": "272934478b7a0c0f9e97cba784c232d14acd05bcd35f038139e9113a0b7bb255",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/product-layouts/final-check/benchmark/replace-self.py"
+    },
+    "regression/benchmark/pop-middle-tail": {
+      "archived_sha256": "578d886942fa5aa97c2f685aaf4abe44ad742ede5d8034b1a11070e62c65cd10",
+      "rebuilt_sha256": "578d886942fa5aa97c2f685aaf4abe44ad742ede5d8034b1a11070e62c65cd10",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/product-layouts/final-check/benchmark/pop-middle-tail.py"
+    },
+    "regression/benchmark/slice-isolation": {
+      "archived_sha256": "c6e70d8494344dff88b0f229904ef3ec3ae994a723babb271a938989bc6f075f",
+      "rebuilt_sha256": "c6e70d8494344dff88b0f229904ef3ec3ae994a723babb271a938989bc6f075f",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/product-layouts/final-check/benchmark/slice-isolation.py"
+    },
+    "regression/benchmark/iteration-mutation": {
+      "archived_sha256": "a83523b0bce76c0bc66d7db20d36ca20b34dc6c5d1bba494b016776ce0711e1d",
+      "rebuilt_sha256": "a83523b0bce76c0bc66d7db20d36ca20b34dc6c5d1bba494b016776ce0711e1d",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/product-layouts/final-check/benchmark/iteration-mutation.py"
+    },
+    "regression/benchmark/element-return": {
+      "archived_sha256": "0166e61ab49ad5f3fd6975bf66c32a80f8fd1bbd1b839fb816cd0e93d25d4c2f",
+      "rebuilt_sha256": "0166e61ab49ad5f3fd6975bf66c32a80f8fd1bbd1b839fb816cd0e93d25d4c2f",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/product-layouts/final-check/benchmark/element-return.py"
+    },
+    "regression/benchmark/range-shared": {
+      "archived_sha256": "680c11d05eb24f44e9bef60e12211404547a737fb1a2a1ad9aaa650d29b9501d",
+      "rebuilt_sha256": "680c11d05eb24f44e9bef60e12211404547a737fb1a2a1ad9aaa650d29b9501d",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/product-layouts/final-check/benchmark/range-shared.py"
+    },
+    "regression/benchmark/merged-multiple": {
+      "archived_sha256": "29b58497a2d8b1c7ddca5a817ca313ab671aa9d69557bfae89b79fdf0e35cc77",
+      "rebuilt_sha256": "29b58497a2d8b1c7ddca5a817ca313ab671aa9d69557bfae89b79fdf0e35cc77",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/product-layouts/final-check/benchmark/merged-multiple.py"
+    },
+    "regression/benchmark/sparse-root": {
+      "archived_sha256": "666f9ac2853513905487aa954aa1a12c5479a297fb39a7876ca2652f67ed2db1",
+      "rebuilt_sha256": "666f9ac2853513905487aa954aa1a12c5479a297fb39a7876ca2652f67ed2db1",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/product-layouts/final-check/benchmark/sparse-root.py"
+    },
+    "regression/matched/static": {
+      "archived_sha256": "9a66398c2b5695c5dc6597f487d7204165b77fd943f0cc924aac16ea86214893",
+      "rebuilt_sha256": "9a66398c2b5695c5dc6597f487d7204165b77fd943f0cc924aac16ea86214893",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/layout-evidence/static.py"
+    },
+    "regression/matched/static-literals": {
+      "archived_sha256": "6404a64c27576533d2b50a5809c1561bd398a4fef50336249b30b16cf58be5eb",
+      "rebuilt_sha256": "6404a64c27576533d2b50a5809c1561bd398a4fef50336249b30b16cf58be5eb",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/layout-evidence/static-literals.py"
+    },
+    "regression/matched/owned": {
+      "archived_sha256": "bdb51c352d6336a6d198f1cd9611d3c812f4f4832a4fa7834fbf44a8c6f0af7e",
+      "rebuilt_sha256": "bdb51c352d6336a6d198f1cd9611d3c812f4f4832a4fa7834fbf44a8c6f0af7e",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/layout-evidence/owned.py"
+    },
+    "regression/matched/shared": {
+      "archived_sha256": "52f894e3e385298806afe143c36c3f71fe0aa7c28a2de22bc58dc22e7d6f5d7d",
+      "rebuilt_sha256": "52f894e3e385298806afe143c36c3f71fe0aa7c28a2de22bc58dc22e7d6f5d7d",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v167/layout-evidence/shared.py"
+    },
+    "regression/independent/pop-middle-tail": {
+      "archived_sha256": "2a87c8c88788d6c63b0bd3356996a5e79eda752c962323ff80bed585bde07627",
+      "rebuilt_sha256": "2a87c8c88788d6c63b0bd3356996a5e79eda752c962323ff80bed585bde07627",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": null
+    },
+    "regression/independent/slice-isolation": {
+      "archived_sha256": "03b6dec812d745effae425a4882c8bbbf4d303664aa07c0273f5763c96cbb8c8",
+      "rebuilt_sha256": "03b6dec812d745effae425a4882c8bbbf4d303664aa07c0273f5763c96cbb8c8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": null
+    },
+    "measured/core/borrowed-lookup": {
+      "archived_sha256": "42a8d20fb53906b2bc97c1773068d9f4e8eb9ab6c4d59104d1cc20cf1d724698",
+      "rebuilt_sha256": "42a8d20fb53906b2bc97c1773068d9f4e8eb9ab6c4d59104d1cc20cf1d724698",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/core/borrowed-lookup.py"
+    },
+    "measured/core/owned-growth": {
+      "archived_sha256": "cd7490bce58fcfd4fd57ecccaa4b9542fc8fa29671c6977a143870f5fd7dc7fe",
+      "rebuilt_sha256": "cd7490bce58fcfd4fd57ecccaa4b9542fc8fa29671c6977a143870f5fd7dc7fe",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/core/owned-growth.py"
+    },
+    "measured/new/long-cross": {
+      "archived_sha256": "37984f87e2820e205650860df6624aa2cc31722c8bb5a3a995c8b4d28e5df833",
+      "rebuilt_sha256": "37984f87e2820e205650860df6624aa2cc31722c8bb5a3a995c8b4d28e5df833",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/new/long-cross.py"
+    },
+    "measured/new/fixed-key": {
+      "archived_sha256": "2ff026a1928039bde19b2679a959fe0803559010bcfb7c8c19ccb14c20bb340f",
+      "rebuilt_sha256": "2ff026a1928039bde19b2679a959fe0803559010bcfb7c8c19ccb14c20bb340f",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/new/fixed-key.py"
+    },
+    "measured/new/self-assign": {
+      "archived_sha256": "ba9f43f72f5f9cecee56303a0a461e71954e31cd2ff4f8fb0cb788497d0d25cf",
+      "rebuilt_sha256": "ba9f43f72f5f9cecee56303a0a461e71954e31cd2ff4f8fb0cb788497d0d25cf",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/new/self-assign.py"
+    },
+    "measured/new/delete-iterate-update": {
+      "archived_sha256": "d7cca59a05c35f0e4e90f816cbc8e902162a3e1d4489c8953bbd90ff4a29a059",
+      "rebuilt_sha256": "d7cca59a05c35f0e4e90f816cbc8e902162a3e1d4489c8953bbd90ff4a29a059",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/new/delete-iterate-update.py"
+    },
+    "measured/new/function-return-duplicate": {
+      "archived_sha256": "d8445531584e61996ad35504fcfb49f19c8765c8f2a6b6af3d4cdf3735d13aa5",
+      "rebuilt_sha256": "d8445531584e61996ad35504fcfb49f19c8765c8f2a6b6af3d4cdf3735d13aa5",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/new/function-return-duplicate.py"
+    },
+    "measured/new/shared-retained": {
+      "archived_sha256": "50b7d4ff2b0e16a64ee4235428459086db43c2a7706cbd3f70f98c3b6fdb1988",
+      "rebuilt_sha256": "50b7d4ff2b0e16a64ee4235428459086db43c2a7706cbd3f70f98c3b6fdb1988",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/new/shared-retained.py"
+    },
+    "measured/new/many-live": {
+      "archived_sha256": "5ed2ddcffdcafa166adead7ca2923981eb526aee1804af497f9d3e55508f61b9",
+      "rebuilt_sha256": "5ed2ddcffdcafa166adead7ca2923981eb526aee1804af497f9d3e55508f61b9",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/new/many-live.py"
+    },
+    "measured/new/small-range": {
+      "archived_sha256": "632c9cb596ddd0cc828cd148e20660ce687d1c46444689e06c74281f124b2311",
+      "rebuilt_sha256": "632c9cb596ddd0cc828cd148e20660ce687d1c46444689e06c74281f124b2311",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/new/small-range.py"
+    },
+    "measured/new/compaction": {
+      "archived_sha256": "1796b22f4a4043f66899fac70dd6ef700f196558e16a1344b4882be8fd563f1b",
+      "rebuilt_sha256": "1796b22f4a4043f66899fac70dd6ef700f196558e16a1344b4882be8fd563f1b",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/new/compaction.py"
+    },
+    "measured/cross/cross-view": {
+      "archived_sha256": "c35de517f39ff16b9edb27bc1e43b5df6bf8c52aeabf79d37fa52191f79cb209",
+      "rebuilt_sha256": "c35de517f39ff16b9edb27bc1e43b5df6bf8c52aeabf79d37fa52191f79cb209",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/cross/cross-view.py"
+    },
+    "measured/error/missing-payload": {
+      "archived_sha256": "23ca9c71d632733ab7dc1d1cb4ed0c69c5cca7dfddd657f194c8e1757b47b59d",
+      "rebuilt_sha256": "23ca9c71d632733ab7dc1d1cb4ed0c69c5cca7dfddd657f194c8e1757b47b59d",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": null
+    },
+    "measured/error-prebuilt/missing-payload-prebuilt": {
+      "archived_sha256": "b4f6a8beaacc28e748fc39d9697b935ba203d05e7ba1d82288c5b73c5fb376c8",
+      "rebuilt_sha256": "b4f6a8beaacc28e748fc39d9697b935ba203d05e7ba1d82288c5b73c5fb376c8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": null
+    },
+    "measured/long-cross-resolution/long-cross": {
+      "archived_sha256": "04357cdf9ca9fe4efa94a5d4e827676f1131e82220718cd0ea6401dcc6f7c66a",
+      "rebuilt_sha256": "04357cdf9ca9fe4efa94a5d4e827676f1131e82220718cd0ea6401dcc6f7c66a",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/final-stabilization/release-review/long-cross-resolution/long-cross.py"
+    },
+    "approved/compaction": {
+      "archived_sha256": "0f39d356090855cc40fce502f3fcba3bef1ce234220928184bdbc445b40917f5",
+      "rebuilt_sha256": "0f39d356090855cc40fce502f3fcba3bef1ce234220928184bdbc445b40917f5",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v168/cpu-stabilization/release-review/new/compaction.py"
+    },
+    "v169/fixed": {
+      "archived_sha256": "a0ccba1b8f8d4620d436ebd5c4c58b833ebd7f817610bf2ebb4715cfbd6e401c",
+      "rebuilt_sha256": "a0ccba1b8f8d4620d436ebd5c4c58b833ebd7f817610bf2ebb4715cfbd6e401c",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/fixed/source.py"
+    },
+    "v169/sequential": {
+      "archived_sha256": "1dd422356fde1a36ec2698d7a7982758ae7f5922b71578ef3e4dcba7a952854e",
+      "rebuilt_sha256": "1dd422356fde1a36ec2698d7a7982758ae7f5922b71578ef3e4dcba7a952854e",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/sequential/source.py"
+    },
+    "v169/random_read": {
+      "archived_sha256": "344a792891828130399aedab337ed63876c9ded34f25b5503f4098f153d3fc53",
+      "rebuilt_sha256": "344a792891828130399aedab337ed63876c9ded34f25b5503f4098f153d3fc53",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/random_read/source.py"
+    },
+    "v169/alias": {
+      "archived_sha256": "ea287bcea11ae8104f12f4dc30bc3749d3c63b869da4ce0f3f730c6fac28c162",
+      "rebuilt_sha256": "ea287bcea11ae8104f12f4dc30bc3749d3c63b869da4ce0f3f730c6fac28c162",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/alias/source.py"
+    },
+    "v169/replacement": {
+      "archived_sha256": "244e24dd1e24888b0f1df4760f4fd3d40811a6c4dc9f78963799810d03bef9ae",
+      "rebuilt_sha256": "244e24dd1e24888b0f1df4760f4fd3d40811a6c4dc9f78963799810d03bef9ae",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/replacement/source.py"
+    },
+    "v169/pop_last": {
+      "archived_sha256": "32e5d02291577cf197eacf61aff1fa8e8638596bb6105df5dc3cad3d2b63fd94",
+      "rebuilt_sha256": "32e5d02291577cf197eacf61aff1fa8e8638596bb6105df5dc3cad3d2b63fd94",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/pop_last/source.py"
+    },
+    "v169/slice": {
+      "archived_sha256": "6f1a911e86ef6ad7513bf870f5c25ed3d8c1b869416b91fe85e51a1cb58fa4a9",
+      "rebuilt_sha256": "6f1a911e86ef6ad7513bf870f5c25ed3d8c1b869416b91fe85e51a1cb58fa4a9",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/slice/source.py",
+      "prior_cpu_exception": "PERFORMANCE_FAIL"
+    },
+    "v169/iteration": {
+      "archived_sha256": "2db915ff9aa8a0be5139b085e9324dbaea63fe2c0c69e9c5ee9db7cd76989263",
+      "rebuilt_sha256": "2db915ff9aa8a0be5139b085e9324dbaea63fe2c0c69e9c5ee9db7cd76989263",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/iteration/source.py"
+    },
+    "v169/retained": {
+      "archived_sha256": "8576f80ca95cc106d5108c169ed7cdf6389104ad01c9bdc1eb4aa430f3bebd9a",
+      "rebuilt_sha256": "8576f80ca95cc106d5108c169ed7cdf6389104ad01c9bdc1eb4aa430f3bebd9a",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/retained/source.py"
+    },
+    "v169/calls": {
+      "archived_sha256": "355b688bb80deaa3424457ee5908cb6dc103f453a97e448d7e6282d259cd3777",
+      "rebuilt_sha256": "355b688bb80deaa3424457ee5908cb6dc103f453a97e448d7e6282d259cd3777",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/calls/source.py"
+    },
+    "v169/distinct": {
+      "archived_sha256": "be80756ed4cf9729a1453036b2dc9bd7d7e779628d1aabea15aca0eed1e52ac8",
+      "rebuilt_sha256": "be80756ed4cf9729a1453036b2dc9bd7d7e779628d1aabea15aca0eed1e52ac8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/distinct/source.py"
+    },
+    "v169/many": {
+      "archived_sha256": "ec24c399b1b2a90c246666bbd2622ef7557cc41bbcb8c07c45389b1a9298a24c",
+      "rebuilt_sha256": "ec24c399b1b2a90c246666bbd2622ef7557cc41bbcb8c07c45389b1a9298a24c",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/many/source.py"
+    },
+    "v169/pop_middle": {
+      "archived_sha256": "5004735ad7365633b8ef90d94fc21ad06655fd48b60044b2c0a0f60b04c1f4c7",
+      "rebuilt_sha256": "5004735ad7365633b8ef90d94fc21ad06655fd48b60044b2c0a0f60b04c1f4c7",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/full/new-r3/pop_middle/source.py"
+    },
+    "v169/borrowed": {
+      "archived_sha256": "1ef0695f7efef7783e187b226d310deca70843bec60b5e3cd9f38dc01e997233",
+      "rebuilt_sha256": "1ef0695f7efef7783e187b226d310deca70843bec60b5e3cd9f38dc01e997233",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/pilot-r2/borrowed.py"
+    },
+    "v169/owned": {
+      "archived_sha256": "8df9ab8c5a29a2852ea4b4c9ad9a43a8e3d6259046dc7e679a354c375e7d46f8",
+      "rebuilt_sha256": "8df9ab8c5a29a2852ea4b4c9ad9a43a8e3d6259046dc7e679a354c375e7d46f8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/pilot-r2/owned.py"
+    },
+    "v169/shared": {
+      "archived_sha256": "53db4a1517f40f5722956edda854664a6c2c938356d1a5549cb34b248566f6df",
+      "rebuilt_sha256": "53db4a1517f40f5722956edda854664a6c2c938356d1a5549cb34b248566f6df",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v169/pilot-r2/shared.py"
+    },
+    "v170/int-fixed": {
+      "archived_sha256": "f0b32b1332b0ec5c30cbaba87c4d065b3ea460101ce8a16b48d051341b91154e",
+      "rebuilt_sha256": "f0b32b1332b0ec5c30cbaba87c4d065b3ea460101ce8a16b48d051341b91154e",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-fixed/source.py"
+    },
+    "v170/int-external": {
+      "archived_sha256": "d8ca10271f2f3eb2a54d1b8bcc909f5ec46d7ffb27ff4aa9308cb93015e4f8df",
+      "rebuilt_sha256": "d8ca10271f2f3eb2a54d1b8bcc909f5ec46d7ffb27ff4aa9308cb93015e4f8df",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-external/source.py"
+    },
+    "v170/int-unique": {
+      "archived_sha256": "a4bf7e0736d2e17df95db46407f393240f862b8a901a8705c26c72c75640c8f9",
+      "rebuilt_sha256": "a4bf7e0736d2e17df95db46407f393240f862b8a901a8705c26c72c75640c8f9",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-unique/source.py"
+    },
+    "v170/int-repeated-share": {
+      "archived_sha256": "89212851e225620bbfb781482ac06d93abbfa729c26c5964613d027507d281eb",
+      "rebuilt_sha256": "89212851e225620bbfb781482ac06d93abbfa729c26c5964613d027507d281eb",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-repeated-share/source.py"
+    },
+    "v170/int-distinct-share": {
+      "archived_sha256": "c525a4731cf15e8c68a40865b7959545d45ab4235bf203e3db3872b431c8b2be",
+      "rebuilt_sha256": "c525a4731cf15e8c68a40865b7959545d45ab4235bf203e3db3872b431c8b2be",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-distinct-share/source.py"
+    },
+    "v170/int-sequential": {
+      "archived_sha256": "62914fbd554ba78a2f791d387959d04de7a8d4195d0ca13102e5b605cd2b4923",
+      "rebuilt_sha256": "62914fbd554ba78a2f791d387959d04de7a8d4195d0ca13102e5b605cd2b4923",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-sequential/source.py"
+    },
+    "v170/int-random": {
+      "archived_sha256": "3c20470fb699505a78788340ed6f6a8625ec866c8dbadb3be67deaaf3271aef5",
+      "rebuilt_sha256": "3c20470fb699505a78788340ed6f6a8625ec866c8dbadb3be67deaaf3271aef5",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-random/source.py"
+    },
+    "v170/int-replace": {
+      "archived_sha256": "685a3ac44f98d0fa0ed31df17e5abdb011294a1e785e58f55ee11b39267d94f8",
+      "rebuilt_sha256": "685a3ac44f98d0fa0ed31df17e5abdb011294a1e785e58f55ee11b39267d94f8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-replace/source.py"
+    },
+    "v170/int-alias-iterate": {
+      "archived_sha256": "608d250e2c718086a813d8b2c597e2983f2330708cbea4ae272fe95b95efa1b7",
+      "rebuilt_sha256": "608d250e2c718086a813d8b2c597e2983f2330708cbea4ae272fe95b95efa1b7",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-alias-iterate/source.py"
+    },
+    "v170/int-retained-return": {
+      "archived_sha256": "2876524cb743094201eaa2828db5cc60197ae8364977d38609a1a14ee64233db",
+      "rebuilt_sha256": "2876524cb743094201eaa2828db5cc60197ae8364977d38609a1a14ee64233db",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-retained-return/source.py"
+    },
+    "v170/int-delete-reinsert": {
+      "archived_sha256": "79fcff0a77aed31c12cbae09ad2d74772b6e80e216b8561333c0baa6cdc7fd36",
+      "rebuilt_sha256": "79fcff0a77aed31c12cbae09ad2d74772b6e80e216b8561333c0baa6cdc7fd36",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-delete-reinsert/source.py"
+    },
+    "v170/int-growth-compact": {
+      "archived_sha256": "d504c05ff56c423ced65309dad376bf0ed0bfcff72bd523eb052dd2f75420114",
+      "rebuilt_sha256": "d504c05ff56c423ced65309dad376bf0ed0bfcff72bd523eb052dd2f75420114",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-growth-compact/source.py"
+    },
+    "v170/int-concurrent-tables": {
+      "archived_sha256": "5672adb7812c76069e39356258fe9b733ca5b34292a3d0bf4eee631ab0de4e37",
+      "rebuilt_sha256": "5672adb7812c76069e39356258fe9b733ca5b34292a3d0bf4eee631ab0de4e37",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/int-concurrent-tables/source.py"
+    },
+    "v170/int-missing": {
+      "archived_sha256": "8004ceae3650c5a00498c275e24b4a7ff3cfacb41bba7f0d11ac22a52f5bf4d8",
+      "rebuilt_sha256": "8004ceae3650c5a00498c275e24b4a7ff3cfacb41bba7f0d11ac22a52f5bf4d8",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": null
+    },
+    "v170/str-fixed": {
+      "archived_sha256": "f87a0613c3e83663341e134745adc2ac3ceb5cf1ebdb75fa2cbbe0f40371a2a6",
+      "rebuilt_sha256": "f87a0613c3e83663341e134745adc2ac3ceb5cf1ebdb75fa2cbbe0f40371a2a6",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-fixed/source.py"
+    },
+    "v170/str-external": {
+      "archived_sha256": "49675d7f19849756f61b399adbd09262026c993c7694534077ea95e71b141b88",
+      "rebuilt_sha256": "49675d7f19849756f61b399adbd09262026c993c7694534077ea95e71b141b88",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-external/source.py"
+    },
+    "v170/str-unique": {
+      "archived_sha256": "8361cdefd25e99904b968701bca65397425fd67f28c3ceb6f9e644f156ea9db1",
+      "rebuilt_sha256": "8361cdefd25e99904b968701bca65397425fd67f28c3ceb6f9e644f156ea9db1",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-unique/source.py"
+    },
+    "v170/str-repeated-share": {
+      "archived_sha256": "ecd767e2ad842303ff92410c020a4c0a438543645e047ac3ec675b53722608a9",
+      "rebuilt_sha256": "ecd767e2ad842303ff92410c020a4c0a438543645e047ac3ec675b53722608a9",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-repeated-share/source.py"
+    },
+    "v170/str-distinct-share": {
+      "archived_sha256": "501548b51e56695e41a058881891c63f7e00da009f7ab3b71af55815167007cf",
+      "rebuilt_sha256": "501548b51e56695e41a058881891c63f7e00da009f7ab3b71af55815167007cf",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-distinct-share/source.py"
+    },
+    "v170/str-sequential": {
+      "archived_sha256": "ff8acff3a29d7c0a721e66272cee23e3c1aecd1a811df2f3d2d90391a125d507",
+      "rebuilt_sha256": "ff8acff3a29d7c0a721e66272cee23e3c1aecd1a811df2f3d2d90391a125d507",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-sequential/source.py"
+    },
+    "v170/str-random": {
+      "archived_sha256": "6207fcf78393a7778d5204b425240cfb9053414aa8887cdce7427227fe6a5531",
+      "rebuilt_sha256": "6207fcf78393a7778d5204b425240cfb9053414aa8887cdce7427227fe6a5531",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-random/source.py"
+    },
+    "v170/str-replace": {
+      "archived_sha256": "4ec15e4e1aa60892ba77e20d65f5857e6238b7bd82f885b6b61b8c162f48c538",
+      "rebuilt_sha256": "4ec15e4e1aa60892ba77e20d65f5857e6238b7bd82f885b6b61b8c162f48c538",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-replace/source.py"
+    },
+    "v170/str-alias-iterate": {
+      "archived_sha256": "9038c50f5fd2c0d2648ea455ac898e64634b5cdbc8832c9ee0ce13cbce0984dc",
+      "rebuilt_sha256": "9038c50f5fd2c0d2648ea455ac898e64634b5cdbc8832c9ee0ce13cbce0984dc",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-alias-iterate/source.py"
+    },
+    "v170/str-retained-return": {
+      "archived_sha256": "9ffa3c4c31117da0b65d796f01bf1e8b3853b71bd8e2395bd6ef3616107d93cf",
+      "rebuilt_sha256": "9ffa3c4c31117da0b65d796f01bf1e8b3853b71bd8e2395bd6ef3616107d93cf",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-retained-return/source.py"
+    },
+    "v170/str-delete-reinsert": {
+      "archived_sha256": "4324aedd54285dff50eedf568ecfed4f858d8236e1a53d4ff90137f7b362d854",
+      "rebuilt_sha256": "4324aedd54285dff50eedf568ecfed4f858d8236e1a53d4ff90137f7b362d854",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-delete-reinsert/source.py"
+    },
+    "v170/str-growth-compact": {
+      "archived_sha256": "765f2711d5e78ec443bd74336de129689b46d6cf7da59eb5fb0bc2ab97b9ffd2",
+      "rebuilt_sha256": "765f2711d5e78ec443bd74336de129689b46d6cf7da59eb5fb0bc2ab97b9ffd2",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-growth-compact/source.py"
+    },
+    "v170/str-concurrent-tables": {
+      "archived_sha256": "a3e52970666e99154925e4b96b06d9266fd2bfd3e36be32f8681bb11c77e7480",
+      "rebuilt_sha256": "a3e52970666e99154925e4b96b06d9266fd2bfd3e36be32f8681bb11c77e7480",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/src/target/native-v170/stabilization/r5/suite/str-concurrent-tables/source.py"
+    },
+    "v170/str-missing": {
+      "archived_sha256": "8860e8335a9ba588e9bba1891273c11b21f4aa5390ea2012e9c5750fa1b4feae",
+      "rebuilt_sha256": "8860e8335a9ba588e9bba1891273c11b21f4aa5390ea2012e9c5750fa1b4feae",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": null
+    },
+    "approved/independent": {
+      "archived_sha256": "c3eed54e5c59ac6c537547794993528ebfa6b02840b13a4fcb93f78e48bbf582",
+      "rebuilt_sha256": "c3eed54e5c59ac6c537547794993528ebfa6b02840b13a4fcb93f78e48bbf582",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": null
+    },
+    "v171/B01": {
+      "archived_sha256": "b53035514f24d8bbfa0ac99c41726243ad3590c2adeeb4628443c8d4bc1344a2",
+      "rebuilt_sha256": "b53035514f24d8bbfa0ac99c41726243ad3590c2adeeb4628443c8d4bc1344a2",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B01/source.py"
+    },
+    "v171/B02": {
+      "archived_sha256": "5403b75a5251f9e5512ccb6554d09143687c5fbfd883662b74d759eca75b3cd4",
+      "rebuilt_sha256": "5403b75a5251f9e5512ccb6554d09143687c5fbfd883662b74d759eca75b3cd4",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B02/source.py"
+    },
+    "v171/B03": {
+      "archived_sha256": "62edbaadcc1c21e63c8e61e52ac5ed755440f39dd14e2e1755a3390d467d911a",
+      "rebuilt_sha256": "62edbaadcc1c21e63c8e61e52ac5ed755440f39dd14e2e1755a3390d467d911a",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B03/source.py"
+    },
+    "v171/B04": {
+      "archived_sha256": "ce40fc86d7af7aaceba4cde59b0abff109ad4f01a69b2d9343236d27c40b641c",
+      "rebuilt_sha256": "ce40fc86d7af7aaceba4cde59b0abff109ad4f01a69b2d9343236d27c40b641c",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B04/source.py"
+    },
+    "v171/B05": {
+      "archived_sha256": "f9054ee5a7f29a0c9fd1cb4bd6390aa8efcae2e88fe738522b1489fbf18c0899",
+      "rebuilt_sha256": "f9054ee5a7f29a0c9fd1cb4bd6390aa8efcae2e88fe738522b1489fbf18c0899",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B05/source.py"
+    },
+    "v171/B06": {
+      "archived_sha256": "df1a8575074e3552e7b41d5d3ae89571b0d3d5241fb4fc8e13302e2aa4a8d353",
+      "rebuilt_sha256": "df1a8575074e3552e7b41d5d3ae89571b0d3d5241fb4fc8e13302e2aa4a8d353",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B06/source.py"
+    },
+    "v171/B07": {
+      "archived_sha256": "f7e1eb3000b6f9fecfac44ac64eb37fcb41acef60e66fe52e833ff844af7e9c2",
+      "rebuilt_sha256": "f7e1eb3000b6f9fecfac44ac64eb37fcb41acef60e66fe52e833ff844af7e9c2",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B07/source.py"
+    },
+    "v171/B08": {
+      "archived_sha256": "354930465547b4dce33ad492670c9373cd61d589b53e9166aae332d9c34bb8ad",
+      "rebuilt_sha256": "354930465547b4dce33ad492670c9373cd61d589b53e9166aae332d9c34bb8ad",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B08/source.py"
+    },
+    "v171/B09": {
+      "archived_sha256": "3a76d9a1cb2bb9ad7d5f00fe66b149b6bc55f58ba50a138369db849927a11df2",
+      "rebuilt_sha256": "3a76d9a1cb2bb9ad7d5f00fe66b149b6bc55f58ba50a138369db849927a11df2",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B09/source.py"
+    },
+    "v171/B10": {
+      "archived_sha256": "6d8c3e5525d2f9139f248640eb464cb3d64a2861799064202615154f1b6f472f",
+      "rebuilt_sha256": "6d8c3e5525d2f9139f248640eb464cb3d64a2861799064202615154f1b6f472f",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B10/source.py"
+    },
+    "v171/B11": {
+      "archived_sha256": "975d20560cd91423e3e64689e112f5e26d8bac8f1ba1a4faa32a8438b6f4e112",
+      "rebuilt_sha256": "975d20560cd91423e3e64689e112f5e26d8bac8f1ba1a4faa32a8438b6f4e112",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B11/source.py"
+    },
+    "v171/B12": {
+      "archived_sha256": "5b1d7102e66216c2ad0f2737d370bad138e6105259076ef02eb34d28051d24f3",
+      "rebuilt_sha256": "5b1d7102e66216c2ad0f2737d370bad138e6105259076ef02eb34d28051d24f3",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B12/source.py"
+    },
+    "v171/B13": {
+      "archived_sha256": "4a36718d68302732a0abf062b8cdd9d6b00d9f40105546b5ad90471cfe0f9037",
+      "rebuilt_sha256": "4a36718d68302732a0abf062b8cdd9d6b00d9f40105546b5ad90471cfe0f9037",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench/B13/source.py"
+    },
+    "v172/C01": {
+      "archived_sha256": "5b0f9f442bfedce686623d1fd58bea2c79fab52d50158c1be365dae80ff93101",
+      "rebuilt_sha256": "5b0f9f442bfedce686623d1fd58bea2c79fab52d50158c1be365dae80ff93101",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C01/source.py"
+    },
+    "v172/C02": {
+      "archived_sha256": "318e8724c56683fdbd22d6b0f83a6fba45274ee23f54b35aa258fafedade0b05",
+      "rebuilt_sha256": "318e8724c56683fdbd22d6b0f83a6fba45274ee23f54b35aa258fafedade0b05",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C02/source.py"
+    },
+    "v172/C03": {
+      "archived_sha256": "6b8664f979bb5079f20465dec33e063484c3cc27b213b4c79e47102fab9e2c6c",
+      "rebuilt_sha256": "6b8664f979bb5079f20465dec33e063484c3cc27b213b4c79e47102fab9e2c6c",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C03/source.py"
+    },
+    "v172/C04": {
+      "archived_sha256": "d00adce1c9189cf3f5807a4bc94847472eb6b854e7dbe4494bad008449ac5c5c",
+      "rebuilt_sha256": "d00adce1c9189cf3f5807a4bc94847472eb6b854e7dbe4494bad008449ac5c5c",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C04/source.py"
+    },
+    "v172/C05": {
+      "archived_sha256": "39b7006c1fc599c57432fb01c6f7c19aa23f387f1cffd8f78e331e0a93b0eed5",
+      "rebuilt_sha256": "39b7006c1fc599c57432fb01c6f7c19aa23f387f1cffd8f78e331e0a93b0eed5",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C05/source.py"
+    },
+    "v172/C06": {
+      "archived_sha256": "d04d3d7de9c28d7eb957a158da323c3323fe82a28c0859fc4143cce1ca06ce15",
+      "rebuilt_sha256": "d04d3d7de9c28d7eb957a158da323c3323fe82a28c0859fc4143cce1ca06ce15",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C06/source.py"
+    },
+    "v172/C07": {
+      "archived_sha256": "28f6d067381099eae5f95df9c27a0b7653e154d7ac6d981a501c8ea87813e934",
+      "rebuilt_sha256": "28f6d067381099eae5f95df9c27a0b7653e154d7ac6d981a501c8ea87813e934",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C07/source.py"
+    },
+    "v172/C08": {
+      "archived_sha256": "389b23b98c95d1e093866d0c38150c9c2296faeeb3dd26eaa6b264969737aba4",
+      "rebuilt_sha256": "389b23b98c95d1e093866d0c38150c9c2296faeeb3dd26eaa6b264969737aba4",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C08/source.py"
+    },
+    "v172/C09": {
+      "archived_sha256": "e0567f55b8ff5681c1bec1ca82613abd68ab01427c57342a69b032bc4b46c689",
+      "rebuilt_sha256": "e0567f55b8ff5681c1bec1ca82613abd68ab01427c57342a69b032bc4b46c689",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C09/source.py"
+    },
+    "v172/C10": {
+      "archived_sha256": "e138f3458188c5a62b509676a1a45b4b5f6c470d921e36b6de017f73920ea961",
+      "rebuilt_sha256": "e138f3458188c5a62b509676a1a45b4b5f6c470d921e36b6de017f73920ea961",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C10/source.py"
+    },
+    "v172/C11": {
+      "archived_sha256": "b3bf94dc1769589498f6344d7452f082039701a0aba78bde564f3ce0ecf6819c",
+      "rebuilt_sha256": "b3bf94dc1769589498f6344d7452f082039701a0aba78bde564f3ce0ecf6819c",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C11/source.py"
+    },
+    "v172/C12": {
+      "archived_sha256": "75d0883cd6c5b8d06abde555cc189fd0b8406110ff3610a06a6466d4e5f14262",
+      "rebuilt_sha256": "75d0883cd6c5b8d06abde555cc189fd0b8406110ff3610a06a6466d4e5f14262",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C12/source.py"
+    },
+    "v172/C13": {
+      "archived_sha256": "fa55ab85e906faa0e9bf29f544240a67b5cda2673ec6f2c5f16f92cc327ac8e3",
+      "rebuilt_sha256": "fa55ab85e906faa0e9bf29f544240a67b5cda2673ec6f2c5f16f92cc327ac8e3",
+      "byte_identical_to_archive": true,
+      "functional_outputs_equal": true,
+      "original_source_path_rebuilt": "/out/bench-build/C13/source.py"
+    }
+  },
+  "v173": {
+    "D01/O0": {
+      "archived_sha256": "865873ae4c11516eb6ae9be5885ba4f1b78b9f076e8b1ef39e4ec348da3cb8b0",
+      "rebuilt_sha256": "865873ae4c11516eb6ae9be5885ba4f1b78b9f076e8b1ef39e4ec348da3cb8b0",
+      "outputs_equal": 5
+    },
+    "D01/O2": {
+      "archived_sha256": "ccd7cc55aeb3638c5c57c8cdd5a58e23bfefc8169574837f0e92fb56d7ceeabd",
+      "rebuilt_sha256": "ccd7cc55aeb3638c5c57c8cdd5a58e23bfefc8169574837f0e92fb56d7ceeabd",
+      "outputs_equal": 5
+    },
+    "D02/O0": {
+      "archived_sha256": "214404cb9c8d52f9e9b15ce78a23a5914c258289967d2a47cf60b8c11fd01b5e",
+      "rebuilt_sha256": "214404cb9c8d52f9e9b15ce78a23a5914c258289967d2a47cf60b8c11fd01b5e",
+      "outputs_equal": 5
+    },
+    "D02/O2": {
+      "archived_sha256": "8eb1b1ad63194751bbe1d08957af094ee094627dfbf0daee084b9835ad041c36",
+      "rebuilt_sha256": "8eb1b1ad63194751bbe1d08957af094ee094627dfbf0daee084b9835ad041c36",
+      "outputs_equal": 5
+    },
+    "D03/O0": {
+      "archived_sha256": "dc517304a3a96e7c04636d91474dbd79f7cd445a1b9472734d6f2f7c19b58c3b",
+      "rebuilt_sha256": "dc517304a3a96e7c04636d91474dbd79f7cd445a1b9472734d6f2f7c19b58c3b",
+      "outputs_equal": 5
+    },
+    "D03/O2": {
+      "archived_sha256": "234e6fd2fb6c56e321f63eda28db7e2ebe9394d94b9de8525af005afcb727098",
+      "rebuilt_sha256": "234e6fd2fb6c56e321f63eda28db7e2ebe9394d94b9de8525af005afcb727098",
+      "outputs_equal": 5
+    },
+    "D04/O0": {
+      "archived_sha256": "5e2659253f19851eedf3d7124cc7de5cfe5524641f352f746d066af27593fd72",
+      "rebuilt_sha256": "5e2659253f19851eedf3d7124cc7de5cfe5524641f352f746d066af27593fd72",
+      "outputs_equal": 5
+    },
+    "D04/O2": {
+      "archived_sha256": "47525e1454db2c1941d7b09b5d5fcbd52498412a8c72fa5c7a8ea58416db4d1a",
+      "rebuilt_sha256": "47525e1454db2c1941d7b09b5d5fcbd52498412a8c72fa5c7a8ea58416db4d1a",
+      "outputs_equal": 5
+    },
+    "D05/O0": {
+      "archived_sha256": "10428a5467976908d974b02bd851fc703e50308e094d4b7df87ea00422549eaa",
+      "rebuilt_sha256": "10428a5467976908d974b02bd851fc703e50308e094d4b7df87ea00422549eaa",
+      "outputs_equal": 5
+    },
+    "D05/O2": {
+      "archived_sha256": "51fad3970920377972e76c156c62a27aa61e09244bfc574aec780aad5263cc25",
+      "rebuilt_sha256": "51fad3970920377972e76c156c62a27aa61e09244bfc574aec780aad5263cc25",
+      "outputs_equal": 5
+    },
+    "D06/O0": {
+      "archived_sha256": "b75fa76f6f668ea6cfe1f00f1790b741c435056b43c8570d40a0d6671774d7ba",
+      "rebuilt_sha256": "b75fa76f6f668ea6cfe1f00f1790b741c435056b43c8570d40a0d6671774d7ba",
+      "outputs_equal": 5
+    },
+    "D06/O2": {
+      "archived_sha256": "814cbed5360cbec85b75652881f1e83e6ebfaf600333385056790b911c4f853a",
+      "rebuilt_sha256": "814cbed5360cbec85b75652881f1e83e6ebfaf600333385056790b911c4f853a",
+      "outputs_equal": 5
+    },
+    "D07/O0": {
+      "archived_sha256": "72e8c47feccd9a1e3389f531bf864b11f4a630b352be1bdc8cda3d127b9e843b",
+      "rebuilt_sha256": "72e8c47feccd9a1e3389f531bf864b11f4a630b352be1bdc8cda3d127b9e843b",
+      "outputs_equal": 5
+    },
+    "D07/O2": {
+      "archived_sha256": "76d18faebed8891a79ae95810aefcf4f579e240b89451cbafa0ac159978c2d68",
+      "rebuilt_sha256": "76d18faebed8891a79ae95810aefcf4f579e240b89451cbafa0ac159978c2d68",
+      "outputs_equal": 5
+    },
+    "D08/O0": {
+      "archived_sha256": "e760888c53e9c0f3bb1c0b12745bd7cadc014181641123408d9f79412e8bd850",
+      "rebuilt_sha256": "e760888c53e9c0f3bb1c0b12745bd7cadc014181641123408d9f79412e8bd850",
+      "outputs_equal": 5
+    },
+    "D08/O2": {
+      "archived_sha256": "4561142328fcf96d1c3b4a0fbac593f6c1ec4f77e94e8d8d81fe0feb1beca188",
+      "rebuilt_sha256": "4561142328fcf96d1c3b4a0fbac593f6c1ec4f77e94e8d8d81fe0feb1beca188",
+      "outputs_equal": 5
+    },
+    "D09/O0": {
+      "archived_sha256": "c5e50d0be3eefad3ed183b2824df27712217aa36bec1be8f26c92ed2a7da0424",
+      "rebuilt_sha256": "c5e50d0be3eefad3ed183b2824df27712217aa36bec1be8f26c92ed2a7da0424",
+      "outputs_equal": 5
+    },
+    "D09/O2": {
+      "archived_sha256": "509ff4245c830108c6097a01a4b08a3d39bc32a150f3fa3f64191d981b1f163f",
+      "rebuilt_sha256": "509ff4245c830108c6097a01a4b08a3d39bc32a150f3fa3f64191d981b1f163f",
+      "outputs_equal": 5
+    },
+    "D10/O0": {
+      "archived_sha256": "2228900d289b296c1cd358f7d82894f8a7f897010275472f9b1a536b255f7f59",
+      "rebuilt_sha256": "2228900d289b296c1cd358f7d82894f8a7f897010275472f9b1a536b255f7f59",
+      "outputs_equal": 5
+    },
+    "D10/O2": {
+      "archived_sha256": "e39e5d2953a9349081464c3cecaaadc68df90c006aadbd7aa685cd0c6937e326",
+      "rebuilt_sha256": "e39e5d2953a9349081464c3cecaaadc68df90c006aadbd7aa685cd0c6937e326",
+      "outputs_equal": 5
+    },
+    "D11/O0": {
+      "archived_sha256": "d4857ab9acd69782a386ca34a6a89e4de1fa353a5eab8e698f11e7bc7a154421",
+      "rebuilt_sha256": "d4857ab9acd69782a386ca34a6a89e4de1fa353a5eab8e698f11e7bc7a154421",
+      "outputs_equal": 5
+    },
+    "D11/O2": {
+      "archived_sha256": "c76eff29dd51d465ecf4364233dfc0ea4dd657be82a2c005eb1182b2919dd9db",
+      "rebuilt_sha256": "c76eff29dd51d465ecf4364233dfc0ea4dd657be82a2c005eb1182b2919dd9db",
+      "outputs_equal": 5
+    },
+    "D12/O0": {
+      "archived_sha256": "e4c4f980f01c8baccc8380537ebc081bd6d2802432f77c3bdf3c40a55caa8255",
+      "rebuilt_sha256": "e4c4f980f01c8baccc8380537ebc081bd6d2802432f77c3bdf3c40a55caa8255",
+      "outputs_equal": 5
+    },
+    "D12/O2": {
+      "archived_sha256": "1a8353c47e50e587d46f5edec97e2499e1f25c8315f9641c0105346f2c875148",
+      "rebuilt_sha256": "1a8353c47e50e587d46f5edec97e2499e1f25c8315f9641c0105346f2c875148",
+      "outputs_equal": 5
+    }
+  },
+  "v174": {
+    "E01": {
+      "archived_sha256": "362903bed3266327f703ac4a590fc8083820403d5324c81e1dc1e8314bab7156",
+      "rebuilt_sha256": "362903bed3266327f703ac4a590fc8083820403d5324c81e1dc1e8314bab7156",
+      "outputs_equal": 5
+    },
+    "E02": {
+      "archived_sha256": "b88ddda83d563fb054e48bc5899ff87acd800fe06ca826382bc537e3d284e85d",
+      "rebuilt_sha256": "b88ddda83d563fb054e48bc5899ff87acd800fe06ca826382bc537e3d284e85d",
+      "outputs_equal": 5
+    },
+    "E03": {
+      "archived_sha256": "b5ac4733141f37691f9c033732d355807ef3f60423631822da0d246361606c8c",
+      "rebuilt_sha256": "b5ac4733141f37691f9c033732d355807ef3f60423631822da0d246361606c8c",
+      "outputs_equal": 5
+    },
+    "E04": {
+      "archived_sha256": "55240a3d824dcd733a73a5d7d26ade902e2d341bd6781a400ffc8f99f8a0227b",
+      "rebuilt_sha256": "55240a3d824dcd733a73a5d7d26ade902e2d341bd6781a400ffc8f99f8a0227b",
+      "outputs_equal": 5
+    },
+    "E05": {
+      "archived_sha256": "bef8ec81f499bf402d8d3f7cb200014f05bc1cb80e33f785b516baaa4086cb3f",
+      "rebuilt_sha256": "bef8ec81f499bf402d8d3f7cb200014f05bc1cb80e33f785b516baaa4086cb3f",
+      "outputs_equal": 5
+    },
+    "E06": {
+      "archived_sha256": "4927fdbe01aabf54b0b0d31cc2d739d51c8b59f2c1943236898c4a836df4d65e",
+      "rebuilt_sha256": "4927fdbe01aabf54b0b0d31cc2d739d51c8b59f2c1943236898c4a836df4d65e",
+      "outputs_equal": 5
+    },
+    "E07": {
+      "archived_sha256": "4e66d021ac50cff7f636e57633e841bcd972033248b2e762078064ab91278b76",
+      "rebuilt_sha256": "4e66d021ac50cff7f636e57633e841bcd972033248b2e762078064ab91278b76",
+      "outputs_equal": 5
+    },
+    "E08": {
+      "archived_sha256": "1e2fd2c6936a8c16ddc977f3f6c707603aacba8f3f242bda8a1ae514274aff73",
+      "rebuilt_sha256": "1e2fd2c6936a8c16ddc977f3f6c707603aacba8f3f242bda8a1ae514274aff73",
+      "outputs_equal": 5
+    }
+  },
+  "relative": {
+    "v165/scalar-checked-int": {
+      "cpu": "EQUIVALENT"
+    },
+    "v165/scalar-strict-float": {
+      "cpu": "EQUIVALENT"
+    },
+    "v165/scalar-call-chain": {
+      "cpu": "EQUIVALENT"
+    },
+    "v165/scalar-record-update": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/scalar-fixed-projection": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/scalar-empty": {
+      "rss": "EQUIVALENT"
+    },
+    "v165/record-stack": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/record-caller-slot": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/record-owned": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/record-shared": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/record-two-live": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/string-ascii-concat": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/string-latin1-concat": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/string-hangul-concat": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/string-emoji-concat": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/string-random-index-compare": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/string-short-returned-slice": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/string-borrowed-slice-length": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/string-utf8-output": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/string-mixed-many-live": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/indexed-lookup": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-fixed-update": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-strict-f64": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-indexed-read": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-tail-pop-and-shrink": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-simultaneous-lists": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-sequential-read": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-middle-pop": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-slice": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-shared-alias": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-boolean": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-function-return": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/list-grow-and-scan": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-fixed-read": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-fixed-update": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-insert": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-lookup-hit-miss": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-random-read": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-duplicate-update": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-delete-reinsert": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-churn": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-ordered-read": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-ordered-write": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-large": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-float-values": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-alias": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-function-return": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-collisions": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v165/dict-many-live": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/fixed-read": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/fixed-update": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/ascii": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/unicode": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/cross-width": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/short-keys": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/long-lookups": {
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/duplicate": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/slice-key": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/delete-reinsert": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/float": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/many-live": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-primary/ordered-update": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-targets/dynamic-move": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-targets/rehash": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-targets/retained": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-long/long-independent-invocations": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-long/long-random": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-long/long-invariant-groups": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-long/long-sequential": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "final-long/long-permuted": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "independent-final/long-lookups": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/static": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/static-literals": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/owned": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/shared": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/sequence-random": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/replace-self": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/pop-middle-tail": {
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/slice-isolation": {
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/iteration-mutation": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/element-return": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/range-shared": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/merged-multiple": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "benchmark/sparse-root": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "matched/static": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "matched/static-literals": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "matched/owned": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "matched/shared": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "independent/pop-middle-tail": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "independent/slice-isolation": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/borrowed-lookup": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/owned-growth": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/long-cross": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/fixed-key": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/self-assign": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/delete-iterate-update": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/function-return-duplicate": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/shared-retained": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/many-live": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/small-range": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/compaction": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/cross-view": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v168/missing-payload": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/fixed": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/sequential": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/random_read": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/alias": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/replacement": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/pop_last": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/slice": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/iteration": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/retained": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/calls": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/distinct": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/many": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/pop_middle": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/borrowed": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/owned": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v169/shared": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-fixed": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-external": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-unique": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-repeated-share": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-distinct-share": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-sequential": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-random": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-replace": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-alias-iterate": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-retained-return": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-delete-reinsert": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-growth-compact": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-concurrent-tables": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/int-missing": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-fixed": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-external": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-unique": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-repeated-share": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-distinct-share": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-sequential": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-random": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-replace": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-alias-iterate": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-retained-return": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-delete-reinsert": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-growth-compact": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-concurrent-tables": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v170/str-missing": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B01": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B02": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B03": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B04": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B05": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B06": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B07": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B08": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B09": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B10": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B11": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B12": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v171/B13": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C01": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C02": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C03": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C04": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C05": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C06": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C07": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C08": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C09": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C10": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C11": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C12": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v172/C13": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D01": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D02": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D03": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D04": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D05": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D06": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D07": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D08": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D09": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D10": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D11": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v173/D12": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v174/E01": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v174/E02": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v174/E03": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v174/E04": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v174/E05": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v174/E06": {
+      "cpu": "PRIOR_EXCEPTION_REVIEW",
+      "rss": "EQUIVALENT"
+    },
+    "v174/E07": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    },
+    "v174/E08": {
+      "cpu": "EQUIVALENT",
+      "rss": "EQUIVALENT"
+    }
+  },
+  "primary_elfs_equal": 197
+}

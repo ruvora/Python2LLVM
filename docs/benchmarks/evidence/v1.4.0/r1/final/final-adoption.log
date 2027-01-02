@@ -1,0 +1,11 @@
+verified /tmp/python2llvm-asyncpg-bzdpr9ni/app/src/main.py:app [native service]
+built /out/postgresql-adoption.elf
+verified /tmp/python2llvm-asyncpg-bzdpr9ni/app/src/main.py:app [native service]
+built /tmp/python2llvm-asyncpg-bzdpr9ni/variant.elf
+verified /tmp/python2llvm-asyncpg-bzdpr9ni/app/src/main.py:app [native service]
+built /tmp/python2llvm-asyncpg-bzdpr9ni/variant.elf
+verified /tmp/python2llvm-asyncpg-bzdpr9ni/batch-scope/src/main.py:app [native service]
+built /tmp/python2llvm-asyncpg-bzdpr9ni/batch-scope.elf
+asyncpg batch scope CPython and Native TCP/DB 3/3 with original-location escape diagnostic PASS
+Unchanged upstream asyncpg Native TCP 9/9, final DB state, restart, ordered migration rollback and cache PASS
+/out/postgresql-adoption.elf: OK

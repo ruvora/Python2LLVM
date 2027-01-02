@@ -1,0 +1,16 @@
+{
+  "mode": "soak",
+  "plan": "e928bce7c670bf7f262fcf874f706fca599c55dea9ac9d1a9605811141c9979a",
+  "results": {
+    "native": {
+      "requests": 921600,
+      "wall_ns": 1800002910447,
+      "p95_ns": 1685494,
+      "app_cpu_ns": 204183362186,
+      "app_rss_kib": 3968,
+      "postgres_cpu_ns": 233113834000,
+      "postgres_peak_sampled_aggregate_rss_kib": 223284,
+      "final_database_rows": 230784
+    }
+  }
+}

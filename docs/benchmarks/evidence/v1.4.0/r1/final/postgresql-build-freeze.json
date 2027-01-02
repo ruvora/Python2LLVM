@@ -1,0 +1,354 @@
+{
+  "purpose": "PostgreSQL qualification candidate",
+  "release_pr_head": "ac4e9315eabadc52539972735fed5526765170af",
+  "host_source": "63cee62cd453282310f6a0be35c00cd664b8de27",
+  "application_source": {
+    ".gitignore": "6d3b107f3bd249138d1d0321bea9e881261fa942c1ec0fe626b3c0d33e367152",
+    "LICENSE": "691b37f15bbb77a2fa9caf6172c0ca975ffde2a28f83ce0da7b4a448bb919291",
+    "Makefile": "c31b7ead814f8ed5822dcc63eb2584cdb3ba08e09128018041721ec63db23284",
+    "pyproject.toml": "b4b46610c51cedf86144e69ee4de6b0be7f5e7b3eb436ff70ec14b435e5d8443",
+    "pyrustc.toml": "627a8b119b4a391811141fdd93e5b44bdc19b44d1bf31d8b10f9c62a7251637b",
+    "readme.md": "4d365fe98262f67170a8c60aaec9ae673d14a03dec976864a353b479cd8a9545",
+    "requirements.txt": "f12ae0175c5358e29546604a016959c421dc1aff51794a5e0aef929eb3587e07",
+    "src/commons/migrate.py": "2ad3a580abc8dec0808aaca47836435defc139de74dbae22ae2b7f75322384ef",
+    "src/commons/postgres.py": "4327857f5a4d373adbd5ad4fa6d451cbe679b29cadfe4034751bd676878360bc",
+    "src/main.py": "46fe8633db4c151fd2194345a18d800d19f00152b591ffde932b1537ef3c1c91",
+    "src/migrations/001_init_database.sql": "738a78fe0d89bd794a89691ed3ebeace833a0244915b86686912a5f6517e972d",
+    "src/users/users_model.py": "8e1642bfa08cc36513b0455e7895a51e7c3ad96e5c825cf6e6562004f20b40eb",
+    "src/users/users_route.py": "f67e4adb042e1b31faac953531063e289b0bded66946759b954b6d54462d1521",
+    "src/users/users_schema.py": "a104d98d9d3080b6b9a99f168c1d527cb64b87a85751578ae81fd25a26160677",
+    "src/users/users_test.py": "1f59715daa78284a7936f3c94c0ebfc2cb7c5ecec68c30352b6bf76a945cff9a"
+  },
+  "assets": {
+    "postgresql-native": {
+      "path": "/build/v140-pg-compact-qual/candidate/postgresql-native",
+      "sha256": "5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89",
+      "bytes": 5200944
+    },
+    "generalized.a": {
+      "path": "/build/v140-pg-compact-qual/candidate/generalized.a",
+      "sha256": "01d3c9daa1eea73a9e87c294abca4030810c45090d79bcf6141fe27c1e771c55",
+      "bytes": 15458388
+    },
+    "host.profdata": {
+      "path": "/build/v140-pg-compact-qual/candidate/host.profdata",
+      "sha256": "44e835982e4e5cac7ae5db08187a264bd90f812c8991008e9b9c53bbf529821f",
+      "bytes": 15238096
+    }
+  },
+  "build": {
+    "image": "sha256:535ececde9153ebd2c546e251baec1f5675f012e136150ffb631438860da3d0a",
+    "rustc": "rustc 1.102.0-nightly (064405c5f 2026-12-02)\nbinary: rustc\ncommit-hash: 064405c5f7fbc7d41aa30b45da1e45a85777bd58\ncommit-date: 2026-12-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.102.0-nightly\nLLVM version: 23.1.6",
+    "cargo_arguments": [
+      "--locked",
+      "--offline",
+      "--release",
+      "--no-default-features",
+      "--features",
+      "service-runtime",
+      "--lib",
+      "--crate-type",
+      "staticlib"
+    ],
+    "cargo_profile_release_lto": "fat",
+    "rustflags": "-Cprofile-use=/build/v140-pg-tcp-profile/host.profdata -Cllvm-args=-enable-split-machine-functions -Cllvm-args=-pgso-lwss-only=false -Cllvm-args=-inline-threshold=25",
+    "compiler": {
+      "path": "/build/v140-pg-tcp-profile/compact-relr/bundle/payload/bin/pyrustc-native",
+      "sha256": "78d0c2955cee4d1b51881e61298b2fd4a56d04a16d0d531b7d7a474b2199bffd",
+      "bytes": 12164856
+    },
+    "compiler_llvm": {
+      "path": "/build/v140-pg-tcp-profile/compact-relr/bundle/payload/lib/libLLVM.so.19.1",
+      "sha256": "e7f2b36074692218cb7bbd3db64f76f1e4c6771c5411ff23376639dbfdd6f516",
+      "bytes": 129271672
+    },
+    "lld": {
+      "path": "/usr/local/rustup/toolchains/nightly-2026-12-03-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld",
+      "sha256": "24bf815c685fff79cc3feb17f90e1630981ec54b7127bb1d9a90c501e0480bd1",
+      "bytes": 11881136
+    },
+    "lld_llvm": {
+      "path": "/usr/local/rustup/toolchains/nightly-2026-12-03-x86_64-unknown-linux-gnu/lib/libLLVM.so.23.1-rust-1.102.0-nightly",
+      "sha256": "8d04ae92ca05f84d96e53f19420f8548298bf311ada8c5005029091121fcbc3c",
+      "bytes": 208079536
+    },
+    "linker_flags": [
+      "--gc-sections",
+      "--rosegment",
+      "--icf=safe",
+      "-z",
+      "pack-relative-relocs"
+    ],
+    "linker_recipe": {
+      "path": "/build/v140-pg-tcp-profile/compact-relr/packaging/service.py",
+      "sha256": "a2954ea4b2011e0a90c44a804f64046d3542d2f9f7664a72db50d47275fcdd54",
+      "bytes": 14016
+    },
+    "pg_profile_training": {
+      "source": {
+        "path": "/source/benchmarks/fixtures/fastapi/check_v140_postgresql.py",
+        "sha256": "c14fe07964521cfe053b51d1f323e96a6bf6d0c821e3df8b7ca152e46da6ab48",
+        "bytes": 22227
+      },
+      "raw_files": [
+        {
+          "name": "2328922445080148112_0-244.profraw",
+          "sha256": "2dd3fc7b66fa0249fa66fb9c6eee3b75f23a3c2e07566b75b21be4ee730800e6"
+        },
+        {
+          "name": "2328922445080148112_0-269.profraw",
+          "sha256": "24f7d348b3a59ec4e66f9fbcbf0dc8ced324651a1e6915589348a7524029e6f8"
+        },
+        {
+          "name": "2328922445080148112_0-271.profraw",
+          "sha256": "8ab4ed2facefe9839bcbf0e4f064354707df0d833c35ed824c9fcfdf33320109"
+        },
+        {
+          "name": "2328922445080148112_0-273.profraw",
+          "sha256": "c1d65346dbe556f1ac1f6bcf00d70409f94c2372b269f3df95eabd90de48939b"
+        },
+        {
+          "name": "2328922445080148112_0-276.profraw",
+          "sha256": "1679d371c3fdb10bfac88ecc24d178e59da2f39d4c80e058ef8d0ca5de1383b0"
+        },
+        {
+          "name": "2328922445080148112_0-282.profraw",
+          "sha256": "7eca3c1e64a11f8694bf9c11f345a9d459bb3c44104692ea96286806f47cc001"
+        },
+        {
+          "name": "2328922445080148112_0-283.profraw",
+          "sha256": "e6fe58e1638ce038820196dfab40b9755627e6565b4b9153862d817601a7356d"
+        },
+        {
+          "name": "2328922445080148112_0-284.profraw",
+          "sha256": "cc26a12bf678353994f2beee981c66e72946003e2dbdb196a4fa514597bbb6e1"
+        },
+        {
+          "name": "2328922445080148112_0-285.profraw",
+          "sha256": "b4ced8824edca73b6a7d415bbb2e6a1cc5e3e10e534fb74798c13d396db3b320"
+        },
+        {
+          "name": "2328922445080148112_0-301.profraw",
+          "sha256": "8a6ca45e5d36f23a62030047734de70446621124d9bb343d079ae0277ffcef1c"
+        },
+        {
+          "name": "default_1009263717114836892_0.profraw",
+          "sha256": "7ffcf0bdba82e8ee15d6f5741621eb150a4406150c16534c2fed076e7b51dcfd"
+        },
+        {
+          "name": "default_10095022994984365907_0.profraw",
+          "sha256": "a38e3b4c57fe4bde4c0d1cd644c1b9311e412418f8715a01c17fce206d6c7203"
+        },
+        {
+          "name": "default_10192977131789974642_0.profraw",
+          "sha256": "2d39689641d0f6d4e428e3427b8aebb3e7566e6435167113d42b22421366bb5e"
+        },
+        {
+          "name": "default_10915636049219095365_0.profraw",
+          "sha256": "5e51f42e9c7b976237cdd7fe8d4e6dd4692c71c28b74238f43dbfe87bb200d88"
+        },
+        {
+          "name": "default_12773255733432222526_0.profraw",
+          "sha256": "5316e5dba3eacf8bec0eed50657490e9d999bd25c455b57cc0878502ab8297ba"
+        },
+        {
+          "name": "default_12917260898206841661_0.profraw",
+          "sha256": "5583ed6985950307825524fbb22f187e4ed7207886d74b7c0aa9b9d0d075a5e2"
+        },
+        {
+          "name": "default_12953079428190023100_0.profraw",
+          "sha256": "9005abeeb4d7a516663f9dadf031fe48f083a9612643958bf04ab566c493748e"
+        },
+        {
+          "name": "default_1298271345031939615_0.profraw",
+          "sha256": "da61b0ae782fb887aab8beea43a968ae6c96dfdc5d33d11dfedf04cf73259ba7"
+        },
+        {
+          "name": "default_1417350291385065650_0.profraw",
+          "sha256": "9dea0a26bfc53d4d43699e8d61ce33a1a9f0d82874e660531a6d6ddd551a6f79"
+        },
+        {
+          "name": "default_14246382901133410542_0.profraw",
+          "sha256": "daa1cd4e01fe83971a837acbfe8fc838b24073c85d5e6dc6531a92808aac4b49"
+        },
+        {
+          "name": "default_14266463993678046360_0.profraw",
+          "sha256": "ed6f53602891106e84e77e129578498047fe75b4734397f2c259d7068d0ac62e"
+        },
+        {
+          "name": "default_15368617485078823321_0.profraw",
+          "sha256": "8239105d85b493d622c8223dc8b4a038c4323508033685e092a6ad19ac5c4bce"
+        },
+        {
+          "name": "default_15678315862293403389_0.profraw",
+          "sha256": "137ad705c76ea55b753797854df45a17b97f3c238cf74205a65b2042a63c785a"
+        },
+        {
+          "name": "default_16240010590722325017_0.profraw",
+          "sha256": "591446749ecfcd969214a2614e3b90903d9cbc102b17c271382428482c32c9c0"
+        },
+        {
+          "name": "default_18388771533550798476_0.profraw",
+          "sha256": "34c94b9805719382048ff128a9f4a522aaf0e989abb4adbd183c221cc594099f"
+        },
+        {
+          "name": "default_2161675487310109646_0.profraw",
+          "sha256": "c49d799a8c8798b465e277d1734e72c7a98495c4cb714d3da8491049f7e468ba"
+        },
+        {
+          "name": "default_2202894175159779141_0.profraw",
+          "sha256": "10c7c0f6e249082858f2378b3d18632bd7b0efa2516e5a579f50dce10bbd7b57"
+        },
+        {
+          "name": "default_261145335620379278_0.profraw",
+          "sha256": "10724125b105d494cfd2a83897e14de7c7c4e9280e8ece37e41ce1ed1af29526"
+        },
+        {
+          "name": "default_2683456529572501118_0.profraw",
+          "sha256": "3909a0d9843c834e1f5d0357761e947741a425e3e5a429912653b5d659ce602f"
+        },
+        {
+          "name": "default_3280006604986877307_0.profraw",
+          "sha256": "daeeb9e871c08b45dbc34975d43c7f36169bd041ee63a461485095a6f5fab5cb"
+        },
+        {
+          "name": "default_3487560760635897619_0.profraw",
+          "sha256": "926b81c0ea79daadfc1fb3fb9dfa954f59e5682bcd35d495083a72c50d769833"
+        },
+        {
+          "name": "default_3556421274847859605_0.profraw",
+          "sha256": "66f505ddd524ed5631e4d270f9c1c7be87fb2f308e4544f71fc24ed3d07492f7"
+        },
+        {
+          "name": "default_4509604423968643562_0.profraw",
+          "sha256": "4aa902e9fc5d57d2eddf19e0241610f5a7c2a511cd88472c193820a8baef2751"
+        },
+        {
+          "name": "default_549839612330868844_0.profraw",
+          "sha256": "b156759c66f29ebbd3bdab2c3456ae1bc82cc1dc4d70d02a22cd92f09e9340fa"
+        },
+        {
+          "name": "default_5722857991496029098_0.profraw",
+          "sha256": "4917b8225b787cd2c19c25a3fec4b4ef68079d22a3c40301b03b33c9a7e2076b"
+        },
+        {
+          "name": "default_5934179075606813178_0.profraw",
+          "sha256": "3516ac9171d1e7fa6ddd62df7743b91f5b46c63eb7ccca95cbc3b3e65e67c70a"
+        },
+        {
+          "name": "default_6155783935679025913_0.profraw",
+          "sha256": "0430922621b0f84b3abed829e9ecbf614e453141bd54d4d668b8129b67d62974"
+        },
+        {
+          "name": "default_6376690051788910352_0.profraw",
+          "sha256": "d501fac4420abb4e45f5c293b61d3bbc19072e9a9ea5f4e0bfc3ea6f5e50584a"
+        },
+        {
+          "name": "default_6534867338373417741_0.profraw",
+          "sha256": "5804bb1e45ac8d8284051eb17587293ee9ea46f8f523bec84dff357951afca60"
+        },
+        {
+          "name": "default_7523270809864964050_0.profraw",
+          "sha256": "c24f2ce31ee6dec6be6a6c0f1bea0df70c8717ab1849f0d26e15310fbc2b4d71"
+        },
+        {
+          "name": "default_7784506610854581242_0.profraw",
+          "sha256": "f3fd0442950024d26af35bd959adfb07438b0efb8ac2fc6cd9780bbc1ce10b54"
+        },
+        {
+          "name": "default_8779220515006583544_0.profraw",
+          "sha256": "aecb76c73b3cca9d570d0957cd396a285ccc3d52f39fa50f37141f5ebee3ec5e"
+        },
+        {
+          "name": "default_9071420751089464340_0.profraw",
+          "sha256": "1456dbf652fcc5ccae0cf6628912f255d4d97555cfee1bf3e3b928088369acdd"
+        }
+      ]
+    }
+  },
+  "deployment": {
+    "validated_target": "Debian 12 x86-64",
+    "loader": "/lib64/ld-linux-x86-64.so.2",
+    "required_abi": "GLIBC_ABI_DT_RELR",
+    "accepted_relocation_format": "DT_RELR",
+    "offline_smoke_receipt": {
+      "path": "/out/s02-selected/pg-compact-relr-offline.log",
+      "sha256": "7e5480d6dc45c16537f6ba83748e6433fd20160603d940816327f763319bfb5a",
+      "bytes": 291
+    }
+  },
+  "exploratory_evidence": [
+    {
+      "receipt": {
+        "path": "/out/s03-pg-compact-relr/pg-profile.json",
+        "sha256": "ba3cd0c60f01960624fc2c20a6625272ea6cb1432831d47e3374af7971d746f6",
+        "bytes": 51914
+      },
+      "pairs": 3,
+      "cpu_ratios": [
+        0.9423109748540504,
+        0.9589713570758784,
+        0.9382603541602651
+      ],
+      "rss_ratios": [
+        1.1111111111111112,
+        1.1481481481481481,
+        1.1481481481481481
+      ],
+      "median_cpu": 0.9423109748540504,
+      "median_rss": 1.1481481481481481
+    },
+    {
+      "receipt": {
+        "path": "/out/s03-pg-system-relr/pg-profile.json",
+        "sha256": "dd278747756e6ea7c64df1d8bc0106090729f29f608506be13d3900ea4cb2eda",
+        "bytes": 51918
+      },
+      "pairs": 3,
+      "cpu_ratios": [
+        0.9031538008498919,
+        0.9463033028101274,
+        0.9322612487050136
+      ],
+      "rss_ratios": [
+        1.1923076923076923,
+        1.1481481481481481,
+        1.1923076923076923
+      ],
+      "median_cpu": 0.9322612487050136,
+      "median_rss": 1.1923076923076923
+    }
+  ],
+  "qualification_inputs": {
+    "release-v110/harness.py": {
+      "path": "/source/benchmarks/release-v110/harness.py",
+      "sha256": "3068a17e2c8f451f694bf9af7301fbd1b60091286b4ff652f5f49b6a283bb978",
+      "bytes": 2929
+    },
+    "release-v110/catalogs.py": {
+      "path": "/source/benchmarks/release-v110/catalogs.py",
+      "sha256": "d6500b49ac7ad09d196ab4c1dac46b131a06c31c0eff44b8ab0a859c53ac997d",
+      "bytes": 13545
+    },
+    "release-v140/postgresql.py": {
+      "path": "/source/benchmarks/release-v140/postgresql.py",
+      "sha256": "a967f06ce6aa19c70c91ed53b8957885833ae584df30b9fd99522828d1e0222c",
+      "bytes": 12672
+    },
+    "release-v140/score_postgresql.py": {
+      "path": "/source/benchmarks/release-v140/score_postgresql.py",
+      "sha256": "c3730924068eaa1a6c2db3ba80c6402c44a8ee23e95398f4154428be0664fb49",
+      "bytes": 4116
+    },
+    "release-v140/run_postgresql.ps1": {
+      "path": "/source/benchmarks/release-v140/run_postgresql.ps1",
+      "sha256": "522f4e5b7337094d5eb322ee286fcba2b9230f732c98b485daeedb4974cbbe60",
+      "bytes": 4012
+    },
+    "release-v140/db_partition.py": {
+      "path": "/source/benchmarks/release-v140/db_partition.py",
+      "sha256": "bbb8b1db50cb54f8bd163c9a1a1b8b517518018576fc9ae2e618facf29338d06",
+      "bytes": 3927
+    }
+  }
+}

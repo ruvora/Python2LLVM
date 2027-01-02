@@ -1,0 +1,7 @@
+verified /tmp/v140-postgresql-xbctctjk/fixture/main.py:app [native service]
+built /out/postgresql.elf
+verified /tmp/v140-postgresql-xbctctjk/lifespan/main.py:app [native service]
+built /tmp/v140-postgresql-xbctctjk/lifespan.elf
+v1.4 PostgreSQL lifespan: SIGTERM and both deadlines drained DB work before exit with the lock held
+v1.4 PostgreSQL: 14 TCP matches, typed CRUD, concurrent writes, bounded leases, cancellation and reconnect
+v1.4 PostgreSQL: committed write retained exactly once after its acknowledgement was lost

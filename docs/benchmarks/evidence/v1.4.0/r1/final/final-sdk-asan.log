@@ -1,0 +1,3 @@
+v1.4 PostgreSQL lifespan: SIGTERM and both deadlines drained DB work before exit with the lock held
+v1.4 PostgreSQL: 14 TCP matches, typed CRUD, concurrent writes, bounded leases, cancellation and reconnect
+v1.4 PostgreSQL: committed write retained exactly once after its acknowledgement was lost

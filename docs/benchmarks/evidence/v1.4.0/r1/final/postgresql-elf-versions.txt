@@ -1,0 +1,56 @@
+
+Version symbols section '.gnu.version' contains 106 entries:
+ Addr: 0x0000000000000d30  Offset: 0x00000d30  Link: 4 (.dynsym)
+  000:   0 (*local*)       2 (GLIBC_2.34)    0 (*local*)       0 (*local*)
+  004:   0 (*local*)       3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  008:   3 (GLIBC_2.2.5)   4 (GLIBC_2.14)    5 (GLIBC_2.3)     5 (GLIBC_2.3)
+  00c:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   5 (GLIBC_2.3)     3 (GLIBC_2.2.5)
+  010:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  014:   3 (GLIBC_2.2.5)   6 (GLIBC_2.3)     3 (GLIBC_2.2.5)   7 (GCC_3.0)
+  018:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  01c:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  020:   3 (GLIBC_2.2.5)   2 (GLIBC_2.34)    3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  024:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   8 (GLIBC_2.3.2)
+  028:   3 (GLIBC_2.2.5)   9 (GLIBC_2.10)    7 (GCC_3.0)       7 (GCC_3.0)
+  02c:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   a (GLIBC_2.17)
+  030:   b (GLIBC_2.9)     c (GLIBC_2.7)     3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  034:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  038:   7 (GCC_3.0)       d (GCC_4.2.0)     7 (GCC_3.0)       7 (GCC_3.0)
+  03c:   7 (GCC_3.0)       e (GLIBC_2.30)    3 (GLIBC_2.2.5)   f (GCC_3.3)
+  040:   7 (GCC_3.0)      10 (GLIBC_2.33)    3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  044:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   5 (GLIBC_2.3)
+  048:  10 (GLIBC_2.33)   11 (GLIBC_2.28)   12 (GLIBC_2.3.4)   3 (GLIBC_2.2.5)
+  04c:   3 (GLIBC_2.2.5)  13 (GLIBC_2.18)    2 (GLIBC_2.34)    2 (GLIBC_2.34)
+  050:   2 (GLIBC_2.34)    3 (GLIBC_2.2.5)   7 (GCC_3.0)       7 (GCC_3.0)
+  054:   3 (GLIBC_2.2.5)   2 (GLIBC_2.34)    3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  058:   2 (GLIBC_2.34)    3 (GLIBC_2.2.5)   2 (GLIBC_2.34)    2 (GLIBC_2.34)
+  05c:   3 (GLIBC_2.2.5)  14 (GLIBC_2.25)    3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+  060:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   2 (GLIBC_2.34)
+  064:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)   8 (GLIBC_2.3.2)
+  068:   3 (GLIBC_2.2.5)   3 (GLIBC_2.2.5)
+
+Version needs section '.gnu.version_r' contains 3 entries:
+ Addr: 0x0000000000000e04  Offset: 0x00000e04  Link: 8 (.dynstr)
+  000000: Version: 1  File: libgcc_s.so.1  Cnt: 3
+  0x0030:   Name: GCC_3.0  Flags: none  Version: 7
+  0x0040:   Name: GCC_3.3  Flags: none  Version: 15
+  0x0050:   Name: GCC_4.2.0  Flags: none  Version: 13
+  0x0010: Version: 1  File: libc.so.6  Cnt: 16
+  0x0060:   Name: GLIBC_2.2.5  Flags: none  Version: 3
+  0x0070:   Name: GLIBC_2.3  Flags: none  Version: 5
+  0x0080:   Name: GLIBC_2.3.2  Flags: none  Version: 8
+  0x0090:   Name: GLIBC_2.3.4  Flags: none  Version: 18
+  0x00a0:   Name: GLIBC_2.7  Flags: none  Version: 12
+  0x00b0:   Name: GLIBC_2.9  Flags: none  Version: 11
+  0x00c0:   Name: GLIBC_2.10  Flags: none  Version: 9
+  0x00d0:   Name: GLIBC_2.14  Flags: none  Version: 4
+  0x00e0:   Name: GLIBC_2.17  Flags: none  Version: 10
+  0x00f0:   Name: GLIBC_2.18  Flags: WEAK  Version: 19
+  0x0100:   Name: GLIBC_2.25  Flags: WEAK  Version: 20
+  0x0110:   Name: GLIBC_2.28  Flags: WEAK  Version: 17
+  0x0120:   Name: GLIBC_2.30  Flags: WEAK  Version: 14
+  0x0130:   Name: GLIBC_2.33  Flags: none  Version: 16
+  0x0140:   Name: GLIBC_2.34  Flags: none  Version: 2
+  0x0150:   Name: GLIBC_ABI_DT_RELR  Flags: none  Version: 21
+  0x0020: Version: 1  File: ld-linux-x86-64.so.2  Cnt: 1
+  0x0160:   Name: GLIBC_2.3  Flags: none  Version: 6

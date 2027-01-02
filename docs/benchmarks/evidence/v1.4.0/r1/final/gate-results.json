@@ -1,0 +1,1362 @@
+{
+  "candidate_receipt_sha256": "08cf19f3242f89e3849d9bf506b26a731de78ad4fb0d116e9a4ab5d0da77aba0",
+  "audit_sha256": "9a934708a8eed1f87c918e71a6a51bdfcc488c4780ea2ff530322907276ac008",
+  "counts": {
+    "rust": {
+      "PASS": 20,
+      "EQUIVALENT": 24
+    },
+    "relative_v130": {
+      "PASS": 6,
+      "EQUIVALENT": 14
+    },
+    "external": {
+      "EQUIVALENT": 4,
+      "PASS": 8
+    },
+    "postgresql": {
+      "PASS": 4
+    }
+  },
+  "gates": [
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "cpu",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9394517042194808,
+          0.9496235721308959
+        ],
+        "median": 0.9433803046923593,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "rss",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.05,
+          1.1
+        ],
+        "median": 1.1,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "p95",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0030621856033066,
+          1.022847393297401
+        ],
+        "median": 1.0160925974763417,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "throughput",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9816742182133904,
+          0.9965009386695098
+        ],
+        "median": 0.9930728820599133,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "cpu",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9736994346853525,
+          0.9817640938444809
+        ],
+        "median": 0.9765773725844449,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "rss",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0976190476190477,
+          1.15
+        ],
+        "median": 1.1,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "p95",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9935159139881027,
+          1.008033349192732
+        ],
+        "median": 1.0022580638812109,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "throughput",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9899789950917479,
+          1.001615451695181
+        ],
+        "median": 0.9968103415969923,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.039287675226237,
+          1.0620383725766007
+        ],
+        "median": 1.0454906086175033,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9565217391304348,
+          1.0
+        ],
+        "median": 1.0,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "p95",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9418837766562957,
+          0.9794166425933044
+        ],
+        "median": 0.9636890523174626,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "throughput",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9828785869293629,
+          1.0293178908152556
+        ],
+        "median": 1.0126287916081607,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP06",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9708878219336239,
+          0.9821634685149945
+        ],
+        "median": 0.9783453020111204,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP06",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0,
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "cpu",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0439700144717647,
+          1.0570835177840079
+        ],
+        "median": 1.0510967255891217,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "rss",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "p95",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.971571318412386,
+          0.9920875658774747
+        ],
+        "median": 0.9825375296594634,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "throughput",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9941380332051353,
+          1.0114525162380645
+        ],
+        "median": 1.0044807228073234,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP07",
+      "metric": "cpu",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9715012851833558,
+          0.9849333152192111
+        ],
+        "median": 0.9795074354869835,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP07",
+      "metric": "rss",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0,
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP01",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP01",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP02",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP02",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP03",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP03",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP04",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP04",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.051199560664984,
+          1.0646112857408285
+        ],
+        "median": 1.0604422706101269,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9545454545454546,
+          1.0
+        ],
+        "median": 0.9565217391304348,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "p95",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9756957953971038,
+          0.9969217190731261
+        ],
+        "median": 0.9855050598842754,
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "throughput",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.999336251010515,
+          1.0156754735508269
+        ],
+        "median": 1.0045624266040232,
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP05",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9636102132372625,
+          0.9741235805041724
+        ],
+        "median": 0.97050505936613,
+        "limit": 1.05,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP05",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9772727272727273,
+          1.0
+        ],
+        "median": 1.0,
+        "limit": 1.1,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP09",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP09",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP08",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP08",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "mixed",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "mixed",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+      "verdict": "EQUIVALENT"
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.017171508873993,
+          1.0526070749930054
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9565217391304348,
+          0.9565217391304348
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "p95",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9433479067534822,
+          1.0146377245462055
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "throughput",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9823558970845385,
+          1.0060612514682832
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "cpu",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.029418045841373,
+          1.0714306362293085
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "rss",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9545454545454546,
+          0.9565217391304348
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "p95",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9479623832551481,
+          1.085437023156204
+        ],
+        "limit": 1.2,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "throughput",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9772381485195664,
+          1.0091069891290578
+        ],
+        "limit": 0.9,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "group": "postgresql",
+      "workload": "users-mixed",
+      "metric": "cpu",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9363372543342223,
+          0.9493273989028255
+        ],
+        "limit": 0.9,
+        "median": 0.941252281082537,
+        "ratios": [
+          0.9362253027790831,
+          0.9338031989155484,
+          0.9519759297586255,
+          0.931052794146718,
+          0.9503284927176003,
+          0.9505100149312878,
+          0.9351814199264067,
+          0.9364492058893614,
+          0.9434346903369971,
+          0.9424355191325781,
+          0.9506879794034075,
+          0.9488339556531282,
+          0.9380300784269344,
+          0.9358425580923265,
+          0.9580565022460791,
+          0.9498208421525228,
+          0.9370538682366544,
+          0.931773557302204,
+          0.938730548317042,
+          0.9525473893778564,
+          0.9545785869184703,
+          0.9452399268141504,
+          0.940069043032496,
+          0.934590283056563,
+          0.9636217245485309,
+          0.9527158295089695,
+          0.9457735848636738,
+          0.8722801160849195,
+          0.9317798725165768,
+          0.928620893004707
+        ],
+        "verdict": "PASS"
+      },
+      "candidate": "5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89",
+      "measurement_samples_sha256": "8419eb654785fae9d7ab21c8dd677fbb54c9027e9f0de1c7683d73ce0f2e0a14"
+    },
+    {
+      "group": "postgresql",
+      "workload": "users-mixed",
+      "metric": "rss",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.1481481481481481,
+          1.1923076923076923
+        ],
+        "limit": 1.2,
+        "median": 1.1851851851851851,
+        "ratios": [
+          1.1851851851851851,
+          1.2307692307692308,
+          1.2307692307692308,
+          1.2307692307692308,
+          1.1481481481481481,
+          1.1481481481481481,
+          1.1923076923076923,
+          1.1923076923076923,
+          1.1923076923076923,
+          1.1851851851851851,
+          1.1851851851851851,
+          1.1481481481481481,
+          1.2307692307692308,
+          1.1923076923076923,
+          1.2307692307692308,
+          1.1481481481481481,
+          1.1111111111111112,
+          1.1481481481481481,
+          1.1481481481481481,
+          1.1923076923076923,
+          1.1851851851851851,
+          1.1111111111111112,
+          1.1481481481481481,
+          1.1851851851851851,
+          1.1481481481481481,
+          1.1851851851851851,
+          1.1481481481481481,
+          1.1851851851851851,
+          1.1923076923076923,
+          1.1851851851851851
+        ],
+        "verdict": "PASS"
+      },
+      "prior_measurement": {
+        "interval": [
+          1.1695156695156694,
+          1.2115384615384617
+        ],
+        "limit": 1.2,
+        "median": 1.1923076923076923,
+        "ratios": [
+          1.1071428571428572,
+          1.1851851851851851,
+          1.2307692307692308,
+          1.1923076923076923,
+          1.1923076923076923,
+          1.24,
+          1.1111111111111112,
+          1.1923076923076923,
+          1.1538461538461537,
+          1.2307692307692308,
+          1.1481481481481481,
+          1.1538461538461537,
+          1.2307692307692308,
+          1.1851851851851851,
+          1.1923076923076923,
+          1.1481481481481481,
+          1.1923076923076923,
+          1.2307692307692308,
+          1.2307692307692308,
+          1.2307692307692308,
+          1.1923076923076923,
+          1.1481481481481481,
+          1.1481481481481481,
+          1.1851851851851851,
+          1.1111111111111112,
+          1.2307692307692308,
+          1.2307692307692308,
+          1.1923076923076923,
+          1.2307692307692308,
+          1.1481481481481481
+        ],
+        "verdict": "UNRESOLVED"
+      },
+      "confirmation_sample_sha256": "c6ae54e91cde8bbd880ebb0dcabac8d8c5b3d424314a9d1ea23ccb66c8d4b9dc",
+      "candidate": "5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89",
+      "measurement_samples_sha256": "c6ae54e91cde8bbd880ebb0dcabac8d8c5b3d424314a9d1ea23ccb66c8d4b9dc"
+    },
+    {
+      "group": "postgresql",
+      "workload": "users-mixed",
+      "metric": "p95",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          1.0120617586951273,
+          1.0242150645214982
+        ],
+        "limit": 1.2,
+        "median": 1.0200980360000949,
+        "ratios": [
+          1.0121743871442506,
+          1.0238688653393484,
+          1.0454944338378538,
+          0.0419195019226033,
+          1.0201061753240412,
+          1.0111423552919943,
+          1.0141553276384483,
+          1.0248315649168864,
+          1.0200898966761482,
+          1.0222040916164186,
+          1.0097677883057397,
+          1.0105077669247606,
+          1.0298459062759058,
+          1.0207556845388308,
+          1.0245612637036483,
+          1.0016385078707888,
+          0.3942017935135556,
+          1.016590118032013,
+          1.0272130512415878,
+          1.0247144491749856,
+          1.0065855197013263,
+          1.011949130246004,
+          1.040942671334856,
+          1.0321731316801426,
+          1.0178408329287931,
+          1.0077731268447985,
+          1.02114863970544,
+          1.0752320476945254,
+          1.030794383068269,
+          0.8855294995898949
+        ],
+        "verdict": "PASS"
+      },
+      "candidate": "5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89",
+      "measurement_samples_sha256": "8419eb654785fae9d7ab21c8dd677fbb54c9027e9f0de1c7683d73ce0f2e0a14"
+    },
+    {
+      "group": "postgresql",
+      "workload": "users-mixed",
+      "metric": "throughput",
+      "verdict": "PASS",
+      "measurement": {
+        "interval": [
+          0.9845045508431373,
+          0.9921525276157559
+        ],
+        "limit": 0.9,
+        "median": 0.9892505411482153,
+        "ratios": [
+          0.9903574255585568,
+          0.9856601694564122,
+          0.9915085816490657,
+          0.8662047140417728,
+          0.9887870487709224,
+          0.992796473582446,
+          0.9799758747190865,
+          0.9831373535278292,
+          0.9861674303082671,
+          0.9907468237337994,
+          0.993403978780904,
+          0.9862608409917033,
+          0.9947455229034216,
+          0.9854604020550882,
+          0.9963712137175762,
+          0.9949917351488944,
+          0.9777919528573973,
+          0.9897140335255081,
+          0.9898288331612028,
+          1.0021769280446042,
+          0.994862535209741,
+          0.9833489322298623,
+          0.9942235231238945,
+          0.982607425902175,
+          0.9798830775542815,
+          0.9953411723687345,
+          0.9935780280295675,
+          0.9395131992859055,
+          0.9839202308114048,
+          0.9638978657762829
+        ],
+        "verdict": "PASS"
+      },
+      "candidate": "5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89",
+      "measurement_samples_sha256": "8419eb654785fae9d7ab21c8dd677fbb54c9027e9f0de1c7683d73ce0f2e0a14"
+    }
+  ],
+  "qualified_http_receipt_sha256": "e7ba8f0aa60696f71865c29d2cb038b72f8bbe54953b4e761ff46927763d1678"
+}
