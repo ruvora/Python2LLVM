@@ -10,7 +10,7 @@ from model_schema import DeclarationError, Location
 
 PREFIX = "__pyr_http_"
 MODULE = "pyrustc_http"
-OPERATIONS = frozenset({"open", "get", "post", "close", "json", "raise_response"})
+OPERATIONS = frozenset({"open", "get", "post", "close", "json", "raise_response", "environment"})
 
 
 def name(node):
@@ -36,6 +36,49 @@ def await_call(operation, *arguments):
 def methods(receiver, node, method):
     return (isinstance(node, ast.Attribute) and name(node.value) == receiver
             and node.attr == method)
+
+
+def required_settings(tree):
+    imported = {}
+    declared = {}
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            imported.update({(alias.asname or "os"): alias for alias in node.names if alias.name == "os"})
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            variable = node.target if isinstance(node, ast.AnnAssign) else (
+                node.targets[0] if len(node.targets) == 1 else None)
+            value = node.value
+            if (name(variable) is not None and isinstance(value, ast.Subscript)
+                    and isinstance(value.value, ast.Attribute) and value.value.attr == "environ"
+                    and name(value.value.value) in imported and isinstance(value.slice, ast.Constant)
+                    and type(value.slice.value) is str):
+                declared[name(variable)] = (variable, name(value.value.value), value.slice.value)
+    for identifier, node in bindings(tree):
+        if identifier in imported and node is not imported[identifier]:
+            del imported[identifier]
+        if identifier in declared and node is not declared[identifier][0]:
+            del declared[identifier]
+    return {label: key for label, (_, module, key) in declared.items() if module in imported}
+
+
+def own_settings(function, body, settings):
+    reads = sorted({node.id for statement in body for node in ast.walk(statement)
+                    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in settings})
+    if not reads:
+        return body
+    aliases = {label: f"{PREFIX}setting_{index}" for index, label in enumerate(reads)}
+
+    class Settings(ast.NodeTransformer):
+        def visit_Name(self, node):
+            if isinstance(node.ctx, ast.Load) and node.id in aliases:
+                return ast.copy_location(ast.Name(id=aliases[node.id], ctx=ast.Load()), node)
+            return node
+
+    rewritten = [Settings().visit(statement) for statement in body]
+    preamble = []
+    for label, alias in aliases.items():
+        preamble.extend(Scope.parse(function, f"{alias} = {await_call('environment', repr(settings[label]))}"))
+    return preamble + rewritten
 
 
 class Scope:
@@ -226,6 +269,7 @@ def lower(file, tree, original):
         if isinstance(node, ast.Import) and len(node.names) != 1:
             fail(file, node, "import HTTPX on its own line for Native lowering")
     original_nodes = tuple(ast.walk(tree))
+    settings = required_settings(tree)
     accepted = set()
     count = 0
     for function in tree.body:
@@ -235,6 +279,7 @@ def lower(file, tree, original):
         saved = {}
         function_nodes = tuple(ast.walk(function))
         used_locals = set()
+        first_context = count
         for statement in function.body:
             local = target(statement)
             if local and isinstance(statement.value, ast.Dict):
@@ -304,7 +349,10 @@ def lower(file, tree, original):
         for node in function_nodes:
             if isinstance(node, ast.Name) and node.id in used_locals and node not in accepted:
                 fail(file, node, "Native HTTPX client, query mapping or response escapes its supported operation")
-        function.body = output
+        # The original declarations still run at startup. Transformed request
+        # code reads process settings into owned locals instead of keeping a
+        # borrowed module record through the I/O suspension.
+        function.body = own_settings(function, output, settings) if count != first_context else output
     for node in original_nodes:
         if isinstance(node, ast.Name) and node.id in references and node not in accepted:
             fail(file, node, "HTTPX is supported through a statically resolved async client context")

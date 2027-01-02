@@ -206,6 +206,8 @@ def main():
             plan = input_for(source.parent, "main", "app")
             lowered = lower_service(args.inspect, plan)
             assert len(lowered["hir"]["routes"]) == 5
+            assert all(not item["reads"] for item in plan["functions"])
+            assert [item["name"] for item in plan["state"]["calls"]].count("pyrustc_http.environment") == 5
             return
         binary = work / "httpx.elf"
         build(args.cli, project, binary, host="generalized-http-client.a")
@@ -214,6 +216,10 @@ def main():
             symbols = subprocess.check_output(["nm", "-C", archives / name], stderr=subprocess.DEVNULL)
             assert b"reqwest::" not in symbols, name
         assert b"synthetic-a4-token" not in binary.read_bytes()
+        missing = dict(os.environ)
+        missing.pop("A4_PROVIDER", None)
+        process = subprocess.run([binary], env=missing, capture_output=True, timeout=5, check=False)
+        assert process.returncode and b"listening" not in process.stdout
         with provider(work) as (address, ca, records, started, release):
             settings = {"A4_PROVIDER": address, "A4_TOKEN": "synthetic-a4-token",
                         "SSL_CERT_FILE": str(ca), "NO_PROXY": "127.0.0.1,localhost"}

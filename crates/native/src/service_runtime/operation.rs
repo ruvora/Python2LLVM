@@ -39,7 +39,7 @@ pub(super) enum Outcome {
     OptionalScalar(Option<u64>),
     #[cfg(feature = "service-runtime-io")]
     Bytes(Vec<u8>),
-    #[cfg(feature = "service-runtime")]
+    #[cfg(any(feature = "service-runtime", feature = "service-runtime-http-client"))]
     Text(String),
 }
 
@@ -53,7 +53,7 @@ impl Outcome {
             Self::OptionalScalar(bits) => Ok((bits.unwrap_or_default(), NativeBody::default(), bits.is_some())),
             #[cfg(feature = "service-runtime-io")]
             Self::Bytes(bytes) => Ok((0, body(bytes)?, true)),
-            #[cfg(feature = "service-runtime")]
+            #[cfg(any(feature = "service-runtime", feature = "service-runtime-http-client"))]
             Self::Text(text) => {
                 let count = text.chars().count() as u64;
                 let mut body = body(text.into_bytes())?;

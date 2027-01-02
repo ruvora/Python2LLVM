@@ -39,6 +39,7 @@ pub(super) enum Command {
     Close(u64),
     Json(Vec<u8>),
     Raise(u16, Vec<u8>),
+    Environment(String),
 }
 
 impl Command {
@@ -47,6 +48,11 @@ impl Command {
         let operation = HttpOperation::from_tag(tag).ok_or(Fault::Value)?;
         match (operation, arguments) {
             (HttpOperation::Json, [response]) => return Ok(Self::Json(unsafe { copy_payload(response, 2)? })),
+            (HttpOperation::Environment, [key]) => {
+                let key = unsafe { text(key, 1024)? };
+                if key.is_empty() || key.contains(['=', '\0']) { return Err(Fault::Value); }
+                return Ok(Self::Environment(key));
+            }
             (HttpOperation::Raise, [status, detail]) if status.kind == Kind::Int as u64 => {
                 let status = u16::try_from(status.bits).ok().filter(|n| (200..=599).contains(n)).ok_or(Fault::Value)?;
                 return Ok(Self::Raise(status, unsafe { copy_payload(detail, 0)? }));
@@ -170,6 +176,11 @@ impl Frame {
             Command::Json(bytes) => {
                 let value = decode_json(&bytes)?;
                 Ok(Outcome::Bytes(serde_json::to_vec(&value).map_err(|_| Fault::Value)?))
+            }
+            Command::Environment(key) => {
+                let value = env::var(key).map_err(|_| Fault::Value)?;
+                if value.len() > MAX_BYTES { return Err(Fault::Value); }
+                Ok(Outcome::Text(value))
             }
             Command::Raise(status, bytes) => {
                 let detail = decode_json(&bytes)?;

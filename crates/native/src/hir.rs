@@ -117,16 +117,18 @@ pub enum HttpOperation {
     Close,
     Json,
     Raise,
+    Environment,
 }
 
 impl HttpOperation {
-    const CALLS: [(Self, &'static str); 6] = [
+    const CALLS: [(Self, &'static str); 7] = [
         (Self::Open, "open"),
         (Self::Get, "get"),
         (Self::Post, "post"),
         (Self::Close, "close"),
         (Self::Json, "json"),
         (Self::Raise, "raise_response"),
+        (Self::Environment, "environment"),
     ];
 
     pub(crate) fn from_name(name: &str) -> Option<Self> {
@@ -245,6 +247,7 @@ impl ServiceOperation {
             Self::Http(Http::Close) => &[Ty::Int],
             Self::Http(Http::Json) => &[Ty::Bytes],
             Self::Http(Http::Raise) => &[Ty::Int, Ty::Bytes],
+            Self::Http(Http::Environment) => &[Ty::Str],
             Self::Postgres(Pg::Open | Pg::OpenLiteral) => &[Ty::Str, Ty::Int, Ty::Float],
             Self::Postgres(Pg::RowCount | Pg::DropRows) => &[Ty::Int],
             Self::Postgres(Pg::RowInt | Pg::RowText) => &[Ty::Int, Ty::Int, Ty::Str],
@@ -271,7 +274,7 @@ impl ServiceOperation {
         match self {
             Self::TcpExchange | Self::Http(HttpOperation::Get | HttpOperation::Post | HttpOperation::Json)
             | Self::Postgres(Pg::FetchBytes) => Ty::Bytes,
-            Self::Postgres(Pg::FetchText | Pg::RowText) => Ty::Str,
+            Self::Http(HttpOperation::Environment) | Self::Postgres(Pg::FetchText | Pg::RowText) => Ty::Str,
             Self::Postgres(Pg::Execute | Pg::ExecuteSchema | Pg::FetchInt | Pg::FetchRows
                 | Pg::FetchRow | Pg::RowCount | Pg::RowInt) => Ty::Int,
             Self::Postgres(Pg::FetchBool | Pg::FetchIsNull) => Ty::Bool,
