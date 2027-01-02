@@ -186,6 +186,54 @@ def factory_hint(a: tp.Type[int], b: FactoryType, c: type[int], d: Type[int]):
             self.assertEqual(shadowed.kind, "list")
             self.assertEqual([route.path for route in graph.routes], ["/"])
 
+    def test_declaration_cast_preserves_model_identity(self):
+        write(self.root, {
+            "models.py": """\
+from pydantic import BaseModel
+
+class Output(BaseModel):
+    value: int
+""",
+            "app.py": """\
+from typing import Type as ClassOf, cast as asserted
+from fastapi import FastAPI
+from models import Output as Record
+
+ResponseModel = asserted(ClassOf[Record], Record)
+app = FastAPI(openapi_url=None)
+
+@app.get("/", response_model=ResponseModel)
+def read() -> Record:
+    return Record(value=42)
+""",
+        })
+        graph = analyze_routes(self.root, "app", "app")
+        self.assertEqual(graph.routes[0].response_model, "models:Output")
+        self.assertEqual(len(graph.models), 1)
+
+    def test_declaration_cast_rejects_unproven_models_and_shadowing(self):
+        prefix = """\
+from typing import cast as asserted
+from pydantic import BaseModel
+
+class Output(BaseModel):
+    value: int
+
+class Different(BaseModel):
+    value: int
+
+"""
+        for declarations, message in (
+                ("ResponseModel = asserted(type[Output], Different)", "target type is not proven"),
+                ("type = list\nResponseModel = asserted(type[Output], Output)", "target type is not proven"),
+                ("ResponseModel = asserted(type[Output], Output(value=42))", "requires type"),
+                ("def asserted(target, value):\n    return value\n"
+                 "ResponseModel = asserted(type[Output], Output)", "ambiguous or rebound declaration")):
+            with self.subTest(declarations=declarations):
+                write(self.root, {"app.py": prefix + declarations + "\n"})
+                with self.assertRaisesRegex(DeclarationError, rf"app\.py:\d+:\d+: .*{message}"):
+                    analyze_routes(self.root, "app", "app")
+
     def test_class_type_rejects_wrong_arity_at_annotation(self):
         source = """\
 from typing import Type as ClassOf

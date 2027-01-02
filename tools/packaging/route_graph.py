@@ -70,7 +70,7 @@ EXTERNAL_MEMBERS = {
     }) | POSTGRES_COMPAT_OPERATIONS,
     "typing": frozenset({"Annotated", "Any", "AsyncContextManager", "AsyncGenerator", "AsyncIterator", "Callable", "ClassVar",
                         "Dict", "Generator", "Iterator", "List", "Literal", "Mapping", "Optional",
-                        "Sequence", "Tuple", "Type", "TypeAlias", "Union"}),
+                        "Sequence", "Tuple", "Type", "TypeAlias", "Union", "cast"}),
     "fastapi.status": frozenset(f"HTTP_{name}" for name in HTTP_STATUS),
 }
 TYPING_ALIASES = {
@@ -942,6 +942,19 @@ class Analyzer:
                 return ast.literal_eval(node)
         if isinstance(node, ast.Call):
             function = self.reference(node.func, scope)
+            if function == External("typing.cast"):
+                if (len(node.args) != 2 or node.keywords
+                        or not isinstance(node.args[0], ast.Subscript)
+                        or not isinstance(node.args[0].slice, (ast.Name, ast.Attribute))
+                        or not isinstance(node.args[1], (ast.Name, ast.Attribute))):
+                    scope.fail(node, "static typing.cast requires type[Model] and a named model class")
+                annotation, operand = node.args
+                expected = self.hint(annotation, scope).type_ref
+                model = self.reference(operand, scope)
+                if (not isinstance(model, ModelSchema) or expected != TypeRef(
+                        "generic", (TypeRef("model", declaration=model.symbol),), name="type")):
+                    scope.fail(node, "typing.cast target type is not proven for the given model")
+                return model
             if isinstance(function, External) and function.name in {"fastapi.FastAPI", "fastapi.APIRouter"}:
                 return self.router(function.name, node, scope)
             if allow_factory and isinstance(function, Function) and not node.args and not node.keywords:
