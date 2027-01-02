@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A single Native service runtime built for three statically linked capability sets.
+# A single Native service runtime built for separate statically linked capability sets.
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
 out=$(realpath -m -- "${1:?expected the archive output directory}")
@@ -22,3 +22,4 @@ if [[ ${PYRUSTC_PG_RELEASE:-0} == 1 ]]; then
 else
     build service-runtime generalized.a thin
 fi
+build service-runtime-tls generalized-postgresql-tls.a thin

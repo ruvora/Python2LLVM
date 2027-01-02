@@ -30,6 +30,8 @@ pub(super) enum Outcome {
     Unit,
     #[cfg(feature = "service-runtime")]
     Scalar(u64),
+    #[cfg(feature = "service-runtime")]
+    OptionalScalar(Option<u64>),
     #[cfg(feature = "service-runtime-io")]
     Bytes(Vec<u8>),
     #[cfg(feature = "service-runtime")]
@@ -37,19 +39,21 @@ pub(super) enum Outcome {
 }
 
 impl Outcome {
-    pub(super) fn into_mailbox(self) -> Result<(u64, NativeBody), Fault> {
+    pub(super) fn into_mailbox(self) -> Result<(u64, NativeBody, bool), Fault> {
         match self {
-            Self::Unit => Ok((0, NativeBody::default())),
+            Self::Unit => Ok((0, NativeBody::default(), false)),
             #[cfg(feature = "service-runtime")]
-            Self::Scalar(bits) => Ok((bits, NativeBody::default())),
+            Self::Scalar(bits) => Ok((bits, NativeBody::default(), false)),
+            #[cfg(feature = "service-runtime")]
+            Self::OptionalScalar(bits) => Ok((bits.unwrap_or_default(), NativeBody::default(), bits.is_some())),
             #[cfg(feature = "service-runtime-io")]
-            Self::Bytes(bytes) => Ok((0, body(bytes)?)),
+            Self::Bytes(bytes) => Ok((0, body(bytes)?, true)),
             #[cfg(feature = "service-runtime")]
             Self::Text(text) => {
                 let count = text.chars().count() as u64;
                 let mut body = body(text.into_bytes())?;
                 if body.length == 0 { body.data = b"\0".as_ptr(); }
-                Ok((count, body))
+                Ok((count, body, true))
             }
         }
     }

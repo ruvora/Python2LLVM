@@ -91,8 +91,8 @@ def load_project(manifest):
         settings = data["service"]
         keys(settings, "service", ["concurrency"], ["postgresql"])
         postgresql = settings.get("postgresql")
-        if postgresql is not None and postgresql != "trusted_plaintext":
-            raise ProjectError("service.postgresql: expected trusted_plaintext")
+        if postgresql is not None and postgresql not in ("trusted_plaintext", "verified_tls"):
+            raise ProjectError("service.postgresql: expected trusted_plaintext or verified_tls")
         concurrency = string(settings["concurrency"], "service.concurrency")
         if concurrency not in {"preserve", "sequential"}:
             raise ProjectError("service.concurrency: expected preserve or sequential")

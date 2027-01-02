@@ -9,7 +9,8 @@ import re
 import runpy
 import subprocess
 
-from product import (GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_SERVICE_HOST, POSTGRESQL_LINKER,
+from product import (GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_POSTGRESQL_TLS_HOST,
+                     GENERAL_SERVICE_HOST, POSTGRESQL_LINKER,
                      POSTGRESQL_LINKER_FILES, digest, local_file, run, syntax_diagnostic)
 from service_contract import ServiceUnsupported, verify_composed
 
@@ -26,6 +27,7 @@ class Guest:
 class GeneralServicePlan:
     wire: bytes
     inputs: dict
+    verified_tls: bool = False
 
 
 def service_sources(entry, symbol):
@@ -218,7 +220,8 @@ def plan_general_service(root, module, symbol, concurrency, *, locked=None, post
     inputs = analyzer.source_hashes
     if any(digest(path) != expected for path, expected in inputs.items()):
         raise ServiceUnsupported("service source changed during analysis")
-    return GeneralServicePlan(json.dumps(plan, ensure_ascii=False).encode("utf-8"), inputs)
+    return GeneralServicePlan(json.dumps(plan, ensure_ascii=False).encode("utf-8"), inputs,
+                              verified_tls=postgresql == "verified_tls")
 
 
 def service_inputs(plan):
@@ -257,15 +260,20 @@ def compile_service(installation, plan, stage, executable, optimization):
         if result.returncode:
             raise ServiceUnsupported(result.stderr.decode("utf-8", errors="replace").strip()
                                      or "could not lower Native routes")
-        if executable:
-            descriptor = stage / "host-profile"
-            profile = descriptor.read_text(encoding="ascii") if descriptor.is_file() else "postgresql"
-            archives = {"http": GENERAL_HTTP_HOST, "io": GENERAL_IO_HOST, "postgresql": GENERAL_SERVICE_HOST}
-            if profile not in archives:
-                raise ServiceUnsupported("Native compiler emitted an invalid service host profile")
+        descriptor = stage / "host-profile"
+        profile = descriptor.read_text(encoding="ascii") if descriptor.is_file() else "postgresql"
+        archives = {"http": GENERAL_HTTP_HOST, "io": GENERAL_IO_HOST, "postgresql": GENERAL_SERVICE_HOST}
+        if profile not in archives:
+            raise ServiceUnsupported("Native compiler emitted an invalid service host profile")
+        if profile == "postgresql" and plan.verified_tls:
+            host = installation / GENERAL_POSTGRESQL_TLS_HOST
+            if not host.is_file():
+                raise ServiceUnsupported("the installed PostgreSQL verified TLS host is missing")
+        else:
             host = installation / archives[profile]
             if not host.is_file():
                 host = installation / GENERAL_SERVICE_HOST
+        if executable:
             link = ("-Wl,--gc-sections",)
             if profile == "postgresql":
                 files = json.loads((installation / "release.json").read_text(encoding="utf-8"))["files"]

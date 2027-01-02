@@ -38,8 +38,8 @@ probe() {
     printf '%s TCP PASS\n' "$name"
 }
 
-if [[ ${2:-} == --postgresql-adoption ]]; then
-    probe postgresql-adoption 18046 /users/ada@example.org '{"name":"Ada","email":"ada@example.org"}' exact
+if [[ ${2:-} == --postgresql-adoption || ${2:-} == --postgresql-adoption-tls ]]; then
+    probe "${2#--}" 18046 /users/ada@example.org '{"name":"Ada","email":"ada@example.org"}' exact
     exit
 fi
 

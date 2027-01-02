@@ -120,7 +120,8 @@ impl Coroutine {
     pub(super) unsafe fn await_operation(
         &self, llvm: &Module, operation: ServiceOperation, args: &[(LLVMValueRef, &Ty)],
     ) -> (LLVMValueRef, LLVMValueRef) {
-        let result_type = llvm.value_type(&operation.result());
+        let result_ty = operation.result();
+        let result_type = llvm.value_type(&result_ty);
         let cancelled = llvm.block(self.function, c"io.cancelled");
         let park = llvm.block(self.function, c"io.start");
         let resume = llvm.block(self.function, c"io.resume");
@@ -178,20 +179,28 @@ impl Coroutine {
             llvm.status(Fault::ServiceCancelled), status);
         let zero = LLVMConstNull(result_type);
         let output_bits = || LLVMBuildLoad2(llvm.builder, llvm.int(64), scalar(field(2), 0), c"io.bits".as_ptr());
-        let result = match operation.result() {
+        let payload = result_ty.optional_payload().unwrap_or(&result_ty);
+        let result = match *payload {
             Ty::Int => output_bits(),
             Ty::Bool => llvm.icmp(Int::LLVMIntNE, output_bits(), llvm.c_int(64, 0)),
             Ty::Str | Ty::Bytes => {
                 let value = LLVMBuildLoad2(llvm.builder, bytes, field(4), c"io.result".as_ptr());
                 LLVMBuildStore(llvm.builder, LLVMConstNull(bytes), field(4));
-                if operation.result() == Ty::Str {
+                if *payload == Ty::Str {
                     let [data, length, owner] = [llvm.extract(value, 0), llvm.extract(value, 1), llvm.extract(value, 2)];
-                    llvm.pack(result_type, &[data, output_bits(), llvm.c_int(64, 16), length, owner])
+                    llvm.pack(llvm.value_type(payload), &[data, output_bits(), llvm.c_int(64, 16), length, owner])
                 } else {
                     value
                 }
             }
             _ => zero,
+        };
+        let result = if result_ty.optional_payload().is_some() {
+            let presence = LLVMBuildLoad2(llvm.builder, llvm.int(64), scalar(field(2), 1), c"io.present".as_ptr());
+            llvm.choose(llvm.icmp(Int::LLVMIntNE, presence, llvm.c_int(64, 0)),
+                llvm.pack_optional(&result_ty, result), zero)
+        } else {
+            result
         };
         llvm.go(done);
         llvm.at(cancelled);

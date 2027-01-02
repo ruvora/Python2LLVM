@@ -10,12 +10,60 @@ use std::{
 };
 use tokio::{sync::{OwnedSemaphorePermit, Semaphore, TryAcquireError}, task::JoinHandle, time::{Instant, timeout, sleep_until}};
 use tokio_postgres::{
-    Client, Config, NoTls, Row,
+    Client, Config, Row,
     config::SslMode,
     types::{FromSql, IsNull, ToSql, Type},
 };
 
 use super::operation::Outcome;
+
+#[cfg(not(feature = "service-runtime-tls"))]
+type Transport = tokio_postgres::NoTls;
+#[cfg(feature = "service-runtime-tls")]
+type Transport = tokio_postgres_rustls::MakeRustlsConnect;
+
+#[cfg(not(feature = "service-runtime-tls"))]
+fn transport(config: &Config) -> PgResult<Transport> {
+    if config.get_ssl_mode() != SslMode::Disable || config.get_hosts().len() + config.get_hostaddrs().len() != 1 {
+        return Err(Fault::PostgresConnection);
+    }
+    Ok(tokio_postgres::NoTls)
+}
+
+#[cfg(feature = "service-runtime-tls")]
+fn transport(config: &Config) -> PgResult<Transport> {
+    use rustls::{ClientConfig, RootCertStore, pki_types::{CertificateDer, pem::PemObject}};
+    use std::{fs::File, io::Read};
+    use tokio_postgres::config::{Host, SslNegotiation};
+
+    let invalid = Fault::PostgresConnection;
+    if config.get_ssl_mode() != SslMode::Require
+        || config.get_ssl_negotiation() != SslNegotiation::Postgres
+        || !matches!(config.get_hosts(), [Host::Tcp(host)] if !host.is_empty())
+        || !config.get_hostaddrs().is_empty()
+    {
+        return Err(invalid);
+    }
+    let path = std::env::var_os("PYRUSTC_POSTGRES_CA_FILE").ok_or(invalid)?;
+    let ca = File::open(path).map_err(|_| invalid)?;
+    if !ca.metadata().map_err(|_| invalid)?.is_file() { return Err(invalid); }
+    let mut pem = Vec::new();
+    ca.take(ServiceOperation::MAX_BYTES as u64 + 1).read_to_end(&mut pem).map_err(|_| invalid)?;
+    if pem.len() > ServiceOperation::MAX_BYTES { return Err(invalid); }
+    let mut roots = RootCertStore::empty();
+    for certificate in CertificateDer::pem_slice_iter(&pem) {
+        roots.add(certificate.map_err(|_| invalid)?).map_err(|_| invalid)?;
+    }
+    if roots.is_empty() { return Err(invalid); }
+    // The TLS host uses the ring provider pinned by its Cargo features.
+    #[allow(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    let tls = ClientConfig::builder_with_provider(Arc::new(provider))
+        .with_safe_default_protocol_versions().map_err(|_| invalid)?
+        .with_root_certificates(roots)
+        .with_no_client_auth();
+    Ok(Transport::new(tls))
+}
 
 const CLEANUP_BUDGET: Duration = Duration::from_secs(1);
 type PgResult<T> = Result<T, Fault>;
@@ -30,7 +78,7 @@ pub(super) enum Parameter {
 }
 
 fn supported(ty: &Type) -> bool {
-    matches!(*ty, Type::INT2 | Type::INT4 | Type::INT8 | Type::BOOL | Type::TEXT | Type::VARCHAR | Type::BYTEA)
+    matches!(*ty, Type::INT2 | Type::INT4 | Type::INT8 | Type::BOOL | Type::TEXT | Type::VARCHAR | Type::BYTEA | Type::JSON | Type::JSONB)
 }
 
 impl ToSql for Parameter {
@@ -42,6 +90,13 @@ impl ToSql for Parameter {
             (Self::Int(value), &Type::INT8) => value.to_sql(ty, out),
             (Self::Bool(value), &Type::BOOL) => value.to_sql(ty, out),
             (Self::Text(value), &Type::TEXT | &Type::VARCHAR) => value.to_sql(ty, out),
+            (Self::Text(value), &Type::JSON | &Type::JSONB) => {
+                if *ty == Type::JSONB {
+                    out.extend_from_slice(&[JSONB_VERSION]);
+                }
+                out.extend_from_slice(value.as_bytes());
+                Ok(IsNull::No)
+            }
             (Self::Bytes(value), &Type::BYTEA) => value.to_sql(ty, out),
             _ => Err("incompatible PostgreSQL parameter type".into()),
         }
@@ -96,9 +151,10 @@ impl Session {
     // Startup and replacement connections need the handshake state. Keep
     // that state out of the steady-state lease future and its request frame.
     #[inline(never)]
-    fn connect(config: &Config) -> ConnectionFuture<'_> {
+    fn connect<'a>(config: &'a Config, transport: &Transport) -> ConnectionFuture<'a> {
+        let transport = transport.clone();
         Box::pin(async move {
-            let (client, connection) = config.connect(NoTls).await.map_err(|_| Fault::PostgresConnection)?;
+            let (client, connection) = config.connect(transport).await.map_err(|_| Fault::PostgresConnection)?;
             let driver = tokio::spawn(async move { let _ = connection.await; });
             Ok(Self { client: Some(client), driver })
         })
@@ -129,6 +185,7 @@ impl Drop for Session {
 
 struct Pool {
     config: Config,
+    transport: Transport,
     capacity: u32,
     permits: Arc<Semaphore>,
     sessions: Mutex<Vec<Session>>,
@@ -156,7 +213,7 @@ impl Pool {
                 // Retire and join the old task before entering the cancellable
                 // connection handshake, which has no running driver to join.
                 if let Some(session) = previous { session.discard().await; }
-                deadline(life, end, Session::connect(&self.config)).await?
+                deadline(life, end, Session::connect(&self.config, &self.transport)).await?
             }
         };
         Ok(Lease { pool: self.clone(), session: Some(session), _permit: permit, transaction: Transaction::Idle })
@@ -227,12 +284,12 @@ impl Lease {
             Command::Rollback if self.transaction != Transaction::Idle => (Pg::Rollback, "ROLLBACK"),
             Command::Query { operation, sql, parameters } if self.transaction != Transaction::Failed => {
                 let pending = run_query(client, life, deadline, operation, &sql, &parameters);
-                let result = wait(life, deadline, client, pending).await;
+                let result = wait(life, deadline, client, &self.pool.transport, pending).await;
                 return self.settle(operation, result).await?;
             }
             _ => return Err(Fault::PostgresState),
         };
-        let result = wait(life, deadline, client, client.batch_execute(sql)).await;
+        let result = wait(life, deadline, client, &self.pool.transport, client.batch_execute(sql)).await;
         self.settle(operation, result).await?;
         self.transaction = if operation == Pg::Begin { Transaction::Active } else { Transaction::Idle };
         Ok(QueryOutcome::Value(Outcome::Unit))
@@ -296,6 +353,15 @@ async fn run_query(client: &Client, life: &RequestLife, deadline: Instant, opera
             let count = client.execute(&statement, &values).await?;
             Ok(i64::try_from(count).map_err(|_| Fault::Overflow)
                 .map(|count| QueryOutcome::Value(Outcome::Scalar(count as u64))))
+        }
+        Pg::FetchValueInt | Pg::FetchValueBool | Pg::FetchValueText => {
+            let stream = client.query_raw(&statement, values.into_iter()).await?;
+            tokio::pin!(stream);
+            let first = stream.try_next().await?;
+            if first.is_some() {
+                while stream.try_next().await?.is_some() {}
+            }
+            Ok(fetch_value(operation, first.as_ref()).map(QueryOutcome::Value))
         }
         Pg::FetchRows | Pg::FetchRow => {
             let stream = client.query_raw(&statement, values.into_iter()).await?;
@@ -396,7 +462,7 @@ enum Wait<T> {
 }
 
 async fn wait<T: Send>(
-    life: &RequestLife, deadline: Instant, client: &Client,
+    life: &RequestLife, deadline: Instant, client: &Client, transport: &Transport,
     query: impl Future<Output = Result<T, tokio_postgres::Error>> + Send,
 ) -> Wait<T> {
     tokio::pin!(query);
@@ -408,7 +474,7 @@ async fn wait<T: Send>(
         result = async { submitted = true; query.as_mut().await } => return Wait::Completed(result),
     };
     let terminal = if submitted {
-        cancel_and_drain(client, query.as_mut()).await
+        cancel_and_drain(client, transport, query.as_mut()).await
     } else {
         None
     };
@@ -417,13 +483,13 @@ async fn wait<T: Send>(
 
 #[cold]
 #[inline(never)]
-fn cancel_and_drain<'a, T: Send + 'a>(client: &'a Client,
+fn cancel_and_drain<'a, T: Send + 'a>(client: &'a Client, transport: &'a Transport,
     query: Pin<&'a mut (dyn Future<Output = Result<T, tokio_postgres::Error>> + Send)>,
 ) -> Pin<Box<dyn Future<Output = Option<Result<T, tokio_postgres::Error>>> + Send + 'a>> {
     Box::pin(async move {
         let cancel = client.cancel_token();
         let (_, outcome) = tokio::join!(
-            timeout(CLEANUP_BUDGET, cancel.cancel_query(NoTls)),
+            timeout(CLEANUP_BUDGET, cancel.cancel_query(transport.clone())),
             timeout(CLEANUP_BUDGET, query),
         );
         outcome.ok()
@@ -438,6 +504,73 @@ fn classify(error: &tokio_postgres::Error) -> Fault {
         None if error.is_closed() => Fault::PostgresConnection,
         None => Fault::PostgresSql,
     }
+}
+
+// PostgreSQL's binary JSON payload contains the original text. JSONB
+// adds one version byte before the server's normalized text.
+const JSONB_VERSION: u8 = 1;
+
+struct JsonText<'a>(&'a str);
+
+impl<'a> FromSql<'a> for JsonText<'a> {
+    fn from_sql(ty: &Type, raw: &'a [u8]) -> Result<Self, Box<dyn Error + Send + Sync>> {
+        let raw = if *ty == Type::JSONB {
+            raw.strip_prefix(&[JSONB_VERSION]).ok_or("unsupported PostgreSQL JSONB encoding")?
+        } else {
+            raw
+        };
+        Ok(Self(std::str::from_utf8(raw)?))
+    }
+
+    fn accepts(ty: &Type) -> bool { matches!(*ty, Type::JSON | Type::JSONB) }
+}
+
+fn fetch_value(operation: Pg, row: Option<&Row>) -> PgResult<Outcome> {
+    let Some(row) = row else { return Ok(Outcome::Unit); };
+    if row.is_empty() { return Err(Fault::Value); }
+    let ty = row.columns()[0].type_();
+    let checked = |error: tokio_postgres::Error| classify(&error);
+    Ok(match operation {
+        Pg::FetchValueInt => {
+            let value = match *ty {
+                Type::INT2 => row.try_get::<_, Option<i16>>(0).map_err(checked)?.map(i64::from),
+                Type::INT4 => row.try_get::<_, Option<i32>>(0).map_err(checked)?.map(i64::from),
+                Type::INT8 => row.try_get::<_, Option<i64>>(0).map_err(checked)?,
+                _ => return Err(Fault::Value),
+            };
+            Outcome::OptionalScalar(value.map(|value| value as u64))
+        }
+        Pg::FetchValueBool => Outcome::OptionalScalar(row.try_get::<_, Option<bool>>(0).map_err(checked)?.map(u64::from)),
+        Pg::FetchValueText => {
+            // asyncpg's default JSON and JSONB codecs expose serialized JSON as str.
+            let text = match *ty {
+                Type::JSON | Type::JSONB => row.try_get::<_, Option<JsonText<'_>>>(0).map_err(checked)?
+                    .map(|JsonText(text)| text),
+                _ => row.try_get::<_, Option<&str>>(0).map_err(checked)?,
+            };
+            match text {
+                None => Outcome::Unit,
+                Some(text) => owned_text(text)?,
+            }
+        }
+        _ => return Err(Fault::Value),
+    })
+}
+
+fn owned_text(text: &str) -> PgResult<Outcome> {
+    if text.len() > ServiceOperation::MAX_BYTES { return Err(Fault::Value); }
+    let mut owned = String::new();
+    owned.try_reserve_exact(text.len()).map_err(|_| Fault::Memory)?;
+    owned.push_str(text);
+    Ok(Outcome::Text(owned))
+}
+
+fn owned_bytes(bytes: &[u8]) -> PgResult<Outcome> {
+    if bytes.len() > ServiceOperation::MAX_BYTES { return Err(Fault::Value); }
+    let mut owned = Vec::new();
+    owned.try_reserve_exact(bytes.len()).map_err(|_| Fault::Memory)?;
+    owned.extend_from_slice(bytes);
+    Ok(Outcome::Bytes(owned))
 }
 
 fn scalar(operation: Pg, row: &Row) -> PgResult<Outcome> {
@@ -455,22 +588,8 @@ fn scalar(operation: Pg, row: &Row) -> PgResult<Outcome> {
             Outcome::Scalar(number as u64)
         }
         Pg::FetchBool => Outcome::Scalar(u64::from(row.try_get::<_, bool>(0).map_err(checked)?)),
-        Pg::FetchText => {
-            let text: &str = row.try_get(0).map_err(checked)?;
-            if text.len() > ServiceOperation::MAX_BYTES { return Err(Fault::Value); }
-            let mut owned = String::new();
-            owned.try_reserve_exact(text.len()).map_err(|_| Fault::Memory)?;
-            owned.push_str(text);
-            Outcome::Text(owned)
-        }
-        Pg::FetchBytes => {
-            let bytes: &[u8] = row.try_get(0).map_err(checked)?;
-            if bytes.len() > ServiceOperation::MAX_BYTES { return Err(Fault::Value); }
-            let mut owned = Vec::new();
-            owned.try_reserve_exact(bytes.len()).map_err(|_| Fault::Memory)?;
-            owned.extend_from_slice(bytes);
-            Outcome::Bytes(owned)
-        }
+        Pg::FetchText => owned_text(row.try_get(0).map_err(checked)?)?,
+        Pg::FetchBytes => owned_bytes(row.try_get(0).map_err(checked)?)?,
         Pg::FetchIsNull => Outcome::Scalar(u64::from(row.try_get::<_, Option<NullProbe>>(0).map_err(checked)?.is_none())),
         _ => return Err(Fault::Value),
     };
@@ -503,6 +622,14 @@ impl Database {
         if config.get_password().is_some() {
             return Err(Fault::PostgresConnection);
         }
+        #[cfg(feature = "service-runtime-tls")]
+        let config = {
+            let mut config = config;
+            if let Some(password) = std::env::var_os("PGPASSWORD") {
+                config.password(password.as_encoded_bytes());
+            }
+            config
+        };
         self.open_config(config, capacity, life, end).await
     }
 
@@ -510,14 +637,12 @@ impl Database {
         if self.pool().is_some() { return Err(Fault::PostgresState); }
         // Require a declared transport policy. DB credentials and driver error
         // strings are never included in compilation output or diagnostics.
-        if config.get_ssl_mode() != SslMode::Disable || config.get_hosts().len() + config.get_hostaddrs().len() != 1 {
-            return Err(Fault::PostgresConnection);
-        }
+        let transport = transport(&config)?;
         let mut sessions = Vec::new();
         sessions.try_reserve_exact(capacity as usize).map_err(|_| Fault::Memory)?;
-        sessions.push(deadline(life, end, Session::connect(&config)).await?);
+        sessions.push(deadline(life, end, Session::connect(&config, &transport)).await?);
         *self.pool() = Some(Arc::new(Pool {
-            config, capacity, sessions: Mutex::new(sessions), permits: Arc::new(Semaphore::new(capacity as usize)),
+            config, transport, capacity, sessions: Mutex::new(sessions), permits: Arc::new(Semaphore::new(capacity as usize)),
         }));
         Ok(())
     }

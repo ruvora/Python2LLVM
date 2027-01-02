@@ -52,6 +52,7 @@ BINDERS = {
 }
 POSTGRES_COMPAT_OPERATIONS = frozenset({
     "open_literal", "fetch_rows", "fetch_row", "row_count", "row_int", "row_text", "drop_rows", "execute_schema",
+    "fetchval_int", "fetchval_bool", "fetchval_text",
 })
 EXTERNAL_MEMBERS = {
     "asyncio": frozenset({"sleep"}),
@@ -1415,7 +1416,7 @@ def service_analyzer(root, module, entry, *, locked=None, postgresql=None):
     if postgresql is not None:
         from asyncpg_compat import Compatibility
 
-        compatibility = Compatibility(root.resolve(), module, locked)
+        compatibility = Compatibility(root.resolve(), module, locked, verified_tls=postgresql == "verified_tls")
     analyzer = Analyzer(root, locked, compatibility)
     graph = analyzer.graph(module, entry)
     if compatibility is not None:

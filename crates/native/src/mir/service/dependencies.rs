@@ -1041,9 +1041,10 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
     use hir::PostgresOperation as Pg;
     let postgres_rows = operations.clone().any(|operation| matches!(operation,
         hir::ServiceOperation::Postgres(Pg::OpenLiteral | Pg::FetchRows | Pg::FetchRow | Pg::RowCount
-            | Pg::RowInt | Pg::RowText | Pg::DropRows | Pg::ExecuteSchema)));
+            | Pg::RowInt | Pg::RowText | Pg::DropRows | Pg::ExecuteSchema
+            | Pg::FetchValueInt | Pg::FetchValueBool | Pg::FetchValueText)));
     if postgres_rows && !service.postgres_compatibility {
-        return Err(format!("{site}: PostgreSQL compatibility operations require a trusted plaintext plan"));
+        return Err(format!("{site}: PostgreSQL compatibility operations require a Python compatibility plan"));
     }
     if postgresql && service.lifespan.is_none() {
         return Err(format!("{site}: Native PostgreSQL requires an application lifespan"));

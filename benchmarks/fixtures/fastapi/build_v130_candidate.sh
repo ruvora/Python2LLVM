@@ -15,7 +15,8 @@ common=(--engine "$target/release/pyrustc-native" --llvm /usr/lib/llvm-19/lib/li
     --service-workspace . --service-hosts "$legacy"
     --generalized-service-host "$hosts/generalized.a"
     --generalized-http-host "$hosts/generalized-http.a"
-    --generalized-io-host "$hosts/generalized-io.a")
+    --generalized-io-host "$hosts/generalized-io.a"
+    --generalized-postgresql-tls-host "$hosts/generalized-postgresql-tls.a")
 if [[ ${PYRUSTC_PG_RELEASE:-0} == 1 ]]; then
     common+=(--postgresql-linker "$hosts/relr-linker")
 fi
