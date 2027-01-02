@@ -153,11 +153,13 @@ class Scope:
             content = call_text(options["content"]) if "content" in options else repr("")
             if "json" in options:
                 try:
-                    content = repr(json.dumps(ast.literal_eval(options["json"]), ensure_ascii=False,
-                                              allow_nan=False, separators=(",", ":")))
+                    json_value = ast.literal_eval(options["json"])
+                    if json_value is not None:
+                        content = repr(json.dumps(json_value, ensure_ascii=False,
+                                                  allow_nan=False, separators=(",", ":")))
                 except (ValueError, TypeError, SyntaxError):
                     fail(self.file, options["json"], "Native HTTPX requires a static JSON request body")
-                if not any(key.lower() == "content-type" for key, _ in headers):
+                if json_value is not None and not any(key.lower() == "content-type" for key, _ in headers):
                     headers.append(("content-type", "application/json"))
                     arguments[3] = repr(json.dumps(headers))
             arguments.append(content)

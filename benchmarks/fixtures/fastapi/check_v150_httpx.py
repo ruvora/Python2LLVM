@@ -63,6 +63,7 @@ async def send():
     async with upstream.AsyncClient(timeout=1) as client:
         response = await client.post(BASE_URL + "/submit", json={"input": [True, None]},
                                      headers={"X-Profile": "bounded"})
+        empty = await client.post(BASE_URL + "/empty", json=None)
         return response.json()
 
 @app.get("/reuse")
@@ -117,6 +118,10 @@ def provider(work, *, tls_enabled=True):
 
         def do_POST(self):
             body = self.rfile.read(int(self.headers["Content-Length"]))
+            if self.path == "/empty":
+                assert not body and "Content-Type" not in self.headers
+                records.append((self.command, self.path, None, self.client_address[1]))
+                return self.send(200, b'null')
             records.append((self.command, self.path, json.loads(body), self.client_address[1]))
             assert self.headers["Content-Type"] == "application/json"
             assert self.headers["X-Profile"] == "bounded"
@@ -176,6 +181,7 @@ def verify(port, records):
     assert results[2][2] == b"middleware handled upstream status"
     observed = records[start:]
     assert observed[0][2] == {"key": ["synthetic-a4-token"], "q": ["São Paulo~*"], "aqi": ["yes"]}
+    assert ("POST", "/empty", None) in [item[:3] for item in observed]
     assert observed[-1][1] == observed[-2][1] == "/peer" and observed[-1][3] == observed[-2][3]
     return results, [item[:3] for item in observed]
 

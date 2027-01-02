@@ -291,11 +291,10 @@ impl Session {
         // HTTPX's finite timeout is per network phase, not a per-request
         // deadline. The service-wide bound still limits a repeatedly active peer.
         run_owned(life, Duration::from_secs_f64(ServiceOperation::MAX_SECONDS), async {
-            let mut reply = self.0
-                .request(request.method, request.url)
-                .headers(request.headers)
-                .body(request.body)
-                .send().await.map_err(transport_error)?;
+            let has_body = request.method == Method::POST;
+            let pending = self.0.request(request.method, request.url).headers(request.headers);
+            let pending = if has_body { pending.body(request.body) } else { pending };
+            let mut reply = pending.send().await.map_err(transport_error)?;
             let status = reply.status().as_u16();
             if reply.content_length().is_some_and(|size| size > MAX_BYTES as u64) {
                 return Err(OperationError::Limit);
