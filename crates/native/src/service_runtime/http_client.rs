@@ -1,12 +1,14 @@
 //! Finite HTTP exchanges on the reactor used by the Native service host.
 
 use super::operation::{Outcome, operation_fault, text, timeout};
-use crate::{hir::{Fault, HttpOperation, ServiceOperation}, mir::service::handoff::{
-    SqlArgument, SqlArgumentKind as Kind,
+use crate::{hir::{Fault, HttpOperation, ServiceOperation}, mir::service::{
+    binding::ResponseBytes, handoff::{SqlArgument, SqlArgumentKind as Kind},
 }};
 use pyrustc_web_runtime::{RequestLife, service_io::{OperationError, run_owned}};
-use reqwest::{Certificate, Client, Method, NoProxy, Proxy, Url, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
-use std::{collections::BTreeMap, env, fmt::Write, fs::File, io::Read, slice, time::Duration};
+use reqwest::{Certificate, Client, Method, Url, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
+use std::{borrow::Cow, collections::BTreeMap, env, fmt::Write, fs::File, io::Read, slice, time::Duration};
+
+mod proxy;
 
 const MAX_BYTES: usize = ServiceOperation::MAX_BYTES;
 const MAX_REDIRECTS: usize = 20;
@@ -175,7 +177,7 @@ impl Frame {
             }
             Command::Json(bytes) => {
                 let value = decode_json(&bytes)?;
-                Ok(Outcome::Bytes(serde_json::to_vec(&value).map_err(|_| Fault::Value)?))
+                Ok(Outcome::Bytes(ResponseBytes::external_json(&value).map_err(|_| Fault::Value)?))
             }
             Command::Environment(key) => {
                 let value = env::var(key).map_err(|_| Fault::Value)?;
@@ -185,7 +187,7 @@ impl Frame {
             Command::Raise(status, bytes) => {
                 let detail = decode_json(&bytes)?;
                 let payload = if matches!(status, 204 | 304) { Vec::new() } else {
-                    serde_json::to_vec(&serde_json::json!({ "detail": detail })).map_err(|_| Fault::Value)?
+                    ResponseBytes::external_detail(&detail).map_err(|_| Fault::Value)?
                 };
                 self.fault = Some((status, payload));
                 Err(Fault::ServiceHttpDynamic)
@@ -197,35 +199,61 @@ impl Frame {
 fn decode_json(bytes: &[u8]) -> Result<serde_json::Value, Fault> {
     use serde_json::Value;
 
-    fn normalize(value: &mut Value) -> Result<(), Fault> {
+    fn check_integer_lengths(value: &Value) -> Result<(), Fault> {
         match value {
-            Value::Array(items) => items.iter_mut().try_for_each(normalize),
-            Value::Object(items) => items.values_mut().try_for_each(normalize),
-            Value::Number(number) => {
-                let spelling = number.as_str();
-                if spelling.contains(['.', 'e', 'E']) {
-                    *number = number.as_f64().and_then(serde_json::Number::from_f64).ok_or(Fault::Value)?;
-                } else if spelling.trim_start_matches('-').len() > 4300 {
-                    return Err(Fault::Value);
-                }
-                Ok(())
-            }
+            Value::Array(items) => items.iter().try_for_each(check_integer_lengths),
+            Value::Object(items) => items.values().try_for_each(check_integer_lengths),
+            Value::Number(number) if !number.as_str().contains(['.', 'e', 'E'])
+                && number.as_str().trim_start_matches('-').len() > 4300 => Err(Fault::Value),
             _ => Ok(()),
         }
     }
 
-    let mut parsed = serde_json::from_slice(bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes))
-        .map_err(|_| Fault::Value)?;
-    normalize(&mut parsed)?;
+    let source = json_text(bytes)?;
+    let parsed = serde_json::from_str(&source).map_err(|_| Fault::Value)?;
+    check_integer_lengths(&parsed)?;
     Ok(parsed)
+}
+
+fn json_text(bytes: &[u8]) -> Result<Cow<'_, str>, Fault> {
+    // A JSON document begins with ASCII syntax or whitespace. The byte-order
+    // mark wins when present, otherwise the initial NULs identify wide input.
+    let (width, little_endian, data) = match bytes {
+        [0, 0, 0xfe, 0xff, rest @ ..] => (4, false, rest),
+        [0xff, 0xfe, 0, 0, rest @ ..] => (4, true, rest),
+        [0xfe, 0xff, rest @ ..] => (2, false, rest),
+        [0xff, 0xfe, rest @ ..] => (2, true, rest),
+        [0, 0, _, _, ..] => (4, false, bytes),
+        [_, 0, 0, 0, ..] => (4, true, bytes),
+        [0, _, _, _, ..] | [0, _] => (2, false, bytes),
+        [_, 0, _, _, ..] | [_, 0] => (2, true, bytes),
+        _ => {
+            let data = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes);
+            return std::str::from_utf8(data).map(Cow::Borrowed).map_err(|_| Fault::Value);
+        }
+    };
+    if data.len() % width != 0 { return Err(Fault::Value); }
+    let mut text = String::new();
+    text.try_reserve_exact(data.len().div_ceil(width) * if width == 2 { 3 } else { 4 })
+        .map_err(|_| Fault::Memory)?;
+    if width == 2 {
+        let units = data.as_chunks::<2>().0.iter().map(|&unit| {
+            if little_endian { u16::from_le_bytes(unit) } else { u16::from_be_bytes(unit) }
+        });
+        for codepoint in char::decode_utf16(units) {
+            text.push(codepoint.map_err(|_| Fault::Value)?);
+        }
+    } else {
+        for &unit in data.as_chunks::<4>().0 {
+            let codepoint = if little_endian { u32::from_le_bytes(unit) } else { u32::from_be_bytes(unit) };
+            text.push(char::from_u32(codepoint).ok_or(Fault::Value)?);
+        }
+    }
+    Ok(Cow::Owned(text))
 }
 
 fn transport_error(error: reqwest::Error) -> OperationError {
     if error.is_timeout() { OperationError::Timeout } else { OperationError::Io }
-}
-
-fn from_environment(lower: &str, upper: &str) -> Option<std::ffi::OsString> {
-    env::var_os(lower).or_else(|| env::var_os(upper))
 }
 
 impl Session {
@@ -245,22 +273,12 @@ impl Session {
             .no_proxy();
 
         if options.trust_env {
-            let no_proxy = from_environment("no_proxy", "NO_PROXY");
-            let all_proxy = from_environment("all_proxy", "ALL_PROXY");
-            for (scheme, proxy) in [
-                ("http", from_environment("http_proxy", "HTTP_PROXY").or_else(|| all_proxy.clone())),
-                ("https", from_environment("https_proxy", "HTTPS_PROXY").or(all_proxy)),
-            ] {
-                if let Some(proxy) = proxy {
-                    let proxy = proxy.to_str().ok_or(OperationError::Io)?;
-                    if proxy.is_empty() { continue; }
-                    let proxy = match scheme {
-                        "http" => Proxy::http(proxy),
-                        _ => Proxy::https(proxy),
-                    }.map_err(transport_error)?;
-                    let bypass = no_proxy.as_ref().and_then(|value| value.to_str()).and_then(NoProxy::from_string);
-                    builder = builder.proxy(proxy.no_proxy(bypass));
-                }
+            let proxy = proxy::from_environment().map_err(|reason| {
+                eprintln!("Native HTTP proxy configuration: {reason}");
+                OperationError::Io
+            })?;
+            if let Some(proxy) = proxy {
+                builder = builder.proxy(proxy);
             }
             if let Some(path) = env::var_os("SSL_CERT_FILE") {
                 let ca = File::open(path).map_err(|_| OperationError::Io)?;

@@ -150,6 +150,8 @@ jobs:
           rm -- "$asset"
           # The release ELF retains registry source paths in the Rust runtime.
           docker run --rm --network none --volume "$PWD:/source:ro" --workdir /source \
+            --add-host proxy-profile.test:127.0.0.1 --add-host sub.proxy-profile.test:127.0.0.1 \
+            --add-host notproxy-profile.test:127.0.0.1 --add-host sub.localhost:127.0.0.1 \
             --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification" \
             --volume "$RUNNER_TEMP/python2llvm-cargo/registry:/usr/local/cargo/registry" \
             -e CARGO_HOME=/usr/local/cargo \

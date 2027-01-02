@@ -74,6 +74,23 @@ async def reuse():
         return second.json()
 """
 
+JSON_INPUT = ('{"zero":-0,"negative_zero":-0.0,"small":1e-7,"large":1e16,'
+              '"tie":965083720972892.25,"integer":1234567890123456789012345678901234567890,"text":"서울😀"}')
+JSON_OUTPUT = ('{"zero":0,"negative_zero":-0.0,"small":1e-07,"large":1e+16,'
+               '"tie":965083720972892.2,"integer":1234567890123456789012345678901234567890,"text":"서울😀"}').encode()
+JSON_ENCODINGS = {
+    "utf8": ("utf-8", b""),
+    "utf8-bom": ("utf-8", b"\xef\xbb\xbf"),
+    "utf16-le": ("utf-16-le", b""),
+    "utf16-be": ("utf-16-be", b""),
+    "utf16-le-bom": ("utf-16-le", b"\xff\xfe"),
+    "utf16-be-bom": ("utf-16-be", b"\xfe\xff"),
+    "utf32-le": ("utf-32-le", b""),
+    "utf32-be": ("utf-32-be", b""),
+    "utf32-le-bom": ("utf-32-le", b"\xff\xfe\x00\x00"),
+    "utf32-be-bom": ("utf-32-be", b"\x00\x00\xfe\xff"),
+}
+
 
 @contextmanager
 def provider(work, *, tls_enabled=True):
@@ -125,6 +142,12 @@ def provider(work, *, tls_enabled=True):
                 return self.send(429, b'{"error":{"quota":[1,null,false]}}')
             if url.path == "/override":
                 return self.send(418, b'{"upstream":"ignored by the registered status handler"}')
+            if url.path.startswith("/json/"):
+                _, _, encoding, status = url.path.split("/")
+                if encoding == "truncated":
+                    return self.send(int(status), b"\xff\xfe{\x00}")
+                codec, bom = JSON_ENCODINGS[encoding]
+                return self.send(int(status), bom + JSON_INPUT.encode(codec))
             self.send(200, b' { "weather": [null,true,{"city":"Seoul"}], "value": 3.0, "value": 4.0 } ')
 
         def do_POST(self):
@@ -180,6 +203,66 @@ CASES = [
     ("/post", 200),
     ("/reuse", 200),
 ]
+
+
+def verify_json(port):
+    results = []
+    for encoding in JSON_ENCODINGS:
+        for status in (200, 429):
+            reply = wire(port, f"/weather?city=Seoul&path=/json/{encoding}/{status}")
+            body = JSON_OUTPUT if status == 200 else b'{"detail":' + JSON_OUTPUT + b'}'
+            assert (reply[0], reply[2]) == (status, body), (encoding, reply)
+            results.append(reply)
+    truncated = wire(port, "/weather?city=Seoul&path=/json/truncated/200")
+    assert truncated[0] == 500, truncated
+    return [*results, truncated]
+
+
+def verify_proxy(work, source, binary):
+    cases = (
+        ("proxy-profile.test", ".proxy-profile.test", False),
+        ("sub.proxy-profile.test", ".proxy-profile.test", True),
+        ("notproxy-profile.test", ".proxy-profile.test", False),
+        ("proxy-profile.test", "proxy-profile.test", True),
+        ("sub.proxy-profile.test", "proxy-profile.test", True),
+        ("proxy-profile.test", "other.test, *", True),
+        ("127.0.0.1", "127.0.0.1", True),
+        ("localhost", "localhost", True),
+        ("sub.localhost", "localhost", False),
+    )
+    with provider(work, tls_enabled=False) as (direct, _, direct_records, _, _), \
+            provider(work, tls_enabled=False) as (proxy, _, proxy_records, _, _):
+        base = {"A4_TOKEN": "synthetic-a4-token", "HTTP_PROXY": proxy, "http_proxy": proxy,
+                "ALL_PROXY": "", "all_proxy": "", "NO_PROXY": ""}
+        scenarios = [(host, {"no_proxy": bypass}, uses_direct) for host, bypass, uses_direct in cases]
+        scenarios.extend((
+            ("proxy-profile.test", {"NO_PROXY": "*", "no_proxy": ""}, False),
+            ("proxy-profile.test", {"no_proxy": "", "http_proxy": ""}, True),
+            ("proxy-profile.test", {"no_proxy": "", "http_proxy": "", "all_proxy": proxy}, False),
+        ))
+        path = "/weather?city=Seoul&path=/data"
+        for host, settings, uses_direct in scenarios:
+            address = direct.replace("127.0.0.1", host)
+            with patch.dict(os.environ, base | {"A4_PROVIDER": address} | settings):
+                start = len(direct_records), len(proxy_records)
+                with cpython_server(source.parent, "main:app") as port:
+                    reference = wire(port, path)
+                first = len(direct_records) - start[0], len(proxy_records) - start[1]
+                with serve(binary) as port:
+                    actual = wire(port, path)
+                totals = len(direct_records) - start[0], len(proxy_records) - start[1]
+                expected = (1, 0) if uses_direct else (0, 1)
+                assert reference[0] == 200 and actual == reference and first == expected, (
+                    host, settings.get("no_proxy"), reference, actual, first, totals,
+                )
+                assert totals == tuple(count * 2 for count in expected), (host, settings.get("no_proxy"), totals)
+        start = len(direct_records), len(proxy_records)
+        settings = base | {"A4_PROVIDER": direct, "NO_PROXY": "127.0.0.1/8", "no_proxy": "127.0.0.1/8"}
+        with patch.dict(os.environ, settings):
+            with serve(binary, shutdown_error="unsupported NO_PROXY entry") as port:
+                assert wire(port, path)[0] == 500
+        assert (len(direct_records), len(proxy_records)) == start
+    return len(scenarios)
 
 
 def verify(port, records):
@@ -239,26 +322,18 @@ def main():
         missing.pop("A4_PROVIDER", None)
         process = subprocess.run([binary], env=missing, capture_output=True, timeout=5, check=False)
         assert process.returncode and b"listening" not in process.stdout
-        with provider(work, tls_enabled=False) as (proxy, _, records, _, _):
-            settings = {"A4_PROVIDER": "http://upstream.invalid", "A4_TOKEN": "synthetic-a4-token",
-                        "HTTP_PROXY": proxy, "http_proxy": proxy, "NO_PROXY": "", "no_proxy": ""}
-            with patch.dict(os.environ, settings):
-                with cpython_server(source.parent, "main:app") as port:
-                    reference = wire(port, "/weather?city=Seoul&path=/data")
-                with serve(binary) as port:
-                    actual = wire(port, "/weather?city=Seoul&path=/data")
-                    assert reference[0] == 200 and actual == reference, (actual, reference, len(records))
-                assert len(records) == 2 and records[0][:3] == records[1][:3]
-            print("Native HTTP through the local proxy PASS", flush=True)
+        proxy_cases = verify_proxy(work, source, binary)
         with provider(work) as (address, ca, records, started, release):
             settings = {"A4_PROVIDER": address, "A4_TOKEN": "synthetic-a4-token",
-                        "SSL_CERT_FILE": str(ca), "NO_PROXY": "127.0.0.1,localhost"}
+                        "SSL_CERT_FILE": str(ca), "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"}
             with patch.dict(os.environ, settings):
                 with cpython_server(source.parent, "main:app") as port:
                     expected = verify(port, records)
+                    expected_json = verify_json(port)
                 with serve(binary) as port:
                     actual = verify(port, records)
                     assert actual == expected, (actual, expected)
+                    assert verify_json(port) == expected_json
                     verify_disconnect(port, started, release)
                 slow_path = "/weather?city=Seoul&path=/slow"
                 with cpython_server(source.parent, "main:app") as port:
@@ -270,6 +345,7 @@ def main():
                     build_sanitized(args.compiler, args.host, source.parent, "main", "app", "preserve", sanitized)
                     with serve(sanitized, forbidden_diagnostic="Sanitizer") as port:
                         assert verify(port, records) == expected
+                        assert verify_json(port) == expected_json
             for overrides in ({"SSL_CERT_FILE": ""}, {"A4_PROVIDER": address.replace("127.0.0.1", "localhost")}):
                 with patch.dict(os.environ, settings | overrides):
                     with cpython_server(source.parent, "main:app") as port:
@@ -285,6 +361,8 @@ def main():
             refused(args.cli, project, binary, diagnostic)
     result = {"tcp_differential": len(CASES), "certificate_rejections": 2,
               "proxy_tcp": True, "timed_out_tcp": True,
+              "json_wire_cases": len(expected_json), "proxy_routing_cases": proxy_cases,
+              "unsupported_proxy_rejected": True,
               "host_link_boundaries": True, "dynamic_error_middleware": True,
               "existing_elf_preservation": 3, "disconnect_and_concurrency": True,
               "sanitizer": bool(args.compiler)}
