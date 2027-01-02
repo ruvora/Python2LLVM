@@ -4,14 +4,17 @@ import argparse
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
+from textwrap import indent
 from urllib.parse import urlsplit, urlunsplit
 from unittest.mock import patch
 
 from check_service_integration import cpython_server
 from check_service_product import serve, service_fixture, tcp_request
 from check_v120_adoption import cached, digest, invoke
-from check_v140_startup import refuse_startup
+from check_v140_startup import refuse_build, refuse_startup
 
 
 APP = """\
@@ -109,6 +112,37 @@ def verify_assembly(cli, work):
     assert "app assembly condition must be a static boolean" in built.stderr
     assert digest(output) == before
     print(f"static assembly TCP {count}/6; selected startup failure preserved; transitive profile invalidates cache; dynamic rejection preserves ELF")
+    verify_inactive_factory_bindings(cli, source, project, output, cache, before)
+
+
+def verify_inactive_factory_bindings(cli, source, project, output, cache, checksum):
+    # Keep the endpoint at module scope so the assembly check also exercises Native code generation.
+    prefix = """\
+from fastapi import FastAPI
+ENABLED = True
+def root() -> int:
+    return 1
+def create_app():
+    if False:
+"""
+    suffix = """\
+    app = FastAPI(openapi_url=None)
+    if ENABLED:
+        app.add_api_route("/", root)
+    return app
+app = create_app()
+"""
+    for binding in ("ENABLED, other = False, 0", "for ENABLED in ():\n    pass"):
+        text = prefix + indent(binding, "        ") + "\n" + suffix
+        source.write_text(text, encoding="utf-8")
+        reference = subprocess.run(
+            [sys.executable, "-B", "-c", "import main"], cwd=source.parent, capture_output=True, timeout=10,
+        )
+        assert reference.returncode != 0 and b"UnboundLocalError" in reference.stderr
+        line = text.splitlines().index("    if ENABLED:") + 1
+        refuse_build(cli, project, output, cache, checksum, f"main.py:{line}:8:",
+                     "local declaration 'ENABLED' is used before initialization")
+    print("inactive factory bindings: CPython 2/2, matching check/build diagnostics and warm-cache ELF preservation")
 
 
 def verify_db_settings(cli, work, dsn):

@@ -8,6 +8,7 @@ from http import HTTPStatus
 from pathlib import PurePosixPath
 from io import BytesIO
 import re
+import symtable
 import sys
 import tokenize
 from urllib.parse import quote, unquote
@@ -273,6 +274,7 @@ class Scope:
     lines: tuple[str, ...] = ()
     initializers: dict[str, ast.expr] = field(default_factory=dict)
     storage: dict[str, Symbol] = field(default_factory=dict)
+    symbol_table: symtable.SymbolTable | None = None
 
     def location(self, node):
         line, offset = getattr(node, "lineno", 1), getattr(node, "col_offset", 0)
@@ -371,14 +373,17 @@ def contains_router(router, target):
     return False
 
 
-def yield_sites(function):
+def function_body_nodes(function):
     pending = list(reversed(function.body))
     while pending:
         node = pending.pop()
-        if isinstance(node, (ast.Yield, ast.YieldFrom)):
-            yield node
+        yield node
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
             pending.extend(reversed(list(ast.iter_child_nodes(node))))
+
+
+def yield_sites(function):
+    return (node for node in function_body_nodes(function) if isinstance(node, (ast.Yield, ast.YieldFrom)))
 
 
 def ident(value, scope, node):
@@ -415,24 +420,6 @@ def required_argument(call, keywords, name, scope):
     if not call.args and keyword is not None:
         return keyword
     scope.fail(call, f"expected exactly one {name!r} argument")
-
-
-def static_names(statements):
-    names = set()
-    for node in statements:
-        if isinstance(node, ast.If):
-            names.update(static_names(node.body))
-            names.update(static_names(node.orelse))
-        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            names.add(node.name)
-        elif isinstance(node, ast.Import):
-            names.update(alias.asname or alias.name.split(".", 1)[0] for alias in node.names)
-        elif isinstance(node, ast.ImportFrom):
-            names.update(alias.asname or alias.name for alias in node.names)
-        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            names.update(target.id for target in targets if isinstance(target, ast.Name))
-    return frozenset(names)
 
 
 def is_passive(node):
@@ -1337,22 +1324,42 @@ class Analyzer:
             else:
                 scope.fail(node, "unsupported dynamic declaration or registration")
 
+    def factory_symbols(self, node, enclosing):
+        for statement in function_body_nodes(node):
+            if isinstance(statement, (ast.Global, ast.Nonlocal)):
+                declaration = "global" if isinstance(statement, ast.Global) else "nonlocal"
+                enclosing.fail(statement, f"{declaration} declarations are unsupported in static application factories")
+        # Use the same source as declaration analysis, including unselected branches.
+        if enclosing.symbol_table is None:
+            try:
+                enclosing.symbol_table = symtable.symtable(self.source_text[enclosing.file], enclosing.file, "exec")
+            except SyntaxError as error:
+                raise syntax_diagnostic(error) from error
+        for table in enclosing.symbol_table.get_children():
+            if isinstance(table, symtable.Function) and (table.get_name(), table.get_lineno()) == (
+                node.name, node.lineno,
+            ):
+                return table
+        enclosing.fail(node, "cannot resolve the application factory's lexical scope")
+
     def factory(self, function):
         node, enclosing = function.node, function.scope
         args = node.args
-        if (not isinstance(node, ast.FunctionDef) or node.decorator_list or args.posonlyargs or args.args
-                or args.kwonlyargs or args.vararg or args.kwarg or not isinstance(node.body[-1], ast.Return)):
+        if (not isinstance(node, ast.FunctionDef) or node.decorator_list or getattr(node, "type_params", ())
+                or args.posonlyargs or args.args or args.kwonlyargs or args.vararg or args.kwarg
+                or not isinstance(node.body[-1], ast.Return)):
             enclosing.fail(node, "expected a static zero-argument FastAPI factory with a final return")
         if function.symbol in self.factories:
             enclosing.fail(node, "recursive application factories are unsupported")
+        table = self.factory_symbols(node, enclosing)
         self.factories.add(function.symbol)
         try:
             index = self.factory_instances.get(function.symbol, 0)
             self.factory_instances[function.symbol] = index + 1
             namespace = f"{node.name}[{index}]" if index else node.name
             scope = Scope(enclosing.file, enclosing.module, enclosing.package,
-                          f"{enclosing.namespace}{namespace}.", enclosing, static_names(node.body),
-                          lines=enclosing.lines)
+                          f"{enclosing.namespace}{namespace}.", enclosing, frozenset(table.get_locals()),
+                          lines=enclosing.lines, symbol_table=table)
             self.statements(node.body[:-1], scope)
             returned = node.body[-1].value
             result = self.value(returned, scope, allow_factory=True) if returned is not None else None

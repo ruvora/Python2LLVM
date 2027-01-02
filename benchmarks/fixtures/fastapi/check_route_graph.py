@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from textwrap import indent
 import unittest
 
 from oracle import check
@@ -288,21 +289,84 @@ if OPTION:
         with self.assertRaisesRegex(DeclarationError, r"app\.py:6:4: app assembly condition must be a static boolean"):
             analyze_routes(self.root, "app", "app")
 
-    def test_inactive_factory_assignment_still_shadows_module_binding(self):
-        write(self.root, {"app.py": """\
+    def test_inactive_factory_bindings_still_shadow_module_binding(self):
+        prefix = """\
 from fastapi import FastAPI
-
 ENABLED = True
 
 def create_app():
     if False:
-        ENABLED = False
+"""
+        suffix = """\
+    app = FastAPI(openapi_url=None)
     if ENABLED:
-        app = FastAPI()
+        @app.get("/")
+        def root() -> int:
+            return 1
     return app
+"""
+        for binding in (
+                "ENABLED = False",
+                "ENABLED, other = False, 0",
+                "[ENABLED, *rest] = [False]",
+                "for ENABLED in ():\n    pass",
+                "with context() as ENABLED:\n    pass",
+                "try:\n    pass\nexcept ValueError as ENABLED:\n    pass",
+                "match None:\n    case ENABLED:\n        pass",
+                "[(ENABLED := value) for value in ()]",
+                "del ENABLED"):
+            with self.subTest(binding=binding):
+                source = prefix + indent(binding, "        ") + "\n" + suffix
+                write(self.root, {"app.py": source})
+                line = source.splitlines().index("    if ENABLED:") + 1
+                with self.assertRaisesRegex(
+                        DeclarationError,
+                        rf"app\.py:{line}:8: local declaration 'ENABLED' is used before initialization"):
+                    analyze_routes(self.root, "app", "create_app")
+
+    def test_nested_bindings_do_not_shadow_factory_condition(self):
+        write(self.root, {"app.py": """\
+from fastapi import FastAPI
+ENABLED = True
+
+def root() -> int:
+    return 1
+
+def create_app():
+    def assemble():
+        if False:
+            def helper():
+                ENABLED = False
+            [ENABLED for ENABLED in ()]
+        app = FastAPI(openapi_url=None)
+        if ENABLED:
+            app.add_api_route("/", root)
+        return app
+    return assemble()
 """})
-        with self.assertRaisesRegex(DeclarationError, r"app\.py:8:8: local declaration 'ENABLED' is used before initialization"):
-            analyze_routes(self.root, "app", "create_app")
+        graph = analyze_routes(self.root, "app", "create_app")
+        self.assertEqual([route.path for route in graph.routes], ["/"])
+
+    def test_factory_rejects_explicit_scope_declarations_in_inactive_branches(self):
+        prefix = """\
+from fastapi import FastAPI
+
+def create_app():
+    enabled = True
+    def assemble():
+        if False:
+"""
+        suffix = """\
+        return FastAPI(openapi_url=None)
+    return assemble()
+"""
+        for declaration in ("global", "nonlocal"):
+            with self.subTest(declaration=declaration):
+                source = prefix + f"            {declaration} enabled\n" + suffix
+                write(self.root, {"app.py": source})
+                with self.assertRaisesRegex(
+                        DeclarationError, rf"app\.py:7:13: {declaration} declarations are unsupported"):
+                    analyze_routes(self.root, "app", "create_app")
 
     def test_static_registration_and_model_factory_reject_unsupported_options(self):
         prefix = """\
