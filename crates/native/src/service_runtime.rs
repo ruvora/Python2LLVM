@@ -1271,7 +1271,8 @@ unsafe fn run<const WRAPPED: bool>(
         }
     };
     if !matches!(table.abi, SERVICE_TABLE_ABI | LIFESPAN_SERVICE_TABLE_ABI
-        | COROUTINE_SERVICE_TABLE_ABI | EXTERNAL_IO_SERVICE_TABLE_ABI | POSTGRES_SERVICE_TABLE_ABI | POSTGRES_ROWS_SERVICE_TABLE_ABI)
+        | COROUTINE_SERVICE_TABLE_ABI | EXTERNAL_IO_SERVICE_TABLE_ABI | HTTP_CLIENT_SERVICE_TABLE_ABI
+        | POSTGRES_SERVICE_TABLE_ABI | POSTGRES_ROWS_SERVICE_TABLE_ABI)
     {
         eprintln!("compiled service table is incompatible with its Native host");
         return 3;
