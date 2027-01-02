@@ -73,6 +73,8 @@ struct FrameworkRoute {
 #[derive(Deserialize)]
 struct ServiceTable {
     abi: u32,
+    #[serde(default)]
+    requires_disabled_dotenv: bool,
     root_path: String,
     redirect_slashes: bool,
     framework_routes: Vec<FrameworkRoute>,
@@ -1275,6 +1277,12 @@ unsafe fn run<const WRAPPED: bool>(
         | POSTGRES_SERVICE_TABLE_ABI | POSTGRES_ROWS_SERVICE_TABLE_ABI)
     {
         eprintln!("compiled service table is incompatible with its Native host");
+        return 3;
+    }
+    if table.requires_disabled_dotenv && !std::env::var("PYTHON_DOTENV_DISABLED").is_ok_and(|value| {
+        ["1", "true", "t", "yes", "y"].iter().any(|truthy| value.eq_ignore_ascii_case(truthy))
+    }) {
+        eprintln!("Native service requires PYTHON_DOTENV_DISABLED=1 for its disabled dotenv profile");
         return 3;
     }
     let callbacks = unsafe { slice::from_raw_parts(callbacks, count) }.to_vec();

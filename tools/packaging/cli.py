@@ -47,6 +47,7 @@ class Project:
     service_module: str | None
     concurrency: str
     postgresql: str | None
+    dotenv_disabled: bool
 
 
 def console_entry(root, name, source_root):
@@ -85,11 +86,16 @@ def load_project(manifest):
         raise ProjectError(f"build.profile: unsupported profile {profile!r}; expected native or hybrid")
     concurrency = "preserve"
     postgresql = None
+    dotenv_disabled = False
     if "service" in data:
         if kind != "service" or profile != "native":
             raise ProjectError("[service] requires a Native service project")
         settings = data["service"]
-        keys(settings, "service", ["concurrency"], ["postgresql"])
+        keys(settings, "service", ["concurrency"], ["postgresql", "dotenv"])
+        if "dotenv" in settings:
+            if settings["dotenv"] != "disabled":
+                raise ProjectError("service.dotenv: expected disabled")
+            dotenv_disabled = True
         postgresql = settings.get("postgresql")
         if postgresql is not None and postgresql not in ("trusted_plaintext", "verified_tls"):
             raise ProjectError("service.postgresql: expected trusted_plaintext or verified_tls")
@@ -129,7 +135,8 @@ def load_project(manifest):
     if locked.inventory and profile != "hybrid":
         raise ProjectError("lockfile.inventory requires the Hybrid profile")
     return Project(manifest, entry, frozenset({manifest, entry} | locked.inputs),
-                   kind, profile, locked, entry_object, console, optimization, service_module, concurrency, postgresql)
+                   kind, profile, locked, entry_object, console, optimization, service_module, concurrency, postgresql,
+                   dotenv_disabled)
 
 
 def inspect_service(project, emit):
@@ -139,7 +146,8 @@ def inspect_service(project, emit):
         raise ProjectError("route inspection requires a Native service project")
     try:
         analyzer, graph = service_analyzer(project.manifest.parent, project.service_module, project.entry_object,
-                                           locked=project.locked, postgresql=project.postgresql)
+                                           locked=project.locked, postgresql=project.postgresql,
+                                           dotenv_disabled=project.dotenv_disabled)
         if emit == "bindings":
             output = {"entry": graph.entry, "bindings": [
                 {"method": route.method, "path": route.path, **asdict(route.http_plan()),
@@ -247,9 +255,11 @@ def compile_app(installation, project, command, output, cache_dir):
     if service and general_services:
         try:
             plan = plan_general_service(project.manifest.parent, project.service_module,
-                                        project.entry_object, project.concurrency, locked=project.locked, postgresql=project.postgresql)
+                                        project.entry_object, project.concurrency, locked=project.locked,
+                                        postgresql=project.postgresql, dotenv_disabled=project.dotenv_disabled)
         except ServiceUnsupported as error:
-            if (project.locked.native_modules or project.concurrency != "preserve" or project.postgresql or not legacy_services
+            if (project.locked.native_modules or project.concurrency != "preserve" or project.postgresql
+                    or project.dotenv_disabled or not legacy_services
                     or project.entry.parent != project.manifest.parent):
                 raise
             try:

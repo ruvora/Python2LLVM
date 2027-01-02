@@ -1,6 +1,7 @@
 """Lower finite HTTPX contexts into compiler-owned Native HTTP calls."""
 
 import ast
+from copy import copy
 import json
 from urllib.parse import urlsplit
 
@@ -10,7 +11,7 @@ from model_schema import DeclarationError, Location
 
 PREFIX = "__pyr_http_"
 MODULE = "pyrustc_http"
-OPERATIONS = frozenset({"open", "get", "post", "close", "json", "raise_response", "environment"})
+OPERATIONS = frozenset({"open", "get", "post", "close", "json", "raise_response", "environment", "environment_optional"})
 
 
 def name(node):
@@ -33,7 +34,7 @@ def await_call(operation, *arguments):
     return f"await {PREFIX}{operation}({', '.join(arguments)})"
 
 
-def required_settings(tree):
+def startup_settings(tree):
     imported = {}
     declared = {}
     for node in tree.body:
@@ -43,22 +44,35 @@ def required_settings(tree):
             variable = node.target if isinstance(node, ast.AnnAssign) else (
                 node.targets[0] if len(node.targets) == 1 else None)
             value = node.value
-            if (name(variable) is not None and isinstance(value, ast.Subscript)
-                    and isinstance(value.value, ast.Attribute) and value.value.attr == "environ"
-                    and name(value.value.value) in imported and isinstance(value.slice, ast.Constant)
-                    and type(value.slice.value) is str):
-                declared[name(variable)] = (variable, name(value.value.value), value.slice.value)
+            if name(variable) is None:
+                continue
+            if (isinstance(value, ast.Subscript)
+                    and isinstance(value.value, ast.Attribute) and value.value.attr == "environ"):
+                module, key, optional = name(value.value.value), value.slice, False
+            elif (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute)
+                  and value.func.attr == "getenv" and len(value.args) == 1 and not value.keywords):
+                module, key, optional = name(value.func.value), value.args[0], True
+            else:
+                continue
+            if module in imported and isinstance(key, ast.Constant) and type(key.value) is str:
+                declared[name(variable)] = (variable, module, key.value, optional)
     for identifier, node in bindings(tree):
         if identifier in imported and node is not imported[identifier]:
             del imported[identifier]
         if identifier in declared and node is not declared[identifier][0]:
             del declared[identifier]
-    return {label: key for label, (_, module, key) in declared.items() if module in imported}
+    return {label: (key, optional) for label, (_, module, key, optional) in declared.items() if module in imported}
 
 
-def own_settings(function, body, settings):
+def own_settings(function, body, settings, file):
+    # Leave lexical locals alone, even when their declarations never execute.
+    locals_ = {identifier for identifier, _ in bindings(function)}
+    for statement in ast.walk(function):
+        if isinstance(statement, (ast.Global, ast.Nonlocal)) and set(statement.names) & settings.keys():
+            fail(file, statement, "Native HTTPX does not support scope declarations for captured settings")
+    visible = settings.keys() - locals_
     reads = sorted({node.id for statement in body for node in ast.walk(statement)
-                    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in settings})
+                    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in visible})
     if not reads:
         return body
     aliases = {label: f"{PREFIX}setting_{index}" for index, label in enumerate(reads)}
@@ -69,10 +83,32 @@ def own_settings(function, body, settings):
                 return ast.copy_location(ast.Name(id=aliases[node.id], ctx=ast.Load()), node)
             return node
 
-    rewritten = [Settings().visit(statement) for statement in body]
+    transformer = Settings()
+    optional_names = {alias for label, alias in aliases.items() if settings[label][1]}
+    rewritten = []
+    for statement in body:
+        statement = transformer.visit(statement)
+        # A terminal guard composed solely of local string tests can make
+        # absence explicit before testing for empty text. Both take the
+        # same original exit, and these local reads have no side effects.
+        if (isinstance(statement, ast.If) and not statement.orelse and len(statement.body) == 1
+                and isinstance(statement.body[0], (ast.Raise, ast.Return))):
+            tests = (statement.test.values if isinstance(statement.test, ast.BoolOp)
+                     and isinstance(statement.test.op, ast.Or) else [statement.test])
+            if all(isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not)
+                   and isinstance(test.operand, ast.Name) for test in tests):
+                for test in tests:
+                    if test.operand.id in optional_names:
+                        missing = copy(statement)
+                        missing.test = ast.parse(f"{test.operand.id} is None", mode="eval").body
+                        rewritten.append(missing)
+        rewritten.append(statement)
     preamble = []
     for label, alias in aliases.items():
-        preamble.extend(Scope.parse(function, f"{alias} = {await_call('environment', repr(settings[label]))}"))
+        key, optional = settings[label]
+        operation = "environment_optional" if optional else "environment"
+        read = await_call(operation, repr(key))
+        preamble.extend(Scope.parse(function, f"{alias} = {read}"))
     return preamble + rewritten
 
 
@@ -221,7 +257,7 @@ class Scope:
         return result
 
 
-def lower(file, tree, original):
+def lower(file, tree, original, *, system_os=True):
     constructors = set()
     exceptions = set()
     imports = set()
@@ -266,7 +302,7 @@ def lower(file, tree, original):
         if isinstance(node, ast.Import) and len(node.names) != 1:
             fail(file, node, "import HTTPX on its own line for Native lowering")
     original_nodes = tuple(ast.walk(tree))
-    settings = required_settings(tree)
+    settings = startup_settings(tree) if system_os else {}
     accepted = set()
     count = 0
     for function in tree.body:
@@ -349,7 +385,7 @@ def lower(file, tree, original):
         # The original declarations still run at startup. Transformed request
         # code reads process settings into owned locals instead of keeping a
         # borrowed module record through the I/O suspension.
-        function.body = own_settings(function, output, settings) if count != first_context else output
+        function.body = own_settings(function, output, settings, file) if count != first_context else output
     for node in original_nodes:
         if isinstance(node, ast.Name) and node.id in references and node not in accepted:
             fail(file, node, "HTTPX is supported through a statically resolved async client context")

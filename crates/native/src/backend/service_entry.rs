@@ -180,6 +180,9 @@ pub fn emit_service(
     if let Some(middleware) = middleware {
         table["middleware"] = serde_json::to_value(middleware).map_err(|error| error.to_string())?;
     }
+    if service.requires_disabled_dotenv {
+        table["requires_disabled_dotenv"] = serde_json::Value::Bool(true);
+    }
     let metadata = serde_json::to_vec(&table).map_err(|error| error.to_string())?;
     for (label, object) in support_objects(&units).into_iter().map(|(label, object)| {
         if label == "json-output" {

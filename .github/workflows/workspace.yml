@@ -61,7 +61,7 @@ jobs:
           ref: 1035628427047e139ac263f4eed9a65387bca3c4
           path: .ci-fixtures/postgresql
           persist-credentials: false
-      - name: Check out CWeather for the Native middleware differential
+      - name: Check out CWeather for Native middleware and deployment
         uses: actions/checkout@v4
         with:
           repository: joaovfarias/CWeather
@@ -175,6 +175,10 @@ jobs:
                   --compiler /qualification/postgresql-tools/compiler \
                   --host /qualification/candidate/native/payload/service/generalized-http-client.a \
                   --receipt /qualification/a4-httpx.json
+              ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
+                python -B "$fixtures/check_v150_cweather_adoption.py" \
+                  --source .ci-fixtures/cweather --candidate /qualification/candidate \
+                  --compiler /qualification/postgresql-tools/compiler --out /qualification/cweather
               python -B "$fixtures/check_v130_adoption.py" \
                 --hello .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
                 --open-webui .ci-fixtures/open-webui --calculator .ci-fixtures/calculator \
@@ -304,6 +308,36 @@ jobs:
             --volume "$PWD/benchmarks/fixtures/fastapi/check_service_deployment.sh:/check.sh:ro" \
             debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e \
             /bin/bash -ec 'bash /check.sh /qualification; bash /check.sh /qualification/deployment --v130'
+      - name: Run CWeather HTTPS on Debian without CPython
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/python2llvm-service-proof"
+          provider_dir=$(mktemp -d "$RUNNER_TEMP/cweather-provider.XXXXXX")
+          provider=$(docker run -d --network none --volume "$PWD:/source:ro" --workdir /source \
+            --volume "$provider_dir:/provider" python2llvm-service-proof:ci python -B \
+            benchmarks/fixtures/fastapi/check_v150_cweather_adoption.py --provider-directory /provider)
+          trap 'docker rm -f "$provider" >/dev/null' EXIT
+          for attempt in $(seq 1 100); do
+            if [[ -s "$provider_dir/provider.url" ]]; then break; fi
+            sleep 0.1
+          done
+          test -s "$provider_dir/provider.url" || { docker logs "$provider"; exit 1; }
+          docker run --rm --network "container:$provider" \
+            --volume "$work:/qualification:ro" --volume "$provider_dir:/provider:ro" \
+            --volume "$PWD/benchmarks/fixtures/fastapi/check_service_deployment.sh:/check.sh:ro" \
+            debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e \
+            /bin/bash /check.sh /qualification --cweather
+          printf '%s\n' '{"native_https":true,"hybrid_https":true,"cpython_absent":true}' \
+            > "$RUNNER_TEMP/cweather-debian-deployment.json"
+      - name: Preserve the CWeather adoption evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: v150-a5-cweather
+          path: |
+            ${{ runner.temp }}/python2llvm-service-proof/cweather/*.json
+            ${{ runner.temp }}/cweather-debian-deployment.json
+            ${{ runner.temp }}/python2llvm-service-proof/deployment/adoption.json
+          if-no-files-found: error
       - name: Preserve the adoption evidence
         uses: actions/upload-artifact@v4
         with:
@@ -388,6 +422,10 @@ jobs:
           path: .ci-fixtures/cweather
           sparse-checkout: backend
           persist-credentials: false
+      - name: Lower the unchanged CWeather backend to VerifiedMir
+        run: |
+          python -B benchmarks/fixtures/fastapi/check_v150_cweather_adoption.py --inspect \
+            --source .ci-fixtures/cweather --compiler crates/native/target/debug/pyrustc-native
       - name: Reproduce the CWeather TCP and HTTPS reference offline
         run: |
           image=python@sha256:44e000a07b48bef1517a2b14adc93c17af728ca98858b5e24c6e1b18de1b2ef2

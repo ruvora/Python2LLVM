@@ -21,8 +21,10 @@ from service_ir import compiler_input
 
 
 def build(compiler, host, source, module, entry, concurrency, output, *,
-          fault_output=None, fail_list_growth=False, fault_route=None, fault_after=0, postgresql=None):
-    analyzer, graph = service_analyzer(source, module, entry, postgresql=postgresql)
+          fault_output=None, fail_list_growth=False, fault_route=None, fault_after=0, postgresql=None,
+          dotenv_disabled=False):
+    analyzer, graph = service_analyzer(source, module, entry, postgresql=postgresql,
+                                       dotenv_disabled=dotenv_disabled)
     plan = compiler_input(graph, analyzer, concurrency=concurrency)
     with tempfile.TemporaryDirectory() as place:
         stage = Path(place)

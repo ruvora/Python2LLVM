@@ -352,6 +352,8 @@ class StateAnalysis:
             if node.keywords or any(isinstance(arg, ast.Starred) for arg in node.args):
                 fn.scope.fail(node, "Native HTTP operations require positional arguments")
             self.record_call(fn, node, "external_io", name=target.name)
+            if operation == "environment_optional":
+                return Value(TypeRef("optional", (STRING,)))
             return Value(TypeRef({"get": "bytes", "post": "bytes", "json": "bytes", "environment": "str"}.get(operation, "none")))
         elif isinstance(target, External) and target.name.startswith("pyrustc_pg."):
             name = target.name.removeprefix("pyrustc_pg.")

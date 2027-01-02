@@ -67,6 +67,7 @@ EXTERNAL_MEMBERS = {
     "fastapi": frozenset({"APIRouter", "FastAPI", "HTTPException", "Request", "Response", "status", "middleware", "responses", "exceptions"}
                          | {name.removeprefix("fastapi.") for name in BINDERS}),
     "os": frozenset({"getenv", "environ"}),
+    "dotenv": frozenset({"load_dotenv"}),
     "os.environ": frozenset({"get"}),
     "pathlib": frozenset({"Path", "PosixPath", "PurePath", "PurePosixPath"}),
     "pydantic": frozenset({"BaseModel", "ConfigDict", "Field", "create_model"}),
@@ -464,8 +465,10 @@ def module_files(stem):
 
 
 class Analyzer:
-    def __init__(self, root, locked=None, compatibility=None):
+    def __init__(self, root, locked=None, compatibility=None, *, dotenv_disabled=False):
         self.compatibility = compatibility
+        self.dotenv_disabled = dotenv_disabled
+        self.uses_disabled_dotenv = False
         self.root = root.resolve()
         self.locked = locked if locked is not None else LockedSources()
         self.locked_imports = {name.split(".", 1)[0] for name in self.locked.native_modules}
@@ -600,7 +603,8 @@ class Analyzer:
                 source = self.compatibility.read(child.module, child.file, tree, source)
                 tree = ast.parse(source, filename=child.file)
             if "httpx" in source and self.module_path("httpx") is None and "httpx" not in self.locked_imports:
-                source, lowered = lower_httpx(child.file, tree, source)
+                source, lowered = lower_httpx(child.file, tree, source,
+                                             system_os=self.module_path("os") is None and "os" not in self.locked_imports)
                 if lowered:
                     self.reject_dependency_shadow("httpx", child, tree.body[0])
                     if self.module_path(NATIVE_HTTP_MODULE) is not None or NATIVE_HTTP_MODULE in self.locked_imports:
@@ -625,6 +629,9 @@ class Analyzer:
             return self.load(name, scope, node)
         if root in RESERVED_NAMESPACE_ROOTS:
             self.reject_dependency_shadow(root, scope, node)
+        if name == "dotenv" and self.dotenv_disabled:
+            self.reject_dependency_shadow(root, scope, node)
+            return External(name)
         if name in EXTERNAL_MODULES:
             return External(name)
         scope.fail(node, f"unsupported or unresolved import {name!r}")
@@ -1372,8 +1379,21 @@ class Analyzer:
                 scope.bind(node.name, function, node)
             elif isinstance(node, ast.ClassDef):
                 scope.bind(node.name, self.model(node, scope), node)
-            elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Attribute):
+            elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
                 call = node.value
+                member = call.func
+                dotenv_call = (
+                    isinstance(member, ast.Name) and scope.lookup(member.id) == External("dotenv.load_dotenv")
+                    or isinstance(member, ast.Attribute) and member.attr == "load_dotenv"
+                    and isinstance(member.value, ast.Name) and scope.lookup(member.value.id) == External("dotenv")
+                )
+                if self.dotenv_disabled and dotenv_call:
+                    if scope.outer is not None or call.args or call.keywords:
+                        scope.fail(call, "disabled dotenv supports only a module-level load_dotenv() call")
+                    self.uses_disabled_dotenv = True
+                    continue
+                if not isinstance(call.func, ast.Attribute):
+                    scope.fail(call, "unsupported dynamic declaration or registration")
                 if call.func.attr == "include_router":
                     self.include(call, scope)
                 elif call.func.attr == "add_api_route":
@@ -1489,7 +1509,7 @@ def analyze_routes(root, module, entry):
     return service_analyzer(root, module, entry)[1]
 
 
-def service_analyzer(root, module, entry, *, locked=None, postgresql=None):
+def service_analyzer(root, module, entry, *, locked=None, postgresql=None, dotenv_disabled=False):
     if not MODULE.fullmatch(entry) or any(not MODULE.fullmatch(part) for part in module.split(".")):
         raise ValueError("expected a module:object service entry")
     compatibility = None
@@ -1497,7 +1517,7 @@ def service_analyzer(root, module, entry, *, locked=None, postgresql=None):
         from asyncpg_compat import Compatibility
 
         compatibility = Compatibility(root.resolve(), module, locked, verified_tls=postgresql == "verified_tls")
-    analyzer = Analyzer(root, locked, compatibility)
+    analyzer = Analyzer(root, locked, compatibility, dotenv_disabled=dotenv_disabled)
     graph = analyzer.graph(module, entry)
     if compatibility is not None:
         analyzer.source_hashes.update(compatibility.inputs)
