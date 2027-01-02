@@ -352,7 +352,8 @@ class StateAnalysis:
             if node.keywords or any(isinstance(arg, ast.Starred) for arg in node.args):
                 fn.scope.fail(node, "PostgreSQL operations require positional typed arguments")
             self.record_call(fn, node, "external_io", name=target.name)
-            return Value(TypeRef(result))
+            scalar = {"fetchval_int": "i64", "fetchval_bool": "bool", "fetchval_text": "str"}.get(name)
+            return Value(TypeRef("optional", (TypeRef(scalar),)) if scalar else TypeRef(result))
         elif (isinstance(node.func, ast.Name) and node.func.id == "getattr" and target is MISSING
               and len(arguments) == 3 and arguments[0].context == "request_state"
               and isinstance(node.args[1], ast.Constant) and type(node.args[1].value) is str and not keywords):

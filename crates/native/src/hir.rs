@@ -130,13 +130,16 @@ pub enum PostgresOperation {
     RowText,
     DropRows,
     ExecuteSchema,
+    FetchValueInt,
+    FetchValueBool,
+    FetchValueText,
 }
 
 impl PostgresOperation {
     pub(crate) const MAX_PARAMETERS: usize = 8;
     pub(crate) const MAX_ARGUMENTS: usize = Self::MAX_PARAMETERS + 2;
 
-    const CALLS: [(Self, &'static str); 21] = [
+    const CALLS: [(Self, &'static str); 24] = [
         (Self::Open, "open_pool"),
         (Self::Close, "close_pool"),
         (Self::Acquire, "acquire"),
@@ -158,6 +161,9 @@ impl PostgresOperation {
         (Self::RowText, "row_text"),
         (Self::DropRows, "drop_rows"),
         (Self::ExecuteSchema, "execute_schema"),
+        (Self::FetchValueInt, "fetchval_int"),
+        (Self::FetchValueBool, "fetchval_bool"),
+        (Self::FetchValueText, "fetchval_text"),
     ];
 
     pub(crate) fn from_name(name: &str) -> Option<Self> {
@@ -171,7 +177,8 @@ impl PostgresOperation {
 
     pub(crate) fn query(self) -> bool {
         matches!(self, Self::Execute | Self::FetchInt | Self::FetchBool | Self::FetchText
-            | Self::FetchBytes | Self::FetchIsNull | Self::FetchRows | Self::FetchRow | Self::ExecuteSchema)
+            | Self::FetchBytes | Self::FetchIsNull | Self::FetchRows | Self::FetchRow | Self::ExecuteSchema
+            | Self::FetchValueInt | Self::FetchValueBool | Self::FetchValueText)
     }
 
     pub(crate) fn accepts_parameter(ty: &Ty) -> bool {
@@ -223,12 +230,16 @@ impl ServiceOperation {
             Self::Postgres(Pg::Execute | Pg::ExecuteSchema | Pg::FetchInt | Pg::FetchRows
                 | Pg::FetchRow | Pg::RowCount | Pg::RowInt) => Ty::Int,
             Self::Postgres(Pg::FetchBool | Pg::FetchIsNull) => Ty::Bool,
+            Self::Postgres(Pg::FetchValueInt) => Ty::Optional(Box::new(Ty::Int)),
+            Self::Postgres(Pg::FetchValueBool) => Ty::Optional(Box::new(Ty::Bool)),
+            Self::Postgres(Pg::FetchValueText) => Ty::Optional(Box::new(Ty::Str)),
             _ => Ty::None,
         }
     }
 
     pub(crate) fn owns_result(self) -> bool {
-        matches!(self.result(), Ty::Str | Ty::Bytes)
+        let result = self.result();
+        matches!(result.optional_payload().unwrap_or(&result), Ty::Str | Ty::Bytes)
     }
 }
 

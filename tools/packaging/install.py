@@ -8,7 +8,7 @@ import shutil
 import sys
 import tempfile
 
-from product import (COMPOSED_SERVICE_FILES, ENGINE, GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_SERVICE_HOST,
+from product import (COMPOSED_SERVICE_FILES, ENGINE, GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_POSTGRESQL_TLS_HOST, GENERAL_SERVICE_HOST,
                      GENERAL_SERVICE_MODULES, HYBRID_ENGINE, POSTGRESQL_LINKER, POSTGRESQL_LINKER_FILES,
                      SERVICE_FILES, TARGET, V110_GENERAL_SERVICE_MODULES, VERSION, build_platform, digest, run)
 
@@ -56,7 +56,7 @@ def verify(root):
     else:
         modules = GENERAL_SERVICE_MODULES
     generalized = {GENERAL_SERVICE_HOST, *(f"{module}.py" for module in modules)}
-    generalized.update(service & {GENERAL_HTTP_HOST, GENERAL_IO_HOST})
+    generalized.update(service & {GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_POSTGRESQL_TLS_HOST})
     if service not in (set(), SERVICE_FILES, generalized, COMPOSED_SERVICE_FILES | generalized,
                        SERVICE_FILES | generalized):
         raise ValueError("invalid service payload file list")

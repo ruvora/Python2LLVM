@@ -478,8 +478,9 @@ impl OwnedCoroutineSlot {
         let slot = unsafe { ptr::addr_of_mut!((*self.0.as_ptr()).operation) };
         unsafe {
             match outcome.and_then(Outcome::into_mailbox) {
-                Ok((bits, body)) => {
+                Ok((bits, body, present)) => {
                     (*slot).scalars[0] = bits;
+                    if present { (*slot).scalars[1] = 1; }
                     (*slot).result = body;
                 }
                 Err(fault) => (*slot).status = fault as i32,

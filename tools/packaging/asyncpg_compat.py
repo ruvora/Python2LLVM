@@ -18,6 +18,7 @@ OPS = (
     "acquire", "release", "begin", "commit", "open_literal",
     "close_pool", "execute", "execute_schema", "fetch_rows", "fetch_row",
     "row_count", "row_int", "row_text", "drop_rows",
+    "fetchval_int", "fetchval_bool", "fetchval_text",
 )
 
 
@@ -114,7 +115,8 @@ class Facade:
 
 
 class Compatibility:
-    def __init__(self, root, entry, locked):
+    def __init__(self, root, entry, locked, *, verified_tls=False):
+        self.verified_tls = verified_tls
         self.root = root
         self.inputs = {}
         self.facades = {}
@@ -248,9 +250,10 @@ class Compatibility:
         is_facade = any(owner == module for owner, _ in self.facades)
         if is_facade:
             facade = next(value for (owner, _), value in self.facades.items() if owner == module)
+            mode = "require" if self.verified_tls else "disable"
             rewritten.extend(ast.parse(
                 f"async def {PREFIX}connect() -> None:\n    "
-                f"{await_op('open_literal', repr(facade.dsn + '?sslmode=disable'), '10', '10.0')}\n"
+                f"{await_op('open_literal', repr(facade.dsn + '?sslmode=' + mode), '10', '10.0')}\n"
                 f"async def {PREFIX}disconnect() -> None:\n    {await_op('close_pool', '3.0')}"
             ).body)
             resolved[facade.instance] = facade, PREFIX + "connect", PREFIX + "disconnect"
@@ -429,7 +432,7 @@ class Normalize:
             unshadowed(self.filename, body_tree, {local}, set())
             receivers = {node.func.value for node in ast.walk(body_tree)
                          if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                         and node.func.attr in {"transaction", "execute", "fetch", "fetchrow", "executemany"}}
+                         and node.func.attr in {"transaction", "execute", "fetch", "fetchrow", "fetchval", "executemany"}}
             for item in ast.walk(body_tree):
                 if isinstance(item, ast.Name) and item.id == local and item not in receivers:
                     fail(self.filename, item, "PostgreSQL connection escapes its lease")
@@ -479,7 +482,11 @@ class Normalize:
             return self.context(stmt)
         local = assigned(stmt)
         value = stmt.value if isinstance(stmt, (ast.Expr, ast.Assign)) else None
-        operation = await_call(value)
+        operation = await_call(stmt.value if isinstance(stmt, ast.AnnAssign) else value)
+        if isinstance(stmt, ast.AnnAssign) and operation and receiver(operation) in self.connections:
+            if operation.func.attr != "fetchval":
+                fail(self.filename, stmt, "only asyncpg fetchval supports an annotated assignment")
+            return self.query(stmt, operation, name(stmt.target))
         if operation is not None:
             base = receiver(operation)
             if base in self.facades:
@@ -561,6 +568,21 @@ class Normalize:
                         or isinstance(sql, ast.Attribute) and getattr(sql, "_pyr_sql", False)))
             return self.origin(stmt, (f"{target} = " if target else "") +
                                await_op("execute_schema" if schema else "execute", text(sql), "10.0", *map(text, args)))
+        if method == "fetchval":
+            annotation = stmt.annotation if isinstance(stmt, ast.AnnAssign) else None
+            if isinstance(annotation, ast.BinOp) and isinstance(annotation.op, ast.BitOr):
+                left, right = annotation.left, annotation.right
+                if isinstance(left, ast.Constant) and left.value is None:
+                    left, right = right, left
+                if isinstance(right, ast.Constant) and right.value is None:
+                    kind = {"int": "int", "bool": "bool", "str": "text"}.get(name(left))
+                    if kind and target:
+                        stmt.value = ast.copy_location(
+                            expr(await_op(f"fetchval_{kind}", text(self.row_fields(sql)), "10.0", *map(text, args))),
+                            invoke,
+                        )
+                        return [stmt]
+            fail(self.filename, stmt, "asyncpg fetchval requires an annotated local of type int | None, bool | None or str | None")
         if method in {"fetch", "fetchrow"} and target:
             if target in self.rows:
                 fail(self.filename, stmt, "cannot rebind an existing PostgreSQL result")

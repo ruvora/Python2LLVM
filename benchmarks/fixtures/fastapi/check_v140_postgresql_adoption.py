@@ -227,7 +227,7 @@ def verify_batch_scope(cli, source, work):
     print("asyncpg batch scope CPython and Native TCP/DB 3/3 with original-location escape diagnostic PASS")
 
 
-def verify(cli, upstream, output, *, receipt=None, compiler=None, host=None, rollback=None):
+def verify(cli, upstream, output, *, receipt=None, compiler=None, host=None, rollback=None, equivalent_cli=None):
     expected = json.loads(REFERENCE.read_text(encoding="utf-8"))
     assert asyncio.run(original_database()) == 0, "adoption proof requires an empty disposable database"
     with tempfile.TemporaryDirectory(prefix="python2llvm-asyncpg-") as directory:
@@ -246,6 +246,10 @@ def verify(cli, upstream, output, *, receipt=None, compiler=None, host=None, rol
                 fault_output=failure, fault_route=3, fault_after=1, postgresql="trusted_plaintext",
             )
         built = sha256(output.read_bytes()).hexdigest()
+        if equivalent_cli:
+            secondary = directory / "secondary.elf"
+            build(equivalent_cli, project, secondary, host="generalized.a")
+            assert digest(secondary) == built, "Native and Hybrid plaintext PostgreSQL ELF differ"
         assert asyncio.run(original_database()) == 0, "compilation performed a database operation"
         assert {file: checksum for file, checksum in inputs(source).items() if file != project.name} == original
         observed = []
@@ -327,6 +331,7 @@ def verify(cli, upstream, output, *, receipt=None, compiler=None, host=None, rol
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path)
+    parser.add_argument("--equivalent-cli", type=Path)
     parser.add_argument("--compiler", type=Path)
     parser.add_argument("--host", type=Path)
     parser.add_argument("--upstream", required=True, type=Path)
@@ -337,4 +342,5 @@ if __name__ == "__main__":
     if bool(args.cli) == bool(args.compiler and args.host) or bool(args.compiler) != bool(args.host):
         parser.error("provide either an installed CLI or the sanitizer compiler and host")
     verify(args.cli.resolve() if args.cli else None, args.upstream.resolve(), args.output.resolve(),
-           receipt=args.receipt, compiler=args.compiler, host=args.host, rollback=args.rollback)
+           receipt=args.receipt, compiler=args.compiler, host=args.host, rollback=args.rollback,
+           equivalent_cli=args.equivalent_cli)

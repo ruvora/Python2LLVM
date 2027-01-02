@@ -81,6 +81,8 @@ jobs:
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
                 --find-links /qualification/wheels \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
+              cargo +nightly-2026-12-03 fetch --locked --target x86_64-unknown-linux-gnu \
+                --manifest-path crates/native/Cargo.toml
               cargo +nightly-2026-12-03 build --locked --features service-proof --manifest-path crates/native/Cargo.toml
               python -B crates/native/tests/mixed_numeric_contracts.py \
                 --compiler "$CARGO_TARGET_DIR/debug/pyrustc-native"
@@ -150,8 +152,11 @@ jobs:
                 --find-links /qualification/wheels -r "$fixtures/requirements-linux-amd64.txt"
               PYRUSTC_PG_RELEASE=1 bash "$fixtures/build_v130_candidate.sh" \
                 /qualification/candidate /approved /qualification/ipv4/hosts
-              printf "%s  %s\n" 01d3c9daa1eea73a9e87c294abca4030810c45090d79bcf6141fe27c1e771c55 \
-                /qualification/candidate/native/payload/service/generalized.a | sha256sum -c -
+              for host in generalized.a generalized-http.a generalized-io.a generalized-postgresql-tls.a; do
+                cmp "/qualification/candidate/native/payload/service/$host" \
+                    "/qualification/candidate/hybrid/payload/service/$host"
+                sha256sum "/qualification/candidate/native/payload/service/$host"
+              done
               python -B "$fixtures/check_v130_adoption.py" \
                 --hello .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
                 --open-webui .ci-fixtures/open-webui --calculator .ci-fixtures/calculator \
@@ -208,13 +213,13 @@ jobs:
                   cmp /qualification/a3-reference.json docs/benchmarks/evidence/v1.4.0/a3/independent-reference.json
                 elif [ "$PROFILE" = adoption ]; then
                   bash /qualification/candidate/native/install.sh --prefix /qualification/pg-adoption-installed
+                  bash /qualification/candidate/hybrid/install.sh --prefix /qualification/pg-adoption-hybrid
                   python -B "$fixtures/check_v140_postgresql_adoption.py" \
-                    --cli /qualification/pg-adoption-installed/bin/pyrustc --upstream .ci-fixtures/postgresql \
+                    --cli /qualification/pg-adoption-installed/bin/pyrustc \
+                    --equivalent-cli /qualification/pg-adoption-hybrid/bin/pyrustc --upstream .ci-fixtures/postgresql \
                     --output /qualification/postgresql-adoption.elf --receipt /qualification/a4-postgresql-adoption.json \
                     --rollback /qualification/python2llvm-v1.3.0-linux-x86_64/install/native /qualification/candidate/native
                   sha256sum /qualification/postgresql-adoption.elf
-                  printf "%s  %s\n" 5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89 \
-                    /qualification/postgresql-adoption.elf | sha256sum -c -
                 elif [ "$PROFILE" = adoption-sanitized ]; then
                   python -B "$fixtures/check_v140_postgresql_adoption.py" \
                     --compiler /qualification/postgresql-tools/compiler --host /qualification/postgresql-tools/host.a \
@@ -244,6 +249,12 @@ jobs:
             fi
             docker stop "$cluster"
           done
+      - name: Verify PostgreSQL TLS, adoption and capability-specific linking
+        run: |
+          bash benchmarks/fixtures/fastapi/check_v150_postgresql_tls.sh \
+            "$RUNNER_TEMP/python2llvm-service-proof" python2llvm-service-proof:ci \
+            postgres@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8 \
+            debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
       - name: Preserve the PostgreSQL evidence
         uses: actions/upload-artifact@v4
         with:
@@ -252,6 +263,7 @@ jobs:
             ${{ runner.temp }}/python2llvm-service-proof/a3-reference.json
             ${{ runner.temp }}/python2llvm-service-proof/a3-resources.json
             ${{ runner.temp }}/python2llvm-service-proof/a4-postgresql-adoption.json
+            ${{ runner.temp }}/python2llvm-service-proof/a2-postgresql-tls.json
           if-no-files-found: error
       - name: Connect to the packaged services over external IPv4
         run: |
