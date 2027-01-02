@@ -328,13 +328,14 @@ jobs:
             debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e \
             /bin/bash /check.sh /qualification --cweather
           printf '%s\n' '{"native_https":true,"hybrid_https":true,"cpython_absent":true}' \
-            > "$work/cweather/debian-deployment.json"
+            > "$RUNNER_TEMP/cweather-debian-deployment.json"
       - name: Preserve the CWeather adoption evidence
         uses: actions/upload-artifact@v4
         with:
           name: v150-a5-cweather
           path: |
             ${{ runner.temp }}/python2llvm-service-proof/cweather/*.json
+            ${{ runner.temp }}/cweather-debian-deployment.json
             ${{ runner.temp }}/python2llvm-service-proof/deployment/adoption.json
           if-no-files-found: error
       - name: Preserve the adoption evidence
