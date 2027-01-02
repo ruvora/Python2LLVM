@@ -150,9 +150,16 @@ pub fn emit_service(
             "path": route.path, "method": route.method, "entry": entry.runtime(),
     })).collect::<Vec<_>>();
     let lifespan = service.lifespan.as_ref().map(|_| routes.split_off(routes.len() - 2));
-    let abi = if entries.iter().any(|entry| entry.runtime().postgres_rows) {
+    let http_client = entries.iter().any(|entry| entry.runtime().http_client);
+    let postgresql = entries.iter().any(|entry| entry.runtime().postgresql);
+    if http_client && postgresql {
+        return Err("combined external HTTP and PostgreSQL host is unavailable".into());
+    }
+    let abi = if http_client {
+        crate::mir::service::handoff::HTTP_CLIENT_SERVICE_TABLE_ABI
+    } else if entries.iter().any(|entry| entry.runtime().postgres_rows) {
         crate::mir::service::handoff::POSTGRES_ROWS_SERVICE_TABLE_ABI
-    } else if entries.iter().any(|entry| entry.runtime().postgresql) {
+    } else if postgresql {
         crate::mir::service::handoff::POSTGRES_SERVICE_TABLE_ABI
     } else if entries.iter().any(|entry| entry.runtime().external_io) {
         crate::mir::service::handoff::EXTERNAL_IO_SERVICE_TABLE_ABI
@@ -189,6 +196,7 @@ pub fn emit_service(
         crate::mir::service::handoff::POSTGRES_SERVICE_TABLE_ABI
         | crate::mir::service::handoff::POSTGRES_ROWS_SERVICE_TABLE_ABI => "postgresql",
         crate::mir::service::handoff::EXTERNAL_IO_SERVICE_TABLE_ABI => "io",
+        crate::mir::service::handoff::HTTP_CLIENT_SERVICE_TABLE_ABI => "http-client",
         _ => "http",
     };
     std::fs::write(directory.join("host-profile"), profile).map_err(|error| error.to_string())

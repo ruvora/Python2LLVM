@@ -85,7 +85,8 @@ jobs:
               python -m pip --disable-pip-version-check --no-cache-dir download --require-hashes -q \
                 --dest /qualification/wheels -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt \
                 -r benchmarks/fixtures/fastapi/requirements-ipv4-reference.txt \
-                -r benchmarks/fixtures/fastapi/requirements-postgresql.txt
+                -r benchmarks/fixtures/fastapi/requirements-postgresql.txt \
+                -r benchmarks/fixtures/fastapi/requirements-v150-cweather.txt
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
                 --find-links /qualification/wheels \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
@@ -149,6 +150,8 @@ jobs:
           rm -- "$asset"
           # The release ELF retains registry source paths in the Rust runtime.
           docker run --rm --network none --volume "$PWD:/source:ro" --workdir /source \
+            --add-host proxy-profile.test:127.0.0.1 --add-host sub.proxy-profile.test:127.0.0.1 \
+            --add-host notproxy-profile.test:127.0.0.1 --add-host sub.localhost:127.0.0.1 \
             --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification" \
             --volume "$RUNNER_TEMP/python2llvm-cargo/registry:/usr/local/cargo/registry" \
             -e CARGO_HOME=/usr/local/cargo \
@@ -157,14 +160,21 @@ jobs:
               export PYTHONDONTWRITEBYTECODE=1
               fixtures=benchmarks/fixtures/fastapi
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
-                --find-links /qualification/wheels -r "$fixtures/requirements-linux-amd64.txt"
+                --find-links /qualification/wheels -r "$fixtures/requirements-v150-cweather.txt"
               PYRUSTC_PG_RELEASE=1 bash "$fixtures/build_v130_candidate.sh" \
                 /qualification/candidate /approved /qualification/ipv4/hosts
-              for host in generalized.a generalized-http.a generalized-io.a generalized-postgresql-tls.a; do
+              for host in generalized.a generalized-http.a generalized-io.a generalized-postgresql-tls.a generalized-http-client.a; do
                 cmp "/qualification/candidate/native/payload/service/$host" \
                     "/qualification/candidate/hybrid/payload/service/$host"
                 sha256sum "/qualification/candidate/native/payload/service/$host"
               done
+              /qualification/candidate/native/install.sh --prefix /qualification/httpx-installed
+              ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
+                python -B "$fixtures/check_v150_httpx.py" \
+                  --cli /qualification/httpx-installed/bin/pyrustc \
+                  --compiler /qualification/postgresql-tools/compiler \
+                  --host /qualification/candidate/native/payload/service/generalized-http-client.a \
+                  --receipt /qualification/a4-httpx.json
               python -B "$fixtures/check_v130_adoption.py" \
                 --hello .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
                 --open-webui .ci-fixtures/open-webui --calculator .ci-fixtures/calculator \
@@ -279,6 +289,7 @@ jobs:
             ${{ runner.temp }}/python2llvm-service-proof/a4-postgresql-adoption.json
             ${{ runner.temp }}/python2llvm-service-proof/a2-postgresql-tls.json
             ${{ runner.temp }}/python2llvm-service-proof/a3-middleware.json
+              ${{ runner.temp }}/python2llvm-service-proof/a4-httpx.json
           if-no-files-found: error
       - name: Connect to the packaged services over external IPv4
         run: |
@@ -353,6 +364,8 @@ jobs:
           cargo +stable build --locked --no-default-features --manifest-path crates/native/Cargo.toml
           python3 -B benchmarks/fixtures/fastapi/check_service_ir.py \
             --compiler crates/native/target/debug/pyrustc-native --external .ci-fixtures/a8b
+          python3 -B benchmarks/fixtures/fastapi/check_v150_httpx.py \
+            --inspect crates/native/target/debug/pyrustc-native
       - uses: actions/setup-python@v6
         with:
           python-version: '3.14.8'

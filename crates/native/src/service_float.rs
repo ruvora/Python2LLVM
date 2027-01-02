@@ -45,6 +45,12 @@ fn format(value: f64) -> Token {
     out
 }
 
+#[cfg(feature = "service-runtime-http-client")]
+pub(crate) fn write_json_float(out: &mut (impl std::io::Write + ?Sized), value: f64) -> std::io::Result<()> {
+    let token = format(value);
+    out.write_all(&token.bytes[..token.len])
+}
+
 /// # Safety
 /// The caller passes a finite value and space for at least 32 output bytes.
 #[unsafe(no_mangle)]

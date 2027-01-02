@@ -3,10 +3,13 @@ use crate::hir::Fault;
 use crate::mir::service::handoff::{NativeBody, OperationSlot};
 #[cfg(feature = "service-runtime-io")]
 use crate::{hir::ServiceOperation, mir::service::handoff::OperationInput};
+#[cfg(any(feature = "service-runtime", feature = "service-runtime-http-client"))]
+use crate::mir::service::handoff::{SqlArgument, SqlArgumentKind as Kind};
+#[cfg(feature = "service-runtime-http-client")]
+use super::http_client;
 #[cfg(feature = "service-runtime")]
 use crate::{
     hir::PostgresOperation as Pg,
-    mir::service::handoff::{SqlArgument, SqlArgumentKind as Kind},
 };
 use pyrustc_web_runtime::RequestLife;
 #[cfg(feature = "service-runtime-io")]
@@ -22,6 +25,8 @@ pub(super) enum Operation {
     Timer { delay: Duration, budget: Duration },
     #[cfg(feature = "service-runtime-io")]
     Tcp { address: SocketAddrV4, input: Vec<u8>, max_reply: usize, budget: Duration },
+    #[cfg(feature = "service-runtime-http-client")]
+    Http(http_client::Command),
     #[cfg(feature = "service-runtime")]
     Postgres { command: Command, budget: Duration },
 }
@@ -34,7 +39,7 @@ pub(super) enum Outcome {
     OptionalScalar(Option<u64>),
     #[cfg(feature = "service-runtime-io")]
     Bytes(Vec<u8>),
-    #[cfg(feature = "service-runtime")]
+    #[cfg(any(feature = "service-runtime", feature = "service-runtime-http-client"))]
     Text(String),
 }
 
@@ -48,7 +53,7 @@ impl Outcome {
             Self::OptionalScalar(bits) => Ok((bits.unwrap_or_default(), NativeBody::default(), bits.is_some())),
             #[cfg(feature = "service-runtime-io")]
             Self::Bytes(bytes) => Ok((0, body(bytes)?, true)),
-            #[cfg(feature = "service-runtime")]
+            #[cfg(any(feature = "service-runtime", feature = "service-runtime-http-client"))]
             Self::Text(text) => {
                 let count = text.chars().count() as u64;
                 let mut body = body(text.into_bytes())?;
@@ -105,6 +110,13 @@ impl Operation {
                 input.extend_from_slice(bytes);
                 Ok(Self::Tcp { address: SocketAddrV4::new(address, port), input, max_reply, budget })
             }
+            #[cfg(feature = "service-runtime-http-client")]
+            value if crate::hir::HttpOperation::from_tag(value).is_some() => {
+                let count = usize::try_from(first).map_err(|_| Fault::Value)?;
+                let args = slot.arguments.get(..count).ok_or(Fault::Value)?;
+                let command = unsafe { http_client::Command::decode(value, args) }?;
+                Ok(Self::Http(command))
+            }
             #[cfg(feature = "service-runtime")]
             tag => unsafe { decode_postgres(tag, first, &slot.arguments) },
             #[cfg(not(feature = "service-runtime"))]
@@ -122,6 +134,7 @@ impl Operation {
     #[cfg(feature = "service-runtime-io")]
     pub(super) async fn run(
         self, life: &RequestLife, database: Option<&postgres::Database>, frame: &mut postgres::Frame,
+        #[cfg(feature = "service-runtime-http-client")] http: &mut http_client::Frame,
     ) -> Result<Outcome, Fault> {
         #[cfg(not(feature = "service-runtime"))]
         let _ = (database, frame);
@@ -135,18 +148,25 @@ impl Operation {
                 let exchange = Box::pin(exchange);
                 exchange.await.map(Outcome::Bytes)
             }
+            #[cfg(feature = "service-runtime-http-client")]
+            Self::Http(command) => return Box::pin(http.run(life, command)).await,
             #[cfg(feature = "service-runtime")]
             Self::Postgres { command, budget } => {
                 let database = database.ok_or(Fault::PostgresState)?;
                 return frame.run(database, life, command, budget).await;
             }
-        }.map_err(|error| match error {
-            service_io::OperationError::Cancelled => Fault::ServiceCancelled,
-            service_io::OperationError::Timeout => Fault::ServiceTimeout,
-            service_io::OperationError::Io => Fault::Io,
-            service_io::OperationError::Limit => Fault::Value,
-            service_io::OperationError::Memory => Fault::Memory,
-        })
+        }.map_err(operation_fault)
+    }
+}
+
+#[cfg(feature = "service-runtime-io")]
+pub(super) fn operation_fault(error: service_io::OperationError) -> Fault {
+    match error {
+        service_io::OperationError::Cancelled => Fault::ServiceCancelled,
+        service_io::OperationError::Timeout => Fault::ServiceTimeout,
+        service_io::OperationError::Io => Fault::Io,
+        service_io::OperationError::Limit => Fault::Value,
+        service_io::OperationError::Memory => Fault::Memory,
     }
 }
 
@@ -164,8 +184,8 @@ pub(super) fn body(bytes: Vec<u8>) -> Result<NativeBody, Fault> {
 
 /// These views are used only during mailbox decoding. The owner remains parked
 /// while the runtime copies the complete typed argument into owned storage.
-#[cfg(feature = "service-runtime")]
-unsafe fn text(argument: &SqlArgument, limit: usize) -> Result<String, Fault> {
+#[cfg(any(feature = "service-runtime", feature = "service-runtime-http-client"))]
+pub(super) unsafe fn text(argument: &SqlArgument, limit: usize) -> Result<String, Fault> {
     if argument.kind != Kind::Text as u64 { return Err(Fault::Value); }
     if argument.length > limit { return Err(Fault::Value); }
     if argument.length == 0 { return Ok(String::new()); }
@@ -218,8 +238,8 @@ unsafe fn parameter(argument: &SqlArgument) -> Result<Parameter, Fault> {
     }
 }
 
-#[cfg(feature = "service-runtime")]
-fn timeout(argument: &SqlArgument) -> Result<Duration, Fault> {
+#[cfg(any(feature = "service-runtime", feature = "service-runtime-http-client"))]
+pub(super) fn timeout(argument: &SqlArgument) -> Result<Duration, Fault> {
     if argument.kind != Kind::Float as u64 { return Err(Fault::Value); }
     let budget = duration(argument.bits, false)?;
     if budget.is_zero() { return Err(Fault::ServiceTimeout); }

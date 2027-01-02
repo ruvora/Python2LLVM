@@ -9,7 +9,7 @@ import re
 import runpy
 import subprocess
 
-from product import (GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_POSTGRESQL_TLS_HOST,
+from product import (GENERAL_HTTP_CLIENT_HOST, GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_POSTGRESQL_TLS_HOST,
                      GENERAL_SERVICE_HOST, POSTGRESQL_LINKER,
                      POSTGRESQL_LINKER_FILES, digest, local_file, run, syntax_diagnostic)
 from service_contract import ServiceUnsupported, verify_composed
@@ -262,7 +262,8 @@ def compile_service(installation, plan, stage, executable, optimization):
                                      or "could not lower Native routes")
         descriptor = stage / "host-profile"
         profile = descriptor.read_text(encoding="ascii") if descriptor.is_file() else "postgresql"
-        archives = {"http": GENERAL_HTTP_HOST, "io": GENERAL_IO_HOST, "postgresql": GENERAL_SERVICE_HOST}
+        archives = {"http": GENERAL_HTTP_HOST, "io": GENERAL_IO_HOST, "postgresql": GENERAL_SERVICE_HOST,
+                    "http-client": GENERAL_HTTP_CLIENT_HOST}
         if profile not in archives:
             raise ServiceUnsupported("Native compiler emitted an invalid service host profile")
         if profile == "postgresql" and plan.verified_tls:
@@ -272,6 +273,8 @@ def compile_service(installation, plan, stage, executable, optimization):
         else:
             host = installation / archives[profile]
             if not host.is_file():
+                if profile == "http-client":
+                    raise ServiceUnsupported("the installed external HTTP host is missing")
                 host = installation / GENERAL_SERVICE_HOST
         if executable:
             link = ("-Wl,--gc-sections",)

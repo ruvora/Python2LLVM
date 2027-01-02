@@ -225,7 +225,8 @@ def build(cli, project, output, *, audit_generalized=True, host=None):
         if audit_generalized:
             payload = cli.resolve().parent
             engine = payload / "bin/pyrustc-native"
-            names = ("generalized.a", "generalized-http.a", "generalized-io.a", "generalized-postgresql-tls.a")
+            names = ("generalized.a", "generalized-http.a", "generalized-io.a", "generalized-postgresql-tls.a",
+                     "generalized-http-client.a")
             archives = {name for name in names if any(
                 f'"{payload / "service" / name}"' in line and "execve(" in line for line in lines
             )}

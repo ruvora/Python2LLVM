@@ -8,7 +8,7 @@ import shutil
 import sys
 import tempfile
 
-from product import (COMPOSED_SERVICE_FILES, ENGINE, GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_POSTGRESQL_TLS_HOST, GENERAL_SERVICE_HOST,
+from product import (COMPOSED_SERVICE_FILES, ENGINE, GENERAL_HTTP_CLIENT_HOST, GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_POSTGRESQL_TLS_HOST, GENERAL_SERVICE_HOST,
                      GENERAL_SERVICE_MODULES, HYBRID_ENGINE, POSTGRESQL_LINKER, POSTGRESQL_LINKER_FILES,
                      SERVICE_FILES, TARGET, V110_GENERAL_SERVICE_MODULES, VERSION, build_platform, digest, run)
 
@@ -52,13 +52,13 @@ def verify(root):
     if version in {"v1.1.0", "v1.1.0-hybrid"}:
         modules = V110_GENERAL_SERVICE_MODULES
     elif version in {"v1.2.0", "v1.2.0-hybrid", "v1.3.0", "v1.3.0-hybrid"}:
-        modules = tuple(module for module in GENERAL_SERVICE_MODULES if module not in {"asyncpg_compat", "middleware_plan"})
+        modules = tuple(module for module in GENERAL_SERVICE_MODULES if module not in {"asyncpg_compat", "middleware_plan", "httpx_compat"})
     elif version in {"v1.4.0", "v1.4.0-hybrid"}:
-        modules = tuple(module for module in GENERAL_SERVICE_MODULES if module != "middleware_plan")
+        modules = tuple(module for module in GENERAL_SERVICE_MODULES if module not in {"middleware_plan", "httpx_compat"})
     else:
         modules = GENERAL_SERVICE_MODULES
     generalized = {GENERAL_SERVICE_HOST, *(f"{module}.py" for module in modules)}
-    generalized.update(service & {GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_POSTGRESQL_TLS_HOST})
+    generalized.update(service & {GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_POSTGRESQL_TLS_HOST, GENERAL_HTTP_CLIENT_HOST})
     if service not in (set(), SERVICE_FILES, generalized, COMPOSED_SERVICE_FILES | generalized,
                        SERVICE_FILES | generalized):
         raise ValueError("invalid service payload file list")

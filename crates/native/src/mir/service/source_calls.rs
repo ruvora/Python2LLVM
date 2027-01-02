@@ -178,6 +178,13 @@ impl Fold<TextRange> for ConstructorSites<'_> {
                 }
                 "pyrustc_io.sleep" => "<service-timer>".into(),
                 "pyrustc_io.tcp_exchange" => "<service-tcp-exchange>".into(),
+                name if name.starts_with("pyrustc_http.") => {
+                    let operation = name.trim_start_matches("pyrustc_http.");
+                    if hir::HttpOperation::from_name(operation).is_none() {
+                        return Err(fail("unknown Native HTTP operation"));
+                    }
+                    format!("<service-http-{operation}>")
+                }
                 name if name.starts_with("pyrustc_pg.") => {
                     let operation = name.trim_start_matches("pyrustc_pg.");
                     if hir::PostgresOperation::from_name(operation).is_none() {

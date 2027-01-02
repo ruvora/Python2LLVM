@@ -14,6 +14,7 @@ import tokenize
 from urllib.parse import quote, unquote
 
 from http_parameters import HTTP_SOURCES, HttpOptions, compile_http_plan
+from httpx_compat import MODULE as NATIVE_HTTP_MODULE, OPERATIONS as HTTP_OPERATIONS, PREFIX as HTTP_PREFIX, lower as lower_httpx
 from json_body import BodyOptions, compile_json_plan
 from lockfile import MODULE, LockedSources
 from model_schema import (
@@ -28,7 +29,7 @@ EXTERNAL_MODULES = frozenset({"asyncio", "base64", "collections", "collections.a
                               "fastapi.status", "fastapi.middleware", "fastapi.middleware.cors", "fastapi.responses",
                               "fastapi.exceptions", "starlette", "starlette.middleware", "starlette.middleware.cors",
                               "starlette.responses", "starlette.exceptions", "os", "pathlib", "pydantic",
-                              "pyrustc_io", "pyrustc_pg", "typing"})
+                              "pyrustc_io", "pyrustc_pg", NATIVE_HTTP_MODULE, "typing"})
 # Top-level import roots owned by wheels in the pinned FastAPI reference environment.
 LOCKED_FASTAPI_IMPORT_ROOTS = frozenset({
     "annotated_doc", "annotated_types", "anyio", "click", "fastapi", "h11", "idna",
@@ -70,6 +71,7 @@ EXTERNAL_MEMBERS = {
     "pathlib": frozenset({"Path", "PosixPath", "PurePath", "PurePosixPath"}),
     "pydantic": frozenset({"BaseModel", "ConfigDict", "Field", "create_model"}),
     "pyrustc_io": frozenset({"sleep", "tcp_exchange"}),
+    NATIVE_HTTP_MODULE: HTTP_OPERATIONS,
     "pyrustc_pg": frozenset({
         "open_pool", "close_pool", "acquire", "release", "begin", "commit", "rollback", "execute",
         "fetch_int", "fetch_bool", "fetch_text", "fetch_bytes", "fetch_is_null",
@@ -479,6 +481,7 @@ class Analyzer:
         self.functions = {}
         self.state_sources = {}
         self.middleware_collections = set()
+        self.httpx_modules = set()
         self.startup_reads = set()
         self.state_annotations = []
         self.selected_app = None
@@ -586,11 +589,25 @@ class Analyzer:
             tree = ast.parse(data, filename=child.file)
             # The Python compiler also checks symbol rules such as duplicate parameters.
             compile(tree, child.file, "exec", dont_inherit=True)
+            if NATIVE_HTTP_MODULE.encode() in data:
+                for node in ast.walk(tree):
+                    if (isinstance(node, ast.ImportFrom) and node.module == NATIVE_HTTP_MODULE
+                            or isinstance(node, ast.Import) and any(alias.name == NATIVE_HTTP_MODULE for alias in node.names)):
+                        child.fail(node, "Native HTTP operations require static HTTPX lowering")
             encoding, _ = tokenize.detect_encoding(BytesIO(data).readline)
             source = data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
             if self.compatibility is not None:
                 source = self.compatibility.read(child.module, child.file, tree, source)
                 tree = ast.parse(source, filename=child.file)
+            if "httpx" in source and self.module_path("httpx") is None and "httpx" not in self.locked_imports:
+                source, lowered = lower_httpx(child.file, tree, source)
+                if lowered:
+                    self.reject_dependency_shadow("httpx", child, tree.body[0])
+                    if self.module_path(NATIVE_HTTP_MODULE) is not None or NATIVE_HTTP_MODULE in self.locked_imports:
+                        child.fail(tree.body[0], "project dependency conflicts with Native HTTP operations")
+                    self.reject_dependency_shadow(NATIVE_HTTP_MODULE, child, tree.body[0])
+                    self.httpx_modules.add(child.module)
+                    tree = ast.parse(source, filename=child.file)
             self.source_text[child.file] = source
             self.source_hashes[path] = fingerprint
             child.lines = tuple(source.split("\n"))
@@ -600,6 +617,8 @@ class Analyzer:
 
     def imported(self, name, scope, node):
         root = name.split(".", 1)[0]
+        if root == NATIVE_HTTP_MODULE and scope.module not in self.httpx_modules:
+            scope.fail(node, "Native HTTP operations require static HTTPX lowering")
         if root in self.locked_imports or self.module_path(root) is not None:
             if name == root and not scope.package:
                 self.flat_import(name, relative=False, scope=scope, node=node)
@@ -616,6 +635,10 @@ class Analyzer:
 
     def member(self, base, name, scope, node):
         if isinstance(base, External):
+            if base.name == NATIVE_HTTP_MODULE and (
+                    scope.module not in self.httpx_modules or not isinstance(node, ast.alias)
+                    or node.asname != HTTP_PREFIX + name):
+                scope.fail(node, "Native HTTP operations require static HTTPX lowering")
             if base.name == "pyrustc_pg" and name in POSTGRES_COMPAT_OPERATIONS:
                 if (self.compatibility is None or not isinstance(node, ast.alias)
                         or node.asname != f"__pyr_pg_{name}"):

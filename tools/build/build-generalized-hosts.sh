@@ -17,6 +17,7 @@ build() {
 }
 build service-runtime-http generalized-http.a fat
 build service-runtime-io generalized-io.a thin
+build service-runtime-http-client generalized-http-client.a thin
 if [[ ${PYRUSTC_PG_RELEASE:-0} == 1 ]]; then
     bash "$root/tools/build/build-postgresql-release.sh" "$out" "$target/postgresql-release" "${options[@]}"
 else

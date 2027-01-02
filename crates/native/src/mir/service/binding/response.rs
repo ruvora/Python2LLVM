@@ -24,7 +24,7 @@ impl ResponseBytes {
         value
             .serialize(&mut serde_json::Serializer::with_formatter(
                 &mut body,
-                ResponseJson,
+                ResponseJson::default(),
             ))
             .map_err(|error| error.to_string())?;
         Ok(Self {
@@ -34,6 +34,25 @@ impl ResponseBytes {
             body,
         })
     }
+
+    #[cfg(feature = "service-runtime-http-client")]
+    pub(crate) fn external_json(value: &Value) -> serde_json::Result<Vec<u8>> {
+        external_json(value)
+    }
+
+    #[cfg(feature = "service-runtime-http-client")]
+    pub(crate) fn external_detail(value: &Value) -> serde_json::Result<Vec<u8>> {
+        external_json(&Detail { detail: value })
+    }
+}
+
+#[cfg(feature = "service-runtime-http-client")]
+fn external_json(value: &impl Serialize) -> serde_json::Result<Vec<u8>> {
+    let mut body = Vec::new();
+    value.serialize(&mut serde_json::Serializer::with_formatter(
+        &mut body, ResponseJson { external: true },
+    ))?;
+    Ok(body)
 }
 
 #[derive(Serialize)]
@@ -80,7 +99,11 @@ impl Rejection {
     }
 }
 
-struct ResponseJson;
+#[derive(Default)]
+struct ResponseJson {
+    #[cfg(feature = "service-runtime-http-client")]
+    external: bool,
+}
 
 impl Formatter for ResponseJson {
     fn write_number_str<W: ?Sized + Write>(&mut self, out: &mut W, value: &str) -> io::Result<()> {
@@ -92,6 +115,10 @@ impl Formatter for ResponseJson {
                 .ok_or_else(|| {
                     io::Error::new(io::ErrorKind::InvalidData, "non-finite JSON number")
                 })?;
+            #[cfg(feature = "service-runtime-http-client")]
+            if self.external {
+                return crate::service_float::write_json_float(out, number);
+            }
             // FastAPI returns the decoded numeric value, using Python's JSON
             // spelling for its f64. In particular, exponent signs are explicit.
             let rendered = format!("{number:?}");
