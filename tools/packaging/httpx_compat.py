@@ -33,11 +33,6 @@ def await_call(operation, *arguments):
     return f"await {PREFIX}{operation}({', '.join(arguments)})"
 
 
-def methods(receiver, node, method):
-    return (isinstance(node, ast.Attribute) and name(node.value) == receiver
-            and node.attr == method)
-
-
 def required_settings(tree):
     imported = {}
     declared = {}

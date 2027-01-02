@@ -166,6 +166,13 @@ jobs:
                     "/qualification/candidate/hybrid/payload/service/$host"
                 sha256sum "/qualification/candidate/native/payload/service/$host"
               done
+              /qualification/candidate/native/install.sh --prefix /qualification/httpx-installed
+              ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
+                python -B "$fixtures/check_v150_httpx.py" \
+                  --cli /qualification/httpx-installed/bin/pyrustc \
+                  --compiler /qualification/postgresql-tools/compiler \
+                  --host /qualification/candidate/native/payload/service/generalized-http-client.a \
+                  --receipt /qualification/a4-httpx.json
               python -B "$fixtures/check_v130_adoption.py" \
                 --hello .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
                 --open-webui .ci-fixtures/open-webui --calculator .ci-fixtures/calculator \
@@ -181,12 +188,6 @@ jobs:
                 --compiler /qualification/postgresql-tools/compiler \
                 --host /qualification/candidate/native/payload/service/generalized-io.a \
                 --receipt /qualification/a3-middleware.json
-              ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
-                python -B "$fixtures/check_v150_httpx.py" \
-                  --cli /qualification/installed/bin/pyrustc \
-                  --compiler /qualification/postgresql-tools/compiler \
-                  --host /qualification/candidate/native/payload/service/generalized-http-client.a \
-                  --receipt /qualification/a4-httpx.json
               python -B "$fixtures/check_v140_startup.py" --cli /qualification/installed/bin/pyrustc
               python -B "$fixtures/check_v140_async_io.py" --cli /qualification/installed/bin/pyrustc
             '
