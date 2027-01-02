@@ -69,6 +69,17 @@ const _: () = {
 };
 
 impl OutputSlot {
+    #[cfg(feature = "service-runtime-http-client")]
+    pub(crate) fn set_dynamic_http(&mut self, status: u16, body: NativeBody) {
+        self.bits = u64::from(status);
+        self.body = body;
+    }
+
+    #[cfg(feature = "service-runtime-http-client")]
+    pub(crate) fn take_body_owner(&mut self) -> *mut std::ffi::c_void {
+        std::mem::take(&mut self.body).owner
+    }
+
     #[cfg(feature = "service-runtime-http")]
     pub(crate) fn has_owned_body(&self) -> bool {
         !self.body.owner.is_null()
@@ -205,6 +216,8 @@ pub(crate) const EXTERNAL_IO_SERVICE_TABLE_ABI: u32 = 8;
 pub(crate) const POSTGRES_SERVICE_TABLE_ABI: u32 = 9;
 #[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
 pub(crate) const POSTGRES_ROWS_SERVICE_TABLE_ABI: u32 = 10;
+#[cfg(any(feature = "llvm", feature = "service-runtime-http"))]
+pub(crate) const HTTP_CLIENT_SERVICE_TABLE_ABI: u32 = 11;
 
 #[derive(Serialize, Deserialize)]
 pub struct RuntimeEntry {
@@ -221,6 +234,8 @@ pub struct RuntimeEntry {
     pub(crate) coroutine: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub(crate) external_io: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub(crate) http_client: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub(crate) postgresql: bool,
     #[serde(default, skip_serializing_if = "is_false")]
@@ -1064,6 +1079,7 @@ pub fn lower(service: &Service, route_index: usize) -> Result<NativeEntry, Strin
             initial_yields: 0,
             coroutine: false,
             external_io: false,
+            http_client: false,
             postgresql: false,
             postgres_rows: false,
             dependencies_on_invalid: false,

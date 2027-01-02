@@ -95,7 +95,14 @@ def compile_response_plan(route, analyzer):
         check_response_type(schema, models, used, route.source)
     alternatives = ReturnAnalysis(analyzer, analyzer.functions[route.endpoint]).edges()
     for alternative in alternatives:
+        if alternative.shape == TypeRef("http_json"):
+            if schema is not None or status == 204:
+                raise DeclarationError(alternative.source, "dynamic HTTP JSON requires an unmodeled response with a body")
+            continue
         check_return_shape(alternative.shape, models, used, alternative.source, has_schema=schema is not None)
+    if any(alternative.shape == TypeRef("http_json") for alternative in alternatives) and any(
+            alternative.shape != TypeRef("http_json") for alternative in alternatives):
+        raise DeclarationError(route.source, "dynamic HTTP JSON cannot be mixed with another response shape")
     return ResponsePlan(route.endpoint, status, selection, schema,
                         route.response_by_alias if schema is not None else True, alternatives, tuple(used.values()))
 

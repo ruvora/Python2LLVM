@@ -97,13 +97,46 @@ pub enum Fault {
     PostgresConstraint = 25,
     PostgresCommitUnknown = 26,
     PostgresState = 27,
+    ServiceHttpDynamic = 28,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServiceOperation {
     Timer,
     TcpExchange,
+    Http(HttpOperation),
     Postgres(PostgresOperation),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u32)]
+pub enum HttpOperation {
+    Open = 3,
+    Get,
+    Post,
+    Close,
+    Json,
+    Raise,
+}
+
+impl HttpOperation {
+    const CALLS: [(Self, &'static str); 6] = [
+        (Self::Open, "open"),
+        (Self::Get, "get"),
+        (Self::Post, "post"),
+        (Self::Close, "close"),
+        (Self::Json, "json"),
+        (Self::Raise, "raise_response"),
+    ];
+
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        Self::CALLS.iter().find(|(_, label)| *label == name).map(|(operation, _)| *operation)
+    }
+
+    #[cfg(feature = "service-runtime-http-client")]
+    pub(crate) fn from_tag(tag: u32) -> Option<Self> {
+        Self::CALLS.iter().map(|(operation, _)| *operation).find(|operation| *operation as u32 == tag)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -195,15 +228,23 @@ impl ServiceOperation {
         match self {
             Self::Timer => 1,
             Self::TcpExchange => 2,
+            Self::Http(op) => op as u32,
             Self::Postgres(op) => op as u32,
         }
     }
 
     pub(crate) fn params(self) -> &'static [Ty] {
         use PostgresOperation as Pg;
+        use HttpOperation as Http;
         match self {
             Self::Timer => &[Ty::Float, Ty::Float],
             Self::TcpExchange => &[Ty::Bytes, Ty::Int, Ty::Bytes, Ty::Int, Ty::Float],
+            Self::Http(Http::Open) => &[Ty::Int, Ty::Float, Ty::Bool, Ty::Bool],
+            Self::Http(Http::Get) => &[Ty::Int, Ty::Str, Ty::Str, Ty::Str],
+            Self::Http(Http::Post) => &[Ty::Int, Ty::Str, Ty::Str, Ty::Str, Ty::Str],
+            Self::Http(Http::Close) => &[Ty::Int],
+            Self::Http(Http::Json) => &[Ty::Bytes],
+            Self::Http(Http::Raise) => &[Ty::Int, Ty::Bytes],
             Self::Postgres(Pg::Open | Pg::OpenLiteral) => &[Ty::Str, Ty::Int, Ty::Float],
             Self::Postgres(Pg::RowCount | Pg::DropRows) => &[Ty::Int],
             Self::Postgres(Pg::RowInt | Pg::RowText) => &[Ty::Int, Ty::Int, Ty::Str],
@@ -216,6 +257,9 @@ impl ServiceOperation {
         let prefix = self.params();
         let Some(rest) = inputs.strip_prefix(prefix) else { return false };
         match self {
+            Self::Http(HttpOperation::Get | HttpOperation::Post) => {
+                inputs.len() <= PostgresOperation::MAX_ARGUMENTS && rest.iter().all(|ty| *ty == Ty::Str)
+            }
             Self::Postgres(op) if op.query() => rest.len() <= PostgresOperation::MAX_PARAMETERS
                 && rest.iter().all(PostgresOperation::accepts_parameter),
             _ => rest.is_empty(),
@@ -225,7 +269,8 @@ impl ServiceOperation {
     pub(crate) fn result(self) -> Ty {
         use PostgresOperation as Pg;
         match self {
-            Self::TcpExchange | Self::Postgres(Pg::FetchBytes) => Ty::Bytes,
+            Self::TcpExchange | Self::Http(HttpOperation::Get | HttpOperation::Post | HttpOperation::Json)
+            | Self::Postgres(Pg::FetchBytes) => Ty::Bytes,
             Self::Postgres(Pg::FetchText | Pg::RowText) => Ty::Str,
             Self::Postgres(Pg::Execute | Pg::ExecuteSchema | Pg::FetchInt | Pg::FetchRows
                 | Pg::FetchRow | Pg::RowCount | Pg::RowInt) => Ty::Int,
@@ -1358,7 +1403,9 @@ impl Body {
             "<service-timer>" => Some(ServiceOperation::Timer),
             "<service-tcp-exchange>" => Some(ServiceOperation::TcpExchange),
             _ => name.strip_prefix("<service-postgres-").and_then(|name| name.strip_suffix('>'))
-                .and_then(PostgresOperation::from_name).map(ServiceOperation::Postgres),
+                .and_then(PostgresOperation::from_name).map(ServiceOperation::Postgres)
+                .or_else(|| name.strip_prefix("<service-http-").and_then(|name| name.strip_suffix('>'))
+                    .and_then(HttpOperation::from_name).map(ServiceOperation::Http)),
         };
         if let Some(operation) = service.filter(|_| allow_io) {
             if !call.keywords.is_empty() {

@@ -4,7 +4,7 @@ import ast
 from dataclasses import dataclass, replace
 
 from model_schema import NATIVE_SCALARS, Location, ModelSchema, TypeRef
-from route_graph import MISSING, OPAQUE, Function, LocalModule
+from route_graph import MISSING, OPAQUE, External, Function, LocalModule
 
 
 @dataclass(frozen=True)
@@ -138,6 +138,8 @@ class ReturnAnalysis:
                     return TypeRef("i64")
         if isinstance(node, ast.Await) and isinstance(node.value, ast.Call):
             target = self.symbol(node.value.func, scope, bindings)
+            if target == External("pyrustc_http.json"):
+                return TypeRef("http_json")
             if (isinstance(target, Function) and target.returns is not None
                     and isinstance(target.node, ast.AsyncFunctionDef)):
                 return target.returns.type_ref

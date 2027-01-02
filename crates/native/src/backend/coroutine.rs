@@ -159,7 +159,7 @@ impl Coroutine {
                     LLVMBuildStore(llvm.builder, llvm.extract(value, 1), scalar(inputs, 2 * index + 1));
                 }
             }
-            ServiceOperation::Postgres(_) => {
+            ServiceOperation::Postgres(_) | ServiceOperation::Http(_) => {
                 let arguments = field(5);
                 for (index, &(value, ty)) in args.iter().enumerate() {
                     let mut offset = llvm.c_int(64, index as i64);

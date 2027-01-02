@@ -347,6 +347,12 @@ class StateAnalysis:
                 fn.scope.fail(node, f"{target.name} requires {expected} positional arguments")
             self.record_call(fn, node, "external_io", name=target.name)
             return Value(TypeRef(result))
+        elif isinstance(target, External) and target.name.startswith("pyrustc_http."):
+            operation = target.name.removeprefix("pyrustc_http.")
+            if node.keywords or any(isinstance(arg, ast.Starred) for arg in node.args):
+                fn.scope.fail(node, "Native HTTP operations require positional arguments")
+            self.record_call(fn, node, "external_io", name=target.name)
+            return Value(TypeRef("bytes" if operation in {"get", "post", "json"} else "none"))
         elif isinstance(target, External) and target.name.startswith("pyrustc_pg."):
             name = target.name.removeprefix("pyrustc_pg.")
             result = {

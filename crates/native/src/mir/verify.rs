@@ -1074,7 +1074,9 @@ fn owned_exception_candidate(operation: &Fallible, ty: &Ty) -> bool {
     match ty {
         Ty::Record(_) => matches!(operation, Fallible::Record(..) | Fallible::Call(..)),
         Ty::Bytes => matches!(operation, Fallible::Call(..) | Fallible::BytesConcat(..) | Fallible::BytesBase64(..)
-            | Fallible::ServiceAwait(hir::ServiceOperation::TcpExchange | hir::ServiceOperation::Postgres(hir::PostgresOperation::FetchBytes), _)
+            | Fallible::ServiceAwait(hir::ServiceOperation::TcpExchange
+                | hir::ServiceOperation::Http(hir::HttpOperation::Get | hir::HttpOperation::Post | hir::HttpOperation::Json)
+                | hir::ServiceOperation::Postgres(hir::PostgresOperation::FetchBytes), _)
             | Fallible::NativeIo(IoKind::AwaitTcpReceive | IoKind::AwaitHttpRead | IoKind::AwaitHttpWrite, _)),
         _ => false,
     }

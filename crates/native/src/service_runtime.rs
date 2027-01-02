@@ -4,6 +4,8 @@ use crate::SemanticType as Ty;
 use crate::hir::Fault;
 mod middleware;
 mod operation;
+#[cfg(feature = "service-runtime-http-client")]
+mod http_client;
 use middleware::{Boundary, Entrance, Failure, Pipeline};
 use operation::{Operation, Outcome};
 #[cfg(feature = "service-runtime")]
@@ -38,7 +40,7 @@ enum Scope { Request, Startup, Shutdown }
 use crate::mir::service::{
     binding::{BindingFailure, PathValues, Rejection, RequestHeaders, RequestView},
     handoff::{
-        COROUTINE_SERVICE_TABLE_ABI, CoroutineSlot, EXTERNAL_IO_SERVICE_TABLE_ABI, InputSlot,
+        COROUTINE_SERVICE_TABLE_ABI, CoroutineSlot, EXTERNAL_IO_SERVICE_TABLE_ABI, HTTP_CLIENT_SERVICE_TABLE_ABI, InputSlot,
         LIFESPAN_SERVICE_TABLE_ABI, NativeEntryPoint, OutputSlot, Packet, POSTGRES_ROWS_SERVICE_TABLE_ABI, POSTGRES_SERVICE_TABLE_ABI, RuntimeEntry, SERVICE_TABLE_ABI,
         SequentialGate,
     },
@@ -200,6 +202,12 @@ struct Body {
 // callback is part of the same static executable. No request or state is
 // retained by this value.
 unsafe impl Send for Body {}
+
+#[cfg(feature = "service-runtime-http-client")]
+unsafe extern "C" fn drop_dynamic_http(slot: *mut OutputSlot) {
+    let slot = unsafe { &mut *slot };
+    unsafe { libc::free(slot.take_body_owner()) };
+}
 
 impl AsRef<[u8]> for Body {
     fn as_ref(&self) -> &[u8] {
@@ -409,7 +417,16 @@ fn complete_response<const WRAPPED: bool>(
     // Validation and execution errors unwind before framework error
     // publication. An exception raised by cleanup supersedes the old one.
     let cleanup = resources.run();
-    route_reply::<WRAPPED>(route, symbols, if cleanup.0 == 0 { result } else { Ok(cleanup) }, boundary)
+    if cleanup.0 != 0 {
+        #[cfg(feature = "service-runtime-http-client")]
+        if let Ok((status, mut output)) = result {
+            if status == Fault::ServiceHttpDynamic as i32 {
+                unsafe { drop_dynamic_http(&mut output) };
+            }
+        }
+        return route_reply::<WRAPPED>(route, symbols, Ok(cleanup), boundary);
+    }
+    route_reply::<WRAPPED>(route, symbols, result, boundary)
 }
 
 // A wakeup grants exactly one step to the frame that issued it.
@@ -619,12 +636,18 @@ async fn drive_coroutine(
         None
     };
     let mut lease = postgres::Frame::new(scope);
+    #[cfg(feature = "service-runtime-http-client")]
+    let mut http = http_client::Frame::default();
     let result = async {
         let mut status = frame.step(true);
         while status == COROUTINE_PENDING {
             let ticket = frame.resume.suspend();
             let result = match frame.slot.take_operation() {
-                Some(Ok(operation)) => operation.run(life, database.as_deref(), &mut lease).await,
+                Some(Ok(operation)) => operation.run(
+                    life, database.as_deref(), &mut lease,
+                    #[cfg(feature = "service-runtime-http-client")]
+                    &mut http,
+                ).await,
                 Some(Err(error)) => Err(error),
                 None => {
                     web::request_checkpoint(life).await?;
@@ -644,7 +667,20 @@ async fn drive_coroutine(
         Ok(status)
     }.await;
     lease.finish().await;
-    result.map(|status| (status, frame.slot.take_output()))
+    let status = result?;
+    #[cfg(feature = "service-runtime-http-client")]
+    if status == Fault::ServiceHttpDynamic as i32 {
+        let (code, payload) = http.take_fault().ok_or_else(|| protocol("missing dynamic HTTP exception detail"))?;
+        let mut output = frame.slot.take_output();
+        return Ok(match operation::body(payload) {
+            Ok(body) => {
+                output.set_dynamic_http(code, body);
+                (status, output)
+            }
+            Err(fault) => (fault as i32, output),
+        });
+    }
+    Ok((status, frame.slot.take_output()))
 }
 
 #[cfg(test)]
@@ -784,6 +820,21 @@ fn route_reply<const WRAPPED: bool>(
     result: Result<(i32, OutputSlot), Rejection>,
     boundary: Option<&mut Boundary<'_>>,
 ) -> TransportResult<Reply> {
+    #[cfg(feature = "service-runtime-http-client")]
+    let result = match result {
+        Ok((status, output)) if status == Fault::ServiceHttpDynamic as i32 => {
+            let code = output.bits as u16;
+            let owner = Body { slot: output, release: drop_dynamic_http };
+            if WRAPPED && let Some(boundary) = boundary
+                && let Some(response) = boundary.handle(Failure::EndpointHttp(code)) {
+                return response;
+            }
+            let headers: &[(&str, &[u8])] = if matches!(code, 204 | 304) { &[] }
+                else { &[("content-type", b"application/json")] };
+            return web::owned_transport_response(code, owner, headers);
+        }
+        other => other,
+    };
     if WRAPPED && let Some(boundary) = boundary {
         let failure = match &result {
             Ok((0, _)) => None,
@@ -918,6 +969,7 @@ fn serve<const WRAPPED: bool>(
     let mut entries = table.routes.iter().chain(table.lifespan.iter().flatten());
     let coroutines = entries.clone().any(|route| route.entry.coroutine);
     let external_io = entries.clone().any(|route| route.entry.external_io);
+    let http_client = entries.clone().any(|route| route.entry.http_client);
     let postgres_rows = entries.clone().any(|route| route.entry.postgres_rows);
     let postgresql = entries.any(|route| route.entry.postgresql);
     if postgresql && !cfg!(feature = "service-runtime") {
@@ -926,8 +978,13 @@ fn serve<const WRAPPED: bool>(
     if external_io && !cfg!(feature = "service-runtime-io") {
         return Err("compiled service requires its external I/O Native host".into());
     }
+    if http_client && (!cfg!(feature = "service-runtime-http-client") || postgresql) {
+        return Err("compiled service requires its external HTTP Native host".into());
+    }
     let async_lifespan = table.lifespan.as_ref().is_some_and(|phases| phases.iter().any(|route| route.entry.coroutine));
-    let abi = if postgres_rows {
+    let abi = if http_client {
+        HTTP_CLIENT_SERVICE_TABLE_ABI
+    } else if postgres_rows {
         POSTGRES_ROWS_SERVICE_TABLE_ABI
     } else if postgresql {
         POSTGRES_SERVICE_TABLE_ABI
@@ -954,6 +1011,7 @@ fn serve<const WRAPPED: bool>(
         if symbols.call.is_none()
             || (*route.entry.result() == Ty::Bytes && symbols.body_drop.is_none())
             || (route.entry.external_io && !route.entry.coroutine)
+            || (route.entry.http_client && !route.entry.external_io)
             || (route.entry.dependencies_on_invalid != symbols.dependencies.is_some())
             || route.entry.request_cleanup != symbols.request_cleanup.is_some()
             || route.entry.request_cleanup != symbols.request_new.is_some()

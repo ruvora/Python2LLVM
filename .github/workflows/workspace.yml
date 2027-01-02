@@ -160,7 +160,7 @@ jobs:
                 --find-links /qualification/wheels -r "$fixtures/requirements-linux-amd64.txt"
               PYRUSTC_PG_RELEASE=1 bash "$fixtures/build_v130_candidate.sh" \
                 /qualification/candidate /approved /qualification/ipv4/hosts
-              for host in generalized.a generalized-http.a generalized-io.a generalized-postgresql-tls.a; do
+              for host in generalized.a generalized-http.a generalized-io.a generalized-postgresql-tls.a generalized-http-client.a; do
                 cmp "/qualification/candidate/native/payload/service/$host" \
                     "/qualification/candidate/hybrid/payload/service/$host"
                 sha256sum "/qualification/candidate/native/payload/service/$host"
@@ -180,6 +180,12 @@ jobs:
                 --compiler /qualification/postgresql-tools/compiler \
                 --host /qualification/candidate/native/payload/service/generalized-io.a \
                 --receipt /qualification/a3-middleware.json
+                ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
+                python -B "$fixtures/check_v150_httpx.py" \
+                  --cli /qualification/installed/bin/pyrustc \
+                  --compiler /qualification/postgresql-tools/compiler \
+                  --host /qualification/candidate/native/payload/service/generalized-http-client.a \
+                  --receipt /qualification/a4-httpx.json
               python -B "$fixtures/check_v140_startup.py" --cli /qualification/installed/bin/pyrustc
               python -B "$fixtures/check_v140_async_io.py" --cli /qualification/installed/bin/pyrustc
             '
@@ -279,6 +285,7 @@ jobs:
             ${{ runner.temp }}/python2llvm-service-proof/a4-postgresql-adoption.json
             ${{ runner.temp }}/python2llvm-service-proof/a2-postgresql-tls.json
             ${{ runner.temp }}/python2llvm-service-proof/a3-middleware.json
+              ${{ runner.temp }}/python2llvm-service-proof/a4-httpx.json
           if-no-files-found: error
       - name: Connect to the packaged services over external IPv4
         run: |

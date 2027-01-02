@@ -1037,6 +1037,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             _ => None,
         });
     let external_io = operations.clone().next().is_some();
+    let http_client = operations.clone().any(|operation| matches!(operation, hir::ServiceOperation::Http(_)));
     let postgresql = operations.clone().any(|operation| matches!(operation, hir::ServiceOperation::Postgres(_)));
     use hir::PostgresOperation as Pg;
     let postgres_rows = operations.clone().any(|operation| matches!(operation,
@@ -1087,6 +1088,7 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
             initial_yields: 0,
             coroutine: suspends,
             external_io,
+            http_client,
             postgresql,
             postgres_rows,
             dependencies_on_invalid,

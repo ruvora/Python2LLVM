@@ -1,0 +1,223 @@
+"""Exercise the installed Native HTTPX compatibility path over real TCP."""
+
+import argparse
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import socket
+import ssl
+import struct
+import subprocess
+import tempfile
+from threading import Event, Thread
+from urllib.parse import parse_qs, urlsplit
+from unittest.mock import patch
+
+from check_service_integration import cpython_server
+from check_service_product import build, refused, serve, service_fixture
+from check_service_safety import build as build_sanitized
+from check_v150_middleware import wire
+
+
+APP = """
+import os
+from fastapi import FastAPI, HTTPException
+import httpx as upstream
+
+BASE_URL: str = os.environ["A4_PROVIDER"]
+TOKEN: str = os.environ["A4_TOKEN"]
+app = FastAPI(openapi_url=None)
+
+@app.get("/health")
+def health() -> int:
+    return 42
+
+@app.get("/weather")
+async def weather(city: str, path: str):
+    params = {"key": TOKEN, "q": city, "aqi": "yes"}
+    async with upstream.AsyncClient(timeout=1) as client:
+        response = await client.get(BASE_URL + path, params=params)
+        if response.status_code != 200:
+            raise HTTPException(status_code=response.status_code, detail=response.json())
+        return response.json()
+
+@app.get("/redirect")
+async def redirect():
+    async with upstream.AsyncClient(timeout=1, follow_redirects=True) as client:
+        response = await client.get(BASE_URL + "/redirect")
+        return response.json()
+
+@app.get("/post")
+async def send():
+    async with upstream.AsyncClient(timeout=1) as client:
+        response = await client.post(BASE_URL + "/submit", json={"input": [True, None]},
+                                     headers={"X-Profile": "bounded"})
+        return response.json()
+
+@app.get("/reuse")
+async def reuse():
+    async with upstream.AsyncClient(timeout=1) as client:
+        first = await client.get(BASE_URL + "/peer")
+        second = await client.get(BASE_URL + "/peer")
+        return second.json()
+"""
+
+
+@contextmanager
+def provider(work):
+    cert, key = work / "provider.crt", work / "provider.key"
+    subprocess.run(
+        ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-noenc", "-days", "1",
+         "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1",
+         "-keyout", key, "-out", cert],
+        check=True, capture_output=True,
+    )
+    records = []
+    started, release = Event(), Event()
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self):
+            url = urlsplit(self.path)
+            records.append((self.command, url.path, parse_qs(url.query), self.client_address[1]))
+            if url.path == "/hold":
+                started.set()
+                release.wait(3)
+            if url.path == "/truncate":
+                self.send_response(200)
+                self.send_header("Content-Length", "400")
+                self.end_headers()
+                self.wfile.write(b'{')
+                self.close_connection = True
+                return
+            if url.path == "/bad-json":
+                return self.send(200, b'{invalid')
+            if url.path == "/redirect":
+                return self.send(302, b'{"next":true}', location="/data")
+            if url.path == "/limited":
+                return self.send(429, b'{"error":{"quota":[1,null,false]}}')
+            self.send(200, b' { "weather": [null,true,{"city":"Seoul"}], "value": 3.0, "value": 4.0 } ')
+
+        def do_POST(self):
+            body = self.rfile.read(int(self.headers["Content-Length"]))
+            records.append((self.command, self.path, json.loads(body), self.client_address[1]))
+            assert self.headers["Content-Type"] == "application/json"
+            assert self.headers["X-Profile"] == "bounded"
+            self.send(200, b'{"saved":true}')
+
+        def send(self, status, body, *, location=None):
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            if location is not None:
+                self.send_header("Location", location)
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except OSError:
+                pass
+
+        def log_message(self, *args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        tls.load_cert_chain(cert, key)
+        server.socket = tls.wrap_socket(server.socket, server_side=True)
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            yield f"https://127.0.0.1:{server.server_port}", cert, records, started, release
+        finally:
+            release.set()
+            server.shutdown()
+            thread.join()
+
+
+CASES = [
+    ("/weather?city=S%C3%A3o+Paulo&path=/data", 200),
+    ("/weather?city=Quota&path=/limited", 429),
+    ("/weather?city=Seoul&path=/bad-json", 500),
+    ("/weather?city=Seoul&path=/truncate", 500),
+    ("/weather?city=Seoul&path=/redirect", 302),
+    ("/redirect", 200),
+    ("/post", 200),
+    ("/reuse", 200),
+]
+
+
+def verify(port, records):
+    start = len(records)
+    results = [wire(port, path) for path, _ in CASES]
+    assert [reply[0] for reply in results] == [status for _, status in CASES], results
+    assert results[0][2] == b'{"weather":[null,true,{"city":"Seoul"}],"value":4.0}', results[0]
+    assert json.loads(results[1][2]) == {"detail": {"error": {"quota": [1, None, False]}}}
+    observed = records[start:]
+    assert observed[0][2] == {"key": ["synthetic-a4-token"], "q": ["São Paulo"], "aqi": ["yes"]}
+    assert observed[-1][1] == observed[-2][1] == "/peer" and observed[-1][3] == observed[-2][3]
+    return results, [item[:3] for item in observed]
+
+
+def verify_disconnect(port, started, release):
+    with socket.create_connection(("127.0.0.1", port), timeout=2) as request:
+        request.sendall(b"GET /weather?city=Seoul&path=/hold HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        assert started.wait(2)
+        assert wire(port, "/health")[2] == b"42"
+        request.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+    release.set()
+    assert wire(port, "/weather?city=Seoul&path=/data")[0] == 200
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cli", type=Path, required=True)
+    parser.add_argument("--compiler", type=Path)
+    parser.add_argument("--host", type=Path)
+    parser.add_argument("--receipt", type=Path)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="native-httpx-") as temp:
+        work = Path(temp)
+        source, project = service_fixture(work / "app", APP)
+        binary = work / "httpx.elf"
+        build(args.cli, project, binary, host="generalized-http-client.a")
+        assert b"synthetic-a4-token" not in binary.read_bytes()
+        with provider(work) as (address, ca, records, started, release):
+            settings = {"A4_PROVIDER": address, "A4_TOKEN": "synthetic-a4-token",
+                        "SSL_CERT_FILE": str(ca), "NO_PROXY": "127.0.0.1,localhost"}
+            with patch.dict(os.environ, settings):
+                with cpython_server(source.parent, "main:app") as port:
+                    expected = verify(port, records)
+                with serve(binary) as port:
+                    assert verify(port, records) == expected
+                    verify_disconnect(port, started, release)
+                if args.compiler:
+                    sanitized = work / "httpx-sanitized.elf"
+                    build_sanitized(args.compiler, args.host, source.parent, "main", "app", "preserve", sanitized)
+                    with serve(sanitized, forbidden_diagnostic="Sanitizer") as port:
+                        assert verify(port, records) == expected
+            for overrides in ({"SSL_CERT_FILE": ""}, {"A4_PROVIDER": address.replace("127.0.0.1", "localhost")}):
+                with patch.dict(os.environ, settings | overrides):
+                    with cpython_server(source.parent, "main:app") as port:
+                        reference = wire(port, "/weather?city=Seoul&path=/data")
+                    with serve(binary) as port:
+                        assert reference[0] == 500 and wire(port, "/weather?city=Seoul&path=/data") == reference
+        for old, new, diagnostic in (
+            ("timeout=1)", "timeout=1, verify=False)", "verified TLS"),
+            ("client.get(BASE_URL + path, params=params)", "client.stream(BASE_URL + path, params=params)", "GET or POST"),
+            ("return response.json()", "return response", "escapes its supported operation"),
+        ):
+            source.write_text(APP.replace(old, new, 1), encoding="utf-8")
+            refused(args.cli, project, binary, diagnostic)
+    result = {"tcp_differential": len(CASES), "certificate_rejections": 2,
+              "existing_elf_preservation": 3, "disconnect_and_concurrency": True,
+              "sanitizer": bool(args.compiler)}
+    if args.receipt:
+        args.receipt.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(result)
+
+
+if __name__ == "__main__":
+    main()
