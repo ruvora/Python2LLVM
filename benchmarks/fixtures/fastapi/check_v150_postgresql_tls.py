@@ -235,7 +235,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="v150-postgresql-") as temp:
         work = Path(temp)
         source = work / "upstream"
-        export(args.upstream, REVISION, source)
+        export(args.upstream.resolve(), REVISION, source)
         original = inputs(source)
         assert asyncio.run(original_database()) == 0, "the TLS fixture requires a fresh test database"
         with cpython_server(source, "src.main:app") as port:
