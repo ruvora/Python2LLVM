@@ -1,0 +1,26 @@
+{
+  "pgstac": {
+    "revision": "569df22c01ccc7e72d80bac5b63d8fad0f636e40",
+    "entry": "stac_fastapi.pgstac.app:create_app",
+    "diagnostic": "P180-S02 stac_fastapi/pgstac/app.py:11:1: unsupported or unresolved import 'brotli_asgi'",
+    "check_exit": 1,
+    "build_exit": 1,
+    "existing_output_preserved": true
+  },
+  "open-webui": {
+    "revision": "b8112d72b95e480f946f0688bed29321b61e65af",
+    "entry": "open_webui.main:app",
+    "diagnostic": "P180-S02 open_webui/__init__.py:3:8: unsupported or unresolved import 'random'",
+    "check_exit": 1,
+    "build_exit": 1,
+    "existing_output_preserved": true
+  },
+  "cweather": {
+    "revision": "ae96a0d588a1eaa9309f72fe320dc6da8d89c8d9",
+    "entry": "main:app",
+    "diagnostic": "P180-S02 main.py:3:1: unsupported or unresolved import 'fastapi.middleware.cors'",
+    "check_exit": 1,
+    "build_exit": 1,
+    "existing_output_preserved": true
+  }
+}

@@ -155,10 +155,12 @@ jobs:
               python -B "$fixtures/check_v130_adoption.py" \
                 --hello .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
                 --open-webui .ci-fixtures/open-webui --calculator .ci-fixtures/calculator \
-                --candidate /qualification/candidate --approved /approved --out /qualification/deployment
+                --candidate /qualification/candidate --approved /approved --out /qualification/deployment \
+                --blocker-evidence docs/benchmarks/evidence/v1.5.0/a1/upstream-diagnostics.json
               python -B "$fixtures/check_v130_compatibility.py" \
                 --cli /qualification/installed/bin/pyrustc \
                 --engine /qualification/bundle/payload/bin/pyrustc-native
+              python -B "$fixtures/check_v150_assembly.py" --cli /qualification/installed/bin/pyrustc
               python -B "$fixtures/check_v140_startup.py" --cli /qualification/installed/bin/pyrustc
               python -B "$fixtures/check_v140_async_io.py" --cli /qualification/installed/bin/pyrustc
             '
@@ -219,6 +221,7 @@ jobs:
                     --upstream .ci-fixtures/postgresql --output /qualification/postgresql-adoption-sanitized.elf
                 else
                   bash /qualification/candidate/native/install.sh --prefix /qualification/pg-installed
+                  python -B "$fixtures/check_v150_assembly.py" --cli /qualification/pg-installed/bin/pyrustc --postgres
                   python -B "$fixtures/check_v140_postgresql.py" --cli /qualification/pg-installed/bin/pyrustc \
                     --output /qualification/postgresql.elf --resource-receipt /qualification/a3-resources.json
                   python -B "$fixtures/check_v140_postgresql.py" \
@@ -337,6 +340,31 @@ jobs:
           ref: 3bc81b282005586de0ecc013249884098064e896
           path: .ci-fixtures/v120-app
           persist-credentials: false
+      - name: Check out the pinned CWeather backend
+        uses: actions/checkout@v4
+        with:
+          repository: joaovfarias/CWeather
+          ref: ae96a0d588a1eaa9309f72fe320dc6da8d89c8d9
+          path: .ci-fixtures/cweather
+          sparse-checkout: backend
+          persist-credentials: false
+      - name: Reproduce the CWeather TCP and HTTPS reference offline
+        run: |
+          image=python@sha256:44e000a07b48bef1517a2b14adc93c17af728ca98858b5e24c6e1b18de1b2ef2
+          wheels="$RUNNER_TEMP/cweather-wheels"
+          requirements=benchmarks/fixtures/fastapi/requirements-v150-cweather.txt
+          mkdir -p "$wheels"
+          docker run --rm --platform linux/amd64 --volume "$PWD:/source:ro" --volume "$wheels:/wheels" \
+            "$image" python -m pip download --disable-pip-version-check --only-binary=:all: \
+            --require-hashes --dest /wheels -r "/source/$requirements"
+          docker run --rm --platform linux/amd64 --network none --volume "$PWD:/source:ro" \
+            --volume "$wheels:/wheels:ro" --workdir /source "$image" sh -ec '
+              python -m pip --disable-pip-version-check install --no-index --require-hashes \
+                --find-links /wheels -q -r benchmarks/fixtures/fastapi/requirements-v150-cweather.txt
+              python -B benchmarks/fixtures/fastapi/check_v150_cweather.py \
+                --source .ci-fixtures/cweather/backend \
+                --expect docs/benchmarks/evidence/v1.5.0/a1/cweather-tcp.json
+            '
       - name: Compare with pinned FastAPI and Pydantic
         run: |
           docker run --rm --volume "$PWD:/source:ro" --workdir /source \

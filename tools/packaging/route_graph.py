@@ -1,6 +1,7 @@
 """Static FastAPI declaration analysis used by the development inspector."""
 
 import ast
+import keyword
 from dataclasses import dataclass, field, replace
 from hashlib import sha256
 from http import HTTPStatus
@@ -62,7 +63,7 @@ EXTERNAL_MEMBERS = {
     "os": frozenset({"getenv", "environ"}),
     "os.environ": frozenset({"get"}),
     "pathlib": frozenset({"Path", "PosixPath", "PurePath", "PurePosixPath"}),
-    "pydantic": frozenset({"BaseModel", "ConfigDict", "Field"}),
+    "pydantic": frozenset({"BaseModel", "ConfigDict", "Field", "create_model"}),
     "pyrustc_io": frozenset({"sleep", "tcp_exchange"}),
     "pyrustc_pg": frozenset({
         "open_pool", "close_pool", "acquire", "release", "begin", "commit", "rollback", "execute",
@@ -81,6 +82,7 @@ ROUTE_METADATA = frozenset({
     "tags", "name", "summary", "description", "response_description", "operation_id",
     "deprecated", "include_in_schema",
 })
+ROUTE_OPTIONS = ROUTE_METADATA | {"path", "dependencies", "status_code", "response_model", "response_model_by_alias"}
 PARAMETER = re.compile(r"\{([A-Za-z_][A-Za-z_0-9]*)(?::([^{}]+))?\}")
 CONVERTERS = {"str": "[^/]+", "int": "[0-9]+"}
 MISSING = object()
@@ -418,7 +420,10 @@ def required_argument(call, keywords, name, scope):
 def static_names(statements):
     names = set()
     for node in statements:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        if isinstance(node, ast.If):
+            names.update(static_names(node.body))
+            names.update(static_names(node.orelse))
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             names.add(node.name)
         elif isinstance(node, ast.Import):
             names.update(alias.asname or alias.name.split(".", 1)[0] for alias in node.names)
@@ -460,6 +465,7 @@ class Analyzer:
         self.factory_instances = {}
         self.flat_import_styles = {}
         self.models = {}
+        self.model_names = {}
         self.functions = {}
         self.state_sources = {}
         self.startup_reads = set()
@@ -959,6 +965,8 @@ class Analyzer:
                 return self.router(function.name, node, scope)
             if allow_factory and isinstance(function, Function) and not node.args and not node.keywords:
                 return self.factory(function)
+            if function == External("pydantic.create_model"):
+                return self.create_model(node, scope)
             if function == External("pydantic.Field"):
                 return read_field_declaration(node, scope.location)
             if isinstance(function, ModelSchema) or function == External("pydantic.ConfigDict"):
@@ -1081,10 +1089,11 @@ class Analyzer:
         method = decorator.func.attr
         if not isinstance(router, Router) or method not in METHODS:
             scope.fail(decorator, "expected a supported route decorator on a resolved FastAPI router")
-        keywords = options(decorator, ROUTE_METADATA | {
-            "path", "dependencies", "status_code", "response_model", "response_model_by_alias",
-        }, scope)
+        keywords = options(decorator, ROUTE_OPTIONS, scope)
         path_node = required_argument(decorator, keywords, "path", scope)
+        self.append_route(router, method, function, path_node, keywords, decorator, scope)
+
+    def append_route(self, router, method, function, path_node, keywords, declaration, scope):
         path = self.static_string(path_node, scope)
         if path and not path.startswith("/"):
             scope.fail(path_node, "route path must begin with '/'")
@@ -1111,14 +1120,40 @@ class Analyzer:
         returns = function.returns
         router.entries.append(Route(method.upper(), path, function.symbol, isinstance(function.node, ast.AsyncFunctionDef),
                                    function.parameters, dependencies, model.text if model else None,
-                                   returns.text if returns else None, status, scope.location(decorator),
+                                   returns.text if returns else None, status, scope.location(declaration),
                                    response_type=element_type(model.type_ref, model.fields) if model else None,
                                    return_type=element_type(returns.type_ref, returns.fields) if returns else None,
                                    response_by_alias=by_alias))
 
+    def add_route(self, call, scope):
+        router = self.reference(call.func.value, scope)
+        if not isinstance(router, Router):
+            scope.fail(call, "add_api_route requires a resolved FastAPI application or router")
+        keywords = options(call, ROUTE_OPTIONS | {"endpoint", "methods"}, scope)
+        if len(call.args) > 2 or any(isinstance(argument, ast.Starred) for argument in call.args):
+            scope.fail(call, "add_api_route expects a static path and endpoint")
+        for name, argument in zip(("path", "endpoint"), call.args):
+            if name in keywords:
+                scope.fail(argument, f"repeated add_api_route {name!r} argument")
+            keywords[name] = argument
+        if "path" not in keywords or "endpoint" not in keywords:
+            scope.fail(call, "add_api_route expects a static path and endpoint")
+        path_node = keywords.pop("path")
+        endpoint = keywords.pop("endpoint")
+        function = self.reference(endpoint, scope)
+        if not isinstance(function, Function):
+            scope.fail(endpoint, "add_api_route endpoint must be a resolved function")
+        method = "get"
+        methods = keywords.pop("methods", None)
+        if methods is not None and not (isinstance(methods, ast.Constant) and methods.value is None):
+            if not isinstance(methods, (ast.List, ast.Tuple)) or len(methods.elts) != 1:
+                scope.fail(methods, "add_api_route requires exactly one statically declared HTTP method")
+            method = literal(methods.elts[0], str, scope).lower()
+            if method not in METHODS:
+                scope.fail(methods.elts[0], "unsupported add_api_route HTTP method")
+        self.append_route(router, method, function, path_node, keywords, call, scope)
+
     def include(self, call, scope):
-        if not isinstance(call.func, ast.Attribute) or call.func.attr != "include_router":
-            scope.fail(call, "unsupported dynamic declaration or registration")
         keywords = options(call, {"router", "prefix", "dependencies", "tags", "deprecated", "include_in_schema"}, scope)
         parent = self.reference(call.func.value, scope)
         child = self.reference(required_argument(call, keywords, "router", scope), scope)
@@ -1158,16 +1193,41 @@ class Analyzer:
             if name == "model_config" or name.startswith("_") or name in names:
                 body.fail(item.target, f"unsupported or repeated model field {name!r}")
             names.add(name)
-            hint = self.hint(item.annotation, body)
-            if hint.binding is not None:
-                body.fail(item.annotation, "request bindings belong on endpoint parameters, not model fields")
-            assigned = self.field_declaration(item.value, body)
-            default = (field_default(item.value, body.location(item.value))
-                       if item.value is not None and assigned is None else ABSENT)
-            fields.append(make_field(name, body.location(item.target), hint.type_ref, hint.fields, assigned, default))
+            fields.append(self.model_field(name, item.target, item.annotation, item.value, body))
             if item.value is not None:
                 body.bind(name, OPAQUE, item.target)
-        symbol = scope.symbol(node.name, node)
+        return self.remember_model(node.name, node, fields, extra, scope)
+
+    def model_field(self, name, location, annotation, value, scope):
+        hint = self.hint(annotation, scope)
+        if hint.binding is not None:
+            scope.fail(annotation, "request bindings belong on endpoint parameters, not model fields")
+        assigned = self.field_declaration(value, scope)
+        default = field_default(value, scope.location(value)) if value is not None and assigned is None else ABSENT
+        return make_field(name, scope.location(location), hint.type_ref, hint.fields, assigned, default)
+
+    def create_model(self, node, scope):
+        if len(node.args) != 1:
+            scope.fail(node, "create_model requires one static model name and named field definitions")
+        name = self.static_string(node.args[0], scope)
+        if not name.isidentifier() or keyword.iskeyword(name) or name.startswith("_"):
+            scope.fail(node.args[0], "create_model requires a public model identifier")
+        fields, names = [], set()
+        for field in node.keywords:
+            key = field.arg
+            if key is None or key.startswith(("_", "model_")) or key in names:
+                scope.fail(field, "unsupported or repeated create_model field or option")
+            if not isinstance(field.value, ast.Tuple) or len(field.value.elts) != 2:
+                scope.fail(field.value, "create_model field requires a static (type, default) pair")
+            annotation, default = field.value.elts
+            fields.append(self.model_field(key, field, annotation, default, scope))
+            names.add(key)
+        return self.remember_model(name, node, fields, "ignore", scope)
+
+    def remember_model(self, name, node, fields, extra, scope):
+        symbol = scope.symbol(name, node)
+        if self.model_names.setdefault(symbol.name, symbol) != symbol:
+            scope.fail(node, "different model declarations share this qualified name")
         schema = ModelSchema(symbol, tuple(fields), extra)
         previous = self.models.setdefault(symbol, schema)
         if schema != previous:
@@ -1229,11 +1289,22 @@ class Analyzer:
                     continue
             scope.fail(target, "unsupported dynamic assignment or registration")
 
+    def declaration_condition(self, node, scope):
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            return not self.declaration_condition(node.operand, scope)
+        value = self.value(node, scope)
+        if type(value) is not bool:
+            scope.fail(node, "app assembly condition must be a static boolean")
+        return value
+
     def statements(self, statements, scope):
         for node in statements:
             if is_passive(node):
                 continue
-            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            if isinstance(node, ast.If):
+                branch = node.body if self.declaration_condition(node.test, scope) else node.orelse
+                self.statements(branch, scope)
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
                 self.assign(node, scope)
             elif isinstance(node, (ast.Import, ast.ImportFrom)):
                 self.imports(node, scope)
@@ -1255,8 +1326,14 @@ class Analyzer:
                 scope.bind(node.name, function, node)
             elif isinstance(node, ast.ClassDef):
                 scope.bind(node.name, self.model(node, scope), node)
-            elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
-                self.include(node.value, scope)
+            elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Attribute):
+                call = node.value
+                if call.func.attr == "include_router":
+                    self.include(call, scope)
+                elif call.func.attr == "add_api_route":
+                    self.add_route(call, scope)
+                else:
+                    scope.fail(call, "unsupported dynamic declaration or registration")
             else:
                 scope.fail(node, "unsupported dynamic declaration or registration")
 
