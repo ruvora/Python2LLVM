@@ -2,12 +2,13 @@
 use crate::hir::{Fault, PostgresOperation as Pg, ServiceOperation};
 use bytes::BytesMut;
 use futures_util::TryStreamExt;
+use smallvec::SmallVec;
 use std::collections::BTreeMap;
 use pyrustc_web_runtime::RequestLife;
 use std::{
-    error::Error, future::Future, sync::{Arc, Mutex}, time::Duration,
+    error::Error, future::Future, pin::Pin, sync::{Arc, Mutex}, time::Duration,
 };
-use tokio::{sync::{OwnedSemaphorePermit, Semaphore}, task::JoinHandle, time::{Instant, timeout, sleep_until}};
+use tokio::{sync::{OwnedSemaphorePermit, Semaphore, TryAcquireError}, task::JoinHandle, time::{Instant, timeout, sleep_until}};
 use tokio_postgres::{
     Client, Config, NoTls, Row,
     config::SslMode,
@@ -89,11 +90,18 @@ struct Session {
     driver: JoinHandle<()>,
 }
 
+type ConnectionFuture<'a> = std::pin::Pin<Box<dyn Future<Output = PgResult<Session>> + Send + 'a>>;
+
 impl Session {
-    async fn connect(config: &Config) -> PgResult<Self> {
-        let (client, connection) = config.connect(NoTls).await.map_err(|_| Fault::PostgresConnection)?;
-        let driver = tokio::spawn(async move { let _ = connection.await; });
-        Ok(Self { client: Some(client), driver })
+    // Startup and replacement connections need the handshake state. Keep
+    // that state out of the steady-state lease future and its request frame.
+    #[inline(never)]
+    fn connect(config: &Config) -> ConnectionFuture<'_> {
+        Box::pin(async move {
+            let (client, connection) = config.connect(NoTls).await.map_err(|_| Fault::PostgresConnection)?;
+            let driver = tokio::spawn(async move { let _ = connection.await; });
+            Ok(Self { client: Some(client), driver })
+        })
     }
 
     fn client(&self) -> &Client { self.client.as_ref().expect("live PostgreSQL session") }
@@ -132,9 +140,15 @@ impl Pool {
     }
 
     async fn acquire(self: &Arc<Self>, life: &RequestLife, end: Instant) -> PgResult<Lease> {
-        let permit = deadline(life, end, async {
-            self.permits.clone().acquire_owned().await.map_err(|_| Fault::PostgresState)
-        }).await?;
+        if life.is_disconnected() { return Err(Fault::ServiceCancelled); }
+        if Instant::now() >= end { return Err(Fault::ServiceTimeout); }
+        let permit = match self.permits.clone().try_acquire_owned() {
+            Ok(permit) => permit,
+            Err(TryAcquireError::Closed) => return Err(Fault::PostgresState),
+            Err(TryAcquireError::NoPermits) => deadline(life, end, async {
+                self.permits.clone().acquire_owned().await.map_err(|_| Fault::PostgresState)
+            }).await?,
+        };
         let previous = self.sessions().pop();
         let session = match previous {
             Some(session) if !session.client().is_closed() => session,
@@ -212,40 +226,9 @@ impl Lease {
             Command::Commit if self.transaction == Transaction::Active => (Pg::Commit, "COMMIT"),
             Command::Rollback if self.transaction != Transaction::Idle => (Pg::Rollback, "ROLLBACK"),
             Command::Query { operation, sql, parameters } if self.transaction != Transaction::Failed => {
-                // Preparation is a separate wait. If it is interrupted the actual
-                // statement is never submitted by this operation.
-                let prepared = wait(life, deadline, client, client.prepare(&sql)).await;
-                let statement = self.settle(Pg::Execute, prepared).await?;
-                let client = self.session.as_ref().ok_or(Fault::PostgresState)?.client();
-                let values: Vec<&(dyn ToSql + Sync)> = parameters.iter().map(|p| p as &(dyn ToSql + Sync)).collect();
-                if statement.params().len() != values.len() { return Err(Fault::Value); }
-                let completed = if matches!(operation, Pg::Execute | Pg::ExecuteSchema) {
-                    let result = wait(life, deadline, client, client.execute(&statement, &values)).await;
-                    self.settle(operation, result).await
-                        .and_then(|count| i64::try_from(count).map_err(|_| Fault::Overflow))
-                        .map(|count| QueryOutcome::Value(Outcome::Scalar(count as u64)))
-                } else if matches!(operation, Pg::FetchRows | Pg::FetchRow) {
-                    let future = async {
-                        let stream = client.query_raw(&statement, values).await?;
-                        tokio::pin!(stream);
-                        let mut rows = ResultRows::default();
-                        let mut bytes = 0;
-                        let mut failure = None;
-                        while let Some(row) = stream.try_next().await? {
-                            if failure.is_some() || (operation == Pg::FetchRow && !rows.values.is_empty()) {
-                                continue;
-                            }
-                            failure = rows.push(&row, &mut bytes).err();
-                        }
-                        Ok(failure.map_or(Ok(rows), Err))
-                    };
-                    let result = wait(life, deadline, client, future).await;
-                    self.settle(operation, result).await?.map(|rows| QueryOutcome::Rows(rows, operation == Pg::FetchRow))
-                } else {
-                    let result = wait(life, deadline, client, client.query_one(&statement, &values)).await;
-                    self.settle(operation, result).await.and_then(|row| scalar(operation, &row)).map(QueryOutcome::Value)
-                };
-                return completed;
+                let pending = run_query(client, life, deadline, operation, &sql, &parameters);
+                let result = wait(life, deadline, client, pending).await;
+                return self.settle(operation, result).await?;
             }
             _ => return Err(Fault::PostgresState),
         };
@@ -295,6 +278,43 @@ impl Lease {
 enum QueryOutcome {
     Value(Outcome),
     Rows(ResultRows, bool),
+}
+
+async fn run_query(client: &Client, life: &RequestLife, deadline: Instant, operation: Pg,
+    sql: &str, parameters: &[Parameter]) -> Result<PgResult<QueryOutcome>, tokio_postgres::Error>
+{
+    let statement = client.prepare(sql).await?;
+    // A successful preparation must not submit SQL if the request finished
+    // waiting in the same poll that delivered the preparation result.
+    if life.is_disconnected() { return Ok(Err(Fault::ServiceCancelled)); }
+    if Instant::now() >= deadline { return Ok(Err(Fault::ServiceTimeout)); }
+    if statement.params().len() != parameters.len() { return Ok(Err(Fault::Value)); }
+    let values: SmallVec<[&(dyn ToSql + Sync); 2]> =
+        parameters.iter().map(|value| value as &(dyn ToSql + Sync)).collect();
+    match operation {
+        Pg::Execute | Pg::ExecuteSchema => {
+            let count = client.execute(&statement, &values).await?;
+            Ok(i64::try_from(count).map_err(|_| Fault::Overflow)
+                .map(|count| QueryOutcome::Value(Outcome::Scalar(count as u64))))
+        }
+        Pg::FetchRows | Pg::FetchRow => {
+            let stream = client.query_raw(&statement, values.into_iter()).await?;
+            tokio::pin!(stream);
+            let mut rows = ResultRows::default();
+            let mut bytes = 0;
+            let mut failure = None;
+            while let Some(row) = stream.try_next().await? {
+                if failure.is_none() && (operation == Pg::FetchRows || rows.values.is_empty()) {
+                    failure = rows.push(&row, &mut bytes).err();
+                }
+            }
+            Ok(failure.map_or(Ok(QueryOutcome::Rows(rows, operation == Pg::FetchRow)), Err))
+        }
+        _ => {
+            let row = client.query_one(&statement, &values).await?;
+            Ok(scalar(operation, &row).map(QueryOutcome::Value))
+        }
+    }
 }
 
 #[derive(Default)]
@@ -375,9 +395,9 @@ enum Wait<T> {
     Interrupted { cause: Fault, terminal: Option<Result<T, tokio_postgres::Error>>, submitted: bool },
 }
 
-async fn wait<T>(
+async fn wait<T: Send>(
     life: &RequestLife, deadline: Instant, client: &Client,
-    query: impl Future<Output = Result<T, tokio_postgres::Error>>,
+    query: impl Future<Output = Result<T, tokio_postgres::Error>> + Send,
 ) -> Wait<T> {
     tokio::pin!(query);
     let mut submitted = false;
@@ -388,18 +408,29 @@ async fn wait<T>(
         result = async { submitted = true; query.as_mut().await } => return Wait::Completed(result),
     };
     let terminal = if submitted {
-        let cancel = client.cancel_token();
-        let (_, outcome) = tokio::join!(
-            timeout(CLEANUP_BUDGET, cancel.cancel_query(NoTls)),
-            timeout(CLEANUP_BUDGET, query),
-        );
-        outcome.ok()
+        cancel_and_drain(client, query.as_mut()).await
     } else {
         None
     };
     Wait::Interrupted { cause, terminal, submitted }
 }
 
+#[cold]
+#[inline(never)]
+fn cancel_and_drain<'a, T: Send + 'a>(client: &'a Client,
+    query: Pin<&'a mut (dyn Future<Output = Result<T, tokio_postgres::Error>> + Send)>,
+) -> Pin<Box<dyn Future<Output = Option<Result<T, tokio_postgres::Error>>> + Send + 'a>> {
+    Box::pin(async move {
+        let cancel = client.cancel_token();
+        let (_, outcome) = tokio::join!(
+            timeout(CLEANUP_BUDGET, cancel.cancel_query(NoTls)),
+            timeout(CLEANUP_BUDGET, query),
+        );
+        outcome.ok()
+    })
+}
+
+#[cold]
 fn classify(error: &tokio_postgres::Error) -> Fault {
     match error.as_db_error() {
         Some(error) if error.code().code().starts_with("23") => Fault::PostgresConstraint,

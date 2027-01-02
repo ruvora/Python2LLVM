@@ -9,7 +9,8 @@ import re
 import runpy
 import subprocess
 
-from product import GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_SERVICE_HOST, digest, local_file, run, syntax_diagnostic
+from product import (GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_SERVICE_HOST, POSTGRESQL_LINKER,
+                     POSTGRESQL_LINKER_FILES, digest, local_file, run, syntax_diagnostic)
 from service_contract import ServiceUnsupported, verify_composed
 
 
@@ -265,8 +266,17 @@ def compile_service(installation, plan, stage, executable, optimization):
             host = installation / archives[profile]
             if not host.is_file():
                 host = installation / GENERAL_SERVICE_HOST
+            link = ("-Wl,--gc-sections",)
+            if profile == "postgresql":
+                files = json.loads((installation / "release.json").read_text(encoding="utf-8"))["files"]
+                if POSTGRESQL_LINKER in files:
+                    if any(not (installation / name).is_file() for name in POSTGRESQL_LINKER_FILES):
+                        raise ServiceUnsupported("the installed PostgreSQL linker is incomplete")
+                    linker_dir = (installation / POSTGRESQL_LINKER).parent
+                    link = (f"-B{linker_dir}/", "-fuse-ld=lld",
+                            "-Wl,--gc-sections,--rosegment,--icf=safe,-z,pack-relative-relocs")
             # Keep only math routines retained by the generated code and host.
-            tool("cc", "-Wl,--gc-sections", *sorted(stage.glob("*.o")),
+            tool("cc", *link, *sorted(stage.glob("*.o")),
                  host, "-ldl", "-lpthread",
                  "-Wl,--push-state,-Bstatic", "-lm", "-Wl,--pop-state",
                  "-o", executable, phase="Native service link failed")

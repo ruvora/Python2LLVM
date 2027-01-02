@@ -17,6 +17,7 @@ TOOLCHAIN, COMMIT = TOOLCHAINS["hybrid"]
 NATIVE_PATH = "bin/pyrustc-native"
 HOST_PATH = "service/generalized.a"
 SPECIALIZED_HOST_PATHS = ("service/generalized-http.a", "service/generalized-io.a")
+POSTGRESQL_LINKER_PATHS = ("service/linker/ld.lld", "service/lib/libLLVM.so.23.1-rust-1.102.0-nightly")
 SPLIT_HOST_SOURCE = "native-v1.4.0-source.tar.gz"
 SOURCE_ARCHIVES = {
     "native-v1.1.0-source.tar.gz": None,
@@ -72,6 +73,7 @@ def build(work):
         subprocess.run(["cargo", f"+{TOOLCHAIN}", "build", *options, "--bin", "pyrustc-native"],
                        cwd=source, env=environment, check=True)
         if (work / "split-hosts").is_file():
+            host_environment["PYRUSTC_PG_RELEASE"] = "1"
             subprocess.run(["bash", "tools/build/build-generalized-hosts.sh", str(work / "hosts"), str(target),
                             "--config", str(patch)],
                            cwd=source, env=host_environment, check=True)
@@ -124,6 +126,8 @@ def publish(work, original, result, replacement_hybrid):
         if (work / "split-hosts").is_file():
             files.update({name: work / "hosts" / Path(name).name
                           for name in (HOST_PATH, *SPECIALIZED_HOST_PATHS) if name in manifest["files"]})
+            files.update({name: work / "hosts/relr-linker" / Path(name).name
+                          for name in POSTGRESQL_LINKER_PATHS if name in manifest["files"]})
         else:
             files[HOST_PATH] = target / "libpyrustc_native.a"
         installed_hosts = {name for name in (HOST_PATH, *SPECIALIZED_HOST_PATHS) if name in manifest["files"]}

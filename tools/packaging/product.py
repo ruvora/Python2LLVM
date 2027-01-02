@@ -31,6 +31,9 @@ GENERAL_SERVICE_MODULES = (*V110_GENERAL_SERVICE_MODULES, "resource_lifetimes", 
 GENERAL_SERVICE_HOST = "service/generalized.a"
 GENERAL_HTTP_HOST = "service/generalized-http.a"
 GENERAL_IO_HOST = "service/generalized-io.a"
+POSTGRESQL_LINKER = "service/linker/ld.lld"
+POSTGRESQL_LINKER_LIBRARY = "service/lib/libLLVM.so.23.1-rust-1.102.0-nightly"
+POSTGRESQL_LINKER_FILES = frozenset({POSTGRESQL_LINKER, POSTGRESQL_LINKER_LIBRARY})
 
 
 class SourceError(Exception):

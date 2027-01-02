@@ -27,6 +27,8 @@ def check(root, previous, rebuilt):
             assert digest(rebuilt / "candidate" / f"{app}-{flavor}") == data["programs"]["native"]["sha256"]
     for leaf, checksum in freeze["postgresql"]["project"].items():
         assert digest(pg / leaf) == checksum
+    for flavor in ("native", "hybrid"):
+        assert digest(rebuilt / "candidate" / f"postgresql-{flavor}") == freeze["postgresql"]["program"]["sha256"]
 
     profiles = {}
     with TemporaryDirectory(dir=root) as folder:

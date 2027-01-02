@@ -16,6 +16,9 @@ common=(--engine "$target/release/pyrustc-native" --llvm /usr/lib/llvm-19/lib/li
     --generalized-service-host "$hosts/generalized.a"
     --generalized-http-host "$hosts/generalized-http.a"
     --generalized-io-host "$hosts/generalized-io.a")
+if [[ ${PYRUSTC_PG_RELEASE:-0} == 1 ]]; then
+    common+=(--postgresql-linker "$hosts/relr-linker")
+fi
 mkdir -p "$out"
 python -B tools/packaging/make-bundle.py "${common[@]}" --out "$out/native" --version v1.3.0-a4-preview
 python -B tools/packaging/make-bundle.py "${common[@]}" --out "$out/hybrid" --version v1.3.0-a4-preview-hybrid \

@@ -146,7 +146,8 @@ jobs:
               fixtures=benchmarks/fixtures/fastapi
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
                 --find-links /qualification/wheels -r "$fixtures/requirements-linux-amd64.txt"
-              bash "$fixtures/build_v130_candidate.sh" /qualification/candidate /approved /qualification/ipv4/hosts
+              PYRUSTC_PG_RELEASE=1 bash "$fixtures/build_v130_candidate.sh" \
+                /qualification/candidate /approved /qualification/ipv4/hosts
               python -B "$fixtures/check_v130_adoption.py" \
                 --hello .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
                 --open-webui .ci-fixtures/open-webui --calculator .ci-fixtures/calculator \
@@ -205,6 +206,8 @@ jobs:
                     --cli /qualification/pg-adoption-installed/bin/pyrustc --upstream .ci-fixtures/postgresql \
                     --output /qualification/postgresql-adoption.elf --receipt /qualification/a4-postgresql-adoption.json \
                     --rollback /qualification/python2llvm-v1.3.0-linux-x86_64/install/native /qualification/candidate/native
+                  printf "%s  %s\n" 5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89 \
+                    /qualification/postgresql-adoption.elf | sha256sum -c -
                 elif [ "$PROFILE" = adoption-sanitized ]; then
                   python -B "$fixtures/check_v140_postgresql_adoption.py" \
                     --compiler /qualification/postgresql-tools/compiler --host /qualification/postgresql-tools/host.a \
