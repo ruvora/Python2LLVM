@@ -331,6 +331,12 @@ impl RuntimeEntry {
         self.state
     }
 
+    #[cfg(feature = "service-runtime-http")]
+    pub(crate) fn http_exception_status(&self, output: &OutputSlot) -> Result<u16, &'static str> {
+        self.http.get(output.exception_site as usize).map(|(status, _)| *status)
+            .ok_or("unrecognized Native HTTPException source site")
+    }
+
     pub fn response_status(&self) -> u16 {
         self.response_status
     }

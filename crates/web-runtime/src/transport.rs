@@ -256,6 +256,35 @@ impl Drop for BufferedHandoff {
 }
 
 impl Reply {
+    /// Update a buffered reply before body handoff, preserving its owner.
+    pub fn set_buffered_header(&mut self, name: &str, value: &[u8], append: bool) -> TransportResult<()> {
+        let Self::OwnedBuffered(response) = self else {
+            return Err(TransportError::Protocol("middleware requires an owned buffered response".into()));
+        };
+        let name = hyper::header::HeaderName::from_bytes(name.as_bytes())
+            .map_err(|error| TransportError::Protocol(error.to_string()))?;
+        if matches!(name.as_str(), "content-length" | "transfer-encoding" | "connection" | "upgrade" | "trailer") {
+            return Err(TransportError::Protocol("HTTP transport owns response framing".into()));
+        }
+        let value = hyper::header::HeaderValue::from_bytes(value)
+            .map_err(|error| TransportError::Protocol(error.to_string()))?;
+        if append { response.headers.append(name, value); } else { response.headers.insert(name, value); }
+        Ok(())
+    }
+
+    pub fn add_buffered_vary(&mut self, field: &[u8]) -> TransportResult<()> {
+        let Self::OwnedBuffered(response) = self else {
+            return Err(TransportError::Protocol("middleware requires an owned buffered response".into()));
+        };
+        let mut value = Vec::new();
+        for previous in response.headers.get_all(hyper::header::VARY) {
+            value.extend_from_slice(previous.as_bytes());
+            value.extend_from_slice(b", ");
+        }
+        value.extend_from_slice(field);
+        self.set_buffered_header("vary", &value, false)
+    }
+
     /// Observe the final buffered body entering the HTTP transport. This
     /// acknowledges ownership transfer, independently of socket delivery.
     pub fn on_body_handoff(self, callback: impl FnOnce(BodyHandoff) + Send + 'static) -> TransportResult<Self> {

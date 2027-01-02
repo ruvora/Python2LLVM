@@ -52,7 +52,9 @@ def verify(root):
     if version in {"v1.1.0", "v1.1.0-hybrid"}:
         modules = V110_GENERAL_SERVICE_MODULES
     elif version in {"v1.2.0", "v1.2.0-hybrid", "v1.3.0", "v1.3.0-hybrid"}:
-        modules = tuple(module for module in GENERAL_SERVICE_MODULES if module != "asyncpg_compat")
+        modules = tuple(module for module in GENERAL_SERVICE_MODULES if module not in {"asyncpg_compat", "middleware_plan"})
+    elif version in {"v1.4.0", "v1.4.0-hybrid"}:
+        modules = tuple(module for module in GENERAL_SERVICE_MODULES if module != "middleware_plan")
     else:
         modules = GENERAL_SERVICE_MODULES
     generalized = {GENERAL_SERVICE_HOST, *(f"{module}.py" for module in modules)}

@@ -111,4 +111,6 @@ def compiler_input(graph, analyzer, *, concurrency="preserve"):
         result["direct_helpers"] = [asdict(helper) for helper in helpers]
     if lifespan is not None:
         result["lifespan"] = lifespan
+    if graph.middleware or graph.exception_handlers:
+        result["middleware"] = {"layers": graph.middleware, "handlers": graph.exception_handlers}
     return result

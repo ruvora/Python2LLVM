@@ -114,6 +114,7 @@ pub fn emit_service(
     if service.routes.is_empty() {
         return Err("Native service has no routes".into());
     }
+    let middleware = crate::mir::service::verified_middleware(service)?;
     let entries = (0..service.routes.len())
         .map(|index| crate::mir::service::handoff::lower(service, index))
         .collect::<Result<Vec<_>, _>>()?;
@@ -169,6 +170,9 @@ pub fn emit_service(
     if let Some(lifespan) = lifespan {
         table["lifespan"] = serde_json::Value::Array(lifespan);
     }
+    if let Some(middleware) = middleware {
+        table["middleware"] = serde_json::to_value(middleware).map_err(|error| error.to_string())?;
+    }
     let metadata = serde_json::to_vec(&table).map_err(|error| error.to_string())?;
     for (label, object) in support_objects(&units).into_iter().map(|(label, object)| {
         if label == "json-output" {
@@ -180,7 +184,7 @@ pub fn emit_service(
         std::fs::write(directory.join(format!("support-{label}.o")), object)
             .map_err(|error| error.to_string())?;
     }
-    emit_main(directory, &entries, &symbols, &metadata)?;
+    emit_main(directory, &entries, &symbols, &metadata, middleware.is_some())?;
     let profile = match abi {
         crate::mir::service::handoff::POSTGRES_SERVICE_TABLE_ABI
         | crate::mir::service::handoff::POSTGRES_ROWS_SERVICE_TABLE_ABI => "postgresql",
@@ -195,6 +199,7 @@ fn emit_main(
     entries: &[NativeEntry],
     symbols: &[RouteSymbols],
     metadata: &[u8],
+    middleware: bool,
 ) -> Result<(), String> {
     unsafe {
         let llvm = Module::new("service-host-main", false)?;
@@ -248,7 +253,7 @@ fn emit_main(
         LLVMSetLinkage(callback_table, LLVMLinkage::LLVMPrivateLinkage);
 
         let host = llvm.define(
-            c"pyr_service_run",
+            if middleware { c"pyr_service_run_middleware" } else { c"pyr_service_run" },
             llvm.int(32),
             &mut [
                 llvm.int(32),
