@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.0
+
+- Added supported startup environment reads, static Linux path expressions, and `typing.Type[T]` annotations.
+- Added bounded asynchronous timers and numeric IPv4 TCP exchanges with monotonic deadlines and verified cleanup.
+- Added Native PostgreSQL pools, typed prepared queries, transactions, and a statically supported subset of asyncpg. The pinned upstream users service builds from its original source.
+- Qualified Debian 12 x86-64 deployment and PostgreSQL ELF linking with packed relative relocations. Passed all 80 quantitative gates with zero exceptions. [Release notes](releases/v1.4.0.md)
+
 ## v1.3.0
 
 - Added mixed integer and floating-point comparisons, `AsyncContextManager` aliases, `base64.b64encode(bytes)`, and static resolution of eligible locked pure-Python dependencies.

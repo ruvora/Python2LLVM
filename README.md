@@ -39,11 +39,13 @@ flowchart TD
 
 Native FastAPI compilation incorporates supported routes and user functions into the generated application code. A prebuilt HTTP transport host provides the network and request-execution boundary. The compiler preserves the supported application's request binding, response contracts, and lifetime behavior.
 
-The current release is v1.3.0. The validated platform is Debian 12 on Linux x86-64. The approved installer uses `pyrustc` as the command and `pyrustc.toml` as the project configuration filename.
+The current release is v1.4.0. The validated platform is Debian 12 on Linux x86-64. The approved installer uses `pyrustc` as the command and `pyrustc.toml` as the project configuration filename.
 
 ### Generalized FastAPI compilation
 
 v1.1.0 extends Native FastAPI compilation to supported application structures across modules and packages. It compiles route declarations, typed request and response models, dependencies, and shared state into an application object that links against a common HTTP host. It preserves the approved v1.0.0 order service path. [Supported patterns](docs/guides/compatibility.md#generalized-native-services) · [Release qualification](archive/releases/v1.1.0/official-release.md)
+
+v1.4.0 adds bounded asynchronous timers, IPv4 TCP exchanges, and PostgreSQL access for supported Native services. The Native runtime owns in-flight I/O and drains or retires PostgreSQL sessions on cancellation. The pinned `fastapi-asyncpg-demo` builds from the original sources with a project manifest. PostgreSQL transport is explicitly non-TLS on a trusted network, and the generated PostgreSQL ELF requires a loader that provides `GLIBC_ABI_DT_RELR`. [Support and deployment requirements](docs/guides/compatibility.md#v140)
 
 ## Architecture
 
@@ -144,7 +146,7 @@ The validated build and deployment environment is Debian 12, Linux x86-64. The b
 
 Follow the [installation and deployment guide](docs/guides/getting-started.md) for prerequisites and release-bundle layout.
 
-From the extracted `python2llvm-v1.3.0-linux-x86_64.tar.gz` archive, enter the `install/native` directory and install under your home directory:
+From the extracted `python2llvm-v1.4.0-linux-x86_64.tar.gz` archive, enter the `install/native` directory and install under your home directory:
 
 ```sh
 ./install.sh --prefix "$HOME/.local"
@@ -217,6 +219,10 @@ This configuration is not a general-purpose FastAPI adapter. The service compile
 
 Performance is evaluated on executable applications, with CPython serving as the behavioral reference and functionally equivalent Rust services serving as a Native performance reference.
 
+### v1.4.0 qualification
+
+v1.4.0 passed all 80 quantitative gates with zero performance exceptions. The installed PostgreSQL ELF passed a 30-minute run of 921,600 requests with zero unexpected errors. Native and Hybrid offline restoration reproduced all 16 service ELFs. [Final qualification](docs/benchmarks/evidence/v1.4.0/r1/final/README.md)
+
 ### v1.3.0 qualification
 
 v1.3.0 passed all 76 gates with zero performance exceptions, including 44 Rust-relative loopback gates, 12 Rust-relative external IPv4 gates, and 20 regressions against v1.2.0. Four 30-minute runs processed 3,686,400 requests with zero unexpected errors. [Release qualification](docs/benchmarks/v1.3.0-r1.md)
@@ -260,7 +266,7 @@ The [language contract](docs/design/language-spec.md) describes intended semanti
 
 ### Release status
 
-The official development baseline is v1.3.0. This release expands static language and dependency support, supports nested async functions with multiple suspension points, and adds explicit IPv4 deployment. [GitHub release](https://github.com/ruvora/Python2LLVM/releases/tag/v1.3.0) · [Compatibility](docs/guides/compatibility.md#v130) · [Release baseline](archive/releases/v1.3.0/RELEASE-BASELINE.json) · [Roadmap](docs/ROADMAP.md)
+The official development baseline is v1.4.0. It covers bounded asynchronous I/O and PostgreSQL integration for Native services. [GitHub release](https://github.com/ruvora/Python2LLVM/releases/tag/v1.4.0) · [Compatibility](docs/guides/compatibility.md#v140) · [Release baseline](archive/releases/v1.4.0/RELEASE-BASELINE.json) · [Roadmap](docs/ROADMAP.md)
 
 ## Open questions
 
@@ -280,6 +286,7 @@ The following areas remain of interest for future development:
 - [Compiler, runtime, and transport design](docs/design/README.md)
 - [End-to-end FastAPI execution](docs/design/fastapi.md)
 - [Service performance methodology](docs/benchmarks/README.md)
+- [v1.4.0 release record](archive/releases/v1.4.0/official-release.md)
 - [v1.3.0 release record](archive/releases/v1.3.0/official-release.md)
 - [v1.2.0 release record](archive/releases/v1.2.0/official-release.md)
 - [v1.1.0 release record](archive/releases/v1.1.0/official-release.md)

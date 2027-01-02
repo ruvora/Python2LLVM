@@ -1,10 +1,10 @@
 # Install, build, and deploy
 
-Use Debian 12 Linux x86-64. The v1.3.0 build CLI uses system Python 3.11 and checks glibc 2.36, GCC 12.2, and GNU ld 2.40. Native HTTP builds also use `opt-19` and `llc-19` from LLVM 19.1.7. The release bundle supplies the compiler and its bundled libraries. [Compatibility](compatibility.md) · [Building the compiler from source](../../tools/README.md)
+Use Debian 12 Linux x86-64. The v1.4.0 build CLI uses system Python 3.11 and checks glibc 2.36, GCC 12.2, and GNU ld 2.40. Native HTTP builds also use `opt-19` and `llc-19` from LLVM 19.1.7. The release bundle supplies the compiler and the linker used for PostgreSQL services. [Compatibility](compatibility.md) · [Building the compiler from source](../../tools/README.md)
 
 ## Install from the release bundle
 
-Download and extract `python2llvm-v1.3.0-linux-x86_64.tar.gz`. From its `install/native` directory, run the following commands. Use `install/hybrid` for the Hybrid-enabled installation. [GitHub release](https://github.com/ruvora/Python2LLVM/releases/tag/v1.3.0)
+Download and extract `python2llvm-v1.4.0-linux-x86_64.tar.gz`. From its `install/native` directory, run the following commands. Use `install/hybrid` for the Hybrid-enabled installation. [GitHub release](https://github.com/ruvora/Python2LLVM/releases/tag/v1.4.0)
 
 ```sh
 ./install.sh --prefix "$HOME/.local"
@@ -12,7 +12,7 @@ export PATH="$HOME/.local/bin:$PATH"
 pyrustc --version
 ```
 
-The Native launcher's installed version is `v1.3.0`. Select `profile = "hybrid"` in the project file to build a Hybrid CLI application with the Hybrid-enabled installer.
+The Native launcher's installed version is `v1.4.0`. Select `profile = "hybrid"` in the project file to build a Hybrid CLI application with the Hybrid-enabled installer.
 
 ## Build a CLI example
 
@@ -63,7 +63,7 @@ In a second terminal, send `curl -fsS http://127.0.0.1:8000/health`. The [invent
 
 ## Build a multi-module service
 
-From the v1.3.0 source checkout, build the [card catalog fixture](../../benchmarks/fixtures/fastapi/a8a/) with the same public commands.
+From the v1.4.0 source checkout, build the [card catalog fixture](../../benchmarks/fixtures/fastapi/a8a/) with the same public commands.
 
 ```sh
 cd benchmarks/fixtures/fastapi/a8a
@@ -98,6 +98,8 @@ Malformed addresses and ports exit with code `2`. If the kernel refuses the bind
 
 Copy the ELF and provide its required system libraries on a compatible Debian 12 x86-64 host. The Native executable runs directly. The compiler, Python used by the CLI, and LLVM build tools belong on the build host. Check system-library dependencies and the service response on the target before switching traffic. Use the [IPv4 listener options](#bind-a-service-to-ipv4) to select the address for deployment.
 
+PostgreSQL-enabled ELFs require a glibc loader that provides `GLIBC_ABI_DT_RELR`. Run these services on the validated Debian 12 x86-64 target and configure the explicit non-TLS PostgreSQL transport on a trusted or isolated network. [PostgreSQL deployment scope](compatibility.md#v140)
+
 The v1.2.0 adoption fixture includes a project manifest for the pinned upstream `hello-fastapi` app. Place that manifest next to upstream `main.py` and use the Native service commands above. A request to the root of the resulting service returns `{"Hello":"World"}`. [Pinned app, manifest, and requests](../../benchmarks/fixtures/fastapi/v120-a0/)
 
 ## Cache, diagnostics, and rollback
@@ -113,4 +115,4 @@ Install `strace` on the build host to use `pyrustc build --cache-dir .pyrustc-ca
 
 For Native HTTP diagnostics, set `PYRUSTC_HTTP_LOG=1` when starting the service. A status in the server log records the response prepared by the server. Verify client receipt separately.
 
-To restore the Native v1.2.0 compiler already installed under the same prefix, run `./install.sh --prefix "$HOME/.local" --rollback v1.2.0` from an extracted installer directory and confirm with `pyrustc --version`. To roll back a service, redeploy its previous ELF, restart it, and verify a TCP response. The application controls recovery of its persistent state. [Offline installation and rollback evidence](../../archive/releases/v1.3.0/installer-verification.json)
+To restore the Native v1.3.0 compiler already installed under the same prefix, run `./install.sh --prefix "$HOME/.local" --rollback v1.3.0` from an extracted installer directory and confirm with `pyrustc --version`. To roll back a service, redeploy its previous ELF, restart it, and verify a TCP response. The application controls recovery of its persistent state. [Offline installation and rollback evidence](../benchmarks/evidence/v1.4.0/r1/final/installer-verification.json)

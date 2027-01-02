@@ -1,0 +1,79 @@
+{
+  "release": "v1.4.0",
+  "platform": "Debian 12 Linux x86-64",
+  "supersedes": "v1.3.0",
+  "development_status": "closed",
+  "frozen_product_source_revision": "a5591e2e3fb4a793141ef542db5dcfc7603776dc",
+  "approved_qualification_revision": "07e44478ed77e6bc9e27a3552fd8c39c842fb8db",
+  "approval_pull_request": "https://github.com/ruvora/Python2LLVM/pull/26",
+  "approval_ci_run": "https://github.com/ruvora/Python2LLVM/actions/runs/53236346675",
+  "approval_release_branch_ci_run": "https://github.com/ruvora/Python2LLVM/actions/runs/53236342180",
+  "merge_revision": "b22921b1c18e956df61f9b8604492191432e4d7a",
+  "merge_ci_run": "https://github.com/ruvora/Python2LLVM/actions/runs/53240295195",
+  "candidate_receipt_sha256": "08cf19f3242f89e3849d9bf506b26a731de78ad4fb0d116e9a4ab5d0da77aba0",
+  "frozen_native_bundle_manifest_sha256": "a0bae09a2064f4677e64d66f13c6a794fa6490f9d7a8291c2383d47d183daa0c",
+  "frozen_hybrid_bundle_manifest_sha256": "23e48aaafbf241b52a45c169724bb5ed3d54f205f9ec5fb78d39c02f27a70ec6",
+  "compiler_sha256": "69580fe2233c63f9a6ac328d94c24a30954bd57a5540d859052b9dc07ef623d4",
+  "common_http_host": {
+    "path": "service/generalized.a",
+    "sha256": "01d3c9daa1eea73a9e87c294abca4030810c45090d79bcf6141fe27c1e771c55",
+    "release_lto": "fat"
+  },
+  "plain_http_host": {
+    "path": "service/generalized-http.a",
+    "sha256": "6f25c9f7813b03bd5423efe51ace8e9bd75e0abb178ff2a6f1f8e52bc7dd5cc8",
+    "release_lto": "fat"
+  },
+  "async_io_host_sha256": "67825d64b6c9ae759ca24b303a338b1f5ef14343206e377aebfc02ebabeb2b11",
+  "postgresql_host": {
+    "sha256": "01d3c9daa1eea73a9e87c294abca4030810c45090d79bcf6141fe27c1e771c55",
+    "release_lto": "fat",
+    "linker": "LLD",
+    "relocations": "DT_RELR",
+    "loader_abi": "GLIBC_ABI_DT_RELR"
+  },
+  "legacy_http_host_sha256": "5d95cfcb68159f047d5854093d6a84300b51367e72f80bc44f79e8fa796f78fa",
+  "llvm_sha256": "e7f2b36074692218cb7bbd3db64f76f1e4c6771c5411ff23376639dbfdd6f516",
+  "frozen_service_elf_sha256": {
+    "a7a": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+    "a7b": "678715b3b6600c3e74c4fd7b71404b81a23a8a9736ccb07b7ee852284d2a1b9b",
+    "stock-2048": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+    "stock-4096": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+    "a8a": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+    "a8b": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+    "parcel": "c0f0c7795921df8ca416976a795bd852639e3a37425d99ef7812349ecc2e9911",
+    "postgresql": "5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89"
+  },
+  "qualification": {
+    "performance_gates_passed": 80,
+    "performance_gates_total": 80,
+    "measured_performance_gates_passed": 38,
+    "equivalent_performance_gates": 42,
+    "rust_relative_loopback_passed": 44,
+    "rust_relative_loopback_total": 44,
+    "rust_relative_external_ipv4_passed": 12,
+    "rust_relative_external_ipv4_total": 12,
+    "relative_v1_3_0_passed": 20,
+    "relative_v1_3_0_total": 20,
+    "postgresql_gates_passed": 4,
+    "postgresql_gates_total": 4,
+    "common_elf_regressions_passed": 197,
+    "common_elf_regressions_total": 197,
+    "offline_elf_rebuilds_passed": 16,
+    "offline_elf_rebuilds_total": 16,
+    "postgresql_soak_requests": 921600,
+    "postgresql_soak_unexpected_errors": 0
+  },
+  "release_performance_exceptions": [],
+  "performance_gate_evidence": "docs/benchmarks/evidence/v1.4.0/r1/final/gate-results.json",
+  "installer_verification_evidence": "docs/benchmarks/evidence/v1.4.0/r1/final/installer-verification.json",
+  "offline_relink_verification_evidence": "docs/benchmarks/evidence/v1.4.0/r1/final/relink-verification.txt",
+  "installer_asset": {
+    "name": "python2llvm-v1.4.0-linux-x86_64.tar.gz",
+    "sha256": "723eafaf59f75c27e8d6e0ad52ce9f9b7b39764ec554b9985d5add958ae212c6"
+  },
+  "frozen_source_asset": {
+    "name": "python2llvm-v1.4.0-source.tar.gz",
+    "sha256": "3077555959b4fbdf89db1d86e8fc03a6bba8d8afd505753f8cf8f913113a5459"
+  }
+}

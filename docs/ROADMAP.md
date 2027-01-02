@@ -1,6 +1,6 @@
 # Roadmap
 
-The official baseline is v1.3.0 on Debian 12 Linux x86-64. v1.3.0 development is closed. The release expands static adoption, supports verified multi-suspension execution, and adds explicit IPv4 deployment. [v1.3.0 design proposal](design/v1.3.0-plan.md)
+The official baseline is v1.4.0 on Debian 12 Linux x86-64. v1.4.0 development is closed. The release adds bounded external asynchronous I/O and PostgreSQL integration for Native services. [v1.4.0 release record](../archive/releases/v1.4.0/official-release.md)
 
 ## Adoption and compatibility priorities
 
@@ -10,7 +10,7 @@ The official baseline is v1.3.0 on Debian 12 Linux x86-64. v1.3.0 development is
 | Native FastAPI coverage | Collect small cases from independent apps. Identify the route, model, initialization, or lifecycle constraints that block compilation. Generalize one coherent pattern at a time. | A new case compiles within a documented contract. Normal, error, and cleanup behavior can be checked against the original application. |
 | Reliable release checks | Add targeted checks around the project manifest, dependency lock, build cache, CLI packaging, and Native HTTP linkage. | A documented clean-build smoke test exercises `check`, `build`, installation, and an actual TCP response. |
 
-The [current compatibility guide](guides/compatibility.md) describes the v1.3.0 support scope. [v1.3.0 release record](../archive/releases/v1.3.0/official-release.md)
+The [current compatibility guide](guides/compatibility.md) describes the v1.4.0 support scope.
 
 ## Candidates for later releases
 
