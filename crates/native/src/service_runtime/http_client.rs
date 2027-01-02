@@ -293,7 +293,12 @@ impl Session {
         run_owned(life, Duration::from_secs_f64(ServiceOperation::MAX_SECONDS), async {
             let has_body = request.method == Method::POST;
             let pending = self.0.request(request.method, request.url).headers(request.headers);
-            let pending = if has_body { pending.body(request.body) } else { pending };
+            let pending = if has_body {
+                pending.header(reqwest::header::CONTENT_LENGTH, request.body.len().to_string())
+                    .body(request.body)
+            } else {
+                pending
+            };
             let mut reply = pending.send().await.map_err(transport_error)?;
             let status = reply.status().as_u16();
             if reply.content_length().is_some_and(|size| size > MAX_BYTES as u64) {
