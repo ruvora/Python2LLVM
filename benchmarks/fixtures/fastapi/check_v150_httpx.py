@@ -78,13 +78,24 @@ async def reuse():
 @contextmanager
 def provider(work, *, tls_enabled=True):
     cert, key = work / "provider.crt", work / "provider.key"
+    ca = work / "provider-ca.crt"
     if tls_enabled:
-        subprocess.run(
-            ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-noenc", "-days", "1",
-             "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1",
-             "-keyout", key, "-out", cert],
-            check=True, capture_output=True,
-        )
+        ca_key, csr, ext = work / "provider-ca.key", work / "provider.csr", work / "provider.ext"
+        ext.write_text("basicConstraints=critical,CA:FALSE\n"
+                       "keyUsage=critical,digitalSignature,keyEncipherment\n"
+                       "extendedKeyUsage=serverAuth\nsubjectAltName=IP:127.0.0.1\n", encoding="ascii")
+        for command in (
+            ["req", "-x509", "-newkey", "rsa:2048", "-noenc", "-days", "1",
+             "-subj", "/CN=Python2LLVM HTTP fixture CA",
+             "-addext", "basicConstraints=critical,CA:TRUE",
+             "-addext", "keyUsage=critical,keyCertSign,cRLSign", "-keyout", ca_key, "-out", ca],
+            ["req", "-new", "-newkey", "rsa:2048", "-noenc", "-subj", "/CN=127.0.0.1",
+             "-keyout", key, "-out", csr],
+            ["x509", "-req", "-in", csr, "-CA", ca, "-CAkey", ca_key, "-set_serial", "1",
+             "-days", "1", "-extfile", ext, "-out", cert],
+            ["verify", "-purpose", "sslserver", "-verify_ip", "127.0.0.1", "-CAfile", ca, cert],
+        ):
+            subprocess.run(["openssl", *command], check=True, capture_output=True)
     records = []
     started, release = Event(), Event()
 
@@ -151,7 +162,7 @@ def provider(work, *, tls_enabled=True):
         thread.start()
         try:
             scheme = "https" if tls_enabled else "http"
-            yield f"{scheme}://127.0.0.1:{server.server_port}", cert, records, started, release
+            yield f"{scheme}://127.0.0.1:{server.server_port}", ca, records, started, release
         finally:
             release.set()
             server.shutdown()
@@ -174,7 +185,9 @@ CASES = [
 def verify(port, records):
     start = len(records)
     results = [wire(port, path, headers={"Origin": "https://client.example"}) for path, _ in CASES]
-    assert [reply[0] for reply in results] == [status for _, status in CASES], results
+    assert [reply[0] for reply in results] == [status for _, status in CASES], {
+        "responses": results, "provider_requests": len(records) - start,
+    }
     assert results[0][2] == b'{"weather":[null,true,{"city":"Seoul"}],"value":4.0}', results[0]
     assert json.loads(results[1][2]) == {"detail": {"error": {"quota": [1, None, False]}}}
     assert results[1][1]["access-control-allow-origin"] == ["https://client.example"]
@@ -226,6 +239,17 @@ def main():
         missing.pop("A4_PROVIDER", None)
         process = subprocess.run([binary], env=missing, capture_output=True, timeout=5, check=False)
         assert process.returncode and b"listening" not in process.stdout
+        with provider(work, tls_enabled=False) as (proxy, _, records, _, _):
+            settings = {"A4_PROVIDER": "http://upstream.invalid", "A4_TOKEN": "synthetic-a4-token",
+                        "HTTP_PROXY": proxy, "http_proxy": proxy, "NO_PROXY": "", "no_proxy": ""}
+            with patch.dict(os.environ, settings):
+                with cpython_server(source.parent, "main:app") as port:
+                    reference = wire(port, "/weather?city=Seoul&path=/data")
+                with serve(binary) as port:
+                    actual = wire(port, "/weather?city=Seoul&path=/data")
+                    assert reference[0] == 200 and actual == reference, (actual, reference, len(records))
+                assert len(records) == 2 and records[0][:3] == records[1][:3]
+            print("Native HTTP through the local proxy PASS", flush=True)
         with provider(work) as (address, ca, records, started, release):
             settings = {"A4_PROVIDER": address, "A4_TOKEN": "synthetic-a4-token",
                         "SSL_CERT_FILE": str(ca), "NO_PROXY": "127.0.0.1,localhost"}
@@ -233,7 +257,8 @@ def main():
                 with cpython_server(source.parent, "main:app") as port:
                     expected = verify(port, records)
                 with serve(binary) as port:
-                    assert verify(port, records) == expected
+                    actual = verify(port, records)
+                    assert actual == expected, (actual, expected)
                     verify_disconnect(port, started, release)
                 slow_path = "/weather?city=Seoul&path=/slow"
                 with cpython_server(source.parent, "main:app") as port:
@@ -251,15 +276,6 @@ def main():
                         reference = wire(port, "/weather?city=Seoul&path=/data")
                     with serve(binary) as port:
                         assert reference[0] == 500 and wire(port, "/weather?city=Seoul&path=/data") == reference
-        with provider(work, tls_enabled=False) as (proxy, _, records, _, _):
-            settings = {"A4_PROVIDER": "http://upstream.invalid", "A4_TOKEN": "synthetic-a4-token",
-                        "HTTP_PROXY": proxy, "http_proxy": proxy, "NO_PROXY": "", "no_proxy": ""}
-            with patch.dict(os.environ, settings):
-                with cpython_server(source.parent, "main:app") as port:
-                    reference = wire(port, "/weather?city=Seoul&path=/data")
-                with serve(binary) as port:
-                    assert reference[0] == 200 and wire(port, "/weather?city=Seoul&path=/data") == reference
-                assert len(records) == 2 and records[0][:3] == records[1][:3]
         for old, new, diagnostic in (
             ("timeout=1)", "timeout=1, verify=False)", "verified TLS"),
             ("client.get(BASE_URL + path, params=params)", "client.stream(BASE_URL + path, params=params)", "GET or POST"),
