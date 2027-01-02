@@ -1,0 +1,42 @@
+{
+  "baseline": "v1.4.0",
+  "tag_commit": "b4a09d765564073cd11d64a275926489a59987ae",
+  "compiler_sha256": "69580fe2233c63f9a6ac328d94c24a30954bd57a5540d859052b9dc07ef623d4",
+  "native_manifest_sha256": "a0bae09a2064f4677e64d66f13c6a794fa6490f9d7a8291c2383d47d183daa0c",
+  "network": "disabled",
+  "upstream_applications_started": false,
+  "projects": {
+    "pgstac": {
+      "entry": "stac_fastapi.pgstac.app:create_app",
+      "revision": "569df22c01ccc7e72d80bac5b63d8fad0f636e40",
+      "check_build": {
+        "check": {
+          "exit": 1,
+          "diagnostic": "P180-S02 stac_fastapi/pgstac/app.py:9:57: unsupported framework or typing symbol typing.cast"
+        },
+        "build": {
+          "exit": 1,
+          "diagnostic": "P180-S02 stac_fastapi/pgstac/app.py:9:57: unsupported framework or typing symbol typing.cast"
+        }
+      },
+      "upstream_source_edits": false,
+      "existing_output_preserved": true
+    },
+    "open-webui": {
+      "entry": "open_webui.main:app",
+      "revision": "b8112d72b95e480f946f0688bed29321b61e65af",
+      "check_build": {
+        "check": {
+          "exit": 1,
+          "diagnostic": "P180-S02 open_webui/__init__.py:3:8: unsupported or unresolved import 'random'"
+        },
+        "build": {
+          "exit": 1,
+          "diagnostic": "P180-S02 open_webui/__init__.py:3:8: unsupported or unresolved import 'random'"
+        }
+      },
+      "upstream_source_edits": false,
+      "existing_output_preserved": true
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "upstream_revision": "b8112d72b95e480f946f0688bed29321b61e65af",
+  "target_profile": {
+    "system": "Linux",
+    "architecture": "x86_64",
+    "python": "3.11.14"
+  },
+  "method": "Match the name and version specifier of each original direct requirement against the marker-selected recorded lock runtime closure.",
+  "uv_lock_sha256": "890f3a28abe8729b0a6067c5952bc9293933c32ce69d34db359623ad5dbf7c24",
+  "requirements": {
+    "backend/requirements.txt": {
+      "sha256": "aadbdb36cde93696b8df732bef9d530a116cbdbcd1a4262d0d44cc348e97e2f4",
+      "direct": 120,
+      "satisfied": 33,
+      "unsatisfied": 87,
+      "missing_from_closure": 14,
+      "version_mismatch": 73
+    },
+    "backend/requirements-min.txt": {
+      "sha256": "28d15f5985d930ca3fd79ca4ed459fbe36126b97ef30a5fa02ca87bf1fab9caa",
+      "direct": 42,
+      "satisfied": 12,
+      "unsatisfied": 30,
+      "missing_from_closure": 3,
+      "version_mismatch": 27
+    }
+  }
+}
