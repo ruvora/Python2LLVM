@@ -137,9 +137,11 @@ jobs:
           printf '%s  %s\n' a55eddd775ae5d72e8555a7285bbade64ff3399e1b22dcc407b912ddc74bb51d "$asset" | sha256sum -c -
           tar -xzf "$asset" -C "$approved" "$release/install"
           rm -- "$asset"
+          # The release ELF retains registry source paths in the Rust runtime.
           docker run --rm --network none --volume "$PWD:/source:ro" --workdir /source \
             --volume "$RUNNER_TEMP/python2llvm-service-proof:/qualification" \
-            --volume "$RUNNER_TEMP/python2llvm-cargo:/candidate-cargo" -e CARGO_HOME=/candidate-cargo \
+            --volume "$RUNNER_TEMP/python2llvm-cargo/registry:/usr/local/cargo/registry" \
+            -e CARGO_HOME=/usr/local/cargo \
             --volume "$approved/$release/install:/approved:ro" \
             python2llvm-service-proof:ci sh -ec '
               export PYTHONDONTWRITEBYTECODE=1
@@ -148,6 +150,8 @@ jobs:
                 --find-links /qualification/wheels -r "$fixtures/requirements-linux-amd64.txt"
               PYRUSTC_PG_RELEASE=1 bash "$fixtures/build_v130_candidate.sh" \
                 /qualification/candidate /approved /qualification/ipv4/hosts
+              printf "%s  %s\n" 01d3c9daa1eea73a9e87c294abca4030810c45090d79bcf6141fe27c1e771c55 \
+                /qualification/candidate/native/payload/service/generalized.a | sha256sum -c -
               python -B "$fixtures/check_v130_adoption.py" \
                 --hello .ci-fixtures/v120-app --pgstac .ci-fixtures/pgstac \
                 --open-webui .ci-fixtures/open-webui --calculator .ci-fixtures/calculator \
@@ -206,6 +210,7 @@ jobs:
                     --cli /qualification/pg-adoption-installed/bin/pyrustc --upstream .ci-fixtures/postgresql \
                     --output /qualification/postgresql-adoption.elf --receipt /qualification/a4-postgresql-adoption.json \
                     --rollback /qualification/python2llvm-v1.3.0-linux-x86_64/install/native /qualification/candidate/native
+                  sha256sum /qualification/postgresql-adoption.elf
                   printf "%s  %s\n" 5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89 \
                     /qualification/postgresql-adoption.elf | sha256sum -c -
                 elif [ "$PROFILE" = adoption-sanitized ]; then

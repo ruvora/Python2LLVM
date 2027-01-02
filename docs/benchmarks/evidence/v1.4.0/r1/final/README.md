@@ -63,6 +63,10 @@ matching LLVM library for PostgreSQL builds. Generated PostgreSQL ELFs use
 covers Debian 12 x86-64 with glibc 2.36, including execution on a minimal image
 with no CPython or build tools.
 
+The byte-for-byte source rebuild mounts the checkout at `/source` and the
+offline Cargo registry at `/usr/local/cargo/registry`. Rust retains source
+paths from that registry in the resulting ELF.
+
 ## Offline restoration and safety
 
 The [offline restoration receipt](installer-verification.json) verifies a
