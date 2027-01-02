@@ -355,12 +355,7 @@ async fn run_query(client: &Client, life: &RequestLife, deadline: Instant, opera
                 .map(|count| QueryOutcome::Value(Outcome::Scalar(count as u64))))
         }
         Pg::FetchValueInt | Pg::FetchValueBool | Pg::FetchValueText => {
-            let stream = client.query_raw(&statement, values.into_iter()).await?;
-            tokio::pin!(stream);
-            let first = stream.try_next().await?;
-            if first.is_some() {
-                while stream.try_next().await?.is_some() {}
-            }
+            let first = client.query_first(&statement, &values).await?;
             Ok(fetch_value(operation, first.as_ref()).map(QueryOutcome::Value))
         }
         Pg::FetchRows | Pg::FetchRow => {

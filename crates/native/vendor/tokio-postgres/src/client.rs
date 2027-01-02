@@ -430,6 +430,33 @@ impl Client {
         query::query(&self.inner, statement, params).await
     }
 
+    /// Executes a statement with a server-side limit of one row.
+    ///
+    /// Returns `None` when the statement produces no rows. The first row, if
+    /// present, is returned only after the server completes the Sync exchange.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the number of parameters provided does not match the number expected.
+    pub async fn query_first<T>(
+        &self,
+        statement: &T,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> Result<Option<Row>, Error>
+    where
+        T: ?Sized + ToStatement,
+    {
+        let statement = statement.__convert().into_statement(&self.inner).await?;
+        let mut stream =
+            pin!(query::query_with_limit(&self.inner, statement, slice_iter(params), 1).await?);
+        let row = stream.try_next().await?;
+        // Consume the terminal protocol messages for the limited execute.
+        if row.is_some() && stream.try_next().await?.is_some() {
+            return Err(Error::unexpected_message());
+        }
+        Ok(row)
+    }
+
     /// Like `query`, but requires the types of query parameters to be explicitly specified.
     ///
     /// Compared to `query`, this method allows performing queries without three round trips (for

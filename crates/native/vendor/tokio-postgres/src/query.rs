@@ -40,6 +40,20 @@ where
     I: IntoIterator<Item = P>,
     I::IntoIter: ExactSizeIterator,
 {
+    query_with_limit(client, statement, params, 0).await
+}
+
+pub async fn query_with_limit<P, I>(
+    client: &InnerClient,
+    statement: Statement,
+    params: I,
+    max_rows: i32,
+) -> Result<RowStream, Error>
+where
+    P: BorrowToSql,
+    I: IntoIterator<Item = P>,
+    I::IntoIter: ExactSizeIterator,
+{
     let buf = if log_enabled!(Level::Debug) {
         let params = params.into_iter().collect::<Vec<_>>();
         debug!(
@@ -47,9 +61,9 @@ where
             statement.name(),
             BorrowToSqlParamsDebug(params.as_slice()),
         );
-        encode(client, &statement, params)?
+        encode_with_limit(client, &statement, params, max_rows)?
     } else {
-        encode(client, &statement, params)?
+        encode_with_limit(client, &statement, params, max_rows)?
     };
     let responses = start(client, buf).await?;
     Ok(RowStream {
@@ -259,9 +273,23 @@ where
     I: IntoIterator<Item = P>,
     I::IntoIter: ExactSizeIterator,
 {
+    encode_with_limit(client, statement, params, 0)
+}
+
+fn encode_with_limit<P, I>(
+    client: &InnerClient,
+    statement: &Statement,
+    params: I,
+    max_rows: i32,
+) -> Result<Bytes, Error>
+where
+    P: BorrowToSql,
+    I: IntoIterator<Item = P>,
+    I::IntoIter: ExactSizeIterator,
+{
     client.with_buf(|buf| {
         encode_bind(statement, params, "", buf)?;
-        frontend::execute("", 0, buf).map_err(Error::encode)?;
+        frontend::execute("", max_rows, buf).map_err(Error::encode)?;
         frontend::sync(buf);
         Ok(buf.split().freeze())
     })

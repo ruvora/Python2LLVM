@@ -27,6 +27,40 @@ from check_v140_postgresql_adoption import MANIFEST, REVISION, inputs, migration
 SCALAR_ROUTES = """
 from src.commons.postgres import database
 
+@users_router.get("/probe/scalar-first")
+async def scalar_first() -> int:
+    async with database.pool.acquire() as conn:
+        value: int | None = await conn.fetchval(
+            "SELECT $1::bigint / (2 - n), n FROM generate_series(1, 3) AS n", 8
+        )
+        if value is None:
+            return 0
+        return value
+
+@users_router.get("/probe/scalar-first-transaction")
+async def scalar_first_transaction() -> int:
+    async with database.pool.acquire() as conn:
+        async with conn.transaction():
+            first: int | None = await conn.fetchval(
+                "SELECT $1::bigint / (2 - n) FROM generate_series(1, 3) AS n", 8
+            )
+            next_value: int | None = await conn.fetchval("SELECT 11::bigint")
+        if first is None:
+            return 0
+        if next_value is None:
+            return 0
+        return first + next_value
+
+@users_router.get("/probe/scalar-first-effect")
+async def scalar_first_effect() -> int:
+    async with database.pool.acquire() as conn:
+        value: int | None = await conn.fetchval(
+            "SELECT nextval('a2_fetchval_effect'), n FROM generate_series(1, 3) AS n"
+        )
+        if value is None:
+            return 0
+        return value
+
 @users_router.get("/probe/scalar-empty")
 async def scalar_empty() -> bool:
     async with database.pool.acquire() as conn:
@@ -93,6 +127,18 @@ def capture(port):
 
 async def observer():
     return await asyncpg.connect("postgresql://postgres@localhost/postgres")
+
+
+async def scalar_sequence(*, reset):
+    connection = await observer()
+    try:
+        if reset:
+            await connection.execute("CREATE SEQUENCE IF NOT EXISTS a2_fetchval_effect")
+            await connection.execute("ALTER SEQUENCE a2_fetchval_effect RESTART WITH 1")
+        else:
+            assert await connection.fetchval("SELECT last_value FROM a2_fetchval_effect") == 1
+    finally:
+        await connection.close()
 
 
 async def clean():
@@ -285,21 +331,26 @@ def main():
         file = next(path for path in source.rglob("*.py") if "users_router = " in path.read_text())
         file.write_text(file.read_text() + SCALAR_ROUTES)
         scalar_cases = {
+            "scalar-first": 8, "scalar-first-transaction": 19, "scalar-first-effect": 1,
             "scalar-empty": True, "scalar-bool": True, "scalar-int": -9223372036854775808,
             "scalar-json": '  {"n": 9007199254740993}  ', "scalar-jsonb": '{"a": null, "z": 1}',
             "scalar-json-null": "null", "scalar-sql-null": True, "session-tls": True,
         }
 
         def scalars(executable):
+            asyncio.run(scalar_sequence(reset=True))
             with serve(executable, forbidden_diagnostic="Sanitizer") as port:
                 observed_scalars = {path: request(port, "GET", "/users/probe/" + path, 200)
                                     for path in scalar_cases}
                 assert observed_scalars == scalar_cases, observed_scalars
+            asyncio.run(scalar_sequence(reset=False))
 
+        asyncio.run(scalar_sequence(reset=True))
         with cpython_server(source, "src.main:app") as port:
             reference_scalars = {path: request(port, "GET", "/users/probe/" + path, 200)
                                  for path in scalar_cases}
             assert reference_scalars == scalar_cases, reference_scalars
+        asyncio.run(scalar_sequence(reset=False))
         variant = work / "scalars.elf"
         build(args.cli, project, variant, host="generalized-postgresql-tls.a")
         scalars(variant)
