@@ -603,6 +603,9 @@ class Analyzer:
                 source, lowered = lower_httpx(child.file, tree, source)
                 if lowered:
                     self.reject_dependency_shadow("httpx", child, tree.body[0])
+                    if self.module_path(NATIVE_HTTP_MODULE) is not None or NATIVE_HTTP_MODULE in self.locked_imports:
+                        child.fail(tree.body[0], "project dependency conflicts with Native HTTP operations")
+                    self.reject_dependency_shadow(NATIVE_HTTP_MODULE, child, tree.body[0])
                     self.httpx_modules.add(child.module)
                     tree = ast.parse(source, filename=child.file)
             self.source_text[child.file] = source

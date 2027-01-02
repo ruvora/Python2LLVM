@@ -2,6 +2,7 @@
 
 import ast
 import json
+from urllib.parse import urlsplit
 
 from asyncpg_compat import bindings
 from model_schema import DeclarationError, Location
@@ -76,6 +77,13 @@ class Scope:
         if result is None or result in self.responses or len(call.args) != 1 or call.func.attr not in {"get", "post"}:
             fail(self.file, statement, "Native HTTPX requires a fresh response variable and one GET or POST URL")
         options = self.options(call, {"params", "headers", "content", "json"})
+        if isinstance(call.args[0], ast.Constant) and type(call.args[0].value) is str:
+            try:
+                url = urlsplit(call.args[0].value)
+            except ValueError:
+                fail(self.file, call.args[0], "Native HTTPX requires a valid absolute HTTP(S) URL")
+            if url.scheme not in {"http", "https"} or url.hostname is None or url.username or url.password:
+                fail(self.file, call.args[0], "Native HTTPX requires an absolute HTTP(S) URL without credentials")
         query = options.get("params")
         values = []
         keys = []
@@ -94,7 +102,8 @@ class Scope:
                 if not isinstance(node, ast.Constant) or type(node.value) is not str:
                     fail(self.file, node, "Native HTTPX headers require literal text values")
                 headers.append((header, node.value))
-        arguments = [self.session, call_text(call.args[0]), repr(json.dumps(keys)), repr(json.dumps(headers))]
+        arguments = [self.session, call_text(call.args[0]), repr(json.dumps(keys if query is not None else None)),
+                     repr(json.dumps(headers))]
         if call.func.attr == "post":
             if "content" in options and "json" in options:
                 fail(self.file, call, "Native HTTPX POST accepts one body form")

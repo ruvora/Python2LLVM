@@ -26,11 +26,18 @@ from check_service_ir import input_for, lower as lower_service
 APP = """
 import os
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 import httpx as upstream
 
 BASE_URL: str = os.environ["A4_PROVIDER"]
 TOKEN: str = os.environ["A4_TOKEN"]
 app = FastAPI(openapi_url=None)
+app.add_middleware(CORSMiddleware, allow_origins=["https://client.example"])
+
+@app.exception_handler(418)
+async def replace_error(request, exc):
+    return PlainTextResponse("middleware handled upstream status", status_code=418)
 
 @app.get("/health")
 def health() -> int:
@@ -104,6 +111,8 @@ def provider(work, *, tls_enabled=True):
                 return self.send(302, b'{"next":true}', location="/data")
             if url.path == "/limited":
                 return self.send(429, b'{"error":{"quota":[1,null,false]}}')
+            if url.path == "/override":
+                return self.send(418, b'{"upstream":"ignored by the registered status handler"}')
             self.send(200, b' { "weather": [null,true,{"city":"Seoul"}], "value": 3.0, "value": 4.0 } ')
 
         def do_POST(self):
@@ -145,8 +154,9 @@ def provider(work, *, tls_enabled=True):
 
 
 CASES = [
-    ("/weather?city=S%C3%A3o+Paulo&path=/data", 200),
+    ("/weather?city=S%C3%A3o+Paulo~%2A&path=/data", 200),
     ("/weather?city=Quota&path=/limited", 429),
+    ("/weather?city=Seoul&path=/override", 418),
     ("/weather?city=Seoul&path=/bad-json", 500),
     ("/weather?city=Seoul&path=/truncate", 500),
     ("/weather?city=Seoul&path=/redirect", 302),
@@ -158,12 +168,14 @@ CASES = [
 
 def verify(port, records):
     start = len(records)
-    results = [wire(port, path) for path, _ in CASES]
+    results = [wire(port, path, headers={"Origin": "https://client.example"}) for path, _ in CASES]
     assert [reply[0] for reply in results] == [status for _, status in CASES], results
     assert results[0][2] == b'{"weather":[null,true,{"city":"Seoul"}],"value":4.0}', results[0]
     assert json.loads(results[1][2]) == {"detail": {"error": {"quota": [1, None, False]}}}
+    assert results[1][1]["access-control-allow-origin"] == ["https://client.example"]
+    assert results[2][2] == b"middleware handled upstream status"
     observed = records[start:]
-    assert observed[0][2] == {"key": ["synthetic-a4-token"], "q": ["São Paulo"], "aqi": ["yes"]}
+    assert observed[0][2] == {"key": ["synthetic-a4-token"], "q": ["São Paulo~*"], "aqi": ["yes"]}
     assert observed[-1][1] == observed[-2][1] == "/peer" and observed[-1][3] == observed[-2][3]
     return results, [item[:3] for item in observed]
 
@@ -197,6 +209,10 @@ def main():
             return
         binary = work / "httpx.elf"
         build(args.cli, project, binary, host="generalized-http-client.a")
+        archives = args.cli.resolve().parent / "service"
+        for name in ("generalized-http.a", "generalized-io.a", "generalized.a", "generalized-postgresql-tls.a"):
+            symbols = subprocess.check_output(["nm", "-C", archives / name], stderr=subprocess.DEVNULL)
+            assert b"reqwest::" not in symbols, name
         assert b"synthetic-a4-token" not in binary.read_bytes()
         with provider(work) as (address, ca, records, started, release):
             settings = {"A4_PROVIDER": address, "A4_TOKEN": "synthetic-a4-token",
@@ -241,6 +257,7 @@ def main():
             refused(args.cli, project, binary, diagnostic)
     result = {"tcp_differential": len(CASES), "certificate_rejections": 2,
               "proxy_tcp": True, "timed_out_tcp": True,
+              "host_link_boundaries": True, "dynamic_error_middleware": True,
               "existing_elf_preservation": 3, "disconnect_and_concurrency": True,
               "sanitizer": bool(args.compiler)}
     if args.receipt:

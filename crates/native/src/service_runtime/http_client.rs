@@ -6,7 +6,7 @@ use crate::{hir::{Fault, HttpOperation, ServiceOperation}, mir::service::handoff
 }};
 use pyrustc_web_runtime::{RequestLife, service_io::{OperationError, run_owned}};
 use reqwest::{Certificate, Client, Method, NoProxy, Proxy, Url, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
-use std::{collections::BTreeMap, env, fs::File, io::Read, slice, time::Duration};
+use std::{collections::BTreeMap, env, fmt::Write, fs::File, io::Read, slice, time::Duration};
 
 const MAX_BYTES: usize = ServiceOperation::MAX_BYTES;
 const MAX_REDIRECTS: usize = 20;
@@ -93,14 +93,20 @@ impl Request {
     ) -> Result<Self, Fault> {
         let mut url = Url::parse(&unsafe { text(url, 8192)? }).map_err(|_| Fault::Value)?;
         let keys = unsafe { text(keys, 8192)? };
-        let keys: Vec<String> = serde_json::from_str(&keys).map_err(|_| Fault::Value)?;
-        if keys.len() != query.len() { return Err(Fault::Value); }
-        if !keys.is_empty() {
-            let mut output = url.query_pairs_mut();
-            output.clear();
-            for (key, value) in keys.iter().zip(query) {
-                output.append_pair(key, &unsafe { text(value, 8192)? });
+        let keys: Option<Vec<String>> = serde_json::from_str(&keys).map_err(|_| Fault::Value)?;
+        if let Some(keys) = keys {
+            if keys.len() != query.len() { return Err(Fault::Value); }
+            let mut output = String::new();
+            for (index, (key, value)) in keys.iter().zip(query).enumerate() {
+                if index != 0 { output.push('&'); }
+                encode_query(&mut output, key);
+                output.push('=');
+                encode_query(&mut output, &unsafe { text(value, 8192)? });
+                if output.len() > 8192 { return Err(Fault::Value); }
             }
+            url.set_query((!output.is_empty()).then_some(output.as_str()));
+        } else if !query.is_empty() {
+            return Err(Fault::Value);
         }
         let fields = unsafe { text(headers, 8192)? };
         let mut headers = HeaderMap::new();
@@ -117,6 +123,16 @@ impl Request {
             None => Vec::new(),
         };
         Ok(Self { method, url, headers, body })
+    }
+}
+
+fn encode_query(output: &mut String, value: &str) {
+    for byte in value.bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'.' | b'-' | b'_' | b'~' => output.push(char::from(byte)),
+            b' ' => output.push('+'),
+            byte => write!(output, "%{byte:02X}").expect("writing to a String is infallible"),
+        }
     }
 }
 
