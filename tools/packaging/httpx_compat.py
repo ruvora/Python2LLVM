@@ -144,9 +144,8 @@ class Scope:
             if isinstance(statement, ast.If):
                 if isinstance(statement.test, ast.Compare):
                     test = statement.test
-                    for side in ("left",):
-                        if status := self.status(getattr(test, side)):
-                            setattr(test, side, ast.parse(status, mode="eval").body)
+                    if status := self.status(test.left):
+                        test.left = ast.parse(status, mode="eval").body
                 statement.body = self.suite(statement.body, parameters, allow_requests=False)
                 statement.orelse = self.suite(statement.orelse, parameters, allow_requests=False)
             if isinstance(statement, ast.Return):
@@ -167,7 +166,7 @@ class Scope:
                     result.extend(self.parse(statement, await_call("raise_response", status, detail)))
                     # The typed operation always fails. Keep a terminator for
                     # ordinary reachability and response shape analysis.
-                    result.extend(self.parse(statement, "raise RuntimeError"))
+                    result.extend(self.parse(statement, "raise ValueError"))
                     continue
             result.append(statement)
         return result
@@ -178,6 +177,7 @@ def lower(file, tree, original):
     exceptions = set()
     imports = set()
     import_sites = set()
+    exception_sites = set()
     for node in tree.body:
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -187,6 +187,7 @@ def lower(file, tree, original):
                     imports.add(node)
                 if alias.name == "fastapi":
                     exceptions.add(f"{alias.asname or alias.name}.HTTPException")
+                    exception_sites.add(alias)
         elif isinstance(node, ast.ImportFrom) and not node.level:
             if node.module == "httpx":
                 if len(node.names) != 1 or node.names[0].name != "AsyncClient":
@@ -196,16 +197,22 @@ def lower(file, tree, original):
                 import_sites.add(alias)
                 imports.add(node)
             elif node.module == "fastapi":
-                exceptions.update(alias.asname or alias.name for alias in node.names if alias.name == "HTTPException")
+                for alias in node.names:
+                    if alias.name == "HTTPException":
+                        exceptions.add(alias.asname or alias.name)
+                        exception_sites.add(alias)
     for identifier, node in bindings(tree):
         if identifier.startswith(PREFIX):
             fail(file, node, "reserved Native HTTPX identifier")
     if not constructors:
         return original, False
     references = {ctor.split(".")[0] for ctor in constructors}
+    exception_references = {label.split(".")[0] for label in exceptions}
     for identifier, node in bindings(tree):
         if identifier in references and node not in import_sites:
             fail(file, node, f"cannot rebind a Native HTTPX import {identifier!r}")
+        if identifier in exception_references and node not in exception_sites:
+            fail(file, node, f"cannot rebind a Native HTTPX exception import {identifier!r}")
     for node in imports:
         if isinstance(node, ast.Import) and len(node.names) != 1:
             fail(file, node, "import HTTPX on its own line for Native lowering")
@@ -217,6 +224,8 @@ def lower(file, tree, original):
             continue
         output = []
         saved = {}
+        function_nodes = tuple(ast.walk(function))
+        used_locals = set()
         for statement in function.body:
             local = target(statement)
             if local and isinstance(statement.value, ast.Dict):
@@ -252,7 +261,11 @@ def lower(file, tree, original):
             for root in statement.body:
                 for node in ast.walk(root):
                     if isinstance(node, ast.keyword) and node.arg == "params" and name(node.value) in saved:
+                        if name(node.value) in params:
+                            continue
                         original_assignment = saved[name(node.value)]
+                        if not output or output[-1] is not original_assignment:
+                            fail(file, node, "declare the Native HTTPX query mapping immediately before its context")
                         keys, values = scope.mapping(original_assignment.value)
                         variables = [f"{PREFIX}param_{count}_{original_assignment.lineno}_{i}" for i in range(len(keys))]
                         replacement = []
@@ -274,8 +287,14 @@ def lower(file, tree, original):
                     fail(file, node, "Native HTTPX client, query mapping or response escapes its supported operation")
             accepted.update(scope.uses)
             accepted.update((item.optional_vars, manager.func))
+            used_locals.update({scope.client} | scope.responses | params.keys())
             if isinstance(manager.func, ast.Attribute):
                 accepted.add(manager.func.value)
+            for parameter in params:
+                del saved[parameter]
+        for node in function_nodes:
+            if isinstance(node, ast.Name) and node.id in used_locals and node not in accepted:
+                fail(file, node, "Native HTTPX client, query mapping or response escapes its supported operation")
         function.body = output
     for node in original_nodes:
         if isinstance(node, ast.Name) and node.id in references and node not in accepted:

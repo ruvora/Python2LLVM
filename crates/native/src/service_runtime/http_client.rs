@@ -168,8 +168,29 @@ impl Frame {
 }
 
 fn decode_json(bytes: &[u8]) -> Result<serde_json::Value, Fault> {
-    serde_json::from_slice(bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes))
-        .map_err(|_| Fault::Value)
+    use serde_json::Value;
+
+    fn normalize(value: &mut Value) -> Result<(), Fault> {
+        match value {
+            Value::Array(items) => items.iter_mut().try_for_each(normalize),
+            Value::Object(items) => items.values_mut().try_for_each(normalize),
+            Value::Number(number) => {
+                let spelling = number.as_str();
+                if spelling.contains(['.', 'e', 'E']) {
+                    *number = number.as_f64().and_then(serde_json::Number::from_f64).ok_or(Fault::Value)?;
+                } else if spelling.trim_start_matches('-').len() > 4300 {
+                    return Err(Fault::Value);
+                }
+                Ok(())
+            }
+            _ => Ok(()),
+        }
+    }
+
+    let mut parsed = serde_json::from_slice(bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes))
+        .map_err(|_| Fault::Value)?;
+    normalize(&mut parsed)?;
+    Ok(parsed)
 }
 
 fn transport_error(error: reqwest::Error) -> OperationError {
@@ -189,6 +210,8 @@ impl Session {
             .read_timeout(options.timeout)
             .pool_max_idle_per_host(20)
             .pool_idle_timeout(Duration::from_secs(5))
+            .cookie_store(true)
+            .user_agent("python-httpx/0.28.1")
             .retry(reqwest::retry::never())
             .referer(false)
             .redirect(if options.follow_redirects { Policy::limited(MAX_REDIRECTS) } else { Policy::none() })

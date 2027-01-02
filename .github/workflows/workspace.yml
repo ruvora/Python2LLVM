@@ -85,7 +85,8 @@ jobs:
               python -m pip --disable-pip-version-check --no-cache-dir download --require-hashes -q \
                 --dest /qualification/wheels -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt \
                 -r benchmarks/fixtures/fastapi/requirements-ipv4-reference.txt \
-                -r benchmarks/fixtures/fastapi/requirements-postgresql.txt
+                -r benchmarks/fixtures/fastapi/requirements-postgresql.txt \
+                -r benchmarks/fixtures/fastapi/requirements-v150-cweather.txt
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
                 --find-links /qualification/wheels \
                 -r benchmarks/fixtures/fastapi/requirements-linux-amd64.txt
@@ -157,7 +158,7 @@ jobs:
               export PYTHONDONTWRITEBYTECODE=1
               fixtures=benchmarks/fixtures/fastapi
               python -m pip --disable-pip-version-check install --no-index --require-hashes -q \
-                --find-links /qualification/wheels -r "$fixtures/requirements-linux-amd64.txt"
+                --find-links /qualification/wheels -r "$fixtures/requirements-v150-cweather.txt"
               PYRUSTC_PG_RELEASE=1 bash "$fixtures/build_v130_candidate.sh" \
                 /qualification/candidate /approved /qualification/ipv4/hosts
               for host in generalized.a generalized-http.a generalized-io.a generalized-postgresql-tls.a generalized-http-client.a; do
@@ -180,7 +181,7 @@ jobs:
                 --compiler /qualification/postgresql-tools/compiler \
                 --host /qualification/candidate/native/payload/service/generalized-io.a \
                 --receipt /qualification/a3-middleware.json
-                ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
+              ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
                 python -B "$fixtures/check_v150_httpx.py" \
                   --cli /qualification/installed/bin/pyrustc \
                   --compiler /qualification/postgresql-tools/compiler \
@@ -360,6 +361,8 @@ jobs:
           cargo +stable build --locked --no-default-features --manifest-path crates/native/Cargo.toml
           python3 -B benchmarks/fixtures/fastapi/check_service_ir.py \
             --compiler crates/native/target/debug/pyrustc-native --external .ci-fixtures/a8b
+          python3 -B benchmarks/fixtures/fastapi/check_v150_httpx.py \
+            --inspect crates/native/target/debug/pyrustc-native
       - uses: actions/setup-python@v6
         with:
           python-version: '3.14.8'

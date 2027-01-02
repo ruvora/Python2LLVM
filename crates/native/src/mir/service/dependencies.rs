@@ -1038,6 +1038,9 @@ pub(super) fn lower(service: &Service, route: &Route) -> Result<handoff::NativeE
         });
     let external_io = operations.clone().next().is_some();
     let http_client = operations.clone().any(|operation| matches!(operation, hir::ServiceOperation::Http(_)));
+    if http_client && service.lifespan.as_ref().is_some_and(|life| boundary.endpoint == life.start || boundary.endpoint == life.stop) {
+        return Err(format!("{site}: Native HTTPX contexts require a request endpoint"));
+    }
     let postgresql = operations.clone().any(|operation| matches!(operation, hir::ServiceOperation::Postgres(_)));
     use hir::PostgresOperation as Pg;
     let postgres_rows = operations.clone().any(|operation| matches!(operation,

@@ -589,6 +589,11 @@ class Analyzer:
             tree = ast.parse(data, filename=child.file)
             # The Python compiler also checks symbol rules such as duplicate parameters.
             compile(tree, child.file, "exec", dont_inherit=True)
+            if NATIVE_HTTP_MODULE.encode() in data:
+                for node in ast.walk(tree):
+                    if (isinstance(node, ast.ImportFrom) and node.module == NATIVE_HTTP_MODULE
+                            or isinstance(node, ast.Import) and any(alias.name == NATIVE_HTTP_MODULE for alias in node.names)):
+                        child.fail(node, "Native HTTP operations require static HTTPX lowering")
             encoding, _ = tokenize.detect_encoding(BytesIO(data).readline)
             source = data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
             if self.compatibility is not None:

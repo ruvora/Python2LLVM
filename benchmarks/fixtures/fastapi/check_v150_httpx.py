@@ -12,6 +12,7 @@ import struct
 import subprocess
 import tempfile
 from threading import Event, Thread
+from time import sleep
 from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
@@ -19,6 +20,7 @@ from check_service_integration import cpython_server
 from check_service_product import build, refused, serve, service_fixture
 from check_service_safety import build as build_sanitized
 from check_v150_middleware import wire
+from check_service_ir import input_for, lower as lower_service
 
 
 APP = """
@@ -66,14 +68,15 @@ async def reuse():
 
 
 @contextmanager
-def provider(work):
+def provider(work, *, tls_enabled=True):
     cert, key = work / "provider.crt", work / "provider.key"
-    subprocess.run(
-        ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-noenc", "-days", "1",
-         "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1",
-         "-keyout", key, "-out", cert],
-        check=True, capture_output=True,
-    )
+    if tls_enabled:
+        subprocess.run(
+            ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-noenc", "-days", "1",
+             "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1",
+             "-keyout", key, "-out", cert],
+            check=True, capture_output=True,
+        )
     records = []
     started, release = Event(), Event()
 
@@ -86,6 +89,8 @@ def provider(work):
             if url.path == "/hold":
                 started.set()
                 release.wait(3)
+            if url.path == "/slow":
+                sleep(1.5)
             if url.path == "/truncate":
                 self.send_response(200)
                 self.send_header("Content-Length", "400")
@@ -124,13 +129,15 @@ def provider(work):
             pass
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
-        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        tls.load_cert_chain(cert, key)
-        server.socket = tls.wrap_socket(server.socket, server_side=True)
+        if tls_enabled:
+            tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            tls.load_cert_chain(cert, key)
+            server.socket = tls.wrap_socket(server.socket, server_side=True)
         thread = Thread(target=server.serve_forever)
         thread.start()
         try:
-            yield f"https://127.0.0.1:{server.server_port}", cert, records, started, release
+            scheme = "https" if tls_enabled else "http"
+            yield f"{scheme}://127.0.0.1:{server.server_port}", cert, records, started, release
         finally:
             release.set()
             server.shutdown()
@@ -173,7 +180,9 @@ def verify_disconnect(port, started, release):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cli", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--cli", type=Path)
+    mode.add_argument("--inspect", type=Path)
     parser.add_argument("--compiler", type=Path)
     parser.add_argument("--host", type=Path)
     parser.add_argument("--receipt", type=Path)
@@ -181,6 +190,11 @@ def main():
     with tempfile.TemporaryDirectory(prefix="native-httpx-") as temp:
         work = Path(temp)
         source, project = service_fixture(work / "app", APP)
+        if args.inspect:
+            plan = input_for(source.parent, "main", "app")
+            lowered = lower_service(args.inspect, plan)
+            assert len(lowered["hir"]["routes"]) == 5
+            return
         binary = work / "httpx.elf"
         build(args.cli, project, binary, host="generalized-http-client.a")
         assert b"synthetic-a4-token" not in binary.read_bytes()
@@ -193,6 +207,11 @@ def main():
                 with serve(binary) as port:
                     assert verify(port, records) == expected
                     verify_disconnect(port, started, release)
+                slow_path = "/weather?city=Seoul&path=/slow"
+                with cpython_server(source.parent, "main:app") as port:
+                    timeout = wire(port, slow_path)
+                with serve(binary) as port:
+                    assert timeout[0] == 500 and wire(port, slow_path) == timeout
                 if args.compiler:
                     sanitized = work / "httpx-sanitized.elf"
                     build_sanitized(args.compiler, args.host, source.parent, "main", "app", "preserve", sanitized)
@@ -204,6 +223,15 @@ def main():
                         reference = wire(port, "/weather?city=Seoul&path=/data")
                     with serve(binary) as port:
                         assert reference[0] == 500 and wire(port, "/weather?city=Seoul&path=/data") == reference
+        with provider(work, tls_enabled=False) as (proxy, _, records, _, _):
+            settings = {"A4_PROVIDER": "http://upstream.invalid", "A4_TOKEN": "synthetic-a4-token",
+                        "HTTP_PROXY": proxy, "http_proxy": proxy, "NO_PROXY": "", "no_proxy": ""}
+            with patch.dict(os.environ, settings):
+                with cpython_server(source.parent, "main:app") as port:
+                    reference = wire(port, "/weather?city=Seoul&path=/data")
+                with serve(binary) as port:
+                    assert reference[0] == 200 and wire(port, "/weather?city=Seoul&path=/data") == reference
+                assert len(records) == 2 and records[0][:3] == records[1][:3]
         for old, new, diagnostic in (
             ("timeout=1)", "timeout=1, verify=False)", "verified TLS"),
             ("client.get(BASE_URL + path, params=params)", "client.stream(BASE_URL + path, params=params)", "GET or POST"),
@@ -212,6 +240,7 @@ def main():
             source.write_text(APP.replace(old, new, 1), encoding="utf-8")
             refused(args.cli, project, binary, diagnostic)
     result = {"tcp_differential": len(CASES), "certificate_rejections": 2,
+              "proxy_tcp": True, "timed_out_tcp": True,
               "existing_elf_preservation": 3, "disconnect_and_concurrency": True,
               "sanitizer": bool(args.compiler)}
     if args.receipt:
