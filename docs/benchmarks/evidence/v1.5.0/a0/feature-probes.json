@@ -1,0 +1,43 @@
+{
+  "stage": "compile-time checks without starting an application",
+  "network": "disabled",
+  "projects": {
+    "typed-endpoint-control": {
+      "exit": 0,
+      "diagnostic": "",
+      "source": "from fastapi import FastAPI\napp = FastAPI(openapi_url=None)\n\n@app.get('/')\nasync def status() -> int:\n    return 1\n",
+      "project_extension": ""
+    },
+    "http-middleware-decorator": {
+      "exit": 1,
+      "diagnostic": "P180-S02 main.py:4:2: expected a supported route decorator on a resolved FastAPI router",
+      "source": "from fastapi import FastAPI\napp = FastAPI(openapi_url=None)\n\n@app.middleware('http')\nasync def outer(request, call_next):\n    return await call_next(request)\n\n@app.get('/')\nasync def status() -> int:\n    return 1\n",
+      "project_extension": ""
+    },
+    "custom-exception-handler": {
+      "exit": 1,
+      "diagnostic": "P180-S02 main.py:5:2: expected a supported route decorator on a resolved FastAPI router",
+      "source": "from fastapi import FastAPI\napp = FastAPI(openapi_url=None)\nfrom fastapi import HTTPException, Response\n\n@app.exception_handler(HTTPException)\nasync def handler(request, exc):\n    return Response('custom', status_code=exc.status_code)\n\n@app.get('/')\nasync def status() -> int:\n    return 1\n",
+      "project_extension": ""
+    },
+    "external-aiohttp": {
+      "exit": 1,
+      "diagnostic": "P180-S02 main.py:3:8: unsupported or unresolved import 'aiohttp'",
+      "source": "from fastapi import FastAPI\napp = FastAPI(openapi_url=None)\nimport aiohttp\n\n@app.get('/')\nasync def status() -> int:\n    async with aiohttp.ClientSession() as session:\n        async with session.get('https://example.com/') as reply:\n            return reply.status\n",
+      "project_extension": ""
+    },
+    "postgresql-tls-manifest": {
+      "exit": 2,
+      "diagnostic": "P180-P01 pyrustc.toml: service.postgresql: expected trusted_plaintext",
+      "source": "from fastapi import FastAPI\napp = FastAPI(openapi_url=None)\n\n@app.get('/')\nasync def status() -> int:\n    return 1\n",
+      "project_extension": "\n[service]\nconcurrency = \"preserve\"\npostgresql = \"tls_verified\"\n"
+    },
+    "postgresql-plaintext-control": {
+      "exit": 0,
+      "diagnostic": "",
+      "source": "from fastapi import FastAPI\napp = FastAPI(openapi_url=None)\n\n@app.get('/')\nasync def status() -> int:\n    return 1\n",
+      "project_extension": "\n[service]\nconcurrency = \"preserve\"\npostgresql = \"trusted_plaintext\"\n"
+    }
+  },
+  "baseline_tag_commit": "b4a09d765564073cd11d64a275926489a59987ae"
+}
