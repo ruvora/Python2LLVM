@@ -61,6 +61,14 @@ jobs:
           ref: 1035628427047e139ac263f4eed9a65387bca3c4
           path: .ci-fixtures/postgresql
           persist-credentials: false
+      - name: Check out CWeather for the Native middleware differential
+        uses: actions/checkout@v4
+        with:
+          repository: joaovfarias/CWeather
+          ref: ae96a0d588a1eaa9309f72fe320dc6da8d89c8d9
+          path: .ci-fixtures/cweather
+          sparse-checkout: backend
+          persist-credentials: false
       - name: Build pinned Linux LLVM and CPython environment
         run: |
           docker build -t python2llvm-service-toolchain:ci \
@@ -166,6 +174,12 @@ jobs:
                 --cli /qualification/installed/bin/pyrustc \
                 --engine /qualification/bundle/payload/bin/pyrustc-native
               python -B "$fixtures/check_v150_assembly.py" --cli /qualification/installed/bin/pyrustc
+              ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
+                python -B "$fixtures/check_v150_middleware.py" \
+                --cli /qualification/installed/bin/pyrustc --cweather .ci-fixtures/cweather/backend \
+                --compiler /qualification/postgresql-tools/compiler \
+                --host /qualification/candidate/native/payload/service/generalized-io.a \
+                --receipt /qualification/a3-middleware.json
               python -B "$fixtures/check_v140_startup.py" --cli /qualification/installed/bin/pyrustc
               python -B "$fixtures/check_v140_async_io.py" --cli /qualification/installed/bin/pyrustc
             '
@@ -264,6 +278,7 @@ jobs:
             ${{ runner.temp }}/python2llvm-service-proof/a3-resources.json
             ${{ runner.temp }}/python2llvm-service-proof/a4-postgresql-adoption.json
             ${{ runner.temp }}/python2llvm-service-proof/a2-postgresql-tls.json
+            ${{ runner.temp }}/python2llvm-service-proof/a3-middleware.json
           if-no-files-found: error
       - name: Connect to the packaged services over external IPv4
         run: |

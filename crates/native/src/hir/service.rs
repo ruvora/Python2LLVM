@@ -1,5 +1,7 @@
 //! Service front-end input and compiler-owned HIR declarations.
 
+pub mod middleware;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -356,6 +358,8 @@ pub struct Service {
     pub root_path: String,
     pub redirect_slashes: bool,
     pub framework_routes: Vec<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub middleware: Option<middleware::MiddlewarePlan>,
     #[serde(skip_serializing)]
     pub sources: BTreeMap<String, String>,
     pub models: Vec<Model>,

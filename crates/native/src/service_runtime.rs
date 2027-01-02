@@ -2,7 +2,9 @@
 
 use crate::SemanticType as Ty;
 use crate::hir::Fault;
+mod middleware;
 mod operation;
+use middleware::{Boundary, Entrance, Failure, Pipeline};
 use operation::{Operation, Outcome};
 #[cfg(feature = "service-runtime")]
 mod postgres;
@@ -260,22 +262,23 @@ impl ServiceTable {
         }
     }
 
-    async fn dispatch(
+    async fn dispatch<const WRAPPED: bool>(
         &self,
         patterns: &[RoutePattern],
         callbacks: &[RouteSymbols],
         state: &Arc<Mutex<Application>>,
         request: Request,
+        boundary: Option<&mut Boundary<'_>>,
     ) -> TransportResult<Reply> {
         match self.select(patterns, request.borrowed()) {
             Dispatch::Route(index, path) => {
                 let route = &self.routes[index].entry;
                 let symbols = &callbacks[index];
                 if route.coroutine {
-                    return invoke_coroutine(route, symbols, state, &request, &path).await;
+                    return invoke_coroutine::<WRAPPED>(route, symbols, state, &request, &path, boundary).await;
                 }
                 if route.initial_yields() == 0 {
-                    return invoke_immediate(route, symbols, state, request.borrowed(), &path);
+                    return invoke_immediate::<WRAPPED>(route, symbols, state, request.borrowed(), &path, boundary);
                 }
                 let call = symbols
                     .call
@@ -295,24 +298,25 @@ impl ServiceTable {
                         unsafe { route.resume_checkpoint(call, prepared, state.frames(route), &state.gate) }
                     }
                 };
-                route_reply(route, symbols, result)
+                route_reply::<WRAPPED>(route, symbols, result, boundary)
             }
-            missing => dispatch_error(missing, request.borrowed()),
+            missing => dispatch_error::<WRAPPED>(missing, request.borrowed(), boundary),
         }
     }
 
-    fn dispatch_immediate(
+    fn dispatch_immediate<const WRAPPED: bool>(
         &self,
         patterns: &[RoutePattern],
         callbacks: &[RouteSymbols],
         state: &Arc<Mutex<Application>>,
         request: RequestRef<'_>,
+        boundary: Option<&mut Boundary<'_>>,
     ) -> TransportResult<Reply> {
         match self.select(patterns, request) {
             Dispatch::Route(index, path) => {
-                invoke_immediate(&self.routes[index].entry, &callbacks[index], state, request, &path)
+                invoke_immediate::<WRAPPED>(&self.routes[index].entry, &callbacks[index], state, request, &path, boundary)
             }
-            missing => dispatch_error(missing, request),
+            missing => dispatch_error::<WRAPPED>(missing, request, boundary),
         }
     }
 }
@@ -333,19 +337,20 @@ fn request_view<'a>(
     }
 }
 
-fn invoke_immediate(
+fn invoke_immediate<const WRAPPED: bool>(
     route: &RuntimeEntry,
     symbols: &RouteSymbols,
     state: &Arc<Mutex<Application>>,
     request: RequestRef<'_>,
     path: &[(&str, PathParameter)],
+    boundary: Option<&mut Boundary<'_>>,
 ) -> TransportResult<Reply> {
     debug_assert_eq!(route.initial_yields(), 0);
     let call = symbols.call.ok_or_else(|| protocol("missing compiled route"))?;
     let view = request_view(request, path);
     let resources = match request_resources(route, symbols, state) {
         Ok(resources) => resources,
-        Err(error) => return error,
+        Err(error) => return server_failure::<WRAPPED>(boundary, error),
     };
     let frame = request_frame(&resources);
     let result = {
@@ -353,7 +358,7 @@ fn invoke_immediate(
         let [module, app] = state.frames(route);
         unsafe { route.invoke_http(call, symbols.dependencies, view, [module, app, frame], &state.gate) }
     };
-    complete_response(route, symbols, result, resources)
+    complete_response::<WRAPPED>(route, symbols, result, resources, boundary)
 }
 
 fn request_resources(
@@ -382,28 +387,29 @@ fn request_frame(resources: &Option<RequestResources>) -> *mut c_void {
         .map_or(ptr::null_mut(), |frame| frame.handle)
 }
 
-fn complete_response(
+fn complete_response<const WRAPPED: bool>(
     route: &RuntimeEntry,
     symbols: &RouteSymbols,
     result: Result<(i32, OutputSlot), Rejection>,
     resources: Option<RequestResources>,
+    mut boundary: Option<&mut Boundary<'_>>,
 ) -> TransportResult<Reply> {
     let Some(mut resources) = resources else {
-        return route_reply(route, symbols, result);
+        return route_reply::<WRAPPED>(route, symbols, result, boundary);
     };
     if matches!(&result, Ok((0, _))) {
-        return match route_reply(route, symbols, result) {
+        return match route_reply::<WRAPPED>(route, symbols, result, boundary.as_deref_mut()) {
             Ok(reply) => reply.on_body_handoff(move |handoff| resources.finish(handoff)),
             Err(error) => {
                 let result = resources.run();
-                if result.0 != 0 { route_reply(route, symbols, Ok(result)) } else { Err(error) }
+                if result.0 != 0 { route_reply::<WRAPPED>(route, symbols, Ok(result), boundary) } else { Err(error) }
             }
         };
     }
     // Validation and execution errors unwind before framework error
     // publication. An exception raised by cleanup supersedes the old one.
     let cleanup = resources.run();
-    route_reply(route, symbols, if cleanup.0 == 0 { result } else { Ok(cleanup) })
+    route_reply::<WRAPPED>(route, symbols, if cleanup.0 == 0 { result } else { Ok(cleanup) }, boundary)
 }
 
 // A wakeup grants exactly one step to the frame that issued it.
@@ -554,24 +560,25 @@ impl Drop for CoroutineRequest<'_> {
     }
 }
 
-async fn invoke_coroutine(
+async fn invoke_coroutine<const WRAPPED: bool>(
     route: &RuntimeEntry,
     symbols: &RouteSymbols,
     state: &Arc<Mutex<Application>>,
     request: &Request,
     path: &[(&str, PathParameter)],
+    boundary: Option<&mut Boundary<'_>>,
 ) -> TransportResult<Reply> {
     let callback = symbols.call.ok_or_else(|| protocol("missing compiled coroutine route"))?;
     let resources = match request_resources(route, symbols, state) {
         Ok(resources) => resources,
-        Err(error) => return error,
+        Err(error) => return server_failure::<WRAPPED>(boundary, error),
     };
     let view = request_view(request.borrowed(), path);
     let captures = view.path;
     let bound = match route.bind_coroutine(view) {
         Ok(bound) => bound,
         Err(BindingFailure::Preflight(rejection)) => {
-            return complete_response(route, symbols, Err(rejection), resources);
+            return complete_response::<WRAPPED>(route, symbols, Err(rejection), resources, boundary);
         }
         Err(BindingFailure::Arguments(rejection)) => {
             let result = if symbols.dependencies.is_some() {
@@ -584,12 +591,12 @@ async fn invoke_coroutine(
             } else {
                 Err(rejection)
             };
-            return complete_response(route, symbols, result, resources);
+            return complete_response::<WRAPPED>(route, symbols, result, resources, boundary);
         }
     };
     let packet = match route.pack_request(Some(&bound), Some(captures)) {
         Ok(packet) => Box::new(packet),
-        Err(rejection) => return complete_response(route, symbols, Err(rejection), resources),
+        Err(rejection) => return complete_response::<WRAPPED>(route, symbols, Err(rejection), resources, boundary),
     };
     let life = web::request_life(request);
     let result = drive_coroutine(CoroutineRequest {
@@ -597,7 +604,7 @@ async fn invoke_coroutine(
         scopes: route.state_scopes(), callback, body_drop: symbols.body_drop,
         resume: ResumeGate::new(),
     }, &life, route.postgresql, Scope::Request).await?;
-    complete_response(route, symbols, Ok(result), resources)
+    complete_response::<WRAPPED>(route, symbols, Ok(result), resources, boundary)
 }
 
 async fn drive_coroutine(
@@ -761,9 +768,37 @@ mod coroutine_tests {
     }
 }
 
-fn route_reply(route: &RuntimeEntry, symbols: &RouteSymbols, result: Result<(i32, OutputSlot), Rejection>)
-    -> TransportResult<Reply>
-{
+fn server_failure<const WRAPPED: bool>(
+    boundary: Option<&mut Boundary<'_>>,
+    default: TransportResult<Reply>,
+) -> TransportResult<Reply> {
+    if WRAPPED && let Some(boundary) = boundary && let Some(response) = boundary.handle(Failure::Server) {
+        return response;
+    }
+    default
+}
+
+fn route_reply<const WRAPPED: bool>(
+    route: &RuntimeEntry,
+    symbols: &RouteSymbols,
+    result: Result<(i32, OutputSlot), Rejection>,
+    boundary: Option<&mut Boundary<'_>>,
+) -> TransportResult<Reply> {
+    if WRAPPED && let Some(boundary) = boundary {
+        let failure = match &result {
+            Ok((0, _)) => None,
+            Ok((status, output)) if *status == Fault::ServiceHttp as i32 => {
+                Some(Failure::EndpointHttp(route.http_exception_status(output).map_err(protocol)?))
+            }
+            Ok(_) => Some(Failure::Server),
+            Err(rejection) if rejection.status == Some(422) => Some(Failure::Validation),
+            Err(rejection) if rejection.status == Some(400) => Some(Failure::FrameworkHttp(400)),
+            Err(_) => None,
+        };
+        if let Some(response) = failure.and_then(|failure| boundary.handle(failure)) {
+            return response;
+        }
+    }
     let response = match result {
         Ok((0, output)) if *route.result() == Ty::Bytes => {
             let owner = Body {
@@ -789,7 +824,21 @@ fn route_reply(route: &RuntimeEntry, symbols: &RouteSymbols, result: Result<(i32
     web::buffered_transport_response(response.status, response.body, header.as_slice())
 }
 
-fn dispatch_error(missing: Dispatch<'_>, request: RequestRef<'_>) -> TransportResult<Reply> {
+fn dispatch_error<const WRAPPED: bool>(
+    missing: Dispatch<'_>,
+    request: RequestRef<'_>,
+    boundary: Option<&mut Boundary<'_>>,
+) -> TransportResult<Reply> {
+    if WRAPPED && let Some(boundary) = boundary {
+        let status = match &missing {
+            Dispatch::MethodNotAllowed(_) => Some(405),
+            Dispatch::NotFound => Some(404),
+            _ => None,
+        };
+        if let Some(response) = status.and_then(|status| boundary.handle(Failure::FrameworkHttp(status))) {
+            return response;
+        }
+    }
     match missing {
         Dispatch::MethodNotAllowed(allow) => web::buffered_transport_response(
             405,
@@ -859,10 +908,11 @@ impl From<&str> for ServeError {
     }
 }
 
-fn serve(
+fn serve<const WRAPPED: bool>(
     table: ServiceTable,
     callbacks: Vec<RouteSymbols>,
     address: SocketAddrV4,
+    pipeline: Option<Pipeline>,
 ) -> Result<(), ServeError> {
     let extra = if table.lifespan.is_some() { 2 } else { 0 };
     let mut entries = table.routes.iter().chain(table.lifespan.iter().flatten());
@@ -943,18 +993,53 @@ fn serve(
         invoke_lifespan("startup", &start.entry, &service.2[service.0.routes.len()], &service.3)?;
     }
     let dispatch = Arc::clone(&service);
-    let handler = if checkpoints {
+    let handler = if WRAPPED {
+        let pipeline = pipeline.ok_or("compiled service is missing its middleware plan")?;
+        let pipeline = Arc::new(pipeline);
+        if checkpoints {
+            TransportHandler::new(move |request| {
+                let service = Arc::clone(&dispatch);
+                let pipeline = Arc::clone(&pipeline);
+                async move {
+                    let (table, patterns, callbacks, state) = service.as_ref();
+                    let view = request.borrowed();
+                    match pipeline.enter(view) {
+                        Entrance::Continue => {
+                            let mut boundary = Boundary::new(&pipeline);
+                            let result = table.dispatch::<true>(patterns, callbacks, state, request.clone(), Some(&mut boundary)).await;
+                            if boundary.unhandled { result } else { pipeline.leave(view, result, None) }
+                        }
+                        Entrance::ShortCircuit(index, reply) => pipeline.leave(view, reply, Some(index)),
+                        Entrance::ServerFailure => pipeline.server_failure(),
+                    }
+                }
+            }).with_shared_request_body()
+        } else {
+            TransportHandler::immediate_ref(move |request| {
+                let (table, patterns, callbacks, state) = dispatch.as_ref();
+                match pipeline.enter(request) {
+                    Entrance::Continue => {
+                        let mut boundary = Boundary::new(&pipeline);
+                        let result = table.dispatch_immediate::<true>(patterns, callbacks, state, request, Some(&mut boundary));
+                        if boundary.unhandled { result } else { pipeline.leave(request, result, None) }
+                    }
+                    Entrance::ShortCircuit(index, reply) => pipeline.leave(request, reply, Some(index)),
+                    Entrance::ServerFailure => pipeline.server_failure(),
+                }
+            })
+        }
+    } else if checkpoints {
         TransportHandler::new(move |request| {
             let service = Arc::clone(&dispatch);
             async move {
                 let (table, patterns, callbacks, state) = service.as_ref();
-                table.dispatch(patterns, callbacks, state, request).await
+                table.dispatch::<false>(patterns, callbacks, state, request, None).await
             }
         }).with_shared_request_body()
     } else {
         TransportHandler::immediate_ref(move |request| {
             let (table, patterns, callbacks, state) = dispatch.as_ref();
-            table.dispatch_immediate(patterns, callbacks, state, request)
+            table.dispatch_immediate::<false>(patterns, callbacks, state, request, None)
         })
     };
     let handler = if postgresql {
@@ -1082,6 +1167,32 @@ pub unsafe extern "C" fn pyr_service_run(
     metadata: *const u8,
     length: usize,
 ) -> i32 {
+    unsafe { run::<false>(argc, argv, callbacks, count, metadata, length) }
+}
+
+/// # Safety
+/// The arguments follow the same compiler-owned slice and argv contract as
+/// pyr_service_run, with a verified middleware plan in the table.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pyr_service_run_middleware(
+    argc: i32,
+    argv: *const *const c_char,
+    callbacks: *const RouteSymbols,
+    count: usize,
+    metadata: *const u8,
+    length: usize,
+) -> i32 {
+    unsafe { run::<true>(argc, argv, callbacks, count, metadata, length) }
+}
+
+unsafe fn run<const WRAPPED: bool>(
+    argc: i32,
+    argv: *const *const c_char,
+    callbacks: *const RouteSymbols,
+    count: usize,
+    metadata: *const u8,
+    length: usize,
+) -> i32 {
     let address = match unsafe { web::listen::from_argv(argc, argv) } {
         Ok(address) => address,
         Err(error) => {
@@ -1114,7 +1225,25 @@ pub unsafe extern "C" fn pyr_service_run(
         eprintln!("could not configure Native HTTP socket signal handling");
         return 3;
     }
-    let result = serve(table, callbacks, address);
+    let pipeline = if WRAPPED {
+        #[derive(Deserialize)]
+        struct MiddlewareTable {
+            middleware: crate::hir::service::middleware::MiddlewarePlan,
+        }
+        let pipeline = serde_json::from_slice::<MiddlewareTable>(metadata)
+            .map_err(|error| error.to_string())
+            .and_then(|table| Pipeline::new(table.middleware));
+        match pipeline {
+            Ok(pipeline) => Some(pipeline),
+            Err(error) => {
+                eprintln!("invalid compiled middleware: {error}");
+                return 3;
+            }
+        }
+    } else {
+        None
+    };
+    let result = serve::<WRAPPED>(table, callbacks, address, pipeline);
     match result {
         Ok(()) => 0,
         Err(error) => {

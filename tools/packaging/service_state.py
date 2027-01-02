@@ -109,6 +109,10 @@ class StateAnalysis:
             if member.annotation is not None:
                 self.annotations.setdefault(member.storage, []).append((member.annotation, member.symbol.source))
         for symbol, source in analyzer.state_sources.items():
+            # CORS collections are lowered into the HTTP plan. If a route or
+            # another initializer needs the Python value it still calls require.
+            if symbol in analyzer.middleware_collections and not source.startup:
+                continue
             if source.startup or (source.scope.outer is None and source.application in {None, self.app.instance}):
                 self.require(symbol)
         for member in self.app.state.values():
@@ -135,6 +139,8 @@ class StateAnalysis:
         return self.types[symbol]
 
     def record_access(self, symbol, fn, node, operation, *, origin=False):
+        if operation != "read" and symbol in self.analyzer.middleware_collections:
+            fn.scope.fail(node, "cannot mutate a CORS configuration collection")
         access = StateAccess(fn.symbol, symbol, operation, fn.scope.location(node),
                              (node.end_lineno, node.end_col_offset), origin)
         self.accesses[access] = None

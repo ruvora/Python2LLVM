@@ -25,7 +25,10 @@ from product import syntax_diagnostic
 
 METHODS = frozenset({"get", "post", "put", "patch", "delete"})
 EXTERNAL_MODULES = frozenset({"asyncio", "base64", "collections", "collections.abc", "contextlib", "fastapi",
-                              "fastapi.status", "os", "pathlib", "pydantic", "pyrustc_io", "pyrustc_pg", "typing"})
+                              "fastapi.status", "fastapi.middleware", "fastapi.middleware.cors", "fastapi.responses",
+                              "fastapi.exceptions", "starlette", "starlette.middleware", "starlette.middleware.cors",
+                              "starlette.responses", "starlette.exceptions", "os", "pathlib", "pydantic",
+                              "pyrustc_io", "pyrustc_pg", "typing"})
 # Top-level import roots owned by wheels in the pinned FastAPI reference environment.
 LOCKED_FASTAPI_IMPORT_ROOTS = frozenset({
     "annotated_doc", "annotated_types", "anyio", "click", "fastapi", "h11", "idna",
@@ -60,7 +63,7 @@ EXTERNAL_MEMBERS = {
     "collections.abc": frozenset({"AsyncGenerator", "AsyncIterator", "Generator", "Iterator"}),
     "base64": frozenset({"b64encode"}),
     "contextlib": frozenset({"AbstractAsyncContextManager", "asynccontextmanager"}),
-    "fastapi": frozenset({"APIRouter", "FastAPI", "HTTPException", "Request", "Response", "status"}
+    "fastapi": frozenset({"APIRouter", "FastAPI", "HTTPException", "Request", "Response", "status", "middleware", "responses", "exceptions"}
                          | {name.removeprefix("fastapi.") for name in BINDERS}),
     "os": frozenset({"getenv", "environ"}),
     "os.environ": frozenset({"get"}),
@@ -75,10 +78,25 @@ EXTERNAL_MEMBERS = {
                         "Dict", "Generator", "Iterator", "List", "Literal", "Mapping", "Optional",
                         "Sequence", "Tuple", "Type", "TypeAlias", "Union", "cast"}),
     "fastapi.status": frozenset(f"HTTP_{name}" for name in HTTP_STATUS),
+    "fastapi.middleware": frozenset({"cors"}),
+    "fastapi.middleware.cors": frozenset({"CORSMiddleware"}),
+    "fastapi.responses": frozenset({"Response", "JSONResponse", "PlainTextResponse"}),
+    "fastapi.exceptions": frozenset({"HTTPException", "RequestValidationError"}),
+    "starlette": frozenset({"middleware", "responses", "exceptions"}),
+    "starlette.middleware": frozenset({"cors"}),
+    "starlette.middleware.cors": frozenset({"CORSMiddleware"}),
+    "starlette.responses": frozenset({"Response", "JSONResponse", "PlainTextResponse"}),
+    "starlette.exceptions": frozenset({"HTTPException"}),
 }
 TYPING_ALIASES = {
     "typing.AsyncContextManager": "contextlib.AbstractAsyncContextManager",
     "typing.Type": "type",
+    "starlette.middleware.cors.CORSMiddleware": "fastapi.middleware.cors.CORSMiddleware",
+    "starlette.responses.Response": "fastapi.Response",
+    "fastapi.responses.Response": "fastapi.Response",
+    "fastapi.exceptions.HTTPException": "fastapi.HTTPException",
+    "starlette.responses.JSONResponse": "fastapi.responses.JSONResponse",
+    "starlette.responses.PlainTextResponse": "fastapi.responses.PlainTextResponse",
 }
 ROUTE_METADATA = frozenset({
     "tags", "name", "summary", "description", "response_description", "operation_id",
@@ -189,6 +207,8 @@ class RouteGraph:
     redirect_slashes: bool
     framework_routes: tuple[FrameworkRoute, ...] = ()
     models: tuple[ModelSchema, ...] = ()
+    middleware: tuple[dict, ...] = ()
+    exception_handlers: tuple[dict, ...] = ()
 
     def match(self, method, target, *, server_root_path=""):
         """Match a request against the framework reservations and initial application routes."""
@@ -352,6 +372,8 @@ class Router:
     state: dict[str, StateMember] = field(default_factory=dict)
     instance: Symbol | None = None
     lifespan: Symbol | None = None
+    middleware: list[dict] = field(default_factory=list)
+    exception_handlers: list[dict] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -456,6 +478,7 @@ class Analyzer:
         self.model_names = {}
         self.functions = {}
         self.state_sources = {}
+        self.middleware_collections = set()
         self.startup_reads = set()
         self.state_annotations = []
         self.selected_app = None
@@ -676,7 +699,7 @@ class Analyzer:
                 scope.fail(node, f"local declaration {node.id!r} is used before initialization")
             if result is not MISSING:
                 return result
-            if node.id in {"bool", "bytes", "dict", "float", "int", "list", "object", "set", "str", "tuple", "type"}:
+            if node.id in {"bool", "bytes", "dict", "float", "int", "list", "object", "set", "str", "tuple", "type", "Exception"}:
                 return External(node.id)
             scope.fail(node, f"unresolved declaration {node.id!r}")
         if isinstance(node, ast.Attribute):
@@ -1075,6 +1098,18 @@ class Analyzer:
             scope.fail(decorator, "unsupported function decorator in service declarations")
         router = self.reference(decorator.func.value, scope)
         method = decorator.func.attr
+        if method in {"middleware", "exception_handler"}:
+            from middleware_plan import exception_handler, http_layer
+
+            if not isinstance(router, Router) or not router.is_app or len(decorator.args) != 1 or decorator.keywords:
+                scope.fail(decorator, "expected one static middleware or exception selector on a FastAPI app")
+            if method == "middleware":
+                if self.value(decorator.args[0], scope) != "http":
+                    scope.fail(decorator, "only HTTP middleware is supported")
+                router.middleware.append(http_layer(function, self))
+            else:
+                router.exception_handlers.append(exception_handler(function, decorator.args[0], self))
+            return
         if not isinstance(router, Router) or method not in METHODS:
             scope.fail(decorator, "expected a supported route decorator on a resolved FastAPI router")
         keywords = options(decorator, ROUTE_OPTIONS, scope)
@@ -1320,6 +1355,28 @@ class Analyzer:
                     self.include(call, scope)
                 elif call.func.attr == "add_api_route":
                     self.add_route(call, scope)
+                elif call.func.attr == "add_middleware":
+                    from middleware_plan import cors
+
+                    app = self.reference(call.func.value, scope)
+                    middleware = call.args[0] if call.args else next(
+                        (entry.value for entry in call.keywords if entry.arg == "middleware_class"), None
+                    )
+                    if not isinstance(app, Router) or not app.is_app or middleware is None:
+                        scope.fail(call, "add_middleware requires a FastAPI application and static middleware class")
+                    if self.reference(middleware, scope) != External("fastapi.middleware.cors.CORSMiddleware"):
+                        scope.fail(middleware, "unsupported middleware class")
+                    app.middleware.append(cors(call, self, scope))
+                elif call.func.attr == "add_exception_handler":
+                    from middleware_plan import exception_handler
+
+                    app = self.reference(call.func.value, scope)
+                    if not isinstance(app, Router) or not app.is_app or len(call.args) != 2 or call.keywords:
+                        scope.fail(call, "add_exception_handler expects an app, exception selector and named handler")
+                    handler = self.reference(call.args[1], scope)
+                    if not isinstance(handler, Function):
+                        scope.fail(call.args[1], "expected a statically resolved exception handler")
+                    app.exception_handlers.append(exception_handler(handler, call.args[0], self))
                 else:
                     scope.fail(call, "unsupported dynamic declaration or registration")
             else:
@@ -1402,7 +1459,7 @@ class Analyzer:
                 raise DeclarationError(route.source, str(error)) from error
         return RouteGraph(f"{module}:{requested}", tuple(self.source_text),
                           routes, value.root_path, value.redirect_slashes, value.framework_routes,
-                          tuple(self.models.values()))
+                          tuple(self.models.values()), tuple(value.middleware), tuple(value.exception_handlers))
 
 
 def analyze_routes(root, module, entry):

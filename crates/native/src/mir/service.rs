@@ -8,6 +8,7 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 pub mod binding;
+mod middleware;
 mod dependencies;
 mod request_frame;
 pub mod handoff;
@@ -57,6 +58,8 @@ pub struct RouteMir<'a> {
 #[derive(Serialize)]
 pub struct ServiceMir<'a> {
     routes: Vec<RouteMir<'a>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    middleware: Option<&'a crate::hir::service::middleware::MiddlewarePlan>,
 }
 
 impl ServiceMir<'_> {
@@ -84,7 +87,17 @@ pub fn lower_body_materializers(
     materialize::lower(&route.boundary.body.models)
 }
 
+pub(crate) fn verified_middleware(
+    service: &Service,
+) -> Result<Option<&crate::hir::service::middleware::MiddlewarePlan>, String> {
+    if let Some(plan) = &service.middleware {
+        middleware::verify(plan)?;
+    }
+    Ok(service.middleware.as_ref())
+}
+
 pub fn lower(service: &Service) -> Result<ServiceMir<'_>, String> {
+    let middleware = verified_middleware(service)?;
     let ids: BTreeMap<_, _> = service
         .functions
         .iter()
@@ -138,7 +151,7 @@ pub fn lower(service: &Service) -> Result<ServiceMir<'_>, String> {
             })
         })
         .collect::<Result<_, String>>()?;
-    Ok(ServiceMir { routes })
+    Ok(ServiceMir { routes, middleware })
 }
 
 fn lower_flow(

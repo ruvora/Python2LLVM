@@ -198,6 +198,9 @@ def inspect_service(project, emit):
         else:
             output = asdict(graph)
             del output["models"]
+            for optional in ("middleware", "exception_handlers"):
+                if not output[optional]:
+                    del output[optional]
     except DeclarationError as error:
         raise Unsupported(str(error)) from error
     project.locked.verify()
