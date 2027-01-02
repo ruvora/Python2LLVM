@@ -128,6 +128,8 @@ def response(node, analyzer, scope):
         status = HTTP_STATUS.get(status.name.removeprefix("fastapi.status.HTTP_"))
     if type(status) is not int or not 200 <= status <= 599:
         scope.fail(node, "expected a static final HTTP status")
+    if ctor.endswith(".JSONResponse") and "content" not in fields:
+        scope.fail(node, "JSONResponse requires an explicit content argument")
     data = literal(fields["content"], scope) if "content" in fields else None
     if ctor.endswith(".JSONResponse"):
         try:
@@ -142,7 +144,9 @@ def response(node, analyzer, scope):
             scope.fail(node, "expected a static text response")
         media = "text/plain" if ctor.endswith(".PlainTextResponse") else None
     if "media_type" in fields:
-        media = literal(fields["media_type"], scope)
+        override = literal(fields["media_type"], scope)
+        if override is not None:
+            media = override
     if media is not None:
         media = wire_text(media, scope, node)
         if media.startswith("text/") and "charset=" not in media.lower():

@@ -139,6 +139,8 @@ class StateAnalysis:
         return self.types[symbol]
 
     def record_access(self, symbol, fn, node, operation, *, origin=False):
+        if operation != "read" and symbol in self.analyzer.middleware_collections:
+            fn.scope.fail(node, "cannot mutate a CORS configuration collection")
         access = StateAccess(fn.symbol, symbol, operation, fn.scope.location(node),
                              (node.end_lineno, node.end_col_offset), origin)
         self.accesses[access] = None

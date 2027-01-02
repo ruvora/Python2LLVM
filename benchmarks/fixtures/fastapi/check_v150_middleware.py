@@ -39,7 +39,7 @@ counts = {"acquired": 0, "cleaned": 0}
 @app.middleware("http")
 async def inner(req: Request, call_next):
     if req.headers.get("x-inner") == "reject":
-        return PlainTextResponse("inner rejected", status_code=403)
+        return PlainTextResponse("inner rejected", status_code=403, media_type=None)
     result = await call_next(req)
     result.headers.append("x-order", "inner")
     result.headers["vary"] = "Accept"
@@ -55,7 +55,7 @@ app.add_middleware(
 @app.middleware("http")
 async def outer(req: Request, call_next):
     if req.headers.get("authorization") != os.environ["A3_TEST_TOKEN"]:
-        return JSONResponse({"detail": "unauthorized"}, status_code=401)
+        return JSONResponse({"detail": "unauthorized"}, status_code=401, media_type=None)
     result = await call_next(req)
     result.headers.append("x-order", "outer")
     result.set_cookie("second", "ok", max_age=8, secure=True)
@@ -63,11 +63,11 @@ async def outer(req: Request, call_next):
 
 @app.exception_handler(409)
 async def conflict(req, exc):
-    return JSONResponse({"handler": "status"}, status_code=411, headers={"x-handler": "status"})
+    return JSONResponse({"handler": "status"}, status_code=411, headers={"x-handler": "status"}, media_type=None)
 
 @app.exception_handler(HTTPException)
 async def http_fault(req, exc):
-    return PlainTextResponse("endpoint handler", status_code=410, headers={"x-handler": "exception"})
+    return PlainTextResponse("endpoint handler", status_code=410, headers={"x-handler": "exception"}, media_type=None)
 
 async def invalid(req, exc):
     return JSONResponse({"handler": "validation"}, status_code=422, headers={"x-handler": "validation"})
@@ -113,6 +113,42 @@ def handled_500() -> int:
 @app.get("/unhandled")
 def unhandled_route(n: int) -> int:
     return 1 // n
+"""
+
+CORS_COLLECTION = """
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI(openapi_url=None)
+origins: list[str] = ["https://first.example"]
+registered = origins
+unrelated: list[str] = ["https://first.example"]
+
+app.add_middleware(CORSMiddleware, allow_origins=registered)
+
+@app.get("/origin")
+async def origin_count() -> int:
+    return len(origins)
+
+@app.post("/unrelated")
+async def extend_unrelated() -> int:
+    unrelated.append("https://second.example")
+    return len(unrelated)
+"""
+
+CORS_MUTATION_ROUTE = """
+@app.post("/mutate")
+async def mutate_route() -> int:
+BODY
+    return 1
+"""
+
+CORS_HELPERS = """
+def append_origin(values: list[str]) -> None:
+    values.append("https://second.example")
+
+def forward(values: list[str]) -> None:
+    append_origin(values)
 """
 
 ALLOCATION = """
@@ -228,6 +264,8 @@ def verify(port):
     assert early[0] == 401 and "x-order" not in early[1] and "access-control-allow-origin" not in early[1], early
     inner = wire(port, "/work?n=3", headers=headers | {"X-Inner": "reject"})
     assert inner[0] == 403 and inner[1]["x-order"] == ["outer"], inner
+    assert early[1]["content-type"] == ["application/json"], early
+    assert inner[1]["content-type"] == ["text/plain; charset=utf-8"], inner
     phase = lifecycle(port, headers)
     assert phase == {"acquired": 0, "cleaned": 0}, phase
     preflight = {"Access-Control-Request-Method": "PUT", "Access-Control-Request-Private-Network": "true"}
@@ -247,6 +285,8 @@ def verify(port):
         wire(port, "/handled-500", headers=headers), wire(port, "/unhandled?n=0", headers=headers),
     ]
     assert [item[0] for item in cases] == [422, 411, 410, 404, 410, 500], cases
+    assert cases[1][1]["content-type"] == ["application/json"], cases[1]
+    assert cases[2][1]["content-type"] == ["text/plain; charset=utf-8"], cases[2]
     assert all(item[1]["x-order"] == ["inner", "outer"] for item in cases[:-1]), cases
     assert "x-order" not in cases[-1][1] and "access-control-allow-origin" not in cases[-1][1], cases[-1]
     return [early, inner, phase, allowed, denied, good, *cases]
@@ -276,6 +316,65 @@ def cancellation(port):
     else:
         raise AssertionError(state)
     assert lifecycle(port, headers) == state
+
+
+def verify_cors_collections(cli, work):
+    source, project = service_fixture(work / "collections", CORS_COLLECTION)
+    output = work / "collections.elf"
+    build(cli, project, output, host="generalized-http.a")
+
+    def compare(port):
+        def preflight(origin):
+            return wire(port, "/origin", method="OPTIONS", headers={
+                "Origin": origin, "Access-Control-Request-Method": "GET",
+            })
+
+        assert wire(port, "/origin")[2] == b"1"
+        before = preflight("https://first.example"), preflight("https://second.example")
+        assert wire(port, "/unrelated", method="POST")[2] == b"2"
+        assert wire(port, "/origin")[2] == b"1"
+        after = preflight("https://first.example"), preflight("https://second.example")
+        assert [response[0] for response in before] == [200, 400] and before == after
+        return before
+
+    with cpython_server(source.parent, "main:app") as port:
+        reference = compare(port)
+    with serve(output) as port:
+        assert compare(port) == reference
+
+    cases = [
+        ("", '    origins.append("https://second.example")', "main.py"),
+        ("", '    alias = registered\n    alias.append("https://second.example")', "main.py"),
+        ("", '    registered[0] = "https://second.example"', "main.py"),
+        ("", "    del registered[0]", "main.py"),
+        ("from helpers import forward\n", "    forward(registered)", "helpers.py"),
+    ]
+    (source.parent / "helpers.py").write_text(CORS_HELPERS, encoding="utf-8")
+    for extra, body, name in cases:
+        source.write_text(extra + CORS_COLLECTION + CORS_MUTATION_ROUTE.replace("BODY", body), encoding="utf-8")
+        refused(cli, project, output, "cannot mutate a CORS configuration collection", source_name=name)
+    return len(cases)
+
+
+def verify_explicit_json_null(cli, work):
+    app = APP.replace('{"detail": "unauthorized"}, status_code=401', 'None, status_code=401')
+    app = app.replace('{"handler": "status"}, status_code=411', 'None, status_code=411')
+    source, project = service_fixture(work / "explicit-json-null", app)
+    output = work / "explicit-json-null.elf"
+    build(cli, project, output, host="generalized-io.a")
+
+    def replies(port):
+        return (
+            wire(port, "/work?n=3", headers=ORIGIN_HEADERS),
+            wire(port, "/conflict", headers=ORIGIN_HEADERS | {"Authorization": "Bearer synthetic-a3-token"}),
+        )
+
+    with cpython_server(source.parent, "main:app") as port:
+        expected = replies(port)
+    for status, reply in zip((401, 411), expected, strict=True):
+        assert reply[0] == status and reply[1]["content-type"] == ["application/json"] and reply[2] == b"null", reply
+    with serve(output) as port:
+        assert replies(port) == expected
 
 
 def main():
@@ -337,16 +436,20 @@ def answer() -> int:
                     assert recovered[0] == 200 and recovered[1]["x-order"] == ["outer"], recovered
                     assert wire(port, "/seed")[2] == b"2"
 
+            verify_explicit_json_null(args.cli, work)
             for old, new, message in (
                 ('allow_credentials=True,', 'allow_credentials=True, allow_origin_regex=".*",', "CORS origin regex is unsupported"),
                 ('os.environ["A3_TEST_TOKEN"]', '"literal-token"', "credentials must be read"),
                 ('result = await call_next(req)', 'result = await call_next(Request({}))', "continuation once"),
                 ('result.headers["vary"] = "Accept"', 'result.headers["content-length"] = "1"', "transport-owned HTTP header"),
+                ('{"detail": "unauthorized"}, status_code=401', 'status_code=401', "JSONResponse requires an explicit content argument"),
+                ('{"handler": "status"}, status_code=411', 'status_code=411', "JSONResponse requires an explicit content argument"),
             ):
                 source.write_text(APP.replace(old, new, 1), encoding="utf-8")
                 refused(args.cli, project, elf, message)
             source.write_text(APP, encoding="utf-8")
 
+        mutation_cases = verify_cors_collections(args.cli, work)
         slice_source, slice_project = service_fixture(work / "cors", cweather_source(args.cweather, frozen))
         slice_elf = work / "cors.elf"
         with patch.dict(os.environ, {"FRONTEND_URL": ORIGIN}):
@@ -365,6 +468,7 @@ def answer() -> int:
 
     if args.receipt:
         args.receipt.write_text(json.dumps({"cweather_cors_tcp": 4, "cweather_success_headers": True, "pipeline_tcp": len(expected),
+                                           "cors_mutation_rejections": mutation_cases, "response_constructor_defaults": True,
                                            "cancellation": True, "plain_entry_separation": True,
                                            "sanitizer_and_injection": bool(args.compiler)},
                                           indent=2) + "\n", encoding="utf-8")
