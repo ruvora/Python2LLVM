@@ -257,10 +257,11 @@ def verify_proxy(work, source, binary):
                 )
                 assert totals == tuple(count * 2 for count in expected), (host, settings.get("no_proxy"), totals)
         start = len(direct_records), len(proxy_records)
-        settings = base | {"A4_PROVIDER": direct, "NO_PROXY": "127.0.0.1/8", "no_proxy": "127.0.0.1/8"}
-        with patch.dict(os.environ, settings):
-            with serve(binary, shutdown_error="unsupported NO_PROXY entry") as port:
-                assert wire(port, path)[0] == 500
+        for invalid in ("127.0.0.1/8", "https://proxy-profile.test", "::1", "0x7f000001"):
+            settings = base | {"A4_PROVIDER": direct, "NO_PROXY": invalid, "no_proxy": invalid}
+            with patch.dict(os.environ, settings):
+                with serve(binary, shutdown_error="unsupported NO_PROXY entry") as port:
+                    assert wire(port, path)[0] == 500
         assert (len(direct_records), len(proxy_records)) == start
     return len(scenarios)
 
@@ -362,7 +363,7 @@ def main():
     result = {"tcp_differential": len(CASES), "certificate_rejections": 2,
               "proxy_tcp": True, "timed_out_tcp": True,
               "json_wire_cases": len(expected_json), "proxy_routing_cases": proxy_cases,
-              "unsupported_proxy_rejected": True,
+              "unsupported_proxy_rejections": 4,
               "host_link_boundaries": True, "dynamic_error_middleware": True,
               "existing_elf_preservation": 3, "disconnect_and_concurrency": True,
               "sanitizer": bool(args.compiler)}

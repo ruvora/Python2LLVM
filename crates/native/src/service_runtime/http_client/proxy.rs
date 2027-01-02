@@ -28,7 +28,7 @@ impl Bypass {
             !label.is_empty() && label.len() <= 63
                 && !label.starts_with('-') && !label.ends_with('-')
                 && label.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
-        }) || labels.rsplit('.').next().is_some_and(|label| label.bytes().all(|byte| byte.is_ascii_digit())) {
+        }) || !Url::parse(&format!("http://{name}/")).is_ok_and(|url| url.domain() == Some(name)) {
             return Err(BAD_BYPASS);
         }
         Ok(Self::Domain { name: name.into(), subdomains_only })
