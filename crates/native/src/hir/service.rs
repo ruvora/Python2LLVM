@@ -351,6 +351,8 @@ pub struct Service {
     pub local_annotations: Vec<LocalAnnotation>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub postgres_compatibility: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub requires_disabled_dotenv: bool,
     pub version: u32,
     pub entry: String,
     #[serde(default)]

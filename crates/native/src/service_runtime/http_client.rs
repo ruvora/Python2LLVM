@@ -41,7 +41,7 @@ pub(super) enum Command {
     Close(u64),
     Json(Vec<u8>),
     Raise(u16, Vec<u8>),
-    Environment(String),
+    Environment { key: String, optional: bool },
 }
 
 impl Command {
@@ -50,10 +50,10 @@ impl Command {
         let operation = HttpOperation::from_tag(tag).ok_or(Fault::Value)?;
         match (operation, arguments) {
             (HttpOperation::Json, [response]) => return Ok(Self::Json(unsafe { copy_payload(response, 2)? })),
-            (HttpOperation::Environment, [key]) => {
+            (HttpOperation::Environment | HttpOperation::EnvironmentOptional, [key]) => {
                 let key = unsafe { text(key, 1024)? };
                 if key.is_empty() || key.contains(['=', '\0']) { return Err(Fault::Value); }
-                return Ok(Self::Environment(key));
+                return Ok(Self::Environment { key, optional: operation == HttpOperation::EnvironmentOptional });
             }
             (HttpOperation::Raise, [status, detail]) if status.kind == Kind::Int as u64 => {
                 let status = u16::try_from(status.bits).ok().filter(|n| (200..=599).contains(n)).ok_or(Fault::Value)?;
@@ -179,11 +179,11 @@ impl Frame {
                 let value = decode_json(&bytes)?;
                 Ok(Outcome::Bytes(ResponseBytes::external_json(&value).map_err(|_| Fault::Value)?))
             }
-            Command::Environment(key) => {
-                let value = env::var(key).map_err(|_| Fault::Value)?;
-                if value.len() > MAX_BYTES { return Err(Fault::Value); }
-                Ok(Outcome::Text(value))
-            }
+            Command::Environment { key, optional } => match env::var(key) {
+                Ok(value) if value.len() <= MAX_BYTES => Ok(Outcome::Text(value)),
+                Err(env::VarError::NotPresent) if optional => Ok(Outcome::Unit),
+                _ => Err(Fault::Value),
+            },
             Command::Raise(status, bytes) => {
                 let detail = decode_json(&bytes)?;
                 let payload = if matches!(status, 204 | 304) { Vec::new() } else {

@@ -38,6 +38,18 @@ probe() {
     printf '%s TCP PASS\n' "$name"
 }
 
+if [[ ${2:-} == --cweather ]]; then
+    IFS= read -r BASE_URL < /provider/provider.url
+    export BASE_URL API_KEY=cweather-fixture-key FRONTEND_URL=https://weather.example
+    export PYTHON_DOTENV_DISABLED=1 SSL_CERT_FILE=/provider/provider.pem no_proxy=127.0.0.1
+    for profile in native hybrid; do
+        probe "cweather/cweather-$profile" 18047 / '{"message":"Backend FastAPI funcionando!"}' exact
+        probe "cweather/cweather-$profile" 18047 '/weather?city=Seoul' \
+            '{"location":{"name":"Seoul"},"current":{"temp_c":21.5},"ok":true}' exact
+    done
+    exit
+fi
+
 if [[ ${2:-} == --postgresql-adoption || ${2:-} == --postgresql-adoption-tls ]]; then
     probe "${2#--}" 18046 /users/ada@example.org '{"name":"Ada","email":"ada@example.org"}' exact
     exit

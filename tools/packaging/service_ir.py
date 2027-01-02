@@ -92,6 +92,8 @@ def compiler_input(graph, analyzer, *, concurrency="preserve"):
         "functions": [asdict(function) for function in execution.functions],
         "routes": routes,
     }
+    if analyzer.uses_disabled_dotenv:
+        result["requires_disabled_dotenv"] = True
     if analyzer.compatibility is not None and analyzer.compatibility.facades:
         result["postgres_compatibility"] = True
         annotations = {}
