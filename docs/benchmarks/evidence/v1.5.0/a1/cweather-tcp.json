@@ -1,0 +1,154 @@
+{
+  "cases": [
+    {
+      "body": "{\"message\":\"Backend FastAPI funcionando!\"}",
+      "case": "root",
+      "headers": {
+        "content-type": "application/json",
+        "vary": "Origin"
+      },
+      "method": "GET",
+      "request_headers": {},
+      "status": 200,
+      "target": "/"
+    },
+    {
+      "body": "OK",
+      "case": "preflight-allowed",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-allow-headers": "x-example",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-origin": "https://weather.example",
+        "access-control-max-age": "600",
+        "content-type": "text/plain; charset=utf-8",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network"
+      },
+      "method": "OPTIONS",
+      "request_headers": {
+        "Access-Control-Request-Headers": "x-example",
+        "Access-Control-Request-Method": "GET",
+        "Origin": "https://weather.example"
+      },
+      "status": 200,
+      "target": "/weather"
+    },
+    {
+      "body": "Disallowed CORS origin",
+      "case": "preflight-rejected",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "content-type": "text/plain; charset=utf-8",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network"
+      },
+      "method": "OPTIONS",
+      "request_headers": {
+        "Access-Control-Request-Method": "GET",
+        "Origin": "https://other.example"
+      },
+      "status": 400,
+      "target": "/weather"
+    },
+    {
+      "body": "{\"location\":{\"name\":\"Seoul\"},\"current\":{\"temp_c\":21.5},\"ok\":true}",
+      "case": "success",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-allow-origin": "https://weather.example",
+        "content-type": "application/json",
+        "vary": "Origin"
+      },
+      "method": "GET",
+      "request_headers": {
+        "Origin": "https://weather.example"
+      },
+      "status": 200,
+      "target": "/weather?city=Seoul"
+    },
+    {
+      "body": "{\"detail\":{\"error\":\"fixture rate limit\"}}",
+      "case": "upstream-error",
+      "headers": {
+        "content-type": "application/json",
+        "vary": "Origin"
+      },
+      "method": "GET",
+      "request_headers": {},
+      "status": 429,
+      "target": "/weather?city=Quota"
+    },
+    {
+      "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"city\"],\"msg\":\"Field required\",\"input\":null}]}",
+      "case": "validation-error",
+      "headers": {
+        "content-type": "application/json",
+        "vary": "Origin"
+      },
+      "method": "GET",
+      "request_headers": {},
+      "status": 422,
+      "target": "/weather"
+    },
+    {
+      "body": "{\"detail\":\"API_KEY ou BASE_URL não configurados no .env\"}",
+      "case": "missing-settings",
+      "headers": {
+        "content-type": "application/json",
+        "vary": "Origin"
+      },
+      "method": "GET",
+      "request_headers": {},
+      "status": 500,
+      "target": "/weather?city=Seoul"
+    },
+    {
+      "body": "Internal Server Error",
+      "case": "untrusted-certificate",
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "method": "GET",
+      "request_headers": {},
+      "status": 500,
+      "target": "/weather?city=Seoul"
+    }
+  ],
+  "provider_requests": [
+    {
+      "method": "GET",
+      "path": "/data",
+      "query": {
+        "aqi": [
+          "yes"
+        ],
+        "key": [
+          "cweather-fixture-key"
+        ],
+        "q": [
+          "Seoul"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/data",
+      "query": {
+        "aqi": [
+          "yes"
+        ],
+        "key": [
+          "cweather-fixture-key"
+        ],
+        "q": [
+          "Quota"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "main.py": "495c7c2b0b486651d3afeafd7dbc3ffe5a8ae1af43b95ffb9aa6e1aa5e797123",
+    "requirements.txt": "d464947cd4cd61f25b7d71e0a1bc39a6206cf62012c9e63675d30a5986d99cca"
+  }
+}

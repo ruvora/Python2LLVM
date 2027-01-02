@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from textwrap import indent
 import unittest
 
 from oracle import check
@@ -185,6 +186,208 @@ def factory_hint(a: tp.Type[int], b: FactoryType, c: type[int], d: Type[int]):
             self.assertEqual((builtin.kind, builtin.name, builtin.arguments[0].kind), ("generic", "type", "i64"))
             self.assertEqual(shadowed.kind, "list")
             self.assertEqual([route.path for route in graph.routes], ["/"])
+
+    def test_declaration_cast_preserves_model_identity(self):
+        write(self.root, {
+            "models.py": """\
+from pydantic import BaseModel
+
+class Output(BaseModel):
+    value: int
+""",
+            "app.py": """\
+from typing import Type as ClassOf, cast as asserted
+from fastapi import FastAPI
+from models import Output as Record
+
+ResponseModel = asserted(ClassOf[Record], Record)
+app = FastAPI(openapi_url=None)
+
+@app.get("/", response_model=ResponseModel)
+def read() -> Record:
+    return Record(value=42)
+""",
+        })
+        graph = analyze_routes(self.root, "app", "app")
+        self.assertEqual(graph.routes[0].response_model, "models:Output")
+        self.assertEqual(len(graph.models), 1)
+
+    def test_declaration_cast_rejects_unproven_models_and_shadowing(self):
+        prefix = """\
+from typing import cast as asserted
+from pydantic import BaseModel
+
+class Output(BaseModel):
+    value: int
+
+class Different(BaseModel):
+    value: int
+
+"""
+        for declarations, message in (
+                ("ResponseModel = asserted(type[Output], Different)", "target type is not proven"),
+                ("type = list\nResponseModel = asserted(type[Output], Output)", "target type is not proven"),
+                ("ResponseModel = asserted(type[Output], Output(value=42))", "requires type"),
+                ("def asserted(target, value):\n    return value\n"
+                 "ResponseModel = asserted(type[Output], Output)", "ambiguous or rebound declaration")):
+            with self.subTest(declarations=declarations):
+                write(self.root, {"app.py": prefix + declarations + "\n"})
+                with self.assertRaisesRegex(DeclarationError, rf"app\.py:\d+:\d+: .*{message}"):
+                    analyze_routes(self.root, "app", "app")
+
+    def test_static_factory_assembles_models_and_routes_in_source_order(self):
+        write(self.root, {"app.py": """\
+from fastapi import FastAPI
+from pydantic import Field, create_model as model_factory
+
+ENABLED = True
+
+def first() -> int:
+    return 1
+
+def last() -> int:
+    return 3
+
+def create_app():
+    app = FastAPI(openapi_url=None)
+    app.add_api_route("/first", first)
+    if ENABLED:
+        Payload = model_factory("Payload", value=(int, Field(..., ge=1)), label=(str, "default"))
+        def middle(body: Payload) -> Payload:
+            return body
+        app.add_api_route(path="/middle", endpoint=middle, methods=["post"], response_model=Payload)
+    else:
+        raise RuntimeError("an inactive branch must not execute")
+    app.add_api_route("/last", endpoint=last, methods=None)
+    return app
+"""})
+        result = run_inspector(self.root, "app:create_app", emit="service-plan")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plan = json.loads(result.stdout)
+        self.assertEqual([(route["method"], route["path"]) for route in plan["routes"]],
+                         [("GET", "/first"), ("POST", "/middle"), ("GET", "/last")])
+        self.assertEqual(len(plan["models"]), 1)
+        model = plan["models"][0]
+        self.assertEqual(model["symbol"]["name"], "app:create_app.Payload")
+        value, label = model["fields"]
+        self.assertTrue(value["required"])
+        self.assertEqual(value["type_ref"]["constraints"][0]["value"], 1)
+        self.assertEqual(label["default"]["value"], "default")
+
+    def test_assembly_rejects_runtime_condition(self):
+        write(self.root, {"app.py": """\
+from fastapi import FastAPI
+from os import getenv
+
+OPTION = getenv("ENABLE_OPTION")
+app = FastAPI()
+if OPTION:
+    @app.get("/option")
+    def optional() -> int:
+        return 1
+"""})
+        with self.assertRaisesRegex(DeclarationError, r"app\.py:6:4: app assembly condition must be a static boolean"):
+            analyze_routes(self.root, "app", "app")
+
+    def test_inactive_factory_bindings_still_shadow_module_binding(self):
+        prefix = """\
+from fastapi import FastAPI
+ENABLED = True
+
+def create_app():
+    if False:
+"""
+        suffix = """\
+    app = FastAPI(openapi_url=None)
+    if ENABLED:
+        @app.get("/")
+        def root() -> int:
+            return 1
+    return app
+"""
+        for binding in (
+                "ENABLED = False",
+                "ENABLED, other = False, 0",
+                "[ENABLED, *rest] = [False]",
+                "for ENABLED in ():\n    pass",
+                "with context() as ENABLED:\n    pass",
+                "try:\n    pass\nexcept ValueError as ENABLED:\n    pass",
+                "match None:\n    case ENABLED:\n        pass",
+                "[(ENABLED := value) for value in ()]",
+                "del ENABLED"):
+            with self.subTest(binding=binding):
+                source = prefix + indent(binding, "        ") + "\n" + suffix
+                write(self.root, {"app.py": source})
+                line = source.splitlines().index("    if ENABLED:") + 1
+                with self.assertRaisesRegex(
+                        DeclarationError,
+                        rf"app\.py:{line}:8: local declaration 'ENABLED' is used before initialization"):
+                    analyze_routes(self.root, "app", "create_app")
+
+    def test_nested_bindings_do_not_shadow_factory_condition(self):
+        write(self.root, {"app.py": """\
+from fastapi import FastAPI
+ENABLED = True
+
+def root() -> int:
+    return 1
+
+def create_app():
+    def assemble():
+        if False:
+            def helper():
+                ENABLED = False
+            [ENABLED for ENABLED in ()]
+        app = FastAPI(openapi_url=None)
+        if ENABLED:
+            app.add_api_route("/", root)
+        return app
+    return assemble()
+"""})
+        graph = analyze_routes(self.root, "app", "create_app")
+        self.assertEqual([route.path for route in graph.routes], ["/"])
+
+    def test_factory_rejects_explicit_scope_declarations_in_inactive_branches(self):
+        prefix = """\
+from fastapi import FastAPI
+
+def create_app():
+    enabled = True
+    def assemble():
+        if False:
+"""
+        suffix = """\
+        return FastAPI(openapi_url=None)
+    return assemble()
+"""
+        for declaration in ("global", "nonlocal"):
+            with self.subTest(declaration=declaration):
+                source = prefix + f"            {declaration} enabled\n" + suffix
+                write(self.root, {"app.py": source})
+                with self.assertRaisesRegex(
+                        DeclarationError, rf"app\.py:7:13: {declaration} declarations are unsupported"):
+                    analyze_routes(self.root, "app", "create_app")
+
+    def test_static_registration_and_model_factory_reject_unsupported_options(self):
+        prefix = """\
+from fastapi import FastAPI
+from pydantic import create_model
+
+app = FastAPI()
+def endpoint() -> int:
+    return 1
+"""
+        for declarations, diagnostic in (
+                ('app.add_api_route("/", endpoint, methods=["GET", "POST"])', "exactly one statically declared"),
+                ('app.add_api_route("/", 1)', "statically named declaration"),
+                ('Model = create_model("Model", value=(int, str("2")))', "field default"),
+                ('Model = create_model("Model", __base__=endpoint)', "unsupported or repeated create_model"),
+                ('One = create_model("Model", value=(int, 2))\n'
+                 'Two = create_model("Model", value=(str, "second"))', "share this qualified name")):
+            with self.subTest(declarations=declarations):
+                write(self.root, {"app.py": prefix + declarations + "\n"})
+                with self.assertRaisesRegex(DeclarationError, rf"app\.py:\d+:\d+: .*{diagnostic}"):
+                    analyze_routes(self.root, "app", "app")
 
     def test_class_type_rejects_wrong_arity_at_annotation(self):
         source = """\
@@ -380,8 +583,8 @@ app.include_router(router, prefix="/v1", tags=tags)
     def test_located_dynamic_and_ambiguous_declarations(self):
         head = "from fastapi import FastAPI\napp = FastAPI()\n"
         cases = [
-            ("if True:\n    app.include_router(child)\n", "3:1", "dynamic"),
-            ("app.add_api_route('/', handler)\n", "3:1", "dynamic"),
+            ("if True:\n    app.include_router(child)\n", "4:24", "unresolved declaration 'child'"),
+            ("app.add_api_route('/', handler)\n", "3:24", "unresolved declaration 'handler'"),
             ("app = FastAPI()\n", "3:1", "ambiguous"),
             ("from thing import *\n", "3:19", "wildcard"),
             ("def hidden(value=app.add_api_route('/', handler)):\n    pass\n", "3:18", "static member"),

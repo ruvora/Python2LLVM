@@ -112,7 +112,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("hello", "calculator", "pgstac", "open-webui", "candidate", "approved", "out"):
         parser.add_argument(f"--{name}", required=True, type=Path)
+    parser.add_argument("--blocker-evidence", type=Path)
     args = parser.parse_args()
+    pgstac_diagnostic = (
+        "P180-S02 stac_fastapi/pgstac/app.py:9:57: unsupported framework or typing symbol typing.cast"
+    )
+    if args.blocker_evidence is not None:
+        evidence = json.loads(args.blocker_evidence.read_text(encoding="utf-8"))["pgstac"]
+        assert evidence["revision"] == PGSTAC_REV
+        pgstac_diagnostic = evidence["diagnostic"]
     assert sorted(path.name for path in Path("/sys/class/net").iterdir()) == ["lo"]
     assert sys.version_info[:3] == (3, 14, 8)
     assert [version(name) for name in ("fastapi", "pydantic", "uvicorn")] == [
@@ -139,8 +147,7 @@ def main():
             "pgstac": audit_blocker(
                 cli, args.pgstac.resolve(), work, "pgstac", PGSTAC_REV,
                 "stac_fastapi.pgstac.app:create_app",
-                "P180-S02 stac_fastapi/pgstac/app.py:9:57: "
-                "unsupported framework or typing symbol typing.cast",
+                pgstac_diagnostic,
             ),
             "open-webui": audit_blocker(
                 cli, args.open_webui.resolve(), work, "open-webui", WEBUI_REV,
