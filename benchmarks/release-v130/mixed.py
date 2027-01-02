@@ -1,4 +1,4 @@
-"""Run the pre-registered v1.2.0 relative mixed CPU and RSS comparison."""
+"""Run the pre-registered version-relative mixed CPU and RSS comparison."""
 
 from argparse import ArgumentParser
 import gzip
@@ -67,7 +67,7 @@ def run(plan_path, out):
         limit = plan["limits"][f"relative_{metric}_ratio_upper"]
         result[metric] = {"interval": bounds, "limit": limit,
                           "verdict": driver["decision"](bounds, limit) if bounds else "UNRESOLVED"}
-    dump(out / "results.json", {"relative_v120": result, "pairs": len(pairs),
+    dump(out / "results.json", {plan.get("relative_result_key", "relative_v120"): result, "pairs": len(pairs),
                                 "sample_sha256": digest(raw_file)})
 
 

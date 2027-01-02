@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 import shutil
 
-from product import ENGINE, GENERAL_SERVICE_HOST, GENERAL_SERVICE_MODULES, HYBRID_ENGINE, TARGET, VERSION, digest
+from product import (ENGINE, GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_SERVICE_HOST, GENERAL_SERVICE_MODULES,
+                     HYBRID_ENGINE, POSTGRESQL_LINKER, POSTGRESQL_LINKER_LIBRARY, TARGET, VERSION, digest)
 from service_bundle import install_service_tools
 
 
@@ -54,6 +55,9 @@ def main():
     parser.add_argument("--service-workspace", type=Path)
     parser.add_argument("--service-hosts", type=Path)
     parser.add_argument("--generalized-service-host", type=Path)
+    parser.add_argument("--generalized-http-host", type=Path)
+    parser.add_argument("--generalized-io-host", type=Path)
+    parser.add_argument("--postgresql-linker", type=Path)
     args = parser.parse_args()
     if not VERSION.fullmatch(args.version):
         parser.error("invalid product version")
@@ -63,6 +67,11 @@ def main():
         parser.error("choose one Hybrid payload source")
     if bool(args.service_workspace) != bool(args.service_hosts):
         parser.error("service workspace and prebuilt service hosts must be provided together")
+    if (args.generalized_http_host or args.generalized_io_host) and not args.generalized_service_host:
+        parser.error("specialized hosts require the full generalized host")
+    if args.postgresql_linker and not all((args.generalized_service_host, args.generalized_http_host,
+                                          args.generalized_io_host)):
+        parser.error("the PostgreSQL linker requires all three generalized service hosts")
     here = Path(__file__).resolve().parent
     args.out.mkdir()
     payload = args.out / "payload"
@@ -86,6 +95,13 @@ def main():
     if args.generalized_service_host:
         inputs.append((GENERAL_SERVICE_HOST, args.generalized_service_host, 0o644))
         inputs.extend((f"{module}.py", here / f"{module}.py", 0o644) for module in GENERAL_SERVICE_MODULES)
+    if args.generalized_http_host:
+        inputs.append((GENERAL_HTTP_HOST, args.generalized_http_host, 0o644))
+    if args.generalized_io_host:
+        inputs.append((GENERAL_IO_HOST, args.generalized_io_host, 0o644))
+    if args.postgresql_linker:
+        inputs.extend((name, args.postgresql_linker / Path(name).name, mode)
+                      for name, mode in ((POSTGRESQL_LINKER, 0o755), (POSTGRESQL_LINKER_LIBRARY, 0o644)))
     for name, source, mode in inputs:
         destination = payload / name
         destination.parent.mkdir(parents=True, exist_ok=True)

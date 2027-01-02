@@ -1,0 +1,36 @@
+{
+  "partition": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "groups": {
+    "app_client": {
+      "path": "/cg/pyrustc-v140-postgresql/c448580f3dce7b3e7dbb32d0d5ebf5fc536dcfb69771820c00b45c3df4f08e90",
+      "cpus": [
+        4,
+        6
+      ]
+    },
+    "postgresql": {
+      "path": "/cg/pyrustc-v140-postgresql/26d0a218e2da9de2ec88e0c706e51e8b2a25751c7faba9b4b689f27270ef72a4",
+      "cpus": [
+        8
+      ]
+    },
+    "other": {
+      "path": "/cg/docker/25a8019e8715bc87714b44a5b5116eabf2054229cac806946435d5dc934ec621",
+      "cpus": [
+        0,
+        1,
+        2,
+        3,
+        10,
+        11
+      ]
+    }
+  }
+}

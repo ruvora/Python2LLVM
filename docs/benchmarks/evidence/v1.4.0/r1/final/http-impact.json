@@ -1,0 +1,738 @@
+{
+  "baseline": "v1.3.0",
+  "candidate": "e7ba8f0aa60696f71865c29d2cb038b72f8bbe54953b4e761ff46927763d1678",
+  "loopback_plan_sha256": "7a1fb93b9154ae022f93da5526a15496b220e8023705affb13cd90594fa78b58",
+  "external_plan_sha256": "d1d6cf398c4c38d6298fd6fdcb9db4e27e5bac5e594d5c5659826c2d3e979949",
+  "external_workloads": [
+    "APP06",
+    "APP07"
+  ],
+  "gates": [
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "cpu",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa"
+    },
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "rss",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa"
+    },
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "p95",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa"
+    },
+    {
+      "group": "rust",
+      "workload": "A8-A",
+      "metric": "throughput",
+      "asset": "a8a",
+      "status": "REMEASURE",
+      "candidate": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+      "baseline": "b286d45a4abea4a935cce142c15c28c8a287eed9c47f803ede55fb7c191c52aa"
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "cpu",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434"
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "rss",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434"
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "p95",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434"
+    },
+    {
+      "group": "rust",
+      "workload": "A8-B",
+      "metric": "throughput",
+      "asset": "a8b",
+      "status": "REMEASURE",
+      "candidate": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+      "baseline": "49c28980f389f6ed36b85f47318d019582a508c14edab71f587aebebbe1e2434"
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "p95",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP06",
+      "metric": "throughput",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP06",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP06",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "cpu",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "rss",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "p95",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    },
+    {
+      "group": "rust",
+      "workload": "APP07",
+      "metric": "throughput",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP07",
+      "metric": "cpu",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP07",
+      "metric": "rss",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP01",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP01",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP01",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP02",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP02",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP02",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP03",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP03",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP03",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP04",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP04",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP04",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "p95",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP05",
+      "metric": "throughput",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP05",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP05",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP09",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP09",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP09",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "rust",
+      "workload": "APP08",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP08",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "APP08",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "mixed",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "relative_v130",
+      "workload": "mixed",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "cpu",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "rss",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "p95",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "external",
+      "workload": "APP01",
+      "metric": "throughput",
+      "asset": "a7a",
+      "status": "EQUIVALENT",
+      "candidate": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+      "baseline": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc",
+      "prior_r1_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8"
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "cpu",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "rss",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "p95",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "external",
+      "workload": "APP06",
+      "metric": "throughput",
+      "asset": "stock-4096",
+      "status": "REMEASURE",
+      "candidate": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+      "baseline": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "cpu",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "rss",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "p95",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    },
+    {
+      "group": "external",
+      "workload": "APP07",
+      "metric": "throughput",
+      "asset": "stock-2048",
+      "status": "REMEASURE",
+      "candidate": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+      "baseline": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+    }
+  ]
+}

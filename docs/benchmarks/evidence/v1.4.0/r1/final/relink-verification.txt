@@ -1,0 +1,7 @@
+warning: `pyrustc-native` (lib) generated 10 warnings
+    Finished `release` profile [optimized] target(s) in 1m 07s
+pyrustc v1.4.0-malachite-local active
+built /build/v140-final-kit-validation/hello
+built /build/v140-final-kit-validation/postgresql-relinked
+ 0x0000000000000024 (RELR)               0x1e68
+  0x0150:   Name: GLIBC_ABI_DT_RELR  Flags: none  Version: 21

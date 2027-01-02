@@ -1,0 +1,52 @@
+{
+  "compiler_change": "8f80d8c",
+  "stable_http_candidate": "18b6807",
+  "c12": {
+    "elf_sha256": {
+      "approved": "75d0883cd6c5b8d06abde555cc189fd0b8406110ff3610a06a6466d4e5f14262",
+      "original": "30c0074c473d4581bebaba9cc3e05f2363d2531af013c9b37693186a7817512f",
+      "trial": "75d0883cd6c5b8d06abde555cc189fd0b8406110ff3610a06a6466d4e5f14262"
+    },
+    "comparison": "EQUIVALENT",
+    "original_source_path": "/out/bench-build/C12/source.py",
+    "nullable_differential_stdout_sha256": "673650f936cb3b0a2f93ce09d81be10748b1b203c19e8176b4eefc1964a0cf3a",
+    "verified_presence_unit_passed": true
+  },
+  "service_impact": {
+    "elf": {
+      "a7a-native": {
+        "stable_sha256": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638",
+        "trial_sha256": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638"
+      },
+      "a7b-native": {
+        "stable_sha256": "678715b3b6600c3e74c4fd7b71404b81a23a8a9736ccb07b7ee852284d2a1b9b",
+        "trial_sha256": "678715b3b6600c3e74c4fd7b71404b81a23a8a9736ccb07b7ee852284d2a1b9b"
+      },
+      "a8a-native": {
+        "stable_sha256": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6",
+        "trial_sha256": "e90291937783d08b74a44c51292977153466ccca716a66d7822a4e4dc9d5c3b6"
+      },
+      "a8b-native": {
+        "stable_sha256": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d",
+        "trial_sha256": "020adf94f2c2ce852adde43e2216087193b0d2260c672547dcec9a270aacf76d"
+      },
+      "parcel-native": {
+        "stable_sha256": "c0f0c7795921df8ca416976a795bd852639e3a37425d99ef7812349ecc2e9911",
+        "trial_sha256": "c0f0c7795921df8ca416976a795bd852639e3a37425d99ef7812349ecc2e9911"
+      },
+      "postgresql-native": {
+        "stable_sha256": "963efa6528223b3e56b1ab43d50d5013b28cd42a82fb04ebd864437d25d68ab2",
+        "trial_sha256": "963efa6528223b3e56b1ab43d50d5013b28cd42a82fb04ebd864437d25d68ab2"
+      },
+      "stock-2048-native": {
+        "stable_sha256": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0",
+        "trial_sha256": "c045ac55754b3e38df31b20b7ab06f336d320ed85b489acbb71e1b15f9dbfac0"
+      },
+      "stock-4096-native": {
+        "stable_sha256": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef",
+        "trial_sha256": "c3df7ce353b1578f3c06f138f4b7fe0fa42598a9edf08c5812df332a2bb798ef"
+      }
+    },
+    "identical": 8
+  }
+}

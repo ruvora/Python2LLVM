@@ -1,0 +1,172 @@
+{
+  "revision": "1035628427047e139ac263f4eed9a65387bca3c4",
+  "elf_sha256": "5b08e653785501641d0513eeb902e358483761f0e3e7dd6fcd2647adc274af89",
+  "startup_migrations": [
+    [
+      1,
+      "2027-01-02T01:59:21.231963"
+    ]
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "/users/",
+      "request": "",
+      "status": 200,
+      "headers": [
+        "application/json",
+        "2",
+        null,
+        null
+      ],
+      "body": "[]"
+    },
+    {
+      "method": "GET",
+      "path": "/users/absent@example.org",
+      "request": "",
+      "status": 200,
+      "headers": [
+        "application/json",
+        "4",
+        null,
+        null
+      ],
+      "body": "null"
+    },
+    {
+      "method": "POST",
+      "path": "/users/",
+      "request": "{\"name\":\"Ada\",\"email\":\"ada@example.org\"}",
+      "status": 200,
+      "headers": [
+        "application/json",
+        "4",
+        null,
+        null
+      ],
+      "body": "null"
+    },
+    {
+      "method": "GET",
+      "path": "/users/ada@example.org",
+      "request": "",
+      "status": 200,
+      "headers": [
+        "application/json",
+        "40",
+        null,
+        null
+      ],
+      "body": "{\"name\":\"Ada\",\"email\":\"ada@example.org\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/users/bulk",
+      "request": "[{\"name\":\"Eve\",\"email\":\"eve@example.org\"},{\"name\":\"Lin\",\"email\":\"lin@example.org\"}]",
+      "status": 200,
+      "headers": [
+        "application/json",
+        "4",
+        null,
+        null
+      ],
+      "body": "null"
+    },
+    {
+      "method": "GET",
+      "path": "/users/eve@example.org",
+      "request": "",
+      "status": 200,
+      "headers": [
+        "application/json",
+        "40",
+        null,
+        null
+      ],
+      "body": "{\"name\":\"Eve\",\"email\":\"eve@example.org\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/users/?limit=0",
+      "request": "",
+      "status": 200,
+      "headers": [
+        "application/json",
+        "2",
+        null,
+        null
+      ],
+      "body": "[]"
+    },
+    {
+      "method": "GET",
+      "path": "/users/?limit=bad",
+      "request": "",
+      "status": 422,
+      "headers": [
+        "application/json",
+        "151",
+        null,
+        null
+      ],
+      "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"bad\"}]}"
+    },
+    {
+      "method": "POST",
+      "path": "/users/",
+      "request": "{\"name\":\"invalid\"}",
+      "status": 422,
+      "headers": [
+        "application/json",
+        "104",
+        null,
+        null
+      ],
+      "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"email\"],\"msg\":\"Field required\",\"input\":{\"name\":\"invalid\"}}]}"
+    }
+  ],
+  "database": {
+    "postgresql": "170012",
+    "users": [
+      {
+        "name": "Ada",
+        "email": "ada@example.org"
+      },
+      {
+        "name": "Eve",
+        "email": "eve@example.org"
+      },
+      {
+        "name": "Lin",
+        "email": "lin@example.org"
+      }
+    ],
+    "migrations": [
+      {
+        "version": 1,
+        "name": "001_init_database.sql"
+      }
+    ]
+  },
+  "source_files": {
+    ".gitignore": "6d3b107f3bd249138d1d0321bea9e881261fa942c1ec0fe626b3c0d33e367152",
+    "Makefile": "c31b7ead814f8ed5822dcc63eb2584cdb3ba08e09128018041721ec63db23284",
+    "pyproject.toml": "b4b46610c51cedf86144e69ee4de6b0be7f5e7b3eb436ff70ec14b435e5d8443",
+    "LICENSE": "691b37f15bbb77a2fa9caf6172c0ca975ffde2a28f83ce0da7b4a448bb919291",
+    "readme.md": "4d365fe98262f67170a8c60aaec9ae673d14a03dec976864a353b479cd8a9545",
+    "requirements.txt": "f12ae0175c5358e29546604a016959c421dc1aff51794a5e0aef929eb3587e07",
+    "src/main.py": "46fe8633db4c151fd2194345a18d800d19f00152b591ffde932b1537ef3c1c91",
+    "src/users/users_model.py": "8e1642bfa08cc36513b0455e7895a51e7c3ad96e5c825cf6e6562004f20b40eb",
+    "src/users/users_route.py": "f67e4adb042e1b31faac953531063e289b0bded66946759b954b6d54462d1521",
+    "src/users/users_test.py": "1f59715daa78284a7936f3c94c0ebfc2cb7c5ecec68c30352b6bf76a945cff9a",
+    "src/users/users_schema.py": "a104d98d9d3080b6b9a99f168c1d527cb64b87a85751578ae81fd25a26160677",
+    "src/commons/postgres.py": "4327857f5a4d373adbd5ad4fa6d451cbe679b29cadfe4034751bd676878360bc",
+    "src/commons/migrate.py": "2ad3a580abc8dec0808aaca47836435defc139de74dbae22ae2b7f75322384ef",
+    "src/migrations/001_init_database.sql": "738a78fe0d89bd794a89691ed3ebeace833a0244915b86686912a5f6517e972d"
+  },
+  "migration_order_and_failure_rollback": true,
+  "cache_and_elf_preservation": true,
+  "batch_scope_tcp_and_database_cases": 3,
+  "installer_rollback": null
+}

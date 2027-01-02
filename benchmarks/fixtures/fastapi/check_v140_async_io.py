@@ -324,7 +324,7 @@ def main():
         lifecycle_source, lifecycle_project = service_fixture(root / "lifecycle", LIFESPAN)
         lifecycle_elf = root / "lifecycle.elf"
         if options.cli:
-            build(options.cli, project, native)
+            build(options.cli, project, native, host="generalized-io.a")
             with patch.dict(os.environ, {"PYTHONPATH": str(SDK)}):
                 reference = responses(cpython_server(source.parent, "main:app"))
             actual = responses(serve(native))

@@ -1,0 +1,16 @@
+{"stage":"loopback","state":"waiting","detail":"","utc":"2026-12-31T15:58:07.6454418Z"}
+{"stage":"loopback","state":"restored","detail":"","utc":"2027-01-01T04:45:01.1891373Z"}
+{"stage":"external-ipv4","state":"running","detail":"","utc":"2027-01-01T04:45:01.2026411Z"}
+{"stage":"external-ipv4","state":"complete","detail":"","utc":"2027-01-01T07:09:24.3075007Z"}
+{"stage":"postgresql","state":"running","detail":"","utc":"2027-01-01T07:09:24.3104551Z"}
+{"stage":"postgresql","state":"error","detail":"PostgreSQL partition remove failed with exit 1","utc":"2027-01-01T08:01:01.3998084Z"}
+{"stage":"stability","state":"running","detail":"","utc":"2027-01-01T08:01:01.4067416Z"}
+{"stage":"stability","state":"complete","detail":"","utc":"2027-01-01T09:01:03.3287487Z"}
+{"stage":"common-elf","state":"running","detail":"","utc":"2027-01-01T09:01:03.3389532Z"}
+{"stage":"common-elf","state":"complete","detail":"","utc":"2027-01-01T09:02:10.5407813Z"}
+{"stage":"debian-standalone","state":"running","detail":"","utc":"2027-01-01T09:02:10.5490357Z"}
+{"stage":"debian-standalone","state":"complete","detail":"","utc":"2027-01-01T09:02:11.3186795Z"}
+{"stage":"offline-restore","state":"running","detail":"","utc":"2027-01-01T09:02:11.3302909Z"}
+{"stage":"offline-restore","state":"complete","detail":"","utc":"2027-01-01T09:05:12.3501413Z"}
+{"stage":"collect","state":"running","detail":"","utc":"2027-01-01T09:05:12.3628584Z"}
+{"stage":"collect","state":"complete","detail":"","utc":"2027-01-01T09:05:58.8940226Z"}

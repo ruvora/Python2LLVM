@@ -1,0 +1,712 @@
+{
+  "plan_sha256": "e928bce7c670bf7f262fcf874f706fca599c55dea9ac9d1a9605811141c9979a",
+  "sample_sha256": "8419eb654785fae9d7ab21c8dd677fbb54c9027e9f0de1c7683d73ce0f2e0a14",
+  "pairs": [
+    {
+      "native": {
+        "app_cpu_ns": 4028561972,
+        "app_rss_kib": 3968,
+        "p95_ns": 1284674,
+        "throughput_rps": 3435.6953791279693,
+        "postgres_cpu_ns": 5512387000,
+        "postgres_peak_sampled_aggregate_rss_kib": 147892
+      },
+      "rust": {
+        "app_cpu_ns": 3771641652,
+        "app_rss_kib": 3584,
+        "p95_ns": 1269222,
+        "throughput_rps": 3469.1468862267116,
+        "postgres_cpu_ns": 5487559000,
+        "postgres_peak_sampled_aggregate_rss_kib": 153140
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3733539030,
+        "app_rss_kib": 3456,
+        "p95_ns": 1242204,
+        "throughput_rps": 3491.456192795524,
+        "postgres_cpu_ns": 5468646000,
+        "postgres_peak_sampled_aggregate_rss_kib": 153908
+      },
+      "native": {
+        "app_cpu_ns": 3998207582,
+        "app_rss_kib": 4096,
+        "p95_ns": 1271854,
+        "throughput_rps": 3441.389302640476,
+        "postgres_cpu_ns": 5519704000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154164
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3967116678,
+        "app_rss_kib": 4096,
+        "p95_ns": 1289080,
+        "throughput_rps": 3460.716055250843,
+        "postgres_cpu_ns": 5454262000,
+        "postgres_peak_sampled_aggregate_rss_kib": 153908
+      },
+      "rust": {
+        "app_cpu_ns": 3776599588,
+        "app_rss_kib": 3328,
+        "p95_ns": 1232986,
+        "throughput_rps": 3490.354112210526,
+        "postgres_cpu_ns": 5454633000,
+        "postgres_peak_sampled_aggregate_rss_kib": 153908
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3759261267,
+        "app_rss_kib": 3328,
+        "p95_ns": 30147925,
+        "throughput_rps": 3491.055751574497,
+        "postgres_cpu_ns": 5467772000,
+        "postgres_peak_sampled_aggregate_rss_kib": 153524
+      },
+      "native": {
+        "app_cpu_ns": 4037645653,
+        "app_rss_kib": 3968,
+        "p95_ns": 1263786,
+        "throughput_rps": 3023.9689489964735,
+        "postgres_cpu_ns": 5471191000,
+        "postgres_peak_sampled_aggregate_rss_kib": 153268
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3977641908,
+        "app_rss_kib": 3968,
+        "p95_ns": 1264188,
+        "throughput_rps": 3462.0220509593846,
+        "postgres_cpu_ns": 5493338000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154036
+      },
+      "rust": {
+        "app_cpu_ns": 3780066439,
+        "app_rss_kib": 3328,
+        "p95_ns": 1239271,
+        "throughput_rps": 3501.2817524893067,
+        "postgres_cpu_ns": 5436930000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154420
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3762367725,
+        "app_rss_kib": 3200,
+        "p95_ns": 1241120,
+        "throughput_rps": 3496.7068593599147,
+        "postgres_cpu_ns": 5440445000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154036
+      },
+      "native": {
+        "app_cpu_ns": 3958262055,
+        "app_rss_kib": 3968,
+        "p95_ns": 1254949,
+        "throughput_rps": 3471.5182391240733,
+        "postgres_cpu_ns": 5447385000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154548
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 4056764599,
+        "app_rss_kib": 3840,
+        "p95_ns": 1259157,
+        "throughput_rps": 3418.289156846489,
+        "postgres_cpu_ns": 5517519000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154676
+      },
+      "rust": {
+        "app_cpu_ns": 3793810878,
+        "app_rss_kib": 3456,
+        "p95_ns": 1241582,
+        "throughput_rps": 3488.136029702112,
+        "postgres_cpu_ns": 5465850000,
+        "postgres_peak_sampled_aggregate_rss_kib": 153524
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3741012395,
+        "app_rss_kib": 3328,
+        "p95_ns": 1234155,
+        "throughput_rps": 3506.7976982639734,
+        "postgres_cpu_ns": 5424715000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154036
+      },
+      "native": {
+        "app_cpu_ns": 3994890883,
+        "app_rss_kib": 3968,
+        "p95_ns": 1264801,
+        "throughput_rps": 3447.6638084287256,
+        "postgres_cpu_ns": 5466407000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154804
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3987343963,
+        "app_rss_kib": 3840,
+        "p95_ns": 1263415,
+        "throughput_rps": 3448.0427082971087,
+        "postgres_cpu_ns": 5485046000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154932
+      },
+      "rust": {
+        "app_cpu_ns": 3761798617,
+        "app_rss_kib": 3328,
+        "p95_ns": 1238533,
+        "throughput_rps": 3496.407001820453,
+        "postgres_cpu_ns": 5431622000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154548
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3767976646,
+        "app_rss_kib": 3328,
+        "p95_ns": 1242834,
+        "throughput_rps": 3486.7253780429,
+        "postgres_cpu_ns": 5472010000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154676
+      },
+      "native": {
+        "app_cpu_ns": 3998126736,
+        "app_rss_kib": 4096,
+        "p95_ns": 1270430,
+        "throughput_rps": 3454.462093528034,
+        "postgres_cpu_ns": 5482477000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155188
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3952380386,
+        "app_rss_kib": 3968,
+        "p95_ns": 1252623,
+        "throughput_rps": 3482.7617794567186,
+        "postgres_cpu_ns": 5419759000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155316
+      },
+      "rust": {
+        "app_cpu_ns": 3757480523,
+        "app_rss_kib": 3456,
+        "p95_ns": 1240506,
+        "throughput_rps": 3505.886682405612,
+        "postgres_cpu_ns": 5437672000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154932
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3785718676,
+        "app_rss_kib": 3328,
+        "p95_ns": 1244508,
+        "throughput_rps": 3498.3649545085696,
+        "postgres_cpu_ns": 5454165000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155444
+      },
+      "native": {
+        "app_cpu_ns": 3989864247,
+        "app_rss_kib": 3840,
+        "p95_ns": 1257585,
+        "throughput_rps": 3450.300362129524,
+        "postgres_cpu_ns": 5449231000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155444
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3994992566,
+        "app_rss_kib": 4096,
+        "p95_ns": 1267143,
+        "throughput_rps": 3457.818454825635,
+        "postgres_cpu_ns": 5497668000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155188
+      },
+      "rust": {
+        "app_cpu_ns": 3747423190,
+        "app_rss_kib": 3328,
+        "p95_ns": 1230420,
+        "throughput_rps": 3476.083455729561,
+        "postgres_cpu_ns": 5477222000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154932
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3770332403,
+        "app_rss_kib": 3456,
+        "p95_ns": 1236336,
+        "throughput_rps": 3480.1076694079884,
+        "postgres_cpu_ns": 5494647000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154548
+      },
+      "native": {
+        "app_cpu_ns": 4028810584,
+        "app_rss_kib": 4096,
+        "p95_ns": 1261997,
+        "throughput_rps": 3429.508303089792,
+        "postgres_cpu_ns": 5551019000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155060
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3954828445,
+        "app_rss_kib": 3968,
+        "p95_ns": 1259987,
+        "throughput_rps": 3458.266353551339,
+        "postgres_cpu_ns": 5442881000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155188
+      },
+      "rust": {
+        "app_cpu_ns": 3788949107,
+        "app_rss_kib": 3328,
+        "p95_ns": 1229782,
+        "throughput_rps": 3470.8613676705363,
+        "postgres_cpu_ns": 5482087000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155444
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3756669004,
+        "app_rss_kib": 3456,
+        "p95_ns": 1260293,
+        "throughput_rps": 3492.808311630259,
+        "postgres_cpu_ns": 5471588000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155188
+      },
+      "native": {
+        "app_cpu_ns": 3955134313,
+        "app_rss_kib": 3968,
+        "p95_ns": 1262358,
+        "throughput_rps": 3475.3154025314716,
+        "postgres_cpu_ns": 5441859000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155316
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3988793830,
+        "app_rss_kib": 3968,
+        "p95_ns": 1255282,
+        "throughput_rps": 3435.5323239061236,
+        "postgres_cpu_ns": 5472302000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155316
+      },
+      "rust": {
+        "app_cpu_ns": 3737714688,
+        "app_rss_kib": 3328,
+        "p95_ns": 3184364,
+        "throughput_rps": 3513.56166704633,
+        "postgres_cpu_ns": 5455177000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154932
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3725221260,
+        "app_rss_kib": 3328,
+        "p95_ns": 1237122,
+        "throughput_rps": 3495.141577160043,
+        "postgres_cpu_ns": 5457421000,
+        "postgres_peak_sampled_aggregate_rss_kib": 154932
+      },
+      "native": {
+        "app_cpu_ns": 3997989888,
+        "app_rss_kib": 4096,
+        "p95_ns": 1257646,
+        "throughput_rps": 3459.1906680737725,
+        "postgres_cpu_ns": 5455779000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155700
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3983922955,
+        "app_rss_kib": 4096,
+        "p95_ns": 1267358,
+        "throughput_rps": 3440.7626722212667,
+        "postgres_cpu_ns": 5442844000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155956
+      },
+      "rust": {
+        "app_cpu_ns": 3739830180,
+        "app_rss_kib": 3328,
+        "p95_ns": 1233783,
+        "throughput_rps": 3476.118857067994,
+        "postgres_cpu_ns": 5496884000,
+        "postgres_peak_sampled_aggregate_rss_kib": 171976
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3779389975,
+        "app_rss_kib": 3328,
+        "p95_ns": 1236645,
+        "throughput_rps": 3454.619984007568,
+        "postgres_cpu_ns": 5488128000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155060
+      },
+      "native": {
+        "app_cpu_ns": 3967666089,
+        "app_rss_kib": 4096,
+        "p95_ns": 1267208,
+        "throughput_rps": 3462.1404431342044,
+        "postgres_cpu_ns": 5454525000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155956
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3978453063,
+        "app_rss_kib": 3968,
+        "p95_ns": 1257483,
+        "throughput_rps": 3441.495593661036,
+        "postgres_cpu_ns": 5454911000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155956
+      },
+      "rust": {
+        "app_cpu_ns": 3797746103,
+        "app_rss_kib": 3328,
+        "p95_ns": 1249256,
+        "throughput_rps": 3459.2674584288025,
+        "postgres_cpu_ns": 5515337000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155444
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3748086914,
+        "app_rss_kib": 3456,
+        "p95_ns": 1239086,
+        "throughput_rps": 3516.392002894851,
+        "postgres_cpu_ns": 5391107000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155444
+      },
+      "native": {
+        "app_cpu_ns": 3965222805,
+        "app_rss_kib": 3968,
+        "p95_ns": 1253892,
+        "throughput_rps": 3457.8403213482784,
+        "postgres_cpu_ns": 5435125000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155956
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3993641502,
+        "app_rss_kib": 3968,
+        "p95_ns": 1282915,
+        "throughput_rps": 3443.992933329673,
+        "postgres_cpu_ns": 5480772000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156084
+      },
+      "rust": {
+        "app_cpu_ns": 3754298745,
+        "app_rss_kib": 3456,
+        "p95_ns": 1232455,
+        "throughput_rps": 3464.002664620622,
+        "postgres_cpu_ns": 5486837000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156212
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3728871581,
+        "app_rss_kib": 3456,
+        "p95_ns": 1226396,
+        "throughput_rps": 3522.354528961038,
+        "postgres_cpu_ns": 5431429000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155828
+      },
+      "native": {
+        "app_cpu_ns": 3989846298,
+        "app_rss_kib": 4096,
+        "p95_ns": 1265853,
+        "throughput_rps": 3461.0917168172737,
+        "postgres_cpu_ns": 5472609000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155956
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 3955093671,
+        "app_rss_kib": 3840,
+        "p95_ns": 1255925,
+        "throughput_rps": 3437.5123883425613,
+        "postgres_cpu_ns": 5474004000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156340
+      },
+      "rust": {
+        "app_cpu_ns": 3811214184,
+        "app_rss_kib": 3456,
+        "p95_ns": 1233911,
+        "throughput_rps": 3508.084247073996,
+        "postgres_cpu_ns": 5466132000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156084
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3762589065,
+        "app_rss_kib": 3328,
+        "p95_ns": 1241328,
+        "throughput_rps": 3487.195826468015,
+        "postgres_cpu_ns": 5510483000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155828
+      },
+      "native": {
+        "app_cpu_ns": 3949329851,
+        "app_rss_kib": 4096,
+        "p95_ns": 1250977,
+        "throughput_rps": 3470.949582196032,
+        "postgres_cpu_ns": 5441254000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156596
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 4004876912,
+        "app_rss_kib": 4096,
+        "p95_ns": 1272969,
+        "throughput_rps": 3453.7663784538604,
+        "postgres_cpu_ns": 5477915000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156468
+      },
+      "rust": {
+        "app_cpu_ns": 3787706794,
+        "app_rss_kib": 3328,
+        "p95_ns": 1246605,
+        "throughput_rps": 3476.0897292618884,
+        "postgres_cpu_ns": 5497225000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156212
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3792797853,
+        "app_rss_kib": 3328,
+        "p95_ns": 1226472,
+        "throughput_rps": 3443.613759091399,
+        "postgres_cpu_ns": 5529742000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155956
+      },
+      "native": {
+        "app_cpu_ns": 4348142051,
+        "app_rss_kib": 3968,
+        "p95_ns": 1318742,
+        "throughput_rps": 3235.3205799089237,
+        "postgres_cpu_ns": 5960322000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156468
+      }
+    },
+    {
+      "native": {
+        "app_cpu_ns": 4008185122,
+        "app_rss_kib": 4096,
+        "p95_ns": 1273598,
+        "throughput_rps": 3442.5617913752862,
+        "postgres_cpu_ns": 5469772000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156084
+      },
+      "rust": {
+        "app_cpu_ns": 3734746222,
+        "app_rss_kib": 3328,
+        "p95_ns": 1235550,
+        "throughput_rps": 3498.8220422465806,
+        "postgres_cpu_ns": 5396630000,
+        "postgres_peak_sampled_aggregate_rss_kib": 155572
+      }
+    },
+    {
+      "rust": {
+        "app_cpu_ns": 3773968417,
+        "app_rss_kib": 3456,
+        "p95_ns": 1465478,
+        "throughput_rps": 3513.98611330897,
+        "postgres_cpu_ns": 5456776000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156084
+      },
+      "native": {
+        "app_cpu_ns": 4064057190,
+        "app_rss_kib": 3968,
+        "p95_ns": 1297724,
+        "throughput_rps": 3387.1237149860112,
+        "postgres_cpu_ns": 5570520000,
+        "postgres_peak_sampled_aggregate_rss_kib": 156596
+      }
+    }
+  ],
+  "rust": {
+    "cpu": {
+      "interval": [
+        0.9363372543342223,
+        0.9493273989028255
+      ],
+      "limit": 0.9,
+      "median": 0.941252281082537,
+      "ratios": [
+        0.9362253027790831,
+        0.9338031989155484,
+        0.9519759297586255,
+        0.931052794146718,
+        0.9503284927176003,
+        0.9505100149312878,
+        0.9351814199264067,
+        0.9364492058893614,
+        0.9434346903369971,
+        0.9424355191325781,
+        0.9506879794034075,
+        0.9488339556531282,
+        0.9380300784269344,
+        0.9358425580923265,
+        0.9580565022460791,
+        0.9498208421525228,
+        0.9370538682366544,
+        0.931773557302204,
+        0.938730548317042,
+        0.9525473893778564,
+        0.9545785869184703,
+        0.9452399268141504,
+        0.940069043032496,
+        0.934590283056563,
+        0.9636217245485309,
+        0.9527158295089695,
+        0.9457735848636738,
+        0.8722801160849195,
+        0.9317798725165768,
+        0.928620893004707
+      ],
+      "verdict": "PASS"
+    },
+    "rss": {
+      "interval": [
+        1.1695156695156694,
+        1.2115384615384617
+      ],
+      "limit": 1.2,
+      "median": 1.1923076923076923,
+      "ratios": [
+        1.1071428571428572,
+        1.1851851851851851,
+        1.2307692307692308,
+        1.1923076923076923,
+        1.1923076923076923,
+        1.24,
+        1.1111111111111112,
+        1.1923076923076923,
+        1.1538461538461537,
+        1.2307692307692308,
+        1.1481481481481481,
+        1.1538461538461537,
+        1.2307692307692308,
+        1.1851851851851851,
+        1.1923076923076923,
+        1.1481481481481481,
+        1.1923076923076923,
+        1.2307692307692308,
+        1.2307692307692308,
+        1.2307692307692308,
+        1.1923076923076923,
+        1.1481481481481481,
+        1.1481481481481481,
+        1.1851851851851851,
+        1.1111111111111112,
+        1.2307692307692308,
+        1.2307692307692308,
+        1.1923076923076923,
+        1.2307692307692308,
+        1.1481481481481481
+      ],
+      "verdict": "UNRESOLVED"
+    },
+    "p95": {
+      "interval": [
+        1.0120617586951273,
+        1.0242150645214982
+      ],
+      "limit": 1.2,
+      "median": 1.0200980360000949,
+      "ratios": [
+        1.0121743871442506,
+        1.0238688653393484,
+        1.0454944338378538,
+        0.0419195019226033,
+        1.0201061753240412,
+        1.0111423552919943,
+        1.0141553276384483,
+        1.0248315649168864,
+        1.0200898966761482,
+        1.0222040916164186,
+        1.0097677883057397,
+        1.0105077669247606,
+        1.0298459062759058,
+        1.0207556845388308,
+        1.0245612637036483,
+        1.0016385078707888,
+        0.3942017935135556,
+        1.016590118032013,
+        1.0272130512415878,
+        1.0247144491749856,
+        1.0065855197013263,
+        1.011949130246004,
+        1.040942671334856,
+        1.0321731316801426,
+        1.0178408329287931,
+        1.0077731268447985,
+        1.02114863970544,
+        1.0752320476945254,
+        1.030794383068269,
+        0.8855294995898949
+      ],
+      "verdict": "PASS"
+    },
+    "throughput": {
+      "interval": [
+        0.9845045508431373,
+        0.9921525276157559
+      ],
+      "limit": 0.9,
+      "median": 0.9892505411482153,
+      "ratios": [
+        0.9903574255585568,
+        0.9856601694564122,
+        0.9915085816490657,
+        0.8662047140417728,
+        0.9887870487709224,
+        0.992796473582446,
+        0.9799758747190865,
+        0.9831373535278292,
+        0.9861674303082671,
+        0.9907468237337994,
+        0.993403978780904,
+        0.9862608409917033,
+        0.9947455229034216,
+        0.9854604020550882,
+        0.9963712137175762,
+        0.9949917351488944,
+        0.9777919528573973,
+        0.9897140335255081,
+        0.9898288331612028,
+        1.0021769280446042,
+        0.994862535209741,
+        0.9833489322298623,
+        0.9942235231238945,
+        0.982607425902175,
+        0.9798830775542815,
+        0.9953411723687345,
+        0.9935780280295675,
+        0.9395131992859055,
+        0.9839202308114048,
+        0.9638978657762829
+      ],
+      "verdict": "PASS"
+    }
+  }
+}

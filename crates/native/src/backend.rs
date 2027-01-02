@@ -2,6 +2,7 @@
 #![allow(unsafe_op_in_unsafe_fn)]
 use crate::hir::{Binary, BridgeMode, Constant, Fault, FieldInit, IoKind, JsonOutput, Unary};
 use crate::mir::memory::{OwnerSlot, ReturnAbi};
+use crate::mir::optional_presence::{self, Presence};
 use crate::mir::list_layout::{FunctionLayouts, RefListLayout};
 use crate::mir::{
     BlockId, Edge, Fallible, Function, InfallibleFieldInitialization, Op, RuntimeService, Term,
@@ -940,6 +941,7 @@ struct FunctionEmitter<'a> {
     plan: &'a VerifiedMir,
     record_field_releases: &'a BTreeMap<usize, Callee>,
     function: &'a Function,
+    optional_presence: &'a Presence,
     static_list_inputs: &'a BTreeSet<ValueId>,
     reference_list_layouts: &'a FunctionLayouts,
     target: Callee,
@@ -1010,7 +1012,7 @@ impl FunctionEmitter<'_> {
             && self.function.memory.result == ReturnAbi::SharedHeap
             && cleanup.transfer.is_none()
         {
-            self.retain(pointer, None);
+            self.retain(pointer, None, false);
         }
         let mut returned = returned;
         let mut claimed = llvm.c_int(1, 0);
@@ -1112,11 +1114,16 @@ impl FunctionEmitter<'_> {
         }
     }
 
-    unsafe fn retain(&self, pointer: LLVMValueRef, owner: Option<OwnerSlot>) {
+    unsafe fn retain(&self, pointer: LLVMValueRef, owner: Option<OwnerSlot>, present: bool) {
         if let Some(payload) = self.owner_type(owner).and_then(Ty::optional_payload)
             && payload.identity_reference()
         {
-            self.retain_nullable(payload, pointer);
+            if present && matches!(payload, Ty::Record(_)) {
+                let (retain, _) = self.heap.unwrap().shared.unwrap();
+                self.llvm.call(retain, &mut [pointer]);
+            } else {
+                self.retain_nullable(payload, pointer);
+            }
             return;
         }
         if owner.map_or(matches!(self.function.result, Ty::Dict(_)), |slot| {
@@ -1280,13 +1287,13 @@ impl FunctionEmitter<'_> {
         self.llvm.call(release, &mut [pointer]);
     }
 
-    unsafe fn publish(&self, owner: OwnerSlot, value: LLVMValueRef, borrow: bool) {
+    unsafe fn publish(&self, owner: OwnerSlot, value: LLVMValueRef, borrow: Option<ValueId>) {
         let llvm = self.llvm;
         let slot = self.owners[&owner];
-        if borrow {
-            self.retain(value, Some(owner));
+        if let Some(source) = borrow {
+            self.retain(value, Some(owner), self.optional_presence.contains(source));
         }
-        if borrow || self.function.memory.recycled.contains(&owner) {
+        if borrow.is_some() || self.function.memory.recycled.contains(&owner) {
             let previous = LLVMBuildLoad2(llvm.builder, llvm.ptr(), slot, c"old.owner".as_ptr());
             self.release(owner, previous);
         }
@@ -1559,7 +1566,7 @@ impl FunctionEmitter<'_> {
                 if self.owners.contains_key(&owner)
                     && !self.function.memory.replaced_container_returns.values().any(|read| read == value)
                 {
-                    self.publish(owner, self.values[value.0], true);
+                    self.publish(owner, self.values[value.0], Some(*value));
                 }
             }
             if let Some(ended) = self.function.memory.field_iteration_drops.get(&id) {
@@ -1743,7 +1750,7 @@ impl FunctionEmitter<'_> {
                         llvm.checked_branch(success, acquired.unwrap_or(ok), fail);
                         if let (Some(acquired), Some(owner)) = (acquired, owner) {
                             llvm.at(acquired);
-                            self.publish(owner, owner_pointer, false);
+                            self.publish(owner, owner_pointer, None);
                             llvm.go(ok);
                         }
                         LLVMAddIncoming(
@@ -1756,7 +1763,7 @@ impl FunctionEmitter<'_> {
                         self.route_error(id, status, site);
                     } else {
                         if let Some(owner) = owner {
-                            self.publish(owner, owner_pointer, false);
+                            self.publish(owner, owner_pointer, None);
                         }
                         LLVMAddIncoming(phi, &mut [value][0], &mut [origin][0], 1);
                         llvm.go(ok);
@@ -1936,7 +1943,7 @@ impl FunctionEmitter<'_> {
                             self.release(owner, old);
                         }
                     } else {
-                        self.publish(owner, value(*source), true);
+                        self.publish(owner, value(*source), Some(*source));
                     }
                 }
                 llvm.store(type_of(*source), self.locals[local.0], value(*source));
@@ -2687,6 +2694,10 @@ fn emit_unit(
                 }
             }
         }
+        let mut presence = Vec::with_capacity(functions.len());
+        for function in &functions {
+            presence.push(optional_presence::prove(function, &reachable(function), plan.records(), &presence));
+        }
         for (id, function) in functions.iter().enumerate() {
             let Some(target) = targets[id] else {
                 continue;
@@ -2696,6 +2707,7 @@ fn emit_unit(
                 plan,
                 record_field_releases: &record_field_releases,
                 function,
+                optional_presence: &presence[id],
                 static_list_inputs: plan.static_list_inputs(id),
                 reference_list_layouts: plan.reference_list_layouts(id),
                 target,

@@ -1,0 +1,6 @@
+verified /tmp/v140-service-io-2zk2ijkd/external-io/main.py:app [native service]
+built /tmp/v140-service-io-2zk2ijkd/external-io.elf
+verified /tmp/v140-service-io-2zk2ijkd/lifecycle/main.py:app [native service]
+built /tmp/v140-service-io-2zk2ijkd/lifecycle.elf
+v1.4 async I/O lifespan: TCP closed while startup is pending, ready after success, cleanup on bind failure
+v1.4 async I/O: 8 TCP matches, async lifespan and preserved ELF, parallel request, disconnect cleanup and shutdown with pending I/O

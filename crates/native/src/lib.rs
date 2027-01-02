@@ -8,9 +8,9 @@ mod parsing_depth;
 pub mod backend;
 pub mod hir;
 pub mod mir;
-#[cfg(feature = "service-runtime")]
+#[cfg(feature = "service-runtime-http")]
 mod service_float;
-#[cfg(feature = "service-runtime")]
+#[cfg(feature = "service-runtime-http")]
 pub mod service_runtime;
 
 use std::fmt;

@@ -1,0 +1,2383 @@
+{
+  "id": "v1.4.0-r1-loopback",
+  "frozen_utc": "2026-12-31T15:48:56.519178+00:00",
+  "candidate_receipt": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+  "measurement_lock_sha256": "b2e89a4d46fdc2db401c54ae91bfef28a669353ce100335ac32c2948918b2246",
+  "history": "/history",
+  "wire_sha256": "8d39ed649a7fea8891f0d05a5bbf69d96a0b3437546f2d75083f2916b639a09e",
+  "limits": {
+    "cpu_efficiency_lower": 0.9,
+    "p95_ratio_upper": 1.2,
+    "relative_cpu_ratio_upper": 1.05,
+    "relative_rss_ratio_upper": 1.1,
+    "rss_ratio_upper": 1.2,
+    "throughput_ratio_lower": 0.9
+  },
+  "environment_receipt": "d03b64f27aa8cf57b87a49a819b2856be5537ef5fd3e524ff410fd74c54ae08a",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "cpus": [
+    4,
+    6
+  ],
+  "partition": "4-7",
+  "container_memory": 4294967296,
+  "diagnostic": {
+    "order": [
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ],
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ],
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ],
+      [
+        "reference-a",
+        "reference-b"
+      ],
+      [
+        "reference-b",
+        "reference-a"
+      ]
+    ],
+    "minimum_inside": 6,
+    "range": [
+      0.9523809523809523,
+      1.05
+    ]
+  },
+  "latency_diagnostic_range": [
+    0.8333333333333334,
+    1.2
+  ],
+  "relative_result_key": "relative_v130",
+  "mixed": {
+    "programs": {
+      "native": {
+        "path": "/build/v140-r1/candidate/a7a-native",
+        "sha256": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638"
+      },
+      "approved": {
+        "path": "/build/v130-r1/candidate/a7a-native",
+        "sha256": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+      }
+    },
+    "corpus": {
+      "path": "/history/target/native-v177/r177-s10-exploration.json",
+      "sha256": "46f4ca23d3610a755f1531e0634c14311ab4a659610e5f4290a33aa2d57d7053"
+    },
+    "driver": {
+      "path": "/history/scripts/measure-v178-v177-service.py",
+      "sha256": "9c57b74c42aa86924ff3e5d02be530338cefdf054d291e19a2df33ad29dc512c"
+    },
+    "order": [
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "approved",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ],
+      [
+        "candidate",
+        "approved"
+      ]
+    ],
+    "requests": 49152,
+    "minimum_cpu_ns": 1000000000,
+    "warmup_seconds": 1.1,
+    "measure": true
+  },
+  "pending": {
+    "A8-A": {
+      "asset": "a8a",
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1
+        ],
+        "sat16": [
+          8192,
+          16
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/a8a-native",
+          "sha256": "e8822a79e5931586346e585a9fcf249f35e0dc582327bc0215845d71097c7557"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-a8",
+          "sha256": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8"
+        }
+      },
+      "order": [
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ]
+      ],
+      "aa_role": "rust",
+      "aa_resets": 1
+    },
+    "A8-B": {
+      "asset": "a8b",
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1
+        ],
+        "sat16": [
+          8192,
+          16
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 2,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/a8b-native",
+          "sha256": "fa7da9b63f37600bb973913828dc47d584749d34296d80fd8bfd3476926809b1"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-a8",
+          "sha256": "0191a5f696158107632264b7a0e30ae835eac2252d637d7d0ced3aee5c98cbc8"
+        }
+      },
+      "order": [
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ],
+        [
+          "native",
+          "rust"
+        ]
+      ],
+      "aa_role": "rust",
+      "aa_resets": 2
+    },
+    "APP06": {
+      "asset": "stock-4096",
+      "initial": 4096,
+      "phases": {
+        "cpu": [
+          6144,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          6144,
+          1,
+          null
+        ],
+        "sat4": [
+          6144,
+          4,
+          null
+        ],
+        "sat16": [
+          6144,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 2,
+      "relative_resets": 8,
+      "relative_min_ns": 2000000000,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/stock-4096-native",
+          "sha256": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250"
+        },
+        "approved": {
+          "path": "/build/v130-r1/candidate/stock-4096-native",
+          "sha256": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-stock",
+          "sha256": "fe57d3da44898775e6391ba6b415f52bfdd0f6f361ee6a70ccf77799f8b227c2"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 8,
+      "latency_aa_role": null
+    },
+    "APP07": {
+      "asset": "stock-2048",
+      "initial": 2048,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/stock-2048-native",
+          "sha256": "815bdacc173cbf97887f3945531dbc8f28e3d5fa3f73d016a2b7bc0100161dd0"
+        },
+        "approved": {
+          "path": "/build/v130-r1/candidate/stock-2048-native",
+          "sha256": "4b29b5bf82b639bae83d00d97dce7d434929efe48ce8aa2507744a4f1b6b2b47"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-stock",
+          "sha256": "fe57d3da44898775e6391ba6b415f52bfdd0f6f361ee6a70ccf77799f8b227c2"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1,
+      "latency_aa_role": null
+    },
+    "APP01": {
+      "asset": "a7a",
+      "initial": null,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/a7a-native",
+          "sha256": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638"
+        },
+        "approved": {
+          "path": "/build/v130-r1/candidate/a7a-native",
+          "sha256": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+        },
+        "rust": {
+          "path": "/history/target/native-v179/a1/controls-v3/a7a",
+          "sha256": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1,
+      "latency_aa_role": null
+    },
+    "APP02": {
+      "asset": "a7a",
+      "initial": null,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/a7a-native",
+          "sha256": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638"
+        },
+        "approved": {
+          "path": "/build/v130-r1/candidate/a7a-native",
+          "sha256": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+        },
+        "rust": {
+          "path": "/history/target/native-v179/a1/controls-v3/a7a",
+          "sha256": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1,
+      "latency_aa_role": null
+    },
+    "APP03": {
+      "asset": "a7a",
+      "initial": null,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/a7a-native",
+          "sha256": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638"
+        },
+        "approved": {
+          "path": "/build/v130-r1/candidate/a7a-native",
+          "sha256": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+        },
+        "rust": {
+          "path": "/history/target/native-v179/a1/controls-v3/a7a",
+          "sha256": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1,
+      "latency_aa_role": "rust"
+    },
+    "APP04": {
+      "asset": "a7a",
+      "initial": null,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/a7a-native",
+          "sha256": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638"
+        },
+        "approved": {
+          "path": "/build/v130-r1/candidate/a7a-native",
+          "sha256": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+        },
+        "rust": {
+          "path": "/history/target/native-v179/a1/controls-v3/a7a",
+          "sha256": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1,
+      "latency_aa_role": null
+    },
+    "APP05": {
+      "asset": "stock-4096",
+      "initial": 4096,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/stock-4096-native",
+          "sha256": "f30236cad74f8acd57444206ce2ee6e29d248d8d459a40bca796bbfe1ffe1250"
+        },
+        "approved": {
+          "path": "/build/v130-r1/candidate/stock-4096-native",
+          "sha256": "9a66571589db3215f6cad390680d0064186e0b5ff2ff0a1b7d2eb5382d27c2c8"
+        },
+        "rust": {
+          "path": "/build/v110-r1/rust-stock",
+          "sha256": "fe57d3da44898775e6391ba6b415f52bfdd0f6f361ee6a70ccf77799f8b227c2"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1,
+      "latency_aa_role": null
+    },
+    "APP09": {
+      "asset": "a7a",
+      "initial": null,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/a7a-native",
+          "sha256": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638"
+        },
+        "approved": {
+          "path": "/build/v130-r1/candidate/a7a-native",
+          "sha256": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+        },
+        "rust": {
+          "path": "/history/target/native-v179/a1/controls-v3/a7a",
+          "sha256": "73de6d17708fdf77ca7bc2b01c63314c3df5430a62c601a183b614a9c5da265c"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1,
+      "latency_aa_role": null
+    },
+    "APP08": {
+      "asset": "a7a",
+      "initial": null,
+      "phases": {
+        "cpu": [
+          8192,
+          4,
+          null
+        ],
+        "latency": [
+          1536,
+          16,
+          512
+        ],
+        "sat1": [
+          8192,
+          1,
+          null
+        ],
+        "sat4": [
+          8192,
+          4,
+          null
+        ],
+        "sat16": [
+          8192,
+          16,
+          null
+        ]
+      },
+      "slo_ns": 25000000,
+      "cpu_min_ns": 500000000,
+      "resets": 1,
+      "relative_resets": 1,
+      "relative_min_ns": 500000000,
+      "programs": {
+        "native": {
+          "path": "/build/v140-r1/candidate/a7a-native",
+          "sha256": "c50378bde8a4b54109d15e3b61fe859210f24e7572ca7dff58d7bf90726dc638"
+        },
+        "approved": {
+          "path": "/build/v130-r1/candidate/a7a-native",
+          "sha256": "420aea0a465456befd9666a55aae7ffd471204eeef59da31ff995100f6d027dc"
+        },
+        "rust": {
+          "path": "/history/target/native-v179/a3/s04-host-01/matched-hold/a7a",
+          "sha256": "8e84159c318df88b4caedf97533ffc8a11a8f71cda65ad5b3bf98a54f343c1f8"
+        }
+      },
+      "order": [
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "approved",
+          "rust",
+          "native"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ],
+        [
+          "native",
+          "rust",
+          "approved"
+        ]
+      ],
+      "aa_role": "approved",
+      "aa_resets": 1,
+      "latency_aa_role": null
+    }
+  }
+}

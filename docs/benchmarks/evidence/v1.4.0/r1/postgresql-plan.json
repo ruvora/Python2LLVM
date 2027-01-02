@@ -1,0 +1,779 @@
+{
+  "candidate": "fec27361d28ad63efa59d17783aa4d582e0a2de09b6a92e0f46cf63a2713b2e8",
+  "driver": "8b63cb040c0059777db62fdb2d113b454474acfed64062b7e675d24036879b11",
+  "harness_files": {
+    "score_postgresql.py": "c3730924068eaa1a6c2db3ba80c6402c44a8ee23e95398f4154428be0664fb49",
+    "db_partition.py": "24aace30094782b4a4c69ca9daacd8ba44b6f772e9fe94523b63721de7fa3f01",
+    "run_postgresql.ps1": "78d09ae8442c2db53a5e05ee5869501264e277672d8f9b718dd1a09ec539908f"
+  },
+  "programs": {
+    "native": {
+      "path": "/build/v140-r1/candidate/postgresql-native",
+      "sha256": "6264be727674fd48bcfc70dd7fe7f5879ec0b3a4d86db66981dd1b5ff1405d64"
+    },
+    "rust": {
+      "path": "/build/v140-r1/rust-control/release/postgresql-release-control",
+      "sha256": "87b987e2417b8a475209f099a751e5d92b3cc70746580187978081a1ee0741e6"
+    }
+  },
+  "rust_sources": {
+    "Cargo.toml": "1957ea61761b82bf9d38e9ccb880305668a517569351c9d134adc769f14b2c5c",
+    "Cargo.lock": "99782543212ff3edeb847f25499fd581d69c96533a414e7b75caddb36748ca39",
+    "src/main.rs": "abf87ffd6f4c234f8ed773018b103421f2950085836874b7f5fb77ac33dc3313"
+  },
+  "database_image": "postgres@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8",
+  "database_accounting": {
+    "cpu": "isolated PostgreSQL cgroup cpu.stat usage_usec",
+    "rss": "sampled sum of PostgreSQL process RSS"
+  },
+  "postgres_version_num": "170012",
+  "seed": [
+    [
+      "Seed 0",
+      "seed-000@example.org"
+    ],
+    [
+      "Seed 1",
+      "seed-001@example.org"
+    ],
+    [
+      "Seed 2",
+      "seed-002@example.org"
+    ],
+    [
+      "Seed 3",
+      "seed-003@example.org"
+    ],
+    [
+      "Seed 4",
+      "seed-004@example.org"
+    ],
+    [
+      "Seed 5",
+      "seed-005@example.org"
+    ],
+    [
+      "Seed 6",
+      "seed-006@example.org"
+    ],
+    [
+      "Seed 7",
+      "seed-007@example.org"
+    ],
+    [
+      "Seed 8",
+      "seed-008@example.org"
+    ],
+    [
+      "Seed 9",
+      "seed-009@example.org"
+    ],
+    [
+      "Seed 10",
+      "seed-010@example.org"
+    ],
+    [
+      "Seed 11",
+      "seed-011@example.org"
+    ],
+    [
+      "Seed 12",
+      "seed-012@example.org"
+    ],
+    [
+      "Seed 13",
+      "seed-013@example.org"
+    ],
+    [
+      "Seed 14",
+      "seed-014@example.org"
+    ],
+    [
+      "Seed 15",
+      "seed-015@example.org"
+    ],
+    [
+      "Seed 16",
+      "seed-016@example.org"
+    ],
+    [
+      "Seed 17",
+      "seed-017@example.org"
+    ],
+    [
+      "Seed 18",
+      "seed-018@example.org"
+    ],
+    [
+      "Seed 19",
+      "seed-019@example.org"
+    ],
+    [
+      "Seed 20",
+      "seed-020@example.org"
+    ],
+    [
+      "Seed 21",
+      "seed-021@example.org"
+    ],
+    [
+      "Seed 22",
+      "seed-022@example.org"
+    ],
+    [
+      "Seed 23",
+      "seed-023@example.org"
+    ],
+    [
+      "Seed 24",
+      "seed-024@example.org"
+    ],
+    [
+      "Seed 25",
+      "seed-025@example.org"
+    ],
+    [
+      "Seed 26",
+      "seed-026@example.org"
+    ],
+    [
+      "Seed 27",
+      "seed-027@example.org"
+    ],
+    [
+      "Seed 28",
+      "seed-028@example.org"
+    ],
+    [
+      "Seed 29",
+      "seed-029@example.org"
+    ],
+    [
+      "Seed 30",
+      "seed-030@example.org"
+    ],
+    [
+      "Seed 31",
+      "seed-031@example.org"
+    ],
+    [
+      "Seed 32",
+      "seed-032@example.org"
+    ],
+    [
+      "Seed 33",
+      "seed-033@example.org"
+    ],
+    [
+      "Seed 34",
+      "seed-034@example.org"
+    ],
+    [
+      "Seed 35",
+      "seed-035@example.org"
+    ],
+    [
+      "Seed 36",
+      "seed-036@example.org"
+    ],
+    [
+      "Seed 37",
+      "seed-037@example.org"
+    ],
+    [
+      "Seed 38",
+      "seed-038@example.org"
+    ],
+    [
+      "Seed 39",
+      "seed-039@example.org"
+    ],
+    [
+      "Seed 40",
+      "seed-040@example.org"
+    ],
+    [
+      "Seed 41",
+      "seed-041@example.org"
+    ],
+    [
+      "Seed 42",
+      "seed-042@example.org"
+    ],
+    [
+      "Seed 43",
+      "seed-043@example.org"
+    ],
+    [
+      "Seed 44",
+      "seed-044@example.org"
+    ],
+    [
+      "Seed 45",
+      "seed-045@example.org"
+    ],
+    [
+      "Seed 46",
+      "seed-046@example.org"
+    ],
+    [
+      "Seed 47",
+      "seed-047@example.org"
+    ],
+    [
+      "Seed 48",
+      "seed-048@example.org"
+    ],
+    [
+      "Seed 49",
+      "seed-049@example.org"
+    ],
+    [
+      "Seed 50",
+      "seed-050@example.org"
+    ],
+    [
+      "Seed 51",
+      "seed-051@example.org"
+    ],
+    [
+      "Seed 52",
+      "seed-052@example.org"
+    ],
+    [
+      "Seed 53",
+      "seed-053@example.org"
+    ],
+    [
+      "Seed 54",
+      "seed-054@example.org"
+    ],
+    [
+      "Seed 55",
+      "seed-055@example.org"
+    ],
+    [
+      "Seed 56",
+      "seed-056@example.org"
+    ],
+    [
+      "Seed 57",
+      "seed-057@example.org"
+    ],
+    [
+      "Seed 58",
+      "seed-058@example.org"
+    ],
+    [
+      "Seed 59",
+      "seed-059@example.org"
+    ],
+    [
+      "Seed 60",
+      "seed-060@example.org"
+    ],
+    [
+      "Seed 61",
+      "seed-061@example.org"
+    ],
+    [
+      "Seed 62",
+      "seed-062@example.org"
+    ],
+    [
+      "Seed 63",
+      "seed-063@example.org"
+    ],
+    [
+      "Seed 64",
+      "seed-064@example.org"
+    ],
+    [
+      "Seed 65",
+      "seed-065@example.org"
+    ],
+    [
+      "Seed 66",
+      "seed-066@example.org"
+    ],
+    [
+      "Seed 67",
+      "seed-067@example.org"
+    ],
+    [
+      "Seed 68",
+      "seed-068@example.org"
+    ],
+    [
+      "Seed 69",
+      "seed-069@example.org"
+    ],
+    [
+      "Seed 70",
+      "seed-070@example.org"
+    ],
+    [
+      "Seed 71",
+      "seed-071@example.org"
+    ],
+    [
+      "Seed 72",
+      "seed-072@example.org"
+    ],
+    [
+      "Seed 73",
+      "seed-073@example.org"
+    ],
+    [
+      "Seed 74",
+      "seed-074@example.org"
+    ],
+    [
+      "Seed 75",
+      "seed-075@example.org"
+    ],
+    [
+      "Seed 76",
+      "seed-076@example.org"
+    ],
+    [
+      "Seed 77",
+      "seed-077@example.org"
+    ],
+    [
+      "Seed 78",
+      "seed-078@example.org"
+    ],
+    [
+      "Seed 79",
+      "seed-079@example.org"
+    ],
+    [
+      "Seed 80",
+      "seed-080@example.org"
+    ],
+    [
+      "Seed 81",
+      "seed-081@example.org"
+    ],
+    [
+      "Seed 82",
+      "seed-082@example.org"
+    ],
+    [
+      "Seed 83",
+      "seed-083@example.org"
+    ],
+    [
+      "Seed 84",
+      "seed-084@example.org"
+    ],
+    [
+      "Seed 85",
+      "seed-085@example.org"
+    ],
+    [
+      "Seed 86",
+      "seed-086@example.org"
+    ],
+    [
+      "Seed 87",
+      "seed-087@example.org"
+    ],
+    [
+      "Seed 88",
+      "seed-088@example.org"
+    ],
+    [
+      "Seed 89",
+      "seed-089@example.org"
+    ],
+    [
+      "Seed 90",
+      "seed-090@example.org"
+    ],
+    [
+      "Seed 91",
+      "seed-091@example.org"
+    ],
+    [
+      "Seed 92",
+      "seed-092@example.org"
+    ],
+    [
+      "Seed 93",
+      "seed-093@example.org"
+    ],
+    [
+      "Seed 94",
+      "seed-094@example.org"
+    ],
+    [
+      "Seed 95",
+      "seed-095@example.org"
+    ],
+    [
+      "Seed 96",
+      "seed-096@example.org"
+    ],
+    [
+      "Seed 97",
+      "seed-097@example.org"
+    ],
+    [
+      "Seed 98",
+      "seed-098@example.org"
+    ],
+    [
+      "Seed 99",
+      "seed-099@example.org"
+    ],
+    [
+      "Seed 100",
+      "seed-100@example.org"
+    ],
+    [
+      "Seed 101",
+      "seed-101@example.org"
+    ],
+    [
+      "Seed 102",
+      "seed-102@example.org"
+    ],
+    [
+      "Seed 103",
+      "seed-103@example.org"
+    ],
+    [
+      "Seed 104",
+      "seed-104@example.org"
+    ],
+    [
+      "Seed 105",
+      "seed-105@example.org"
+    ],
+    [
+      "Seed 106",
+      "seed-106@example.org"
+    ],
+    [
+      "Seed 107",
+      "seed-107@example.org"
+    ],
+    [
+      "Seed 108",
+      "seed-108@example.org"
+    ],
+    [
+      "Seed 109",
+      "seed-109@example.org"
+    ],
+    [
+      "Seed 110",
+      "seed-110@example.org"
+    ],
+    [
+      "Seed 111",
+      "seed-111@example.org"
+    ],
+    [
+      "Seed 112",
+      "seed-112@example.org"
+    ],
+    [
+      "Seed 113",
+      "seed-113@example.org"
+    ],
+    [
+      "Seed 114",
+      "seed-114@example.org"
+    ],
+    [
+      "Seed 115",
+      "seed-115@example.org"
+    ],
+    [
+      "Seed 116",
+      "seed-116@example.org"
+    ],
+    [
+      "Seed 117",
+      "seed-117@example.org"
+    ],
+    [
+      "Seed 118",
+      "seed-118@example.org"
+    ],
+    [
+      "Seed 119",
+      "seed-119@example.org"
+    ],
+    [
+      "Seed 120",
+      "seed-120@example.org"
+    ],
+    [
+      "Seed 121",
+      "seed-121@example.org"
+    ],
+    [
+      "Seed 122",
+      "seed-122@example.org"
+    ],
+    [
+      "Seed 123",
+      "seed-123@example.org"
+    ],
+    [
+      "Seed 124",
+      "seed-124@example.org"
+    ],
+    [
+      "Seed 125",
+      "seed-125@example.org"
+    ],
+    [
+      "Seed 126",
+      "seed-126@example.org"
+    ],
+    [
+      "Seed 127",
+      "seed-127@example.org"
+    ]
+  ],
+  "schema": "original migration 001 plus users_email_bench_idx B-tree on email",
+  "pool": {
+    "capacity": 10,
+    "checkout": "LIFO, lazy above one warm session",
+    "release": "acknowledged DISCARD ALL before reuse",
+    "write": "autocommit"
+  },
+  "cpus": [
+    4,
+    6,
+    8
+  ],
+  "partition": "4-9",
+  "database_limits": {
+    "memory": 4294967296,
+    "cpu_quota": "max"
+  },
+  "app_client_limits": {
+    "memory": 4294967296,
+    "cpu_quota": "max"
+  },
+  "workers": 4,
+  "write_every": 4,
+  "warmup_requests": 1024,
+  "warmup_pause_seconds": 1.1,
+  "minimum_application_cpu_ns": 1000000000,
+  "throughput_slo_p95_ns": 10000000,
+  "cpu_phase": {
+    "requests": 32768,
+    "rate": null
+  },
+  "latency_phase": {
+    "requests": 8192,
+    "rate": 2048
+  },
+  "aa_order": [
+    [
+      "a",
+      "b"
+    ],
+    [
+      "b",
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ],
+    [
+      "b",
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ],
+    [
+      "b",
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ],
+    [
+      "b",
+      "a"
+    ]
+  ],
+  "aa_required": 6,
+  "aa_cpu_band": [
+    0.9523809523809523,
+    1.05
+  ],
+  "aa_latency_band": [
+    0.8333333333333334,
+    1.2
+  ],
+  "paired_order": [
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ],
+    [
+      "native",
+      "rust"
+    ],
+    [
+      "rust",
+      "native"
+    ]
+  ],
+  "soak": {
+    "seconds": 1800,
+    "rate": 512,
+    "requests": 921600
+  },
+  "gates": {
+    "cpu": [
+      "app_cpu_ns",
+      "rust",
+      "native",
+      0.9,
+      true
+    ],
+    "rss": [
+      "app_rss_kib",
+      "native",
+      "rust",
+      1.2,
+      false
+    ],
+    "p95": [
+      "p95_ns",
+      "native",
+      "rust",
+      1.2,
+      false
+    ],
+    "throughput": [
+      "throughput_rps",
+      "native",
+      "rust",
+      0.9,
+      true
+    ]
+  }
+}

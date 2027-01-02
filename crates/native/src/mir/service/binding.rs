@@ -84,7 +84,7 @@ pub enum PathValue {
 #[derive(Clone, Copy)]
 pub enum PathValues<'a> {
     Map(&'a BTreeMap<String, PathValue>),
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     Captures(&'a [(&'a str, pyrustc_web_runtime::fastapi_routes::PathParameter)]),
 }
 
@@ -100,7 +100,7 @@ impl<'a> PathValues<'a> {
                 PathValue::Text(value) => Some(PathValueRef::Text(value)),
                 PathValue::Integer(value) => Some(PathValueRef::Integer(*value)),
             },
-            #[cfg(feature = "service-runtime")]
+            #[cfg(feature = "service-runtime-http")]
             Self::Captures(values) => {
                 use pyrustc_web_runtime::fastapi_routes::PathParameter;
                 match values.iter().find(|(name, _)| *name == key)?.1 {
@@ -124,7 +124,7 @@ pub struct Request {
 #[derive(Clone, Copy)]
 pub enum RequestHeaders<'a> {
     Pairs(&'a [(Vec<u8>, Vec<u8>)]),
-    #[cfg(feature = "service-runtime")]
+    #[cfg(feature = "service-runtime-http")]
     Transport(pyrustc_web_runtime::RequestRef<'a>),
 }
 
@@ -132,7 +132,7 @@ impl RequestHeaders<'_> {
     fn for_each(self, mut read: impl FnMut(&[u8], &[u8])) {
         match self {
             Self::Pairs(pairs) => pairs.iter().for_each(|(name, value)| read(name, value)),
-            #[cfg(feature = "service-runtime")]
+            #[cfg(feature = "service-runtime-http")]
             Self::Transport(request) => request.headers().for_each(|(name, value)| read(name, value)),
         }
     }

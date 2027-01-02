@@ -238,7 +238,7 @@ def verify(cli, upstream, output, *, receipt=None, compiler=None, host=None, rol
         project = source / "pyrustc.toml"
         project.write_text(MANIFEST, encoding="utf-8")
         if cli is not None:
-            build(cli, project, output)
+            build(cli, project, output, host="generalized.a")
         else:
             failure = directory / "fail.elf"
             build_sanitized(

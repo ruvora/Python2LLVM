@@ -37,7 +37,8 @@ def compare_payloads(native, hybrid, approved):
     assert expected == actual and "hybrid/bin/pyrustc" in actual
     assert native_files == {name: checksum for name, checksum in hybrid_files.items()
                             if name not in actual}
-    return {name: native_files[name] for name in ("service/composed.a", "service/generalized.a")}
+    return {name: checksum for name, checksum in native_files.items()
+            if name == "service/composed.a" or name.startswith("service/generalized")}
 
 
 def check_host_cache(cli, project, cache, output, approved_host, service_host):
@@ -155,7 +156,7 @@ def main():
         install(args.approved / "hybrid", hybrid_prefix, "v1.2.0-hybrid")
         install(hybrid, hybrid_prefix, HYBRID, rollback=True)
         build_hybrid_example(hybrid_cli, work, out / "hybrid-hello.elf")
-        build(cli, ROOT / "examples/inventory-service/pyrustc.toml", out / "a7b.elf")
+        build(cli, ROOT / "examples/inventory-service/pyrustc.toml", out / "a7b.elf", host="generalized-http.a")
         for name, project in (
             ("a7b", ROOT / "examples/inventory-service/pyrustc.toml"),
             ("legacy-order", ROOT / "examples/order-service/pyrustc.toml"),
@@ -165,12 +166,15 @@ def main():
                 build(cli, project, out / f"{name}.elf", audit_generalized=False)
             assert digest(out / f"{name}.elf") == digest(out / f"{name}-hybrid.elf")
 
-        for name, source, library in (
-            ("generalized", hello / "pyrustc.toml", "service/generalized.a"),
-            ("legacy", ROOT / "examples/order-service/pyrustc.toml", "service/composed.a"),
+        http_host = "service/generalized-http.a"
+        if http_host not in hosts:
+            http_host = "service/generalized.a"
+        for name, source, library, previous in (
+            ("generalized", hello / "pyrustc.toml", http_host, "service/generalized.a"),
+            ("legacy", ROOT / "examples/order-service/pyrustc.toml", "service/composed.a", "service/composed.a"),
         ):
             check_host_cache(cli, source, work / f"{name}-host-cache", work / f"{name}-cached.elf",
-                             args.approved / "native/payload" / library, library)
+                             args.approved / "native/payload" / previous, library)
         # Restore into an empty prefix and cold-build one app without the cache.
         restore = work / "restored"
         install(native, restore, NATIVE)

@@ -1,0 +1,76 @@
+{
+  "scope": "PostgreSQL peak application RSS only",
+  "plan_sha256": "e928bce7c670bf7f262fcf874f706fca599c55dea9ac9d1a9605811141c9979a",
+  "aa_sha256": "5b46e9a143977035e27e6bfb6ffb19f12ebc7a1460d1b459feb2221a446842c2",
+  "aa": {
+    "cpu": {
+      "pairs": 8,
+      "inside": 8,
+      "ratios": [
+        1.0112479642853227,
+        1.0200429765242491,
+        1.0213467619329644,
+        1.0039088323458234,
+        0.9849347623710982,
+        0.9974815859161379,
+        1.0245083176815153,
+        1.00859238644596
+      ],
+      "eligible": true
+    },
+    "latency": {
+      "pairs": 8,
+      "inside": 8,
+      "ratios": [
+        0.9935998424576605,
+        0.9942853635529597,
+        1.0758515951253216,
+        0.9926213146687975,
+        0.9812420614221949,
+        0.9940983854696293,
+        1.0133942579862516,
+        1.0173189966220484
+      ],
+      "eligible": true
+    }
+  },
+  "prior": {
+    "pairs": 30,
+    "samples_sha256": "8419eb654785fae9d7ab21c8dd677fbb54c9027e9f0de1c7683d73ce0f2e0a14",
+    "interval": [
+      1.1695156695156694,
+      1.2115384615384617
+    ],
+    "verdict": "UNRESOLVED"
+  },
+  "pairs": 30,
+  "verdict": "PASS",
+  "scored_sample_sha256": "c6ae54e91cde8bbd880ebb0dcabac8d8c5b3d424314a9d1ea23ccb66c8d4b9dc",
+  "ratio_median": 1.1851851851851851,
+  "peak_rss_kib": {
+    "native": {
+      "median": 3968.0,
+      "minimum": 3840,
+      "maximum": 4096
+    },
+    "rust": {
+      "median": 3456.0,
+      "minimum": 3328,
+      "maximum": 3456
+    }
+  },
+  "ratio_interval": [
+    1.1481481481481481,
+    1.1923076923076923
+  ],
+  "rss_ratio_upper_limit": 1.2,
+  "favorable_pair_count": 25,
+  "bootstrap": {
+    "iterations": 20000,
+    "seed": 1771501,
+    "bounds": [
+      499,
+      19499
+    ]
+  }
+}

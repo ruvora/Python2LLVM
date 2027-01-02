@@ -1,0 +1,26 @@
+{
+  "mode": "smoke",
+  "plan": "7767d7ba2eb5b881482332e7237cd1cfec7e080ac58c463270bcb7d6168a459a",
+  "results": {
+    "native": {
+      "requests": 64,
+      "wall_ns": 493129356,
+      "p95_ns": 1729300,
+      "app_cpu_ns": 18843762,
+      "app_rss_kib": 4864,
+      "postgres_cpu_ns": 20274000,
+      "postgres_peak_sampled_aggregate_rss_kib": 130868,
+      "final_database_rows": 400
+    },
+    "rust": {
+      "requests": 64,
+      "wall_ns": 493094377,
+      "p95_ns": 1718003,
+      "app_cpu_ns": 16048120,
+      "app_rss_kib": 3328,
+      "postgres_cpu_ns": 19571000,
+      "postgres_peak_sampled_aggregate_rss_kib": 130228,
+      "final_database_rows": 400
+    }
+  }
+}

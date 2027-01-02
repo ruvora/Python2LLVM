@@ -79,12 +79,12 @@ def prepare(history, out, freeze_path):
     save(out / "plan.json", plan)
 
 
-def run(history, out, workloads=GROUPS, source_plan=None, smoke=False):
+def run(history, out, workloads=GROUPS, source_plan=None, smoke=False, *, plan_sha256=None):
     scripts = history / "scripts/v181"
     plan_path = source_plan or out / "plan.json"
     root = Path(__file__).resolve().parents[2]
     checked = root / "docs/benchmarks/evidence/v1.3.0/r1/external-lock.json"
-    assert digest(plan_path) == read(checked)["full_plan_sha256"]
+    assert digest(plan_path) == (plan_sha256 or read(checked)["full_plan_sha256"])
     plan = read(plan_path)
     if source_plan is not None:
         out.mkdir()
@@ -95,6 +95,7 @@ def run(history, out, workloads=GROUPS, source_plan=None, smoke=False):
     save(out / "batch.json", {"mode": "smoke" if smoke else "scored", "workloads": workloads,
                               "plan_sha256": digest(plan_path)})
     identity = plan["qualification"]
+    network = identity["network"]
     for name, checksum in identity["drivers"].items():
         assert digest(scripts / name) == checksum
     api = runpy.run_path(str(scripts / "run-bench.py"))
@@ -134,7 +135,7 @@ test "$(cat "$group/cpu.max")" = "max 100000"
         return env, [path, port, "0.0.0.0"]
 
     api["run_phase"].__globals__.update(
-        docker=isolated_docker, NETWORK=NETWORK, VOLUME=BUILD, ARCHIVE_VOLUME=CONTROLS,
+        docker=isolated_docker, NETWORK=network, VOLUME=BUILD, ARCHIVE_VOLUME=CONTROLS,
         IMAGES={"native": SERVER_IMAGE, "rust": SERVER_IMAGE}, CLIENT_IMAGE=IMAGE, server_command=server,
     )
     partition = (
@@ -142,15 +143,15 @@ test "$(cat "$group/cpu.max")" = "max 100000"
         "--volume", "/sys/fs/cgroup:/cg:rw", "--volume", f"{BUILD}:/build", IMAGE,
         "python", "-B", "/build/v110-r1/wsl-isolation-02/partition.py",
     )
-    client = f"{NETWORK}-client"
-    listener = f"{NETWORK}-server"
-    guard = f"{NETWORK}-preflight"
+    client = f"{network}-client"
+    listener = f"{network}-server"
+    guard = f"{network}-preflight"
     docker(*partition, "create", PARTITION, "4-7")
     network_created = client_started = False
     try:
-        docker("network", "create", "--internal", NETWORK)
+        docker("network", "create", "--internal", network)
         network_created = True
-        api["create_client"](client, NETWORK, 6)
+        api["create_client"](client, network, 6)
         client_started = True
         isolated_docker("run", "-d", "--name", guard, "--network", "none", "--cpuset-cpus", "4,6",
                         SERVER_IMAGE, "sleep", "infinity")
@@ -176,7 +177,7 @@ test "$(cat "$group/cpu.max")" = "max 100000"
             if client_started:
                 docker("rm", "-f", client)
             if network_created:
-                docker("network", "rm", NETWORK)
+                docker("network", "rm", network)
         finally:
             save(out / "restored.json", json.loads(docker(*partition, "remove", PARTITION, "4-7")))
 

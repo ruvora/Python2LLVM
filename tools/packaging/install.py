@@ -8,7 +8,8 @@ import shutil
 import sys
 import tempfile
 
-from product import (COMPOSED_SERVICE_FILES, ENGINE, GENERAL_SERVICE_HOST, GENERAL_SERVICE_MODULES, HYBRID_ENGINE,
+from product import (COMPOSED_SERVICE_FILES, ENGINE, GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_SERVICE_HOST,
+                     GENERAL_SERVICE_MODULES, HYBRID_ENGINE, POSTGRESQL_LINKER, POSTGRESQL_LINKER_FILES,
                      SERVICE_FILES, TARGET, V110_GENERAL_SERVICE_MODULES, VERSION, build_platform, digest, run)
 
 
@@ -42,6 +43,11 @@ def verify(root):
     service = extra - hybrid
     if hybrid and HYBRID_ENGINE not in hybrid:
         raise ValueError("Hybrid payload is missing its compiler")
+    linker = service & POSTGRESQL_LINKER_FILES
+    if linker and (linker != POSTGRESQL_LINKER_FILES
+                   or not {GENERAL_SERVICE_HOST, GENERAL_HTTP_HOST, GENERAL_IO_HOST} <= service):
+        raise ValueError("incomplete PostgreSQL linker or service hosts")
+    service -= linker
     # Use the published module inventory when activating an older release.
     if version in {"v1.1.0", "v1.1.0-hybrid"}:
         modules = V110_GENERAL_SERVICE_MODULES
@@ -50,6 +56,7 @@ def verify(root):
     else:
         modules = GENERAL_SERVICE_MODULES
     generalized = {GENERAL_SERVICE_HOST, *(f"{module}.py" for module in modules)}
+    generalized.update(service & {GENERAL_HTTP_HOST, GENERAL_IO_HOST})
     if service not in (set(), SERVICE_FILES, generalized, COMPOSED_SERVICE_FILES | generalized,
                        SERVICE_FILES | generalized):
         raise ValueError("invalid service payload file list")
@@ -58,6 +65,8 @@ def verify(root):
         if path.resolve() != path or not path.is_file() or digest(path) != expected:
             raise ValueError(f"payload integrity check failed for {name}")
     executables = ["pyrustc", ENGINE] + ([HYBRID_ENGINE] if hybrid else [])
+    if linker:
+        executables.append(POSTGRESQL_LINKER)
     if any(not os.access(root / name, os.X_OK) for name in executables):
         raise ValueError("payload executables must have execute permission")
     return manifest

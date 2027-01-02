@@ -9,7 +9,8 @@ import re
 import runpy
 import subprocess
 
-from product import digest, local_file, run, syntax_diagnostic
+from product import (GENERAL_HTTP_HOST, GENERAL_IO_HOST, GENERAL_SERVICE_HOST, POSTGRESQL_LINKER,
+                     POSTGRESQL_LINKER_FILES, digest, local_file, run, syntax_diagnostic)
 from service_contract import ServiceUnsupported, verify_composed
 
 
@@ -257,9 +258,26 @@ def compile_service(installation, plan, stage, executable, optimization):
             raise ServiceUnsupported(result.stderr.decode("utf-8", errors="replace").strip()
                                      or "could not lower Native routes")
         if executable:
+            descriptor = stage / "host-profile"
+            profile = descriptor.read_text(encoding="ascii") if descriptor.is_file() else "postgresql"
+            archives = {"http": GENERAL_HTTP_HOST, "io": GENERAL_IO_HOST, "postgresql": GENERAL_SERVICE_HOST}
+            if profile not in archives:
+                raise ServiceUnsupported("Native compiler emitted an invalid service host profile")
+            host = installation / archives[profile]
+            if not host.is_file():
+                host = installation / GENERAL_SERVICE_HOST
+            link = ("-Wl,--gc-sections",)
+            if profile == "postgresql":
+                files = json.loads((installation / "release.json").read_text(encoding="utf-8"))["files"]
+                if POSTGRESQL_LINKER in files:
+                    if any(not (installation / name).is_file() for name in POSTGRESQL_LINKER_FILES):
+                        raise ServiceUnsupported("the installed PostgreSQL linker is incomplete")
+                    linker_dir = (installation / POSTGRESQL_LINKER).parent
+                    link = (f"-B{linker_dir}/", "-fuse-ld=lld",
+                            "-Wl,--gc-sections,--rosegment,--icf=safe,-z,pack-relative-relocs")
             # Keep only math routines retained by the generated code and host.
-            tool("cc", "-Wl,--gc-sections", *sorted(stage.glob("*.o")),
-                 installation / "service/generalized.a", "-ldl", "-lpthread",
+            tool("cc", *link, *sorted(stage.glob("*.o")),
+                 host, "-ldl", "-lpthread",
                  "-Wl,--push-state,-Bstatic", "-lm", "-Wl,--pop-state",
                  "-o", executable, phase="Native service link failed")
         if any(digest(path) != expected for path, expected in plan.inputs.items()):

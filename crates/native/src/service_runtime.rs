@@ -4,7 +4,35 @@ use crate::SemanticType as Ty;
 use crate::hir::Fault;
 mod operation;
 use operation::{Operation, Outcome};
+#[cfg(feature = "service-runtime")]
 mod postgres;
+#[cfg(feature = "service-runtime")]
+use postgres::Scope;
+
+#[cfg(not(feature = "service-runtime"))]
+mod postgres {
+    use super::{Fault, Scope};
+
+    #[derive(Default)]
+    pub(super) struct Database;
+
+    impl Database {
+        pub(super) async fn close(&self, _: tokio::time::Instant) -> Result<(), Fault> {
+            Err(Fault::PostgresState)
+        }
+    }
+
+    pub(super) struct Frame;
+
+    impl Frame {
+        pub(super) fn new(_: Scope) -> Self { Self }
+        pub(super) async fn finish(self) {}
+    }
+}
+
+#[cfg(not(feature = "service-runtime"))]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Scope { Request, Startup, Shutdown }
 use crate::mir::service::{
     binding::{BindingFailure, PathValues, Rejection, RequestHeaders, RequestView},
     handoff::{
@@ -567,7 +595,7 @@ async fn invoke_coroutine(
         slot: OwnedCoroutineSlot::default(), packet, application: state, resources: &resources,
         scopes: route.state_scopes(), callback, body_drop: symbols.body_drop,
         resume: ResumeGate::new(),
-    }, &life, route.postgresql, postgres::Scope::Request).await?;
+    }, &life, route.postgresql, Scope::Request).await?;
     complete_response(route, symbols, Ok(result), resources)
 }
 
@@ -575,7 +603,7 @@ async fn drive_coroutine(
     mut frame: CoroutineRequest<'_>,
     life: &web::RequestLife,
     uses_database: bool,
-    scope: postgres::Scope,
+    scope: Scope,
 ) -> TransportResult<(i32, OutputSlot)> {
     let database = if uses_database {
         frame.application.lock().map_err(|_| protocol("Native service executor is poisoned"))?.database.clone()
@@ -841,6 +869,12 @@ fn serve(
     let external_io = entries.clone().any(|route| route.entry.external_io);
     let postgres_rows = entries.clone().any(|route| route.entry.postgres_rows);
     let postgresql = entries.any(|route| route.entry.postgresql);
+    if postgresql && !cfg!(feature = "service-runtime") {
+        return Err("compiled service requires its PostgreSQL Native host".into());
+    }
+    if external_io && !cfg!(feature = "service-runtime-io") {
+        return Err("compiled service requires its external I/O Native host".into());
+    }
     let async_lifespan = table.lifespan.as_ref().is_some_and(|phases| phases.iter().any(|route| route.entry.coroutine));
     let abi = if postgres_rows {
         POSTGRES_ROWS_SERVICE_TABLE_ABI
@@ -945,7 +979,7 @@ fn serve(
                     web::ServicePhase::Shutdown => (1, &stop.entry, "shutdown"),
                 };
                 let symbols = &service.2[service.0.routes.len() + index];
-                let scope = if index == 0 { postgres::Scope::Startup } else { postgres::Scope::Shutdown };
+                let scope = if index == 0 { Scope::Startup } else { Scope::Shutdown };
                 let result = if entry.coroutine {
                     invoke_async_lifespan(entry, symbols, &service.3, &life, scope).await
                 } else {
@@ -990,7 +1024,7 @@ fn lifespan_view() -> RequestView<'static> {
 
 async fn invoke_async_lifespan(
     entry: &RuntimeEntry, symbols: &RouteSymbols, state: &Arc<Mutex<Application>>,
-    life: &web::RequestLife, scope: postgres::Scope,
+    life: &web::RequestLife, scope: Scope,
 ) -> TransportResult<()> {
     if life.is_disconnected() {
         return Err(TransportError::Closed);

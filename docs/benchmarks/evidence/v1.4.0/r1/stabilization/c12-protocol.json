@@ -1,0 +1,29 @@
+{
+  "classification": "C12 only",
+  "pairs": 30,
+  "input": 300000,
+  "groups": 120,
+  "peak_probe_sha256": "1fa52dc567c9d2e2e0d57c4e98f1e83bc3a3f121e1491ac8a241ab5b4a0608ca",
+  "cpu": 4,
+  "floor_ns_per_arm": 10000000,
+  "order": [
+    [
+      "approved",
+      "candidate",
+      "practical",
+      "same_c_storage"
+    ],
+    [
+      "same_c_storage",
+      "practical",
+      "candidate",
+      "approved"
+    ]
+  ],
+  "elfs": {
+    "approved": "75d0883cd6c5b8d06abde555cc189fd0b8406110ff3610a06a6466d4e5f14262",
+    "candidate": "30c0074c473d4581bebaba9cc3e05f2363d2531af013c9b37693186a7817512f",
+    "practical": "77c7aa72ecbac190371126c8e01bc2847a2fc5fcf4ac76987f906cb56980cf79",
+    "same_c_storage": "4cc1eeb67fa092b1b5f1d16ec8103cd618c31934f2701f157ff9ee8f5650d434"
+  }
+}
