@@ -140,6 +140,7 @@ def main():
                               encoding="utf-8")
     else:
         expected = json.loads(args.expect.read_text(encoding="utf-8"))
+        assert result["source"] == expected["source"], "Use the byte-preserving export of the pinned CWeather backend"
         assert result == expected, result
     print(f"CWeather CPython TCP {len(result['cases'])}/8, provider requests {len(result['provider_requests'])}/2")
 
