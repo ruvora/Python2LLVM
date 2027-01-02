@@ -11,9 +11,11 @@ from unittest.mock import patch
 from check_service_integration import cpython_server
 from check_service_product import serve, service_fixture, tcp_request
 from check_v120_adoption import cached, digest, invoke
+from check_v140_startup import refuse_startup
 
 
 APP = """\
+from os import environ
 from fastapi import APIRouter, FastAPI
 from pydantic import Field, create_model as schema
 from asm_profile import ENABLE_STORE
@@ -33,6 +35,7 @@ def create_app():
     app = FastAPI(openapi_url=None)
     app.add_api_route("/first", first)
     if ENABLE_STORE:
+        app.state.startup = environ["P150_BRANCH_REQUIRED"]
         extension = APIRouter()
         extension.add_api_route("/items", store, methods=["POST"], response_model=Item)
         app.include_router(extension)
@@ -86,12 +89,17 @@ def verify_assembly(cli, work):
         selected = cases if enabled else (
             ("GET", "/first", b"", 200), ("POST", "/items", b'{"value":7}', 404),
         )
-        with cpython_server(source.parent, "main:app") as reference, serve(output) as native:
-            for method, path, body, expected in selected:
-                actual = observe(native, method, path, body)
-                assert actual == observe(reference, method, path, body), (method, path, actual)
-                assert actual[0] == expected
-                count += 1
+        with patch.dict(os.environ):
+            os.environ.pop("P150_BRANCH_REQUIRED", None)
+            if enabled:
+                refuse_startup(output, source.parent, "P150_UNUSED_TEST_SENTINEL")
+                os.environ["P150_BRANCH_REQUIRED"] = "tested"
+            with cpython_server(source.parent, "main:app") as reference, serve(output) as native:
+                for method, path, body, expected in selected:
+                    actual = observe(native, method, path, body)
+                    assert actual == observe(reference, method, path, body), (method, path, actual)
+                    assert actual[0] == expected
+                    count += 1
 
     before = digest(output)
     profile.write_text('from os import getenv\nENABLE_STORE = getenv("P150_ENABLE_STORE")\n')
@@ -100,7 +108,7 @@ def verify_assembly(cli, work):
     assert checked.stderr == built.stderr and "main.py:" in built.stderr
     assert "app assembly condition must be a static boolean" in built.stderr
     assert digest(output) == before
-    print(f"static assembly TCP {count}/6; transitive profile invalidates cache; dynamic rejection preserves ELF")
+    print(f"static assembly TCP {count}/6; selected startup failure preserved; transitive profile invalidates cache; dynamic rejection preserves ELF")
 
 
 def verify_db_settings(cli, work, dsn):
